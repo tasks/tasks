@@ -1,5 +1,6 @@
 package org.tasks.preferences
 
+import androidx.datastore.preferences.core.Preferences
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -214,4 +215,6 @@ interface AppPreferences {
     suspend fun setQuietHoursEnabled(value: Boolean)
     suspend fun setQuietHoursStart(value: Int)
     suspend fun setQuietHoursEnd(value: Int)
+    suspend fun getBoolean(key: Preferences.Key<Boolean>, defaultValue: Boolean): Boolean
+    suspend fun setBoolean(key: Preferences.Key<Boolean>, value: Boolean): Unit
 }
