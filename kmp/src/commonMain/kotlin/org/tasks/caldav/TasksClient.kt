@@ -2,6 +2,7 @@ package org.tasks.caldav
 
 import at.bitfire.dav4jvm.ktor.exception.HttpException
 import at.bitfire.dav4jvm.ktor.resolve
+import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.forms.FormDataContent
@@ -11,11 +12,11 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.http.parameters
-import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -167,6 +168,31 @@ class TasksClient(
                 }
             }
         }
+
+    override suspend fun deleteAccount(confirm: String): Boolean = translateExceptions {
+        withContext(Dispatchers.IO) {
+            val url = httpUrl?.resolve(ENDPOINT_ACCOUNT) ?: return@withContext false
+            val response = httpClient.delete(url) {
+                contentType(ContentType.Application.Json)
+                setBody(JsonObject(mapOf("confirm" to JsonPrimitive(confirm))).toString())
+            }
+            val status = response.status.value
+            when {
+                response.status.isSuccess() -> {
+                    Logger.i(tag = TAG) { "Deleted account: HTTP $status" }
+                    true
+                }
+                response.status == HttpStatusCode.Unauthorized -> {
+                    Logger.i(tag = TAG) { "Delete account got HTTP 401, treating the account as already deleted" }
+                    true
+                }
+                else -> {
+                    Logger.w(tag = TAG) { "Delete account failed: HTTP $status ${response.bodyAsText().take(500)}" }
+                    false
+                }
+            }
+        }
+    }
 
     private suspend fun HttpResponse.checkSuccess(): HttpResponse {
         if (!status.isSuccess()) {

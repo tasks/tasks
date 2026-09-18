@@ -3,6 +3,7 @@ package org.tasks.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,6 +22,7 @@ import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Reporting
 import org.tasks.billing.EntitlementProvider
 import org.tasks.billing.SubscriptionProvider
+import org.tasks.billing.SubscriptionSkus
 import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.caldav.TasksAccountResponse
@@ -54,7 +56,16 @@ data class TasksAccountState(
     val calendars: List<CalendarItem> = emptyList(),
     val inboundCalendarUri: String? = null,
     val caldavUrl: String = "",
+    val paidProvider: String? = null,
+    val deleteAccount: DeleteAccountState = DeleteAccountState.Idle,
 )
+
+enum class DeleteAccountState {
+    Idle,
+    Deleting,
+    Deleted,
+    Failed,
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 open class TasksAccountViewModel(
@@ -71,10 +82,14 @@ open class TasksAccountViewModel(
     caldavUrl: String,
 ) : ViewModel() {
     private val _newPassword = MutableStateFlow<NewPassword?>(null)
+    private val _deleteAccount = MutableStateFlow(DeleteAccountState.Idle)
     private val _tosDismissed = MutableStateFlow(false)
     private val accountUuid = MutableStateFlow<String?>(null)
 
     fun setAccountUuid(uuid: String) {
+        if (accountUuid.value != uuid) {
+            _deleteAccount.value = DeleteAccountState.Idle
+        }
         accountUuid.value = uuid
     }
 
@@ -117,6 +132,7 @@ open class TasksAccountViewModel(
         _newPassword,
         _tosDismissed,
         accountLoaded,
+        _deleteAccount,
     ) { values ->
         val account = values[0] as CaldavAccount?
         val response = values[1] as TasksAccountResponse?
@@ -127,6 +143,7 @@ open class TasksAccountViewModel(
         val newPassword = values[5] as NewPassword?
         val tosDismissed = values[6] as Boolean
         val loaded = values[7] as Boolean
+        val deleteAccount = values[8] as DeleteAccountState
 
         TasksAccountState(
             account = account,
@@ -151,8 +168,21 @@ open class TasksAccountViewModel(
                 .map { CalendarItem(it.name ?: it.uuid ?: "", it.calendarUri) },
             inboundCalendarUri = inboundUri,
             caldavUrl = caldavUrl,
+            paidProvider = response?.subscription?.takeUnless { it.free }?.provider
+                ?.takeUnless { it == TasksAccountResponse.PROVIDER_GITHUB_SPONSOR && annualSponsor(response, subscription) },
+            deleteAccount = deleteAccount,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, TasksAccountState(caldavUrl = caldavUrl))
+
+    private fun annualSponsor(
+        response: TasksAccountResponse,
+        subscription: SubscriptionProvider.SubscriptionInfo?,
+    ): Boolean =
+        subscription?.provider == EntitlementProvider.GITHUB_SPONSOR && !subscription.isMonthly ||
+            (response.subscriptions + response.supporter).any {
+                it.provider == TasksAccountResponse.PROVIDER_GITHUB_SPONSOR &&
+                    it.product != null && !SubscriptionSkus.isMonthly(it.product)
+            }
 
     private suspend fun buildSharedWithMe(
         response: TasksAccountResponse?,
@@ -268,6 +298,52 @@ open class TasksAccountViewModel(
         pushTokenManager.unregisterToken(account)
         taskDeleter.delete(account)
         accountDataRepository.clear()
+    }
+
+    suspend fun deleteAccount() {
+        if (_deleteAccount.value == DeleteAccountState.Deleting) return
+        val uuid = accountUuid.value
+        val account = account.value ?: uuid?.let { caldavDao.getAccountByUuid(it) }
+        val username = account?.username?.takeIf(String::isNotBlank)
+        if (username == null) {
+            Logger.w { "Nothing to delete: uuid=$uuid account=${account != null}" }
+            return
+        }
+        _deleteAccount.value = DeleteAccountState.Deleting
+        val deleted = try {
+            provider.forTasksAccount(account).use { it.deleteAccount(username) }
+        } catch (e: CancellationException) {
+            _deleteAccount.value = DeleteAccountState.Idle
+            throw e
+        } catch (e: Exception) {
+            Logger.e(e) { "Failed to delete account" }
+            false
+        }
+        if (!deleted) {
+            _deleteAccount.value = DeleteAccountState.Failed
+            return
+        }
+        try {
+            taskDeleter.delete(account)
+            accountDataRepository.clear()
+        } catch (e: CancellationException) {
+            _deleteAccount.value = DeleteAccountState.Deleted
+            throw e
+        } catch (e: Exception) {
+            Logger.e(e) { "Failed to remove deleted account" }
+        }
+        _deleteAccount.value = DeleteAccountState.Deleted
+        reporting.logEvent(
+            AnalyticsEvents.SETTINGS_CLICK,
+            AnalyticsEvents.PARAM_TYPE to AnalyticsEvents.SettingsClick.DELETE_ACCOUNT,
+        )
+        subscriptionProvider.checkTier()
+    }
+
+    fun dismissDeleteAccount() {
+        if (_deleteAccount.value != DeleteAccountState.Deleting) {
+            _deleteAccount.value = DeleteAccountState.Idle
+        }
     }
 
     fun setInboundCalendar(calendar: String?) = viewModelScope.launch {

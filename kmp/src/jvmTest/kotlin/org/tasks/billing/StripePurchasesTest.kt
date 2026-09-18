@@ -144,6 +144,7 @@ class StripePurchasesTest {
             claims++
             return claimResult
         }
+        override suspend fun deleteAccount(confirm: String) = false
         override fun close() = Unit
     }
 

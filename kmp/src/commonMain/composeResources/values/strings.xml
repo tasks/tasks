@@ -157,6 +157,17 @@
     <string name="logout_confirmation">Log out of %1$s?</string>
     <string name="logout_warning">All data for this account will be removed from your device</string>
     <string name="remove">Remove</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_account_warning">Your Tasks.org account will be permanently deleted. This cannot be undone!</string>
+    <string name="delete_account_confirmation">Type %1$s to confirm</string>
+    <string name="delete_account_confirmation_word">DELETE</string>
+    <string name="delete_account_failed">Your account was not deleted. Please try again.</string>
+    <string name="delete_account_subscription_card">Your card subscription will be cancelled.</string>
+    <string name="delete_account_subscription_app_store">This does not cancel your App Store subscription. Cancel it in the App Store or you will keep being charged.</string>
+    <string name="delete_account_subscription_google_play">This does not cancel your Google Play subscription. Cancel it in Google Play or you will keep being charged.</string>
+    <string name="delete_account_subscription_github">This does not end your GitHub sponsorship. Manage it on GitHub.</string>
+    <string name="delete_account_cancel_subscription">Cancel subscription</string>
+    <string name="delete_account_deleted">Your Tasks.org account has been deleted.</string>
     <string name="delete_tag_confirmation">Delete %1$s?</string>
     <string name="delete_tag_warning">Tasks with this tag will not be deleted</string>
     <string name="delete_list_warning">All tasks in this list will be deleted. This cannot be undone!</string>

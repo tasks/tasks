@@ -148,6 +148,7 @@ object AnalyticsEvents {
     }
 
     object SettingsClick {
+        const val DELETE_ACCOUNT = "delete_account"
         const val DELETE_LIST = "delete_list"
         const val DELETE_TAG = "delete_tag"
         const val WHATS_NEW = "whats_new"

@@ -173,6 +173,15 @@ fun TasksAccountSettingsDetail(
                         onNavigateBack()
                     }
                 },
+                onDeleteAccount = {
+                    scope.launch {
+                        withContext(NonCancellable) {
+                            viewModel.deleteAccount()
+                        }
+                    }
+                },
+                onDismissDeleteAccount = { viewModel.dismissDeleteAccount() },
+                onAccountDeleted = onNavigateBack,
                 onAcceptTos = { viewModel.acceptTos(DEFAULT_TOS_VERSION) },
                 onViewTos = {
                     uriHandler.openUri(TasksUrls.TOS)

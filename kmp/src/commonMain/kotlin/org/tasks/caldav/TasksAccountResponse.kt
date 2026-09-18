@@ -110,6 +110,7 @@ data class TasksAccountResponse(
     companion object {
         const val PROVIDER_STRIPE = "stripe"
         const val PROVIDER_PLAY = "play"
+        const val PROVIDER_APPLE = "apple"
         const val PROVIDER_GITHUB_SPONSOR = "github_sponsor"
     }
 }
