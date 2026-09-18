@@ -45,8 +45,6 @@ class Preferences @JvmOverloads constructor(
 
     private val notificationDefaults = NotificationSettings()
 
-    private val persistentReminderSupport = PersistentReminderSupport(context)
-
     private val drawerDefaults = DrawerSettings()
 
     private val lookAndFeelDefaults = LookAndFeelSettings()
@@ -61,6 +59,13 @@ class Preferences @JvmOverloads constructor(
         listener: SharedPreferences.OnSharedPreferenceChangeListener
     ) {
         prefs.unregisterOnSharedPreferenceChangeListener(listener)
+    }
+
+    override suspend fun getBoolean(key: Preferences.Key<Boolean>, defaultValue: Boolean): Boolean =
+        prefs.getBoolean(key.name, defaultValue)
+
+    override suspend fun setBoolean(key: Preferences.Key<Boolean>, value: Boolean) {
+        prefs.edit().putBoolean(key.name, value).apply()
     }
 
     fun androidBackupServiceEnabled() = getBoolean(R.string.p_backups_android_backup_enabled, true)
@@ -92,7 +97,10 @@ class Preferences @JvmOverloads constructor(
         get() = getMillisOfDayPref(R.string.p_rmd_quietEnd, notificationDefaults.quietHoursEnd)
 
     override suspend fun notificationSettings() = NotificationSettings(
-        persistentNotifications = usePersistentReminders(),
+        persistentNotifications = getBoolean(
+            R.string.p_rmd_persistent,
+            notificationDefaults.persistentNotifications
+        ),
         wearableNotifications = getBoolean(
             R.string.p_wearable_notifications,
             notificationDefaults.wearableNotifications
@@ -698,10 +706,8 @@ class Preferences @JvmOverloads constructor(
 
     fun bundleNotifications(): Boolean = getBoolean(R.string.p_bundle_notifications, true)
 
-    internal fun persistentRemindersAvailable(): Boolean = persistentReminderSupport.isAvailable()
-
     fun usePersistentReminders(): Boolean =
-        getBoolean(R.string.p_rmd_persistent, true) && persistentRemindersAvailable()
+            AndroidUtilities.preUpsideDownCake() && getBoolean(R.string.p_rmd_persistent, true)
 
     fun useSwipeToSnooze(): Boolean =
             getBoolean(R.string.p_rmd_swipe_to_snooze_enabled, false) && !usePersistentReminders()
