@@ -122,6 +122,7 @@ fun TaskListDrawer(
     onSignIn: () -> Unit = {},
     expanded: Boolean = true,
     onExpandDrawer: () -> Unit = {},
+    onSearchCollapse: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     searchButtonInset: Dp = 16.dp,
     onSearchRequestHandled: (() -> Unit)? = null,
