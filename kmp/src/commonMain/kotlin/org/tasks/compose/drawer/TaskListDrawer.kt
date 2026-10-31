@@ -154,7 +154,6 @@ fun TaskListDrawer(
     val displayedFilters = if (query.isNotBlank()) drawerState.searchItems else drawerState.drawerItems
     val systemBarPadding = WindowInsets.systemBars.asPaddingValues()
     val bottomNavPadding = systemBarPadding.calculateBottomPadding()
-    val topGutter = systemBarPadding.calculateTopPadding() + searchButtonInset
     Column(
         modifier = Modifier
             .testTag(TestTags.NAVIGATION_DRAWER)
@@ -162,13 +161,75 @@ fun TaskListDrawer(
             .consumeWindowInsets(PaddingValues(bottom = bottomNavPadding))
             .imePadding(),
     ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .weight(1f),
+            state = listState,
+            contentPadding = PaddingValues(
+                bottom = bottomNavPadding,
+            ),
+        ) {
+            itemsIndexed(items = displayedFilters, key = { _, it -> it.key() }) { index, item ->
+                val isFirst = index == 0 ||
+                        item is DrawerItem.Header ||
+                        item is DrawerItem.SignIn
+                val isLast = index == displayedFilters.lastIndex ||
+                        displayedFilters[index + 1] is DrawerItem.Header ||
+                        displayedFilters[index + 1] is DrawerItem.SignIn
+                val cornerRadius = 16.dp
+                val shape = when {
+                    isFirst && isLast -> RoundedCornerShape(cornerRadius)
+                    isFirst -> RoundedCornerShape(
+                        topStart = cornerRadius,
+                        topEnd = cornerRadius
+                    )
+                    isLast -> RoundedCornerShape(
+                        bottomStart = cornerRadius,
+                        bottomEnd = cornerRadius
+                    )
+                    else -> RoundedCornerShape(0.dp)
+                }
+                Surface(
+                    modifier = Modifier
+                        .padding(
+                            start = DrawerItemInset,
+                            end = DrawerItemInset,
+                            top = if (isFirst && index > 0) 8.dp else 0.dp,
+                        ),
+                    shape = shape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                ) {
+                    when (item) {
+                        is DrawerItem.Filter -> FilterItem(
+                            item = item,
+                            expanded = expanded,
+                            onClick = { onClick(item) }
+                        )
+                        is DrawerItem.Header -> HeaderItem(
+                            item = item,
+                            expanded = expanded,
+                            toggleCollapsed = { onClick(item) },
+                            onAddClick = { onAddClick(item) },
+                            onExpandDrawer = onExpandDrawer,
+                            onErrorClick = onErrorClick,
+                        )
+                        is DrawerItem.SignIn -> SignInItem(
+                            expanded = expanded,
+                            onClick = onSignIn,
+                            onExpandDrawer = onExpandDrawer,
+                        )
+                    }
+                }
+            }
+        }
         SearchBar(
             modifier = Modifier
                 .padding(
                     start = DrawerItemInset,
                     end = DrawerItemInset,
-                    top = topGutter,
-                    bottom = 8.dp
+                    top = 8.dp,
+                    bottom = bottomNavPadding + 8.dp
                 )
                 .fillMaxWidth(),
             text = query,
@@ -180,70 +241,9 @@ fun TaskListDrawer(
             },
             placeHolder = stringResource(Res.string.search),
             onCloseClicked = { onQueryChange("") },
-            onSearchClicked = {},
+            onSearchClicked = { _ -> if (!expanded) onExpandDrawer() },
+            onLeadingIconClick = { if (!expanded) onExpandDrawer() },
         )
-        if (query.isBlank()) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                state = listState,
-                contentPadding = PaddingValues(
-                    bottom = bottomNavPadding,
-                ),
-            ) {
-                itemsIndexed(items = displayedFilters, key = { _, it -> it.key() }) { index, item ->
-                    val isFirst = index == 0 ||
-                            item is DrawerItem.Header ||
-                            item is DrawerItem.SignIn
-                    val isLast = index == displayedFilters.lastIndex ||
-                            displayedFilters[index + 1] is DrawerItem.Header ||
-                            displayedFilters[index + 1] is DrawerItem.SignIn
-                    val cornerRadius = 16.dp
-                    val shape = when {
-                        isFirst && isLast -> RoundedCornerShape(cornerRadius)
-                        isFirst -> RoundedCornerShape(
-                            topStart = cornerRadius,
-                            topEnd = cornerRadius
-                        )
-                        isLast -> RoundedCornerShape(
-                            bottomStart = cornerRadius,
-                            bottomEnd = cornerRadius
-                        )
-                        else -> RoundedCornerShape(0.dp)
-                    }
-                    Surface(
-                        modifier = Modifier
-                            .padding(
-                                start = DrawerItemInset,
-                                end = DrawerItemInset,
-                                top = if (isFirst && index > 0) 8.dp else 0.dp,
-                            ),
-                        shape = shape,
-                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    ) {
-                        when (item) {
-                            is DrawerItem.Filter -> FilterItem(
-                                item = item,
-                                expanded = expanded,
-                                onClick = { onClick(item) }
-                            )
-                            is DrawerItem.Header -> HeaderItem(
-                                item = item,
-                                expanded = expanded,
-                                toggleCollapsed = { onClick(item) },
-                                onAddClick = { onAddClick(item) },
-                                onExpandDrawer = onExpandDrawer,
-                                onErrorClick = onErrorClick,
-                            )
-                            is DrawerItem.SignIn -> SignInItem(
-                                expanded = expanded,
-                                onClick = onSignIn,
-                                onExpandDrawer = onExpandDrawer,
-                            )
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
