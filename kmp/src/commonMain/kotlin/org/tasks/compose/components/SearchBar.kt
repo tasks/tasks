@@ -34,13 +34,7 @@ fun SearchBar(
     placeHolder: String,
     onCloseClicked: () -> Unit,
     onSearchClicked: (String) -> Unit,
-    leadingIcon: @Composable () -> Unit = {
-        SymbolIcon(
-            name = TasksIcons.SEARCH,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
-        )
-    },
+    onLeadingIconClick: () -> Unit = {},
 ) {
     var canFocus by remember { mutableStateOf(false) }
     TextField(
@@ -61,7 +55,15 @@ fun SearchBar(
                 style = MaterialTheme.typography.bodyLarge,
             )
         },
-        leadingIcon = leadingIcon,
+        leadingIcon = {
+            IconButton(onClick = { onLeadingIconClick() }) {
+                SymbolIcon(
+                    name = TasksIcons.SEARCH,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        },
         trailingIcon = {
             IconButton(onClick = { onCloseClicked() }) {
                 if (text.isNotBlank()) {

@@ -165,9 +165,7 @@ fun TaskListDrawer(
     val displayedFilters = if (query.isNotBlank()) drawerState.searchItems else drawerState.drawerItems
     val systemBarPadding = WindowInsets.systemBars.asPaddingValues()
     val bottomNavPadding = systemBarPadding.calculateBottomPadding()
-    val topGutter = systemBarPadding.calculateTopPadding() + searchButtonInset
-    val bottomGutter = searchButtonInset + SearchButtonSize + SearchButtonGap + bottomNavPadding
-    Box(
+    Column(
         modifier = Modifier
             .testTag(TestTags.NAVIGATION_DRAWER)
             .fillMaxSize()
@@ -175,13 +173,13 @@ fun TaskListDrawer(
             .imePadding(),
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .weight(1f),
             state = listState,
             contentPadding = PaddingValues(
-                top = topGutter,
-                bottom = bottomGutter,
+                bottom = bottomNavPadding,
             ),
-            verticalArrangement = arrangement,
         ) {
             itemsIndexed(items = displayedFilters, key = { _, it -> it.key() }) { index, item ->
                 val isFirst = index == 0 ||
@@ -193,8 +191,14 @@ fun TaskListDrawer(
                 val cornerRadius = 16.dp
                 val shape = when {
                     isFirst && isLast -> RoundedCornerShape(cornerRadius)
-                    isFirst -> RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius)
-                    isLast -> RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius)
+                    isFirst -> RoundedCornerShape(
+                        topStart = cornerRadius,
+                        topEnd = cornerRadius
+                    )
+                    isLast -> RoundedCornerShape(
+                        bottomStart = cornerRadius,
+                        bottomEnd = cornerRadius
+                    )
                     else -> RoundedCornerShape(0.dp)
                 }
                 Surface(
@@ -230,24 +234,27 @@ fun TaskListDrawer(
                 }
             }
         }
-        AnimatedVisibility(
-            visible = expanded,
-            enter = fadeIn(),
-            exit = fadeOut(),
+        SearchBar(
             modifier = Modifier
-                .align(Alignment.BottomEnd),
-        ) {
-        SearchFab(
-            accentColor = rememberThemeColor(drawerState.selectedFilter?.tint ?: 0).primaryColor,
-            expanded = searchExpanded,
-            onExpandedChange = { searchRequested = it },
-            query = query,
-            onQueryChange = onQueryChange,
-            searchFocusRequest = searchFocusRequest,
-            modifier = Modifier
-                .padding(bottom = searchButtonInset + bottomNavPadding),
+                .padding(
+                    start = DrawerItemInset,
+                    end = DrawerItemInset,
+                    top = 8.dp,
+                    bottom = bottomNavPadding + 8.dp
+                )
+                .fillMaxWidth(),
+            text = query,
+            onTextChange = { newText ->
+                onQueryChange(newText)
+                if (newText.isNotBlank()) {
+                    onExpandDrawer()
+                }
+            },
+            placeHolder = stringResource(Res.string.search),
+            onCloseClicked = { onQueryChange("") },
+            onSearchClicked = { _ -> if (!expanded) onExpandDrawer() },
+            onLeadingIconClick = { if (!expanded) onExpandDrawer() },
         )
-        }
     }
 }
 
