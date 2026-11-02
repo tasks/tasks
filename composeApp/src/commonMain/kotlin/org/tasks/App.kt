@@ -17,6 +17,8 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
@@ -43,6 +46,9 @@ import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
@@ -93,6 +99,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -150,6 +157,8 @@ import org.tasks.billing.SubscriptionProvider
 import org.tasks.billing.SubscriptionSkus
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.compose.components.AnimatedBanner
+import org.tasks.compose.components.SearchBar
+import org.tasks.compose.components.SEARCH_BAR_HEIGHT
 import org.tasks.compose.APP_STORE_SIGN_IN_PROVIDERS
 import org.tasks.compose.DEFAULT_SIGN_IN_PROVIDERS
 import org.tasks.compose.NavigationBarScrim
@@ -285,6 +294,7 @@ import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.board
 import tasks.kmp.generated.resources.add_account
 import tasks.kmp.generated.resources.back
+import tasks.kmp.generated.resources.failed_to_save_task
 import tasks.kmp.generated.resources.dismiss
 import tasks.kmp.generated.resources.local_list_description
 import tasks.kmp.generated.resources.local_list_title
@@ -659,49 +669,6 @@ fun App(
                 }
             }
 
-            // Track the filter before search activates, so we can restore it when search deactivates.
-            var previousFilter by remember { mutableStateOf<Filter?>(null) }
-            // Track sidebar search FAB collapse (hoisted for access in search wiring LaunchedEffect)
-            var sidebarSearchCollapsed by remember { mutableStateOf(false) }
-
-            // Wire drawer search query to task list view model.
-            // The drawer's menuQuery is the single source of truth for the search text.
-            // When it transitions empty->non-empty, we save the current filter as previousFilter.
-            // When it transitions non-empty->empty AND the search UI collapses (modal drawer closes
-            // or sidebar collapses or sidebar search FAB collapses), we restore previousFilter and clear the search query.
-            LaunchedEffect(taskListViewModel, drawerViewModel, materialDrawerState, sidebarShownExpanded) {
-                if (taskListViewModel == null || drawerViewModel == null) return@LaunchedEffect
-                var wasSearchActive = false
-                drawerViewModel.state
-                    .map { it.menuQuery }
-                    .distinctUntilChanged()
-                    .collect { query: String ->
-                        val isSearchActive = query.isNotBlank()
-                        // Search activation: empty -> non-empty
-                        if (!wasSearchActive && isSearchActive) {
-                            previousFilter = taskListViewModel.state.value.filter
-                        }
-                        // Search deactivation: non-empty -> empty AND search UI collapsed
-                        val searchUICollapsed = !materialDrawerState.isOpen
-                            || !sidebarShownExpanded
-                            || sidebarSearchCollapsed
-                        if (wasSearchActive && !isSearchActive && searchUICollapsed) {
-                            previousFilter?.let { filter ->
-                                taskListViewModel.setFilter(filter)
-                                taskListViewModel.setSearchQuery(null)
-                            }
-                            previousFilter = null
-                            sidebarSearchCollapsed = false
-                        }
-                        wasSearchActive = isSearchActive
-                        // Always propagate query to task list view model. The drawer's query is a
-                        // raw non-null String ("" when empty); the view model's contract is tri-state
-                        // (null = active filter, blank = My Tasks, non-blank = search), so a blank
-                        // query must map to null or every filter selection is masked by My Tasks.
-                        taskListViewModel.setSearchQuery(query.ifBlank { null })
-                    }
-            }
-
             fun closeDetail() {
                 if (backStack.lastOrNull() is TaskEditDestination) {
                     backStack.removeLastOrNull()
@@ -884,22 +851,21 @@ fun App(
             // at once, and two lists can't share one LazyListState.
             val modalDrawerListState = rememberLazyListState()
 
+            // Shared search mode: the task list's search button toggles search in both the task
+            // column (search bar at its bottom) and the navigation drawer (search box at the
+            // drawer's bottom). Deliberately has no effect on the drawer's expand/collapse state.
+            var searchActive by rememberSaveable { mutableStateOf(false) }
+
             TaskListChrome(
                 onCloudSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
                 drawerViewModel = drawerViewModel,
                 drawerState = drawerState,
-                // The effective state, not the stored preference: when the window can't hold an
-                // expanded sidebar alongside the panes it is rendered as a rail, and the drawer,
-                // its resize handle and the collapse-on-back handler all have to agree with that.
                 sidebarExpanded = sidebarShownExpanded,
                 onSetSidebarExpanded = { appViewModel.setSidebarExpanded(it) },
                 sidebarWidth = currentSidebarWidth,
                 sidebarListState = sidebarListState,
                 modalDrawerListState = modalDrawerListState,
                 onSidebarWidthDelta = { delta ->
-                    // Accumulate onto the live drag value: drag deltas are drained in batches with
-                    // no recomposition between them, so anything read from the last composition
-                    // would be stale by the second delta.
                     val base = draggedSidebarWidth ?: sidebarWidth
                     draggedSidebarWidth = (base + delta)
                         .coerceIn(SidebarMinWidth, maxSidebarWidth)
@@ -925,16 +891,17 @@ fun App(
                 visible = showChrome,
                 onDrawerItemClick = onDrawerItemClick,
                 onAddClick = onAddClick,
-                onSidebarSearchCollapse = { sidebarSearchCollapsed = true },
+                searchActive = searchActive,
+                onSearchActiveChange = { searchActive = it },
             ) {
-            NavDisplay(
-                backStack = backStack,
-                sceneStrategies = listOf(listDetailStrategy),
-                entryDecorators = listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator(),
-                ),
-                entryProvider = entryProvider {
+                NavDisplay(
+                    backStack = backStack,
+                    sceneStrategies = listOf(listDetailStrategy),
+                    entryDecorators = listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator(),
+                    ),
+                    entryProvider = entryProvider {
                     entry<WelcomeDestination> {
                         LaunchedEffect(Unit) {
                             reporting.logEvent(AnalyticsEvents.SCREEN_WELCOME)
@@ -983,24 +950,35 @@ fun App(
                                     return@AddAccountScreen
                                 }
                                 when (platform) {
-                                    Platform.TASKS_ORG -> if (
-                                        subscriptionInfo?.isTasksSubscription == true
-                                    ) {
-                                        showCloudSignIn(platform.name)
-                                    } else {
-                                        backStack.push(
-                                            PricingDestination(
-                                                mode = PricingMode.CLOUD_ONLY,
-                                                source = platform.name,
+                                    Platform.TASKS_ORG -> {
+                                        if (
+                                            subscriptionInfo?.isTasksSubscription == true
+                                        ) {
+                                            showCloudSignIn(platform.name)
+                                        } else {
+                                            backStack.push(
+                                                PricingDestination(
+                                                    mode = PricingMode.CLOUD_ONLY,
+                                                    source = platform.name,
+                                                ),
                                             )
+                                        }
+                                    }
+
+                                    Platform.CALDAV -> {
+                                        backStack.push(CaldavSignInDestination)
+                                    }
+
+                                    Platform.ETEBASE -> {
+                                        backStack.push(EtebaseSignInDestination)
+                                    }
+
+                                    else -> {
+                                        signInSession.signIn(
+                                            platform = platform,
+                                            source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
                                         )
                                     }
-                                    Platform.CALDAV -> backStack.push(CaldavSignInDestination)
-                                    Platform.ETEBASE -> backStack.push(EtebaseSignInDestination)
-                                    else -> signInSession.signIn(
-                                        platform = platform,
-                                        source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
-                                    )
                                 }
                             },
                             openUrl = { platform ->
@@ -1053,7 +1031,8 @@ fun App(
                                 onTaskClick = { destination -> openTaskFromList(destination) },
                                 onCreateTask = onCreateTask,
                                 onMenuClick = onMenuClick,
-                                onBoardClick = { backStack.push(BoardDestination) },
+                                searchActive = searchActive,
+                                onSearchActiveChange = { searchActive = it },
                             )
                         } else {
                             LoadingPane()
@@ -1465,6 +1444,34 @@ fun App(
                     }
                 },
             )
+            // A save started by a destroyed editor has no screen of its own left to report on, so
+            // every save failure is reported here. The count is sticky rather than an event: on
+            // Android the whole composition can be gone at the moment a teardown save fails, and
+            // this collector with it, so a failure has to wait until something is back on screen.
+            val saveErrorMessage = stringResource(Res.string.failed_to_save_task)
+            val saveErrorSnackbar = remember { SnackbarHostState() }
+            // Keyed on Unit and driven off the flow, never off a Boolean derived from it. A
+            // LaunchedEffect whose coroutine returns is not restarted until its key changes, and
+            // the count dropping to 0 and back to 1 before the composition observes the 0 leaves
+            // "count > 0" true throughout - so keying on that let the effect finish for good and
+            // took save reporting down with it for the rest of the process.
+            LaunchedEffect(Unit) {
+                while (true) {
+                    pendingSaves.saveFailures.first { it > 0 }
+                    saveErrorSnackbar.showSnackbar(saveErrorMessage)
+                    pendingSaves.acknowledgeSaveFailure()
+                }
+            }
+            // Bottom-aligned, like every other snackbar in the app. Toaster centres its own host in
+            // whatever it is given, which as a sibling of NavDisplay is the whole window - so a
+            // failed save put a snackbar across the middle of the task list or the editor and, being
+            // a Surface, ate every click behind it until it went away.
+            Box(modifier = Modifier.fillMaxSize().platformNavigationBarsPadding()) {
+                SnackbarHost(
+                    hostState = saveErrorSnackbar,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+                )
+            }
             }
 
             NewListDialogHost(
@@ -1614,7 +1621,8 @@ private fun TaskListChrome(
     onDrawerItemClick: (DrawerItem) -> Unit,
     onAddClick: (DrawerItem.Header) -> Unit,
     onCloudSignIn: () -> Unit,
-    onSidebarSearchCollapse: () -> Unit = {},
+    searchActive: Boolean,
+    onSearchActiveChange: (Boolean) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -1648,6 +1656,8 @@ private fun TaskListChrome(
                     onAddClick = onAddClick,
                     onErrorClick = { /* TODO: show sync error */ },
                     onSignIn = onCloudSignIn,
+                    searchActive = searchActive,
+                    onSearchActiveChange = onSearchActiveChange,
                     // Hoisted for the same reason as the sidebar's: this sheet is disposed every
                     // time the drawer closes, and it is not inside a nav entry whose saveable
                     // state the decorator would preserve.
@@ -1715,9 +1725,10 @@ private fun TaskListChrome(
                                 scope.launch { materialDrawerState.open() }
                             }
                         },
-                        onSearchCollapse = onSidebarSearchCollapse,
                         listState = sidebarListState,
                         searchButtonInset = SearchButtonInset,
+                        searchActive = searchActive,
+                        onSearchActiveChange = onSearchActiveChange,
                     )
                     val sidebarScrimColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
                     StatusBarScrim(
@@ -1816,7 +1827,8 @@ private fun TaskListScreen(
     onTaskClick: (TaskEditDestination) -> Unit,
     onCreateTask: () -> Unit,
     onMenuClick: () -> Unit,
-    onBoardClick: () -> Unit,
+    searchActive: Boolean,
+    onSearchActiveChange: (Boolean) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     val chipDataProvider = koinInject<ChipDataProvider>()
@@ -1853,7 +1865,8 @@ private fun TaskListScreen(
         showTagSettings = editableTagFilter != null,
         onTagSettingsClick = { editableTagFilter?.let { editTagUuid = it.uuid } },
         onCreateTask = onCreateTask,
-        onBoardClick = onBoardClick,
+        searchActive = searchActive,
+        onSearchActiveChange = onSearchActiveChange,
         modifier = Modifier.fillMaxSize(),
     )
 
@@ -2183,7 +2196,8 @@ private fun TaskListPane(
     onTagSettingsClick: () -> Unit = {},
     onTaskClick: (TaskEditDestination) -> Unit,
     onCreateTask: () -> Unit,
-    onBoardClick: () -> Unit,
+    searchActive: Boolean,
+    onSearchActiveChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -2194,6 +2208,33 @@ private fun TaskListPane(
         exitDirection = androidx.compose.material3.FloatingToolbarExitDirection.Bottom,
     )
     val density = androidx.compose.ui.platform.LocalDensity.current
+
+    // Task-list search. The open/closed mode is shared with the navigation drawer's search box
+    // (searchActive is owned by the task screen); the query stays local: this bar filters tasks
+    // via TaskListViewModel, the drawer's box filters the drawer's lists/tags.
+    var searchText by rememberSaveable { mutableStateOf("") }
+    val searchFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    fun closeTaskSearch() {
+        onSearchActiveChange(false)
+    }
+
+    // The shared mode can be turned off from either column: focus the field when it opens, and
+    // when it closes clear the local query so queryFilterFor falls back to the active filter;
+    // null (not "") is required by the view model's tri-state contract (blank-not-null == My
+    // Tasks).
+    LaunchedEffect(searchActive) {
+        if (searchActive) {
+            searchFocusRequester.requestFocus()
+        } else {
+            if (searchText.isNotEmpty()) {
+                searchText = ""
+                viewModel.setSearchQuery(null)
+            }
+            keyboardController?.hide()
+        }
+    }
 
     var topBarHeight by remember { mutableStateOf(0.dp) }
     var topBarHeightPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -2269,6 +2310,9 @@ private fun TaskListPane(
         // constraints from padded descendants (e.g. FloatingToolbar's 16.dp padding)
         // and from the ExitAlwaysFloatingToolbarScrollBehavior layout modifier.
         if (maxWidth < 48.dp || maxHeight < 48.dp) return@BoxWithConstraints
+        // Back collapses the task search bar instead of popping the list while it is open.
+        PlatformBackHandler(enabled = searchActive, onBack = ::closeTaskSearch)
+        val listTopPadding = topBarHeight
         when (val results = state.tasks) {
             is TasksResults.Loading -> Box(
                 modifier = Modifier.fillMaxSize(),
@@ -2280,7 +2324,9 @@ private fun TaskListPane(
                 chipDataProvider = chipDataProvider,
                 deletions = deletions,
                 listState = listState,
-                topPadding = topBarHeight,
+                topPadding = listTopPadding,
+                bottomPadding =
+                    if (searchActive) 88.dp + SEARCH_BAR_HEIGHT + 8.dp else 88.dp,
                 onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
                 onCompleteTask = { task, newState ->
                     viewModel.onCompleteTask(task, newState)
@@ -2322,12 +2368,6 @@ private fun TaskListPane(
                 )
             },
             actions = {
-                if (showBoardButton(spatial = LocalSpatialControls.current != null)) {
-                    val board = stringResource(Res.string.board)
-                    TooltipIconButton(tooltip = board, onClick = onBoardClick) {
-                        SymbolIcon(TasksIcons.VIEW_KANBAN, contentDescription = board)
-                    }
-                }
                 SettingsMenuButton(
                     showListSettings = showListSettings,
                     showTagSettings = showTagSettings,
@@ -2343,6 +2383,30 @@ private fun TaskListPane(
             ),
         )
 
+        if (searchActive) {
+            // The search bar sits at the bottom of the task column, below the tasks (which
+            // reserve bottom padding for it). It is independent of the navigation drawer's
+            // filter search: typing here filters tasks via TaskListViewModel.setSearchQuery
+            // (-> SearchFilter over all tasks), and the view model restores the active filter
+            // automatically when the query is cleared (null).
+            SearchBar(
+                modifier = Modifier
+                    .focusRequester(searchFocusRequester)
+                    .align(Alignment.BottomCenter)
+                    .platformNavigationBarsPadding()
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                text = searchText,
+                onTextChange = { newText ->
+                    searchText = newText
+                    viewModel.setSearchQuery(newText.ifBlank { null })
+                },
+                placeHolder = "Search", // TODO: use stringResource when kmp composeResources work for JVM
+                onCloseClicked = { closeTaskSearch() },
+                onSearchClicked = { keyboardController?.hide() },
+            )
+        }
+
         val scrimColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
         StatusBarScrim(color = scrimColor, modifier = Modifier.align(Alignment.TopCenter))
         NavigationBarScrim(color = scrimColor, modifier = Modifier.align(Alignment.BottomCenter))
@@ -2352,14 +2416,18 @@ private fun TaskListPane(
             onMenuClick = onMenuClick,
             onSortClick = onShowSortSheet,
             onAddClick = onCreateTask,
+            searchActive = searchActive,
+            onSearchClick = { onSearchActiveChange(!searchActive) },
             scrollBehavior = floatingToolbarScrollBehavior,
             fabContainerColor = Color(themeColor.primaryColor),
             fabContentColor = Color(themeColor.onPrimaryColor),
             filterTint = state.filter.tint,
+            // Pushed above the bottom search bar while that is open.
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .platformNavigationBarsPadding()
-                .padding(16.dp),
+                .padding(16.dp)
+                .padding(bottom = if (searchActive) SEARCH_BAR_HEIGHT + 8.dp else 0.dp),
         )
     }
 }
@@ -2719,6 +2787,8 @@ private fun FloatingToolbar(
     onMenuClick: () -> Unit,
     onSortClick: () -> Unit,
     onAddClick: () -> Unit,
+    searchActive: Boolean = false,
+    onSearchClick: () -> Unit = {},
     scrollBehavior: androidx.compose.material3.FloatingToolbarScrollBehavior? = null,
     fabContainerColor: Color = Color.Unspecified,
     fabContentColor: Color = Color.Unspecified,
@@ -2738,6 +2808,11 @@ private fun FloatingToolbar(
     )
     HorizontalFloatingToolbar(
         expanded = true,
+        // The floatingActionButton slot is measured as a single 56dp square by
+        // HorizontalFloatingToolbar, so it can only host one FAB. The "New task" button lives here
+        // in its original location; the task-list search toggle moved to the icon-button row below
+        // (next to sort). A second FAB in this slot overflowed the 56dp box and clipped the add
+        // button off the right edge of the window on desktop.
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddClick,
@@ -2761,6 +2836,12 @@ private fun FloatingToolbar(
         }
         IconButton(onClick = onSortClick) {
             SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = "Sort")
+        }
+        IconButton(onClick = onSearchClick) {
+            SymbolIcon(
+                if (searchActive) TasksIcons.CLEAR else TasksIcons.SEARCH,
+                contentDescription = if (searchActive) "Close search" else "Search tasks",
+            )
         }
     }
 }
