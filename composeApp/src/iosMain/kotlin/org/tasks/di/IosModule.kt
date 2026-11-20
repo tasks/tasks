@@ -330,11 +330,11 @@ actual fun platformModule(): Module =
                     reason: CancelReason,
                 ) {}
 
-                override suspend fun cancelAll(reason: CancelReason) {}
+                override suspend fun cancelAll(reason: CancelReason) = Unit
 
-                override fun triggerNotifications() {}
+                override fun triggerNotifications() = Unit
 
-                override suspend fun updateTimerNotification() {}
+                override suspend fun updateTimerNotification() = Unit
             }
         }
         factory<TaskCleanup> { object : TaskCleanup {} }
