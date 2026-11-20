@@ -6,7 +6,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import org.tasks.AppStore
@@ -23,17 +22,11 @@ import org.tasks.api.ApiWriter
 import org.tasks.api.DatabaseApiTaskFactory
 import org.tasks.api.ListManager
 import org.tasks.api.LocalListManager
-import org.tasks.auth.AppleAuthorizer
-import org.tasks.auth.AuthSessionRedirect
-import org.tasks.auth.NativeAuthorizer
-import org.tasks.auth.OAuthProvider
-import org.tasks.auth.OAuthRedirect
-import org.tasks.auth.OAuthSignInHandler
-import org.tasks.auth.OAuthTokenStore
+import org.tasks.auth.IosOAuthFlow
+import org.tasks.auth.IosSignInHandler
+import org.tasks.auth.OAuthFlow
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksOAuthClient
-import org.tasks.auth.TasksOAuthSignIn
-import org.tasks.auth.authenticate
 import org.tasks.auth.oauthDefaults
 import org.tasks.backup.shared.TasksJsonExporter
 import org.tasks.billing.BillingProvider
@@ -46,8 +39,8 @@ import org.tasks.caldav.CaldavClientProvider
 import org.tasks.caldav.CaldavSynchronizer
 import org.tasks.caldav.FileStorage
 import org.tasks.caldav.VtodoCache
-import org.tasks.compose.accounts.Platform
-import org.tasks.data.TaskCreator
+import org.tasks.caldav.iCalendar
+import org.tasks.data.OpenTaskDao
 import org.tasks.data.db.CommonMigrations
 import org.tasks.data.db.Database
 import org.tasks.data.db.setBundledDriver
@@ -55,9 +48,6 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.Task
 import org.tasks.fcm.ApnsTokenProvider
 import org.tasks.fcm.FcmTokenProvider
-import org.tasks.googleapis.GoogleTasksAccountSynchronizer
-import org.tasks.googleapis.KtorGoogleTasksApiFactory
-import org.tasks.googleapis.OAuthTokenAccountAccess
 import org.tasks.http.DarwinKtorClientFactory
 import org.tasks.http.KtorClientFactory
 import org.tasks.jobs.BackgroundWork
@@ -79,7 +69,6 @@ import org.tasks.sse.SseClient
 import org.tasks.sync.SyncRunner
 import org.tasks.sync.SyncSource
 import org.tasks.viewmodel.BackupsViewModel
-import org.tasks.viewmodel.GoogleTaskListSettingsViewModel
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
@@ -90,21 +79,26 @@ internal val documentsPath: String by lazy {
     url.path ?: error("no Documents directory")
 }
 
-actual fun platformModule(): Module =
+private val scope = CoroutineScope(SupervisorJob())
+
+private fun platformConfigModule(): Module =
     module {
         single {
             PlatformConfiguration(
                 versionCode = TasksBuildConfig.VERSION_CODE,
                 supportsCaldav = true,
-                supportsGoogleTasks = true,
                 supportsNotifications = false,
                 supportsLogExport = true,
                 billingProvider = BillingProvider.STRIPE,
                 appStore = AppStore.APP_STORE,
-                supportsPlayLinkRestore = true,
+                thirdPartySyncRequiresPro = true,
             )
         }
-        single<LogExporter> { IosLogExporter(fileLogWriter) }
+    }
+
+private fun analyticsModule(): Module =
+    module {
+        single<Analytics> { get<Reporting>() }
         single<Reporting>(createdAtStart = true) {
             IosReporting(
                 tasksPreferences = get(),
@@ -113,7 +107,15 @@ actual fun platformModule(): Module =
                 posthogKey = IosBuildConfig.POSTHOG_KEY,
             )
         }
-        single<Analytics> { get<Reporting>() }
+    }
+
+private fun logExporterModule(): Module =
+    module {
+        single<LogExporter> { IosLogExporter(fileLogWriter) }
+    }
+
+private fun databaseModule(): Module =
+    module {
         single<Database> {
             Room
                 .databaseBuilder<Database>(name = "$documentsPath/${Database.NAME}")
@@ -123,12 +125,32 @@ actual fun platformModule(): Module =
                 .build()
         }
         single { TasksPreferences(createDataStore { "$documentsPath/$dataStoreFileName" }) }
-        factory { Upgrader(get(), get(), CommonUpgrades.all(get(), get(), get())) }
+        factory { Upgrader(get(), CommonUpgrades.all(get(), get())) }
+    }
+
+private fun fileStorageModule(): Module =
+    module {
         factory { FileStorage(documentsPath) }
+    }
+
+private fun vtodoCacheModule(): Module =
+    module {
         factoryOf(::VtodoCache)
+    }
+
+private fun encryptionModule(): Module =
+    module {
         single<Encryption> { SecureEnclaveEncryption() }
+    }
+
+private fun httpClientModule(): Module =
+    module {
         single<KtorClientFactory> { DarwinKtorClientFactory() }
         factory<CaldavClientProvider> { CaldavClientProvider(get(), get(), get(), get(), get()) }
+    }
+
+private fun pushModule(): Module =
+    module {
         single {
             ApnsTokenProvider(
                 tasksPreferences = get(),
@@ -151,64 +173,20 @@ actual fun platformModule(): Module =
         }
         single<FcmTokenProvider> { get<ApnsTokenProvider>() }
         factory<CaldavClientFactory> { get<CaldavClientProvider>() }
+    }
+
+private fun authModule(): Module =
+    module {
         single {
             val factory = get<KtorClientFactory>()
             TasksOAuthClient { factory.newClient { oauthDefaults() } }
         }
-        factory(SignInOAuthClient) { get<TasksOAuthClient>() }
-        single<Map<OAuthProvider, NativeAuthorizer>>(NativeAuthorizers) {
-            mapOf(OAuthProvider.APPLE to AppleAuthorizer(get(), get()))
-        }
-        single {
-            KtorGoogleTasksApiFactory(
-                httpClientFactory = get(),
-                tokenStore =
-                    OAuthTokenStore(
-                        encryption = get(),
-                        caldavDao = get(),
-                        oauthClient = get(),
-                        refreshWhenExpiryUnknown = false,
-                    ),
-            )
-        }
-        factory {
-            GoogleTasksAccountSynchronizer(
-                caldavDao = get(),
-                taskDao = get(),
-                dirtyDao = get(),
-                taskSaver = get(),
-                reporting = get(),
-                googleTaskDao = get(),
-                defaultListProvider = get(),
-                refreshBroadcaster = get(),
-                taskDeleter = get(),
-                alarmDao = get(),
-                appPreferences = get(),
-                repeatTaskHelper = get(),
-                taskCompleter = get(),
-                createTask = { TaskCreator().createBlankTask() },
-                credentials = OAuthTokenAccountAccess,
-                api = { account -> get<KtorGoogleTasksApiFactory>().forAccount(account) },
-            )
-        }
-        viewModel { params ->
-            GoogleTaskListSettingsViewModel(
-                caldavDao = get(),
-                taskDeleter = get(),
-                reporting = get(),
-                purchaseState = get(),
-                invokerFactory = { account -> get<KtorGoogleTasksApiFactory>().forAccount(account) },
-                isDark = params.get(),
-                account = params.get(),
-                calendar = params.get(),
-            )
-        }
-        factory<SignInHandler>(PlatformSignInHandler) {
-            OAuthSignInHandler(
-                signIn = get<TasksOAuthSignIn>(),
-                oauthPlatforms = setOf(Platform.TASKS_ORG, Platform.GOOGLE_TASKS),
-            )
-        }
+        factory<OAuthFlow> { IosOAuthFlow(get(), get()) }
+        factory<SignInHandler> { IosSignInHandler(get(), get(), get(), get(), get(), get(), get()) }
+    }
+
+private fun purchaseEntitlementModule(): Module =
+    module {
         single {
             PurchaseEntitlement(
                 dataDir = documentsPath,
@@ -220,21 +198,25 @@ actual fun platformModule(): Module =
                 syncAdapters = { get() },
             ).also { it.initialize() }
         }
-        single<OAuthRedirect> { AuthSessionRedirect(authenticate = ::authenticate) }
+    }
+
+private fun subscriptionProviderModule(): Module =
+    module {
         single<SubscriptionProvider> {
             EntitlementSubscriptionProvider(
                 entitlement = get(),
                 debugPro = get<TasksPreferences>().debugProFlow,
             )
         }
+    }
+
+private fun syncModule(): Module =
+    module {
         single {
-            SyncRunner(get(), get(), get(), { get() }) { pass ->
+            SyncRunner(get(), get(), { get() }) { pass ->
                 val synchronizer = get<CaldavSynchronizer>()
                 pass.accounts(CaldavAccount.TYPE_CALDAV, CaldavAccount.TYPE_TASKS).forEach { account ->
                     synchronizer.sync(account, hasPro = pass.hasPro)
-                }
-                pass.accounts(CaldavAccount.TYPE_GOOGLE_TASKS).forEach { account ->
-                    get<GoogleTasksAccountSynchronizer>().sync(account, hasPro = pass.googleTasksPro)
                 }
             }
         }
@@ -258,33 +240,44 @@ actual fun platformModule(): Module =
                 }
             }
         }
+    }
+
+private fun notifierModule(): Module =
+    module {
         factory<Notifier> {
             object : Notifier {
                 override suspend fun cancel(
                     id: Long,
                     reason: CancelReason,
-                ) {}
+                ) = Unit
 
                 override suspend fun cancel(
                     ids: List<Long>,
                     reason: CancelReason,
-                ) {}
+                ) = Unit
 
-                override suspend fun cancelAll(reason: CancelReason) {}
+                override suspend fun cancelAll(reason: CancelReason) = Unit
 
-                override fun triggerNotifications() {}
+                override fun triggerNotifications() = Unit
 
-                override suspend fun updateTimerNotification() {}
+                override suspend fun updateTimerNotification() = Unit
             }
         }
+    }
+
+private fun taskCleanupModule(): Module =
+    module {
         factory<TaskCleanup> { object : TaskCleanup {} }
+    }
+
+private fun apiModule(): Module =
+    module {
         single { get<Database>().apiDao() }
         single { ApiQueryEngine(get()) }
         single<ApiTaskFactory> {
             DatabaseApiTaskFactory(
                 taskDao = get(),
                 caldavDao = get(),
-                googleTaskDao = get(),
                 taskCreator = TaskCreator(),
                 taskSaver = get(),
                 defaultListProvider = get(),
@@ -312,6 +305,10 @@ actual fun platformModule(): Module =
                 tagMetadataEditor = get(),
             )
         }
+    }
+
+private fun exportModule(): Module =
+    module {
         single {
             TasksJsonExporter(
                 taskDao = get(),
@@ -328,5 +325,40 @@ actual fun platformModule(): Module =
                 json = get(),
             )
         }
+    }
+
+private fun viewModelModule(): Module =
+    module {
         viewModelOf(::BackupsViewModel)
+    }
+
+private fun billingProviderModule(): Module =
+    module {
+        single<BillingProvider> { BillingProvider.STRIPE }
+        single { AppStore() }
+    }
+
+actual fun platformModule(): Module =
+    module {
+        includes(
+            platformConfigModule(),
+            analyticsModule(),
+            logExporterModule(),
+            databaseModule(),
+            fileStorageModule(),
+            vtodoCacheModule(),
+            encryptionModule(),
+            httpClientModule(),
+            pushModule(),
+            authModule(),
+            purchaseEntitlementModule(),
+            subscriptionProviderModule(),
+            syncModule(),
+            notifierModule(),
+            taskCleanupModule(),
+            apiModule(),
+            exportModule(),
+            viewModelModule(),
+            billingProviderModule(),
+        )
     }
