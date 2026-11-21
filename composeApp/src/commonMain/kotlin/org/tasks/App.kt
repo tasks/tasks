@@ -2423,35 +2423,40 @@ private fun TaskListPane(
         PlatformBackHandler(enabled = searchActive, onBack = ::closeTaskSearch)
         val listTopPadding = topBarHeight
         when (val results = state.tasks) {
-            is TasksResults.Loading -> Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) { CircularProgressIndicator() }
-            is TasksResults.Results -> TaskList(
-                tasks = results.tasks,
-                filter = state.filter,
-                chipDataProvider = chipDataProvider,
-                deletions = deletions,
-                listState = listState,
-                topPadding = listTopPadding,
-                bottomPadding =
-                    if (searchActive) 88.dp + SEARCH_BAR_HEIGHT + 8.dp else 88.dp,
-                onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
-                onCompleteTask = { task, newState ->
-                    viewModel.onCompleteTask(task, newState)
-                    if (newState) {
-                        reporting.completeTask("task_list")
-                    }
-                },
-                onToggleGroup = { viewModel.toggleCollapsed(it) },
-                onToggleSubtasks = { id, collapsed ->
-                    viewModel.toggleSubtasks(id, collapsed)
-                },
-                onFilterClick = { filter ->
-                    viewModel.setFilter(filter)
-                },
-                is24Hour = org.tasks.time.is24HourFormat(),
-            )
+            is TasksResults.Loading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) { CircularProgressIndicator() }
+            }
+
+            is TasksResults.Results -> {
+                TaskList(
+                    tasks = results.tasks,
+                    filter = state.filter,
+                    chipDataProvider = chipDataProvider,
+                    listState = listState,
+                    deletions = deletions,
+                    topPadding = listTopPadding,
+                    bottomPadding =
+                        if (searchActive) 88.dp + SEARCH_BAR_HEIGHT + 8.dp else 88.dp,
+                    onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
+                    onCompleteTask = { task, newState ->
+                        viewModel.onCompleteTask(task, newState)
+                        if (newState) {
+                            reporting.completeTask("task_list")
+                        }
+                    },
+                    onToggleGroup = { viewModel.toggleCollapsed(it) },
+                    onToggleSubtasks = { id, collapsed ->
+                        viewModel.toggleSubtasks(id, collapsed)
+                    },
+                    onFilterClick = { filter ->
+                        viewModel.setFilter(filter)
+                    },
+                    is24Hour = org.tasks.time.is24HourFormat(),
+                )
+            }
         }
 
         val statusBarTop = platformStatusBarInsets().calculateTopPadding()
@@ -2496,12 +2501,13 @@ private fun TaskListPane(
             // (-> SearchFilter over all tasks), and the view model restores the active filter
             // automatically when the query is cleared (null).
             SearchBar(
-                modifier = Modifier
-                    .focusRequester(searchFocusRequester)
-                    .align(Alignment.BottomCenter)
-                    .platformNavigationBarsPadding()
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                modifier =
+                    Modifier
+                        .focusRequester(searchFocusRequester)
+                        .align(Alignment.BottomCenter)
+                        .platformNavigationBarsPadding()
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 text = searchText,
                 onTextChange = { newText ->
                     searchText = newText
@@ -2530,11 +2536,12 @@ private fun TaskListPane(
             fabContentColor = Color(themeColor.onPrimaryColor),
             filterTint = state.filter.tint,
             // Pushed above the bottom search bar while that is open.
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .platformNavigationBarsPadding()
-                .padding(16.dp)
-                .padding(bottom = if (searchActive) SEARCH_BAR_HEIGHT + 8.dp else 0.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .platformNavigationBarsPadding()
+                    .padding(16.dp)
+                    .padding(bottom = if (searchActive) SEARCH_BAR_HEIGHT + 8.dp else 0.dp),
         )
     }
 }
