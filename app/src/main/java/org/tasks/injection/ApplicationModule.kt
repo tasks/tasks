@@ -79,6 +79,7 @@ import org.tasks.data.dao.TaskDao
 import org.tasks.data.dao.TaskListMetadataDao
 import org.tasks.data.dao.UserActivityDao
 import org.tasks.data.db.Database
+import org.tasks.etebase.EtebaseAttachments
 import org.tasks.etebase.EtebaseClientProvider
 import org.tasks.fcm.FcmTokenProvider
 import org.tasks.fcm.PushTokenManager
@@ -343,6 +344,10 @@ class ApplicationModule {
         purchaseState = purchaseState,
         refreshFlow = composeRefreshBroadcaster.refreshes,
     )
+
+    @Provides
+    fun providesEtebaseAttachments(taskAttachmentDao: TaskAttachmentDao, attachmentStore: AttachmentStore) =
+        EtebaseAttachments(taskAttachmentDao, attachmentStore)
 
     @Provides
     fun providesAttachmentStore(@ApplicationContext context: Context, preferences: Preferences): AttachmentStore =
