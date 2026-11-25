@@ -79,6 +79,7 @@ import org.tasks.data.dao.TaskDao
 import org.tasks.data.dao.TaskListMetadataDao
 import org.tasks.data.dao.UserActivityDao
 import org.tasks.data.db.Database
+import org.tasks.etebase.EtebaseAttachments
 import org.tasks.etebase.EtebaseClientProvider
 import org.tasks.etebase.EtebaseSynchronizer
 import org.tasks.fcm.FcmTokenProvider
@@ -424,8 +425,7 @@ class ApplicationModule {
         iCal: org.tasks.caldav.iCalendar,
         vtodoCache: VtodoCache,
         reporting: Reporting,
-        taskAttachmentDao: TaskAttachmentDao,
-        attachmentStore: AttachmentStore,
+        attachments: EtebaseAttachments,
     ): EtebaseSynchronizer = EtebaseSynchronizer(
         caldavDao = caldavDao,
         dirtyDao = dirtyDao,
@@ -435,9 +435,12 @@ class ApplicationModule {
         iCal = iCal,
         vtodoCache = vtodoCache,
         reporting = reporting,
-        taskAttachmentDao = taskAttachmentDao,
-        attachmentStore = attachmentStore,
+        attachments = attachments,
     )
+
+    @Provides
+    fun providesEtebaseAttachments(taskAttachmentDao: TaskAttachmentDao, attachmentStore: AttachmentStore) =
+        EtebaseAttachments(taskAttachmentDao, attachmentStore)
 
     @Provides
     fun providesAttachmentStore(@ApplicationContext context: Context, preferences: Preferences): AttachmentStore =
