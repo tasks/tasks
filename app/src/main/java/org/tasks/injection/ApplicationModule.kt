@@ -83,6 +83,8 @@ import org.tasks.etebase.EtebaseClientProvider
 import org.tasks.fcm.FcmTokenProvider
 import org.tasks.fcm.PushTokenManager
 import org.tasks.feed.BlogFeedChecker
+import org.tasks.files.AndroidAttachmentStore
+import org.tasks.files.AttachmentStore
 import org.tasks.filters.FilterProvider
 import org.tasks.filters.PreferenceDrawerConfiguration
 import org.tasks.gtasks.AccountManagerCredentials
@@ -341,6 +343,10 @@ class ApplicationModule {
         purchaseState = purchaseState,
         refreshFlow = composeRefreshBroadcaster.refreshes,
     )
+
+    @Provides
+    fun providesAttachmentStore(@ApplicationContext context: Context, preferences: Preferences): AttachmentStore =
+        AndroidAttachmentStore(context, preferences)
 
     @Provides
     fun providesEtebaseClientProvider(
