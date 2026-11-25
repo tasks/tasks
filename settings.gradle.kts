@@ -28,6 +28,14 @@ gradle.beforeProject {
 
 dependencyResolutionManagement {
     repositories {
+        // Patched etebase library, built by etebase/build.sh
+        exclusiveContent {
+            forRepository { maven(layout.rootDirectory.dir("etebase/repo")) }
+            filter {
+                includeModule("com.etebase", "client")
+                includeModule("com.etebase", "client-jvm")
+            }
+        }
         google {
             mavenContent {
                 includeGroupAndSubgroups("androidx")
