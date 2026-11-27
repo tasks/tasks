@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,6 +23,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.PlatformBackHandler
+import org.tasks.compose.TasksAlertDialog
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.cancel
 import tasks.kmp.generated.resources.delete
@@ -137,7 +137,7 @@ fun LocalAccountScreen(
 
     if (showDeleteDialog) {
         val taskCountString = pluralStringResource(Res.plurals.task_count, taskCount, taskCount)
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = {
                 Text(
@@ -172,7 +172,7 @@ fun LocalAccountScreen(
 
     if (showMigrateDialog) {
         val taskCountString = pluralStringResource(Res.plurals.task_count, taskCount, taskCount)
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showMigrateDialog = false },
             title = {
                 Text(
@@ -200,7 +200,7 @@ fun LocalAccountScreen(
     }
 
     if (showDiscardDialog) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { onDiscardDialogChange(false) },
             title = {
                 Text(

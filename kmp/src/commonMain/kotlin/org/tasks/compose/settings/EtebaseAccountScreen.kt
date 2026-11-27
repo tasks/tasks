@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
@@ -30,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.PlatformBackHandler
+import org.tasks.compose.TasksAlertDialog
 import org.tasks.data.entity.CaldavAccount
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.cancel
@@ -254,7 +254,7 @@ fun EtebaseAccountScreen(
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = {
                 Text(
@@ -284,7 +284,7 @@ fun EtebaseAccountScreen(
     }
 
     if (showDiscardDialog) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { onDiscardDialogChange(false) },
             title = {
                 Text(

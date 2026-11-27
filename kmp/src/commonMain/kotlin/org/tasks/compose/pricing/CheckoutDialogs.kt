@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -14,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.TasksUrls
+import org.tasks.compose.TasksAlertDialog
 import org.tasks.compose.settings.MessageDialog
 import org.tasks.compose.settings.conflictingAccountMessage
 import org.tasks.compose.settings.formattedDate
@@ -47,7 +47,7 @@ fun CheckoutProgressDialog(
     onCancel: () -> Unit,
 ) {
     if (!visible) return
-    AlertDialog(
+    TasksAlertDialog(
         onDismissRequest = {},
         title = { Text(stringResource(Res.string.checkout_finish_in_browser)) },
         text = {
@@ -84,7 +84,7 @@ fun CheckoutNoticeDialog(
 ) {
     when (notice) {
         null -> Unit
-        Notice.CardDeclined -> AlertDialog(
+        Notice.CardDeclined -> TasksAlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(Res.string.change_plan)) },
             text = { Text(stringResource(Res.string.change_plan_card_declined)) },
@@ -145,7 +145,7 @@ internal fun ActionDialog(
     onAction: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    TasksAlertDialog(
         onDismissRequest = onDismiss,
         text = { Text(message) },
         confirmButton = {
@@ -176,7 +176,7 @@ fun ChangePlanConfirmDialog(
         formattedDate(trialEnd, DateStyle.LONG)
             ?.let { stringResource(Res.string.change_plan_trial, it, cost) }
     } ?: return
-    AlertDialog(
+    TasksAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.change_plan)) },
         text = { Text(message) },

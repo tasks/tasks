@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -23,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.tasks.compose.TasksAlertDialog
 import org.tasks.feed.BlogFeedMode
 import org.tasks.themes.TasksIcons
 import tasks.kmp.generated.resources.Res
@@ -280,7 +280,7 @@ fun BlogFeedModeDialog(
         BlogFeedMode.ANNOUNCEMENTS to stringResource(Res.string.blog_feed_announcements),
         BlogFeedMode.ALL to stringResource(Res.string.blog_feed_all),
     )
-    AlertDialog(
+    TasksAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.blog_notifications)) },
         text = {

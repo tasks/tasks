@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.tasks.compose.TasksAlertDialog
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.authentication_required
 import tasks.kmp.generated.resources.cancel
@@ -103,7 +103,7 @@ fun GoogleTasksAccountScreen(
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = {
                 Text(

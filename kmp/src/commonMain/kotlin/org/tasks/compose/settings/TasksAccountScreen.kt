@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -97,6 +96,7 @@ import tasks.kmp.generated.resources.wrong_account
 import tasks.kmp.generated.resources.your_subscription_expired
 import org.tasks.caldav.TasksAccountResponse
 import org.tasks.caldav.TasksAccountResponse.Guest
+import org.tasks.compose.TasksAlertDialog
 import org.tasks.compose.components.TasksIcon
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.isPaymentRequired
@@ -396,7 +396,7 @@ fun TasksAccountScreen(
     // Dialogs
 
     if (showLogoutDialog) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showLogoutDialog = false },
             text = { Text(stringResource(Res.string.logout_warning)) },
             confirmButton = {
@@ -416,7 +416,7 @@ fun TasksAccountScreen(
     }
 
     if (showRegenerateDialog) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showRegenerateDialog = false },
             title = { Text(stringResource(Res.string.regenerate_email_address)) },
             text = { Text(stringResource(Res.string.regenerate_email_address_confirmation)) },
@@ -437,7 +437,7 @@ fun TasksAccountScreen(
     }
 
     if (deletePasswordId != null && deletePasswordDescription != null) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = {
                 deletePasswordId = null
                 deletePasswordDescription = null
@@ -468,7 +468,7 @@ fun TasksAccountScreen(
 
     if (showDescriptionDialog) {
         var description by remember { mutableStateOf("") }
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showDescriptionDialog = false },
             title = { Text(stringResource(Res.string.app_password_enter_description)) },
             text = {
@@ -522,7 +522,7 @@ fun TasksAccountScreen(
     }
 
     if (state.showTosDialog) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = onDismissTos,
             title = { Text(stringResource(Res.string.tos_updated_title)) },
             confirmButton = {
@@ -701,7 +701,7 @@ private fun NewPasswordDialog(
     val urlLabel = stringResource(Res.string.url)
     val userLabel = stringResource(Res.string.user)
     val passwordLabel = stringResource(Res.string.password)
-    AlertDialog(
+    TasksAlertDialog(
         onDismissRequest = {},
         title = { Text(stringResource(Res.string.app_password_save)) },
         text = {
@@ -774,7 +774,7 @@ private fun CalendarSelectionDialog(
     onSelect: (String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    TasksAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.email_to_task_calendar)) },
         text = {

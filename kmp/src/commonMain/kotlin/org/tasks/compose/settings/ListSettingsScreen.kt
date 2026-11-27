@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.PlatformBackHandler
+import org.tasks.compose.TasksAlertDialog
 import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.compose.components.TasksIcon
 import org.tasks.compose.pickers.IconPicker
@@ -428,7 +428,7 @@ fun ListSettingsScreen(
 
     // Remove principal dialog
     state.confirmRemovePrincipal?.let { principal ->
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { onConfirmRemovePrincipal(null) },
             confirmButton = {
                 TextButton(onClick = { onRemovePrincipal(principal) }) {
@@ -462,7 +462,7 @@ fun ListSettingsScreen(
     // Delete dialog
     if (showDeleteDialog) {
         val calendarName = state.calendar?.name ?: state.name
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = {
                 Text(
@@ -504,7 +504,7 @@ fun ListSettingsScreen(
 
     // Discard dialog
     if (state.showDiscardDialog) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { onDiscardDialogChange(false) },
             title = {
                 Text(
@@ -641,7 +641,7 @@ private fun ShareDialog(
     val trimmed = text.trim()
     val isValid = trimmed.isNotEmpty() && (!email || isValidEmail(trimmed))
 
-    AlertDialog(
+    TasksAlertDialog(
         onDismissRequest = { if (!isLoading) onDismiss() },
         title = {
             Text(

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.PlatformBackHandler
+import org.tasks.compose.TasksAlertDialog
 import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.compose.pickers.IconPicker
 import org.tasks.compose.pickers.IconPickerViewModel
@@ -202,7 +202,7 @@ fun TagSettingsScreen(
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = {
                 Text(
@@ -230,7 +230,7 @@ fun TagSettingsScreen(
     }
 
     if (state.showDiscardDialog) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = viewModel::dismissDiscardDialog,
             title = {
                 Text(

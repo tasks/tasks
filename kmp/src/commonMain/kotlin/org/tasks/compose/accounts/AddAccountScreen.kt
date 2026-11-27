@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -46,6 +45,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.PlatformConfiguration
 import org.tasks.compose.LegalDisclosure
+import org.tasks.compose.TasksAlertDialog
 import org.tasks.compose.settings.CardPosition
 import org.tasks.compose.settings.SectionHeader
 import org.tasks.compose.settings.SettingsCardGap
@@ -103,7 +103,7 @@ fun AddAccountScreen(
     var showTasksOrgConsent by remember { mutableStateOf(false) }
 
     if (showNameYourPriceInfo) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showNameYourPriceInfo = false },
             title = { Text(stringResource(Res.string.name_your_price)) },
             text = { Text(stringResource(Res.string.name_your_price_blurb)) },
@@ -116,7 +116,7 @@ fun AddAccountScreen(
     }
 
     if (showTasksOrgConsent) {
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = { showTasksOrgConsent = false },
             title = { Text(stringResource(Res.string.terms_of_service_proper)) },
             text = {
