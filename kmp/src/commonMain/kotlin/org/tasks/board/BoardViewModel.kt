@@ -1,0 +1,357 @@
+@file:OptIn(ExperimentalAtomicApi::class)
+
+package org.tasks.board
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.tasks.broadcast.RefreshBroadcaster
+import org.tasks.compose.throttleLatest
+import org.tasks.data.TaskContainer
+import org.tasks.data.TaskSaver
+import org.tasks.data.dao.CaldavDao
+import org.tasks.data.dao.GoogleTaskDao
+import org.tasks.data.dao.TaskDao
+import org.tasks.data.entity.Task
+import org.tasks.time.DateTimeUtils2.currentTimeMillis
+import org.tasks.data.TaskListQuery
+import org.tasks.filters.Filter
+import org.tasks.filters.key
+import org.tasks.preferences.QueryPreferences
+import org.tasks.service.TaskCompleter
+import org.tasks.viewmodel.showingEveryCompletedTask
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.decrementAndFetch
+import kotlin.concurrent.atomics.incrementAndFetch
+
+enum class BoardColumn { TODO, IN_PROGRESS, DONE }
+
+data class BoardCard(
+    val task: TaskContainer,
+    val color: Int,
+    val subtasks: List<BoardCard> = emptyList(),
+    val level: Int = 0,
+    val subtaskCount: Int = 0,
+) {
+    val id: Long get() = task.id
+    val isSubtask: Boolean get() = task.parent > 0
+    val subtasksExpanded: Boolean get() = subtaskCount > 0 && !task.isCollapsed
+}
+
+data class BoardDrop(
+    val card: BoardCard,
+    val column: BoardColumn,
+    val previous: BoardCard?,
+    val next: BoardCard?,
+    val carried: List<BoardCard> = emptyList(),
+)
+
+fun List<BoardCard>.carriedBy(index: Int): List<BoardCard> {
+    val level = get(index).level
+    return drop(index + 1).takeWhile { it.level > level }
+}
+
+fun Task.boardColumn(): BoardColumn = when {
+    isCompleted -> BoardColumn.DONE
+    status == Task.Status.IN_PROCESS -> BoardColumn.IN_PROGRESS
+    else -> BoardColumn.TODO
+}
+
+class BoardViewModel(
+    private val filter: Filter,
+    private val taskDao: TaskDao,
+    private val taskSaver: TaskSaver,
+    private val taskCompleter: TaskCompleter,
+    private val caldavDao: CaldavDao,
+    private val googleTaskDao: GoogleTaskDao,
+    private val queryPreferences: QueryPreferences,
+    private val refreshBroadcaster: RefreshBroadcaster,
+    refreshFlow: Flow<Unit> = emptyFlow(),
+) : ViewModel() {
+
+    data class State(
+        val title: String,
+        val key: String = "",
+        val columns: Map<BoardColumn, List<BoardCard>> = emptyMap(),
+        val canReorder: Boolean = false,
+        val loading: Boolean = true,
+    ) {
+        fun cards(column: BoardColumn): List<BoardCard> = columns[column].orEmpty()
+
+        fun canDrag(card: BoardCard): Boolean =
+            !card.task.task.readOnly &&
+                !(card.isSubtask && card.task.isCompleted && cards(BoardColumn.DONE).none { it.id == card.id })
+    }
+
+    private val _state = MutableStateFlow(State(title = filter.title, key = filter.key()))
+    val state = _state.asStateFlow()
+    private val mutex = Mutex()
+    private val pendingDrops = AtomicInt(0)
+
+    init {
+        refreshFlow
+            .throttleLatest(REFRESH_THROTTLE_MS)
+            .onEach { load() }
+            .launchIn(viewModelScope)
+        viewModelScope.launch { load() }
+    }
+
+    private suspend fun load() {
+        try {
+            mutex.withLock { loadLocked() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e(e, tag = TAG) { "Failed to load board" }
+            _state.update { it.copy(loading = false) }
+        }
+    }
+
+    private suspend fun loadLocked() {
+        val preferences = queryPreferences.showingEveryCompletedTask()
+        val colors = caldavDao.getCalendars().associate { it.uuid to it.color }
+        class Group(val column: BoardColumn, val root: BoardCard, val rootIndent: Int) {
+            val subtasks = mutableListOf<BoardCard>()
+        }
+        class Entry(val indent: Int, val id: Long, val group: Group, val hidesChildren: Boolean)
+        val groups = mutableListOf<Group>()
+        val stack = ArrayDeque<Entry>()
+        val descendants = mutableMapOf<Long, MutableList<Long>>()
+        fetchTasks(preferences).forEach { container ->
+            while (stack.isNotEmpty() && stack.last().indent >= container.indent) {
+                stack.removeLast()
+            }
+            val column = container.task.boardColumn()
+            val card = BoardCard(task = container, color = colors[container.caldav] ?: 0)
+            val enclosing = stack.lastOrNull()
+            val group = enclosing?.group?.takeIf { it.column == column }
+            if (group != null) {
+                for (ancestor in stack.reversed()) {
+                    if (ancestor.group !== group) break
+                    descendants.getOrPut(ancestor.id) { mutableListOf() }.add(container.id)
+                }
+                if (!enclosing.hidesChildren) {
+                    group.subtasks.add(card.copy(level = container.indent - group.rootIndent))
+                }
+                stack.addLast(
+                    Entry(container.indent, container.id, group, enclosing.hidesChildren || container.isCollapsed)
+                )
+            } else {
+                val root = Group(column, card, container.indent).also { groups.add(it) }
+                stack.addLast(Entry(container.indent, container.id, root, container.isCollapsed))
+            }
+        }
+        fun BoardCard.counted() = copy(subtaskCount = descendants[id]?.size ?: 0)
+        val columns = groups
+            .map { group -> group.column to group.root.counted().copy(subtasks = group.subtasks.map { it.counted() }) }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (column, cards) ->
+                if (column == BoardColumn.DONE) cards.sortedByDescending { it.task.task.completionDate } else cards
+            }
+        _state.update {
+            if (pendingDrops.load() > 0) {
+                it
+            } else {
+                it.copy(
+                    columns = columns,
+                    canReorder = filter.supportsManualSort() && preferences.isManualSort,
+                    loading = false,
+                )
+            }
+        }
+    }
+
+    private suspend fun fetchTasks(preferences: QueryPreferences = queryPreferences.showingEveryCompletedTask()) =
+        taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter, showCollapsed = true))
+
+    fun onDrop(drop: BoardDrop) {
+        val current = _state.value
+        val card = drop.card
+        if (!current.canDrag(card)) {
+            return
+        }
+        val sameColumn = card.task.task.boardColumn() == drop.column
+        if (sameColumn && (card.isSubtask || !current.canReorder || drop.column == BoardColumn.DONE)) {
+            return
+        }
+        pendingDrops.incrementAndFetch()
+        val target = _state.updateAndGet { it.copy(columns = it.columns.withDrop(drop)) }.columns
+            .getValue(drop.column)
+        val index = target.indexOfFirst { it.id == card.id }
+        val before = target.subList(0, index).asReversed().map { it.id }
+        val after = target.subList(index + 1, target.size).map { it.id }
+        val shouldReorder = current.canReorder && !card.isSubtask && drop.column != BoardColumn.DONE
+        viewModelScope.launch {
+            try {
+                val refresh = mutex.withLock {
+                    val moved = !sameColumn &&
+                        attempt("move ${card.id} to ${drop.column}") { moveToColumn(card.id, drop.column) } == true
+                    val reordered = shouldReorder &&
+                        attempt("reorder ${card.id}") { reorder(card.id, before, after) } == true
+                    moved || reordered
+                }
+                if (refresh) {
+                    refreshBroadcaster.broadcastRefresh()
+                }
+            } finally {
+                pendingDrops.decrementAndFetch()
+            }
+            load()
+        }
+    }
+
+    fun toggleSubtasks(card: BoardCard) {
+        viewModelScope.launch {
+            try {
+                taskSaver.setCollapsed(card.id, card.subtasksExpanded)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e(e, tag = TAG) { "Failed to toggle subtasks for ${card.id}" }
+            }
+            load()
+        }
+    }
+
+    private suspend fun reorder(taskId: Long, before: List<Long>, after: List<Long>): Boolean {
+        val rows = fetchTasks().associateBy { it.id }
+        fun List<Long>.nearestRoot() = firstNotNullOfOrNull { id -> rows[id]?.takeIf { !it.hasParent() } }
+        val task = rows[taskId]?.takeIf { !it.hasParent() } ?: return false
+        val previous = before.nearestRoot()
+        val next = after.nearestRoot()
+        when {
+            task.isGoogleTask -> {
+                val list = task.caldav ?: return false
+                val position = when {
+                    previous != null && previous.primarySort > task.primarySort -> previous.primarySort
+                    previous != null -> previous.primarySort + 1
+                    next != null && next.primarySort > task.primarySort -> next.primarySort - 1
+                    next != null -> next.primarySort
+                    else -> return false
+                }
+                if (position == task.primarySort) {
+                    return false
+                }
+                googleTaskDao.move(task.task, list, 0, position)
+            }
+            task.isCaldavTask() -> {
+                val position = previous?.caldavSortOrder?.plus(1)
+                    ?: next?.caldavSortOrder?.minus(1)
+                    ?: return false
+                if (position == task.caldavSortOrder) {
+                    return false
+                }
+                caldavDao.move(task, previousParent = 0, newParent = 0, newPosition = position)
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    private suspend fun <T> attempt(description: String, block: suspend () -> T): T? =
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e(e, tag = TAG) { "Failed to $description" }
+            null
+        }
+
+    private suspend fun moveToColumn(taskId: Long, column: BoardColumn): Boolean {
+        setColumn(taskId, column)
+        if (column == BoardColumn.DONE) {
+            return false
+        }
+        var saved = false
+        taskDao.fetch(taskDao.getChildren(taskId)).filterNot { it.isCompleted }.map { it.id }.forEach { id ->
+            attempt("move descendant $id to $column") { setColumn(id, column, suppressRefresh = true) }
+                ?.let { saved = saved || it }
+        }
+        return saved
+    }
+
+    private suspend fun setColumn(taskId: Long, column: BoardColumn, suppressRefresh: Boolean = false): Boolean {
+        val task = taskDao.fetch(taskId) ?: return false
+        if (task.readOnly || task.boardColumn() == column) {
+            return false
+        }
+        val status = when (column) {
+            BoardColumn.TODO -> Task.Status.NEEDS_ACTION
+            BoardColumn.IN_PROGRESS -> Task.Status.IN_PROCESS
+            BoardColumn.DONE -> task.status
+        }
+        val saved = status != task.status
+        if (saved) {
+            taskSaver.save(task.copy(status = status).apply { if (suppressRefresh) suppressRefresh() }, task)
+        }
+        val updated = taskDao.fetch(taskId) ?: return saved
+        val completed = column == BoardColumn.DONE
+        if (updated.isCompleted != completed) {
+            taskCompleter.setComplete(updated, completed)
+        }
+        return saved && suppressRefresh
+    }
+
+    companion object {
+        private const val TAG = "BoardViewModel"
+        private const val REFRESH_THROTTLE_MS = 333L
+    }
+}
+
+internal fun Map<BoardColumn, List<BoardCard>>.withDrop(drop: BoardDrop): Map<BoardColumn, List<BoardCard>> {
+    fun BoardCard.moved(): BoardCard {
+        val task = task.task
+        return copy(
+            task = this.task.copy(
+                task = when (drop.column) {
+                    BoardColumn.TODO -> task.copy(status = Task.Status.NEEDS_ACTION, completionDate = 0)
+                    BoardColumn.IN_PROGRESS -> task.copy(status = Task.Status.IN_PROCESS, completionDate = 0)
+                    BoardColumn.DONE -> if (task.isCompleted) task else task.copy(completionDate = currentTimeMillis())
+                }
+            )
+        )
+    }
+    val movedIds = (listOf(drop.card) + drop.carried).map { it.id }.toSet()
+    val base = drop.card.level
+    val moved = drop.card.moved().copy(
+        level = 0,
+        subtasks = drop.carried.map { it.moved().copy(level = it.level - base) },
+    )
+    val result = BoardColumn.entries.associateWith { column ->
+        get(column).orEmpty()
+            .filterNot { it.id in movedIds }
+            .map { card ->
+                fun removedFrom(cards: List<BoardCard>) =
+                    if (cards.any { it.id == drop.card.id }) 1 + drop.card.subtaskCount else 0
+                val subtasks = card.subtasks.mapIndexedNotNull { i, subtask ->
+                    if (subtask.id in movedIds) {
+                        null
+                    } else {
+                        subtask.copy(subtaskCount = subtask.subtaskCount - removedFrom(card.subtasks.carriedBy(i)))
+                    }
+                }
+                card.copy(subtasks = subtasks, subtaskCount = card.subtaskCount - removedFrom(card.subtasks))
+            }
+    }.toMutableMap()
+    val target = result.getValue(drop.column).toMutableList()
+    val index = if (drop.column == BoardColumn.DONE) 0 else drop.previous?.let { previous -> target.indexOfFirst { it.id == previous.id }.takeIf { it >= 0 }?.plus(1) }
+        ?: drop.next?.let { next -> target.indexOfFirst { it.id == next.id }.takeIf { it >= 0 } }
+        ?: target.size
+    target.add(index, moved)
+    result[drop.column] = target
+    return result
+}
