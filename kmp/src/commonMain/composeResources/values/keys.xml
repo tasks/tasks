@@ -23,6 +23,7 @@
     <string name="ios" translatable="false">iOS</string>
     <string name="wear_os" translatable="false">Wear OS</string>
     <string name="pebble" translatable="false">Pebble</string>
+    <string name="android_xr" translatable="false">Android XR</string>
     <string name="etesync" translatable="false">EteSync</string>
     <string name="gtasks_GPr_header" translatable="false">Google Tasks</string>
     <string name="microsoft" translatable="false">Microsoft To&#xA0;Do</string>

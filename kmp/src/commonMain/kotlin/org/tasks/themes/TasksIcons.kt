@@ -67,6 +67,7 @@ object TasksIcons {
     const val EXTENSION = "extension"
     const val FLAG = "flag"
     const val GAVEL = "gavel"
+    const val HEAD_MOUNTED_DEVICE = "head_mounted_device"
     const val HELP = "help"
     const val HOME = "home"
     const val IMAGE = "image"

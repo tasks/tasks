@@ -78,6 +78,8 @@ import tasks.kmp.generated.resources.works_with_wear_requires_googleplay
 import tasks.kmp.generated.resources.works_with_wearables
 import tasks.kmp.generated.resources.works_with_thunderbird_description
 import tasks.kmp.generated.resources.works_with_wear_description
+import tasks.kmp.generated.resources.works_with_xr_description
+import tasks.kmp.generated.resources.android_xr
 import tasks.kmp.generated.resources.works_with_xandikos_description
 import tasks.kmp.generated.resources.xandikos
 
@@ -206,6 +208,18 @@ val worksWithCatalog = listOf(
                 icon = TasksIcons.DEVICES_OTHER,
                 tags = setOf(WorksWithTag.ANDROID, WorksWithTag.OFFICIAL),
                 links = WorksWithLinks(web = TasksUrls.PEBBLE_LISTING),
+            ),
+            WorksWithEntry(
+                title = Res.string.android_xr,
+                description = Res.string.works_with_xr_description,
+                icon = TasksIcons.HEAD_MOUNTED_DEVICE,
+                tags = setOf(WorksWithTag.ANDROID, WorksWithTag.OFFICIAL),
+                requiresStore = AppStore.GOOGLE_PLAY,
+                requiresStoreDescription = Res.string.works_with_wear_requires_googleplay,
+                links = WorksWithLinks(
+                    web = TasksUrls.GOOGLE_PLAY_LISTING,
+                    play = "org.tasks",
+                ),
             ),
         ),
     ),
