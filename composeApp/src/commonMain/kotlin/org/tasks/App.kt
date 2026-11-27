@@ -48,7 +48,6 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -189,6 +188,7 @@ import org.tasks.compose.platformStatusBarInsets
 import org.tasks.compose.pricing.PricingMode
 import org.tasks.compose.SubscriptionOnboardingScreen
 import org.tasks.compose.TasksBasicAlertDialog
+import org.tasks.compose.TasksModalBottomSheet
 import org.tasks.compose.pricing.PricingScreen
 import org.tasks.compose.pricing.SOURCE_MANAGE_SUBSCRIPTION
 import org.tasks.compose.pricing.supporterFeatures
@@ -1096,7 +1096,7 @@ fun App(
                             val provider = subscriptionInfo?.provider
                             val sponsorUrl = stringResource(Res.string.url_sponsor)
                             val googlePlayUrl = TasksUrls.GOOGLE_PLAY_SUBSCRIPTIONS
-                            ModalBottomSheet(
+                            TasksModalBottomSheet(
                                 onDismissRequest = { showManageSheet = false },
                                 containerColor = MaterialTheme.colorScheme.surface,
                             ) {
@@ -2663,7 +2663,7 @@ private fun SortSheetHost(
     var showSortPicker by remember { mutableStateOf(false) }
     var showCompletedPicker by remember { mutableStateOf(false) }
     var showSubtaskPicker by remember { mutableStateOf(false) }
-    ModalBottomSheet(
+    TasksModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
@@ -2706,7 +2706,7 @@ private fun SortSheetHost(
         }
     }
     if (showGroupPicker) {
-        ModalBottomSheet(
+        TasksModalBottomSheet(
             onDismissRequest = { showGroupPicker = false },
             containerColor = MaterialTheme.colorScheme.surface,
             scrimColor = Color.Transparent,
@@ -2728,7 +2728,7 @@ private fun SortSheetHost(
         }
     }
     if (showSortPicker) {
-        ModalBottomSheet(
+        TasksModalBottomSheet(
             onDismissRequest = { showSortPicker = false },
             containerColor = MaterialTheme.colorScheme.surface,
             scrimColor = Color.Transparent,
@@ -2748,7 +2748,7 @@ private fun SortSheetHost(
         }
     }
     if (showCompletedPicker) {
-        ModalBottomSheet(
+        TasksModalBottomSheet(
             onDismissRequest = { showCompletedPicker = false },
             containerColor = MaterialTheme.colorScheme.surface,
             scrimColor = Color.Transparent,
@@ -2770,7 +2770,7 @@ private fun SortSheetHost(
         }
     }
     if (showSubtaskPicker) {
-        ModalBottomSheet(
+        TasksModalBottomSheet(
             onDismissRequest = { showSubtaskPicker = false },
             containerColor = MaterialTheme.colorScheme.surface,
             scrimColor = Color.Transparent,

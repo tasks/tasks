@@ -6,21 +6,34 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.DatePickerColors
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetDefaults
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -53,6 +66,13 @@ private fun DialogProperties.toSpatialOptions() = SpatialDialogOptions(
     dismissOnBackPress = dismissOnBackPress,
     dismissOnClickOutside = dismissOnClickOutside,
     usePlatformDefaultWidth = usePlatformDefaultWidth,
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+private fun ModalBottomSheetProperties.toSpatialOptions() = SpatialDialogOptions(
+    dismissOnBackPress = shouldDismissOnBackPress,
+    dismissOnClickOutside = shouldDismissOnClickOutside,
+    usePlatformDefaultWidth = false,
 )
 
 @Composable
@@ -209,6 +229,46 @@ fun TasksDatePickerDialog(
     }
 }
 
+@ExperimentalMaterial3Api
+@Composable
+fun TasksModalBottomSheet(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    sheetState: SheetState = rememberModalBottomSheetState(),
+    containerColor: Color = BottomSheetDefaults.ContainerColor,
+    scrimColor: Color = BottomSheetDefaults.ScrimColor,
+    properties: ModalBottomSheetProperties = ModalBottomSheetDefaults.properties,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val spatial = rememberSpatialDialogHost()
+    if (spatial == null) {
+        ModalBottomSheet(
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            sheetState = sheetState,
+            containerColor = containerColor,
+            scrimColor = scrimColor,
+            properties = properties,
+            content = content,
+        )
+        return
+    }
+    spatial.Dialog(onDismissRequest, properties.toSpatialOptions()) {
+        Surface(
+            modifier = Modifier
+                .consumeWindowInsets(WindowInsets.systemBars.union(WindowInsets.displayCutout))
+                .then(modifier)
+                .dialogPaneTitle()
+                .widthIn(min = DialogMinWidth, max = BottomSheetDefaults.SheetMaxWidth)
+                .heightIn(max = SheetMaxHeight),
+            shape = RoundedCornerShape(28.dp),
+            color = containerColor,
+        ) {
+            Column(modifier = Modifier.padding(top = 16.dp), content = content)
+        }
+    }
+}
+
 @Composable
 private fun SpatialAlertDialogContent(
     confirmButton: @Composable () -> Unit,
@@ -289,3 +349,4 @@ private val DialogMaxWidth = 560.dp
 private val DialogMaxHeight = 560.dp
 private val DatePickerWidth = 360.dp
 private val DatePickerMaxHeight = 568.dp
+private val SheetMaxHeight = 640.dp

@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
+import org.tasks.compose.rememberSpatialDialogHost
 import org.tasks.data.entity.Task
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.millisOfDay
@@ -79,7 +80,9 @@ internal fun DatePickerSheet(
 @Composable
 internal fun rememberDismissWithAnimation(sheetState: SheetState): (action: () -> Unit) -> Unit {
     val scope = rememberCoroutineScope()
-    return remember(sheetState) {
+    val spatial = rememberSpatialDialogHost() != null
+    return remember(sheetState, spatial) {
+        if (spatial) return@remember { action -> action() }
         { action ->
             scope.launch { sheetState.hide() }.invokeOnCompletion {
                 if (!sheetState.isVisible) action()

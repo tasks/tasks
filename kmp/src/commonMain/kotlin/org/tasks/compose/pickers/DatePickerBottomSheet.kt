@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import androidx.compose.ui.platform.testTag
 import org.tasks.themes.TestTags
 import org.tasks.themes.exposeTestTags
 import org.tasks.compose.PlatformBackHandler
+import org.tasks.compose.TasksModalBottomSheet
 import org.tasks.previews.PREVIEW_NIGHT_MODE
 import org.tasks.themes.TasksTheme
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
@@ -63,7 +63,7 @@ fun DatePickerBottomSheet(
     state: DatePickerState,
 ) {
     PlatformBackHandler(enabled = true, onBack = accept)
-    ModalBottomSheet(
+    TasksModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         sheetState = sheetState,
         onDismissRequest = { accept() },
