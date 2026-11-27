@@ -1858,9 +1858,16 @@ private fun TaskEditEntry(
     filterTint: Int = 0,
     onOpenSubtask: (taskId: Long, remoteId: String, isDraft: Boolean) -> Unit,
     onClose: () -> Unit,
+    viewModelStoreOwner: ViewModelStoreOwner? = null,
 ) {
-    val taskEditViewModel = koinViewModel<TaskEditViewModel> {
-        org.koin.core.parameter.parametersOf(destination)
+    val taskEditViewModel = if (viewModelStoreOwner != null) {
+        koinViewModel<TaskEditViewModel>(viewModelStoreOwner = viewModelStoreOwner) {
+            org.koin.core.parameter.parametersOf(destination)
+        }
+    } else {
+        koinViewModel<TaskEditViewModel> {
+            org.koin.core.parameter.parametersOf(destination)
+        }
     }
     val isDark = isDarkTheme()
     var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
