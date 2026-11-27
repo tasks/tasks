@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.testTag
 import org.tasks.themes.TestTags
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import tasks.kmp.generated.resources.Res
@@ -189,7 +188,7 @@ private fun EnvironmentSelectorDialog(
     onDismiss: () -> Unit,
 ) {
     val dialogColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    Dialog(onDismissRequest = onDismiss) {
+    TasksDialog(onDismissRequest = onDismiss) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = dialogColor,

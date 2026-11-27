@@ -17,12 +17,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import co.touchlab.kermit.Logger
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.tasks.compose.PlatformBackHandler
 import org.tasks.compose.RepeatRuleSummary
+import org.tasks.compose.TasksDialog
 import org.tasks.compose.pickers.BasicRecurrence
 import org.tasks.compose.pickers.BasicRecurrenceOption
 import org.tasks.compose.pickers.CustomRecurrence
@@ -125,7 +125,7 @@ private fun CustomRecurrenceDialog(
         CustomRecurrenceViewModel(recurrence.orEmpty(), dueDate, accountType)
     }
     val state by viewModel.state.collectAsState()
-    Dialog(
+    TasksDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
