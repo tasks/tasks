@@ -257,6 +257,7 @@ import org.tasks.filters.key
 import org.tasks.board.BoardViewModel
 import org.tasks.compose.board.BoardScreen
 import org.tasks.compose.board.rememberBoardSettings
+import org.tasks.xr.LocalSpatialControls
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.MyTasksFilter
 import org.tasks.filters.SearchFilter
@@ -299,6 +300,7 @@ import org.tasks.viewmodel.SortSettingsViewModel
 import org.tasks.viewmodel.TaskEditViewModel
 import org.tasks.viewmodel.TaskListViewModel
 import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.board
 import tasks.kmp.generated.resources.no_task_selected
 import tasks.kmp.generated.resources.add_account
 import tasks.kmp.generated.resources.back
@@ -1037,6 +1039,7 @@ fun App(
                                 onTaskClick = { destination -> openTaskFromList(destination) },
                                 onCreateTask = onCreateTask,
                                 onMenuClick = onMenuClick,
+                                onBoardClick = { backStack.push(BoardDestination) },
                             )
                         } else {
                             LoadingPane()
@@ -1969,6 +1972,7 @@ private fun TaskListScreen(
     onTaskClick: (TaskEditDestination) -> Unit,
     onCreateTask: () -> Unit,
     onMenuClick: () -> Unit,
+    onBoardClick: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     val chipDataProvider = koinInject<ChipDataProvider>()
@@ -2005,6 +2009,7 @@ private fun TaskListScreen(
         showTagSettings = editableTagFilter != null,
         onTagSettingsClick = { editableTagFilter?.let { editTagUuid = it.uuid } },
         onCreateTask = onCreateTask,
+        onBoardClick = onBoardClick,
         modifier = Modifier.fillMaxSize(),
     )
 
@@ -2336,6 +2341,7 @@ private fun TaskListPane(
     onTagSettingsClick: () -> Unit = {},
     onTaskClick: (TaskEditDestination) -> Unit,
     onCreateTask: () -> Unit,
+    onBoardClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -2470,6 +2476,11 @@ private fun TaskListPane(
                 )
             },
             actions = {
+                if (LocalSpatialControls.current != null) {
+                    IconButton(onClick = onBoardClick) {
+                        SymbolIcon(TasksIcons.VIEW_KANBAN, contentDescription = stringResource(Res.string.board))
+                    }
+                }
                 SettingsMenuButton(
                     showListSettings = showListSettings,
                     showTagSettings = showTagSettings,
