@@ -90,6 +90,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tasks.LocalBroadcastManager
 import org.tasks.R
+import org.tasks.board.isBoardSupported
 import org.tasks.ShortcutManager
 import org.tasks.TasksUrls
 import org.tasks.activities.FilterSettingsActivity
@@ -176,6 +177,7 @@ import org.tasks.ui.TaskListEvent
 import org.tasks.ui.TaskListEventBus
 import org.tasks.ui.TaskListViewModel
 import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.board
 import tasks.kmp.generated.resources.collapse_subtasks
 import tasks.kmp.generated.resources.expand_subtasks
 import tasks.kmp.generated.resources.action_open
@@ -736,6 +738,10 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             setOnActionExpandListener(this@TaskListFragment)
             isVisible = false
         }
+        if (isBoardSupported(requireContext())) {
+            val board = menu.findItem(R.id.menu_board).setVisible(true)
+            lifecycleScope.launch { board.title = getString(Res.string.board) }
+        }
     }
 
     private fun setupBottomAppBarMenu() {
@@ -769,6 +775,17 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     override fun onMenuItemClick(item: MenuItem): Boolean {
         Timber.d("onMenuItemClick($item)")
         return when (item.itemId) {
+            R.id.menu_board -> {
+                lifecycleScope.launch {
+                    parentFragmentManager.fragments
+                        .filterIsInstance<TaskEditFragment>()
+                        .firstOrNull()
+                        ?.save(remove = false)
+                    mainViewModel.setTask(null)
+                    mainViewModel.openBoard()
+                }
+                true
+            }
             R.id.menu_settings -> {
                 settingsLauncher.launch(Intent(context, MainPreferences::class.java))
                 true

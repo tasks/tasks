@@ -11,6 +11,12 @@
     app:showAsAction="never|collapseActionView"/>
 
   <item
+    android:id="@+id/menu_board"
+    android:icon="@drawable/outline_view_kanban_24"
+    android:visible="false"
+    app:showAsAction="always" />
+
+  <item
     android:id="@+id/menu_settings"
     android:title="@string/app_settings"
     app:showAsAction="never" />
