@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.compose.throttleLatest
 import org.tasks.data.TaskContainer
@@ -205,19 +207,21 @@ class BoardViewModel(
         val before = if (shouldReorder) target.subList(0, index).asReversed().map { it.id } else emptyList()
         val after = if (shouldReorder) target.subList(index + 1, target.size).map { it.id } else emptyList()
         viewModelScope.launch {
-            try {
-                val refresh = mutex.withLock {
-                    val moved = !sameColumn &&
-                        attempt("move ${card.id} to ${drop.column}") { moveToColumn(card.id, drop.column) } == true
-                    val reordered = shouldReorder &&
-                        attempt("reorder ${card.id}") { reorder(card.id, before, after) } == true
-                    moved || reordered
+            withContext(NonCancellable) {
+                try {
+                    val refresh = mutex.withLock {
+                        val moved = !sameColumn &&
+                            attempt("move ${card.id} to ${drop.column}") { moveToColumn(card.id, drop.column) } == true
+                        val reordered = shouldReorder &&
+                            attempt("reorder ${card.id}") { reorder(card.id, before, after) } == true
+                        moved || reordered
+                    }
+                    if (refresh) {
+                        refreshBroadcaster.broadcastRefresh()
+                    }
+                } finally {
+                    pendingDrops.decrementAndFetch()
                 }
-                if (refresh) {
-                    refreshBroadcaster.broadcastRefresh()
-                }
-            } finally {
-                pendingDrops.decrementAndFetch()
             }
             load()
         }

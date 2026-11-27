@@ -36,6 +36,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerState
@@ -85,6 +86,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -109,6 +111,7 @@ import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -251,6 +254,9 @@ import org.tasks.filters.EmptyFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterProvider.Companion.REQUEST_NEW_TAGS
 import org.tasks.filters.key
+import org.tasks.board.BoardViewModel
+import org.tasks.compose.board.BoardScreen
+import org.tasks.compose.board.rememberBoardSettings
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.MyTasksFilter
 import org.tasks.filters.SearchFilter
@@ -427,6 +433,7 @@ fun App(
                             subclass(TaskListDestination::class, TaskListDestination.serializer())
                             subclass(TaskEditDestination::class, TaskEditDestination.serializer())
                             subclass(SettingsDestination::class, SettingsDestination.serializer())
+                            subclass(BoardDestination::class, BoardDestination.serializer())
                             subclass(LinkDesktopDestination::class, LinkDesktopDestination.serializer())
                             subclass(RestorePurchasesDestination::class, RestorePurchasesDestination.serializer())
                             subclass(PricingDestination::class, PricingDestination.serializer())
@@ -442,6 +449,12 @@ fun App(
 
             val coveredByPaywall = backStack.lastOrNull().hidesDialogs
             val celebrating = backStack.lastOrNull().discardsDialogs
+            val spatialControls = LocalSpatialControls.current
+            val boardOnBackStack = backStack.any { it is BoardDestination }
+            DisposableEffect(spatialControls, boardOnBackStack) {
+                val hold = spatialControls?.takeIf { boardOnBackStack }?.holdFullSpace()
+                onDispose { hold?.release() }
+            }
 
             LaunchedEffect(Unit) {
                 combine(
@@ -766,6 +779,21 @@ fun App(
             val currentHasWritableList by rememberUpdatedState(hasWritableList)
             val currentCanExpandSidebar by rememberUpdatedState(canExpandSidebar)
             val currentSidebarShownExpanded by rememberUpdatedState(sidebarShownExpanded)
+            val currentDrawerState by rememberUpdatedState(drawerState)
+            val currentCelebrations by rememberUpdatedState(celebrations)
+            val currentCoveredByPaywall by rememberUpdatedState(coveredByPaywall)
+            val currentListPickerViewModel by rememberUpdatedState(listPickerViewModel)
+
+            fun closeEditorsUnderBoard() {
+                Snapshot.withMutableSnapshot {
+                    val boardIndex = backStack.indexOfLast { it is BoardDestination }
+                    for (index in boardIndex - 1 downTo 0) {
+                        if (backStack[index] is TaskEditDestination) {
+                            backStack.removeAt(index)
+                        }
+                    }
+                }
+            }
 
             fun navigateToNewTask(filter: Filter? = currentTaskListState?.filter) {
                 reporting.addTask("fab")
@@ -1024,7 +1052,7 @@ fun App(
                                 celebrations = celebrations,
                                 coveredByPaywall = coveredByPaywall,
                                 filterPickerViewModel = filterPickerViewModel,
-                                filterTint = taskListState?.filter?.tint ?: 0,
+                                filterTint = currentTaskListState?.filter?.tint ?: 0,
                                 onOpenSubtask = { taskId, remoteId, isDraft ->
                                     openSubtask(
                                         TaskEditDestination(
@@ -1045,6 +1073,151 @@ fun App(
                                 },
                                 onListsChanged = { drawerViewModel?.updateFilters() },
                                 onClose = { closeDetail() },
+                            )
+                        } else {
+                            LoadingPane()
+                        }
+                    }
+                    entry<BoardDestination> {
+                        val filter = currentTaskListState?.filter
+                        if (filter != null && filter !is EmptyFilter) {
+                            val boardStores = viewModel { BoardViewModelStores() }
+                            val boardOwner = remember(filter) { boardStores.owner(filter) }
+                            val boardViewModel = koinViewModel<BoardViewModel>(
+                                viewModelStoreOwner = boardOwner,
+                                parameters = { org.koin.core.parameter.parametersOf(filter) },
+                            )
+                            val boardState by boardViewModel.state.collectAsState()
+                            val editorBackStack = rememberNavBackStack(EditorBackStackConfiguration)
+                            val boardEntryOwner = checkNotNull(LocalViewModelStoreOwner.current)
+                            val editorStores = remember(boardEntryOwner) {
+                                ViewModelStoreProvider(boardEntryOwner, parentKey = "board_editors")
+                            }
+                            val editorStates = rememberSaveableStateHolder()
+                            val editorDecorators = listOf(
+                                rememberSaveableStateHolderNavEntryDecorator<NavKey>(editorStates),
+                                rememberViewModelStoreNavEntryDecorator<NavKey>(editorStores),
+                            )
+                            LaunchedEffect(Unit) {
+                                closeEditorsUnderBoard()
+                            }
+                            LaunchedEffect(filter) {
+                                boardStores.retain(filter)
+                            }
+                            DisposableEffect(Unit) {
+                                onDispose { drawerViewModel?.setMenuQuery("") }
+                            }
+                            val boardDrawerListState = rememberLazyListState()
+                            val boardSettings = rememberBoardSettings(tasksPreferences)
+                            BoardScreen(
+                                state = boardState,
+                                onDrop = boardViewModel::onDrop,
+                                onBack = {
+                                    if (backStack.lastOrNull() is BoardDestination) {
+                                        backStack.removeLastOrNull()
+                                    }
+                                },
+                                onCardClick = { card ->
+                                    val destination = TaskEditDestination(card.task.id, card.task.task.uuid)
+                                    editorBackStack.open(
+                                        openTaskFromList(
+                                            backStack = editorBackStack,
+                                            destination = destination,
+                                            heldByEditor = subtaskTrees.holds(
+                                                destination.taskId,
+                                                destination.remoteId,
+                                            ),
+                                            doomedByEditor = subtaskTrees.isDoomed(
+                                                destination.taskId,
+                                                destination.remoteId,
+                                            ),
+                                        ),
+                                        destination,
+                                    )
+                                },
+                                onToggleSubtasks = boardViewModel::toggleSubtasks,
+                                settings = boardSettings.settings,
+                                onSettingsChange = boardSettings.onChange,
+                                startPanel = { closePanel ->
+                                    TaskListDrawer(
+                                        drawerOpen = true,
+                                        drawerState = currentDrawerState,
+                                        onQueryChange = { drawerViewModel?.setMenuQuery(it) },
+                                        onClick = { item ->
+                                            when (item) {
+                                                is DrawerItem.Filter -> {
+                                                    if (item.filter.key() != filter.key()) {
+                                                        editorBackStack.clear()
+                                                        closeEditorsUnderBoard()
+                                                        taskListViewModel?.setFilter(item.filter)
+                                                    }
+                                                    closePanel()
+                                                }
+                                                is DrawerItem.Header -> drawerViewModel?.toggleCollapsed(item.header)
+                                                is DrawerItem.SignIn -> {}
+                                            }
+                                        },
+                                        onAddClick = onAddClick,
+                                        onErrorClick = {},
+                                        onSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
+                                        listState = boardDrawerListState,
+                                    )
+                                },
+                                onDismissEditor = { editorBackStack.clear() },
+                                editor = currentListPickerViewModel?.takeIf { editorBackStack.isNotEmpty() }?.let { filterPickerViewModel ->
+                                    {
+                                        val openEditors by rememberUpdatedState(editorBackStack.toList())
+                                        DisposableEffect(Unit) {
+                                            onDispose {
+                                                if (editorBackStack.isEmpty()) {
+                                                    openEditors.asReversed().forEach { key ->
+                                                        editorStores.clearKey(key.toString())
+                                                        editorStates.removeState(key.toString())
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        NavDisplay(
+                                            backStack = editorBackStack,
+                                            entryDecorators = editorDecorators,
+                                            entryProvider = entryProvider {
+                                                entry<TaskEditDestination>(
+                                                    clazzContentKey = { it.toString() },
+                                                ) { destination ->
+                                                    TaskEditEntry(
+                                                        destination = destination,
+                                                        celebrations = currentCelebrations,
+                                                        coveredByPaywall = currentCoveredByPaywall,
+                                                        filterPickerViewModel = filterPickerViewModel,
+                                                        filterTint = filter.tint,
+                                                        onOpenSubtask = { taskId, remoteId, isDraft ->
+                                                            val subtask = TaskEditDestination(
+                                                                taskId = taskId,
+                                                                remoteId = remoteId,
+                                                                isSubtaskDraft = isDraft,
+                                                            )
+                                                            editorBackStack.open(
+                                                                openSubtask(editorBackStack, subtask),
+                                                                subtask,
+                                                            )
+                                                        },
+                                                        backHandlerEnabled = true,
+                                                        onAddAccount = { backStack.push(AddAccountDestination) },
+                                                        onSubscribe = { source ->
+                                                            backStack.push(PricingDestination(source = source))
+                                                        },
+                                                        onListsChanged = { drawerViewModel?.updateFilters() },
+                                                        onClose = {
+                                                            if (editorBackStack.lastOrNull() == destination) {
+                                                                editorBackStack.removeLastOrNull()
+                                                            }
+                                                        },
+                                                    )
+                                                }
+                                            },
+                                        )
+                                    }
+                                },
                             )
                         } else {
                             LoadingPane()
@@ -1723,6 +1896,50 @@ private fun rememberAccountViewModelStoreOwner(hasAccount: Boolean): ViewModelSt
         }
     }
     return owner
+}
+
+private class BoardViewModelStores : ViewModel() {
+    private val stores = mutableMapOf<Filter, ViewModelStore>()
+
+    fun owner(filter: Filter): ViewModelStoreOwner {
+        val store = stores.getOrPut(filter) { ViewModelStore() }
+        return object : ViewModelStoreOwner {
+            override val viewModelStore = store
+        }
+    }
+
+    fun retain(filter: Filter) {
+        (stores.keys - filter).forEach { stores.remove(it)?.clear() }
+    }
+
+    override fun onCleared() {
+        stores.values.forEach { it.clear() }
+        stores.clear()
+    }
+}
+
+private fun MutableList<NavKey>.open(action: OpenTask, destination: TaskEditDestination) {
+    Snapshot.withMutableSnapshot {
+        when (action) {
+            is OpenTask.Ignore -> Unit
+            is OpenTask.Replace -> {
+                clear()
+                add(destination)
+            }
+            is OpenTask.Stack -> add(destination)
+            is OpenTask.Resume -> while (size > action.index + 1) {
+                removeLastOrNull()
+            }
+        }
+    }
+}
+
+private val EditorBackStackConfiguration = SavedStateConfiguration {
+    serializersModule = SerializersModule {
+        polymorphic(NavKey::class) {
+            subclass(TaskEditDestination::class, TaskEditDestination.serializer())
+        }
+    }
 }
 
 private class AccountViewModelStoreOwner : ViewModel(), ViewModelStoreOwner {

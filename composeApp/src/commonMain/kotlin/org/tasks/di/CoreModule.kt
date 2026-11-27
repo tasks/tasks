@@ -136,6 +136,8 @@ import org.tasks.viewmodel.SortSettingsViewModel
 import org.tasks.viewmodel.TaskDefaultsViewModel
 import org.tasks.viewmodel.TaskEditViewModel
 import org.tasks.viewmodel.TaskListViewModel
+import org.tasks.board.BoardViewModel
+import org.tasks.filters.Filter
 
 val coreModule: Module = module {
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
@@ -757,6 +759,19 @@ val coreModule: Module = module {
         )
     }
     single<QueryPreferences> { DataStoreQueryPreferences(get()) }
+    viewModel { params ->
+        BoardViewModel(
+            filter = params.get<Filter>(),
+            taskDao = get(),
+            taskSaver = get(),
+            taskCompleter = get(),
+            caldavDao = get(),
+            googleTaskDao = get(),
+            queryPreferences = get(),
+            refreshBroadcaster = get(),
+            refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
+        )
+    }
     viewModel {
         TaskListViewModel(
             taskDao = get(),

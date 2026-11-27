@@ -32,6 +32,9 @@ data object EtebaseSignInDestination : NavKey
 data object SettingsDestination : NavKey
 
 @Serializable
+data object BoardDestination : NavKey
+
+@Serializable
 data object LinkDesktopDestination : NavKey
 
 @Serializable
