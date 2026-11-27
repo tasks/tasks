@@ -12,6 +12,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import org.jetbrains.compose.resources.stringResource
+import org.tasks.compose.TasksDatePickerDialog
 import org.tasks.time.toLocalDateMillis
 import org.tasks.time.toUtcDateMillis
 import tasks.kmp.generated.resources.Res
@@ -39,7 +40,7 @@ fun DatePickerDialog(
     LaunchedEffect(datePickerState.displayMode) {
         setDisplayMode(datePickerState.displayMode)
     }
-    androidx.compose.material3.DatePickerDialog(
+    TasksDatePickerDialog(
         onDismissRequest = { dismiss() },
         dismissButton = {
                 TextButton(onClick = dismiss) {

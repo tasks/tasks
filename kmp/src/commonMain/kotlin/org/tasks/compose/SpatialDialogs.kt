@@ -3,13 +3,19 @@ package org.tasks.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.DatePickerColors
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -21,9 +27,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -145,6 +153,62 @@ fun TasksAlertDialog(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TasksDatePickerDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: @Composable (() -> Unit)? = null,
+    shape: Shape = DatePickerDefaults.shape,
+    tonalElevation: Dp = DatePickerDefaults.TonalElevation,
+    colors: DatePickerColors = DatePickerDefaults.colors(),
+    properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val spatial = rememberSpatialDialogHost()
+    if (spatial == null) {
+        DatePickerDialog(
+            onDismissRequest = onDismissRequest,
+            confirmButton = confirmButton,
+            modifier = modifier,
+            dismissButton = dismissButton,
+            shape = shape,
+            tonalElevation = tonalElevation,
+            colors = colors,
+            properties = properties,
+            content = content,
+        )
+        return
+    }
+    spatial.Dialog(onDismissRequest, properties.toSpatialOptions()) {
+        Surface(
+            modifier = modifier
+                .dialogPaneTitle()
+                .requiredWidth(DatePickerWidth)
+                .heightIn(max = DatePickerMaxHeight),
+            shape = shape,
+            color = colors.containerColor,
+            tonalElevation = tonalElevation,
+        ) {
+            Column(verticalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f, fill = false)) {
+                    content()
+                }
+                Box(
+                    Modifier
+                        .align(Alignment.End)
+                        .padding(bottom = 8.dp, end = 6.dp)
+                ) {
+                    ProvideContent(MaterialTheme.colorScheme.primary, MaterialTheme.typography.labelLarge) {
+                        DialogButtons(dismissButton, confirmButton)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun SpatialAlertDialogContent(
     confirmButton: @Composable () -> Unit,
@@ -223,3 +287,5 @@ private fun DialogButtons(
 private val DialogMinWidth = 280.dp
 private val DialogMaxWidth = 560.dp
 private val DialogMaxHeight = 560.dp
+private val DatePickerWidth = 360.dp
+private val DatePickerMaxHeight = 568.dp
