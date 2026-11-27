@@ -391,4 +391,5 @@
     <string name="new_filter">නව පෙරණයක් සැකසීම</string>
     <string name="upgrade_blurb_1">හායි! මගෙ නම ඇලෙක්ස්. Tasks.org පිටුපස සිටින ස්වාධීන සංවර්ධකයා මමයි</string>
     <string name="upgrade_blurb_2">මම Tasks.org සඳහා පැය දහස් ගණනක් වැඩ කර ඇති අතර, මම සියලු ප්‍රභව කේත නොමිලේ මාර්ගගතව ප්‍රකාශයට පත් කරමි. මගේ කාර්යයට සහාය වීම සඳහා සමහර විශේෂාංග සඳහා දායකත්වයක් අවශ්‍ය වේ</string>
+    <string name="dialog_pane_title">සංවාදය</string>
 </resources>

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +20,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.tasks.TasksUrls
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Reporting
+import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.compose.settings.conflictingAccountMessage
 import org.tasks.compose.settings.signedInAsOtherMessage
 import tasks.kmp.generated.resources.Res
@@ -62,7 +62,7 @@ fun SignInErrorDialog(
         is SignInState.Error.DifferentAccount,
         is SignInState.Error.Failed -> false
     }
-    BasicAlertDialog(
+    TasksBasicAlertDialog(
         onDismissRequest = onDismiss,
         properties = if (offersUpgrade) blocking else DialogProperties(),
     ) {
@@ -136,7 +136,7 @@ fun SignInProgressDialog(
     onCancel: () -> Unit,
 ) {
     if (signInState != SignInState.Loading && signInState != SignInState.Finishing) return
-    BasicAlertDialog(
+    TasksBasicAlertDialog(
         onDismissRequest = {},
         properties = blocking,
     ) {

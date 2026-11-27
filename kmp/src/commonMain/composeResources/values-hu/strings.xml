@@ -514,4 +514,5 @@
     <string name="subscription_required">Előfizetés szükséges</string>
     <string name="upgrade_blurb_1">Szia! Alexnek hívnak. Én vagyok a Tasks.org mögött álló független fejlesztő</string>
     <string name="upgrade_blurb_2">Több ezer órát dolgoztam a Tasks.org appon, és a teljes forráskódot ingyenesen elérhetővé tettem. A munkám támogatása érdekében néhány funkció eléréséhez előfizetés szükséges</string>
+    <string name="dialog_pane_title">Párbeszédpanel</string>
 </resources>

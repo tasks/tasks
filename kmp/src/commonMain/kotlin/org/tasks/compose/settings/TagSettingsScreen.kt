@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.PlatformBackHandler
+import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.compose.pickers.IconPicker
 import org.tasks.compose.pickers.IconPickerViewModel
 import org.tasks.viewmodel.TagSettingsViewModel
@@ -183,7 +183,7 @@ fun TagSettingsScreen(
         val iconPickerViewModel = remember { IconPickerViewModel() }
         val iconState = iconPickerViewModel.viewState.collectAsState().value
         val searchResults = iconPickerViewModel.searchResults.collectAsState().value
-        BasicAlertDialog(
+        TasksBasicAlertDialog(
             onDismissRequest = viewModel::closeIconPicker,
             modifier = Modifier.padding(vertical = 32.dp),
         ) {

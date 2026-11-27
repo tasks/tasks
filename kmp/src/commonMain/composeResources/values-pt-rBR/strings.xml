@@ -693,4 +693,5 @@
     <string name="subscription_required">Inscrição necessária</string>
     <string name="upgrade_blurb_1">Olá! Meu nome é Alex e eu sou o desenvolvedor independente por trás do Tasks.org</string>
     <string name="upgrade_blurb_2">Eu investi centenas de horas trabalhando no Tasks.org, e eu publico todo o código-fonte online de graça. Para apoiar meu trabalho, algumas funcionalidades precisam de um plano de assinatura</string>
+    <string name="dialog_pane_title">Caixa de diálogo</string>
 </resources>

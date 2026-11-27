@@ -50,4 +50,5 @@
     <string name="more_options">Več možnosti</string>
     <string name="ok">V redu</string>
     <string name="cancel">Prekliči</string>
+    <string name="dialog_pane_title">Pogovorno okno</string>
 </resources>

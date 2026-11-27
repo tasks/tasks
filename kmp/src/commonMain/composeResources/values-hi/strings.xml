@@ -32,4 +32,5 @@
     <string name="keep_editing">बदलाव करना जारी रखें</string>
     <string name="DLG_delete_this_task_question">इस टास्क को मिटाएँ?</string>
     <string name="more_options">ज़्यादा विकल्प</string>
+    <string name="dialog_pane_title">डायलॉग</string>
 </resources>

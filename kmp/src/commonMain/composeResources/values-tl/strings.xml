@@ -49,4 +49,5 @@
     <string name="more_options">Higit pang mga pagpipilian</string>
     <string name="ok">OK</string>
     <string name="cancel">Kanselahin</string>
+    <string name="dialog_pane_title">Dialog</string>
 </resources>

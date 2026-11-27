@@ -725,4 +725,5 @@
     <string name="subscription_active_elsewhere">이미 어딘가에서 활성화된 구독이 있습니다.</string>
     <string name="upgrading_title">Tasks.org 업데이트 중</string>
     <string name="upgrading_description">시간이 조금 걸릴 수 있습니다</string>
+    <string name="dialog_pane_title">대화상자</string>
 </resources>

@@ -2,12 +2,12 @@ package org.tasks.compose.edit
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.tasks.compose.PlatformBackHandler
+import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.compose.pickers.SearchableFilterPicker
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterListItem
@@ -28,7 +28,7 @@ fun ListPickerDialog(
     onDismiss: () -> Unit,
 ) {
     PlatformBackHandler(enabled = true, onBack = onDismiss)
-    BasicAlertDialog(
+    TasksBasicAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier
             .padding(vertical = 32.dp)

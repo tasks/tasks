@@ -3,4 +3,5 @@
     <string name="more_options">Digər seçimlər</string>
     <string name="ok">OK</string>
     <string name="cancel">Ləğv edin</string>
+    <string name="dialog_pane_title">Dialoq</string>
 </resources>

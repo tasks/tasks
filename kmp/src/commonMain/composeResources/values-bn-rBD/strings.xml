@@ -15,4 +15,5 @@
     <string name="more_options">আরও বিকল্প</string>
     <string name="ok">ঠিক আছে</string>
     <string name="cancel">বাতিল করুন</string>
+    <string name="dialog_pane_title">ডায়ালগ</string>
 </resources>

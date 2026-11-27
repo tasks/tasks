@@ -722,4 +722,5 @@
     <string name="microsoft_tasks_permission_not_granted">未授予 Microsoft To Do 权限。 请再次登录并在授权屏幕上授予 Mictosoft To Do 权限。</string>
     <string name="upgrading_title">正在更新 Tasks.org</string>
     <string name="upgrading_description">这可能需要一会儿</string>
+    <string name="dialog_pane_title">对话框</string>
 </resources>

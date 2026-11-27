@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
@@ -189,6 +188,7 @@ import org.tasks.compose.platformSidebarInsets
 import org.tasks.compose.platformStatusBarInsets
 import org.tasks.compose.pricing.PricingMode
 import org.tasks.compose.SubscriptionOnboardingScreen
+import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.compose.pricing.PricingScreen
 import org.tasks.compose.pricing.SOURCE_MANAGE_SUBSCRIPTION
 import org.tasks.compose.pricing.supporterFeatures
@@ -1346,7 +1346,7 @@ fun App(
                             analytics = paywallAnalytics,
                         )
                         if (showSignInDialog) {
-                            BasicAlertDialog(onDismissRequest = { showSignInDialog = false }) {
+                            TasksBasicAlertDialog(onDismissRequest = { showSignInDialog = false }) {
                                 SignInProviderDialog(
                                     providers = signInProviders,
                                     onSelected = { provider ->
@@ -1389,7 +1389,7 @@ fun App(
             )
 
             cloudSignInSource?.let { source ->
-                BasicAlertDialog(onDismissRequest = { cloudSignInSource = null }) {
+                TasksBasicAlertDialog(onDismissRequest = { cloudSignInSource = null }) {
                     SignInProviderDialog(
                         providers = signInProviders,
                         onSelected = { provider ->
@@ -2381,7 +2381,7 @@ private fun CaldavListSettingsDialog(
 
     val dismiss = { onDismiss(null) }
 
-    BasicAlertDialog(
+    TasksBasicAlertDialog(
         onDismissRequest = {
             if (state.hasChanges) {
                 viewModel.showDiscardDialog()
@@ -2429,7 +2429,7 @@ private fun LocalListSettingsDialog(
 
     val dismiss = { onDismiss(null) }
 
-    BasicAlertDialog(
+    TasksBasicAlertDialog(
         onDismissRequest = {
             if (state.hasChanges) {
                 viewModel.showDiscardDialog()
@@ -2523,7 +2523,7 @@ private fun CaldavListSettingsDialog(
 
     val dismiss = { onDismiss(null) }
 
-    BasicAlertDialog(
+    TasksBasicAlertDialog(
         onDismissRequest = {
             if (state.hasChanges) {
                 viewModel.showDiscardDialog()
@@ -2574,7 +2574,7 @@ private fun EtebaseListSettingsDialog(
 
     val dismiss = { onDismiss(null) }
 
-    BasicAlertDialog(
+    TasksBasicAlertDialog(
         onDismissRequest = {
             if (state.hasChanges) {
                 viewModel.showDiscardDialog()
@@ -2619,7 +2619,7 @@ private fun TagSettingsDialog(
 
     val dismiss = { onDismiss(null) }
 
-    BasicAlertDialog(
+    TasksBasicAlertDialog(
         onDismissRequest = {
             if (state.hasChanges) {
                 viewModel.showDiscardDialog()

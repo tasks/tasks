@@ -603,4 +603,5 @@
     <string name="subscription_required">Vyžadováno předplatné</string>
     <string name="upgrade_blurb_1">Ahoj! Jmenuji se Alex a jsem nezávislý vývojář aplikace Tasks.org</string>
     <string name="upgrade_blurb_2">Strávil jsem tisíce hodin prací na Tasks.org a bezplatně zveřejňuji veškerý zdrojový kód online. Za účelem podpory mé práce některé funkce vyžadují předplatné</string>
+    <string name="dialog_pane_title">Dialogové okno</string>
 </resources>

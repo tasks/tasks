@@ -580,4 +580,5 @@
     <string name="subscription_required">נדרש מינוי</string>
     <string name="upgrade_blurb_1">היי! שמי אלכס. אני המתכנת העצמאי מאחורי Tasks.org</string>
     <string name="upgrade_blurb_2">השקעתי אלפי שעות בעבודה על Tasks.org, ואני מפרסם את כל קוד המקור באינטרנט בחינם. כדי לתמוך בעבודה שלי, חלק מהתכונות דורשות מינוי</string>
+    <string name="dialog_pane_title">תיבת דו-שיח</string>
 </resources>

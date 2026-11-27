@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.toPersistentSet
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.ClearButton
+import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.compose.edit.AlarmDialogs
 import org.tasks.data.entity.Alarm
 import org.tasks.reminders.ReminderControlSetViewModel
@@ -58,7 +58,7 @@ fun DefaultRemindersDialog(
         onAlarmsChanged(it.toList())
     }
 
-    BasicAlertDialog(onDismissRequest = dismiss) {
+    TasksBasicAlertDialog(onDismissRequest = dismiss) {
         DefaultRemindersList(
             alarms = alarms,
             is24HourFormat = is24HourFormat,

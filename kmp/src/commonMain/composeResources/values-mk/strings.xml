@@ -113,4 +113,5 @@
     <string name="accept">Прифати</string>
     <string name="upgrading_title">Се ажурира Tasks.org</string>
     <string name="upgrading_description">Ова може да потрае малку</string>
+    <string name="dialog_pane_title">Дијалог</string>
 </resources>

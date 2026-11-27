@@ -497,4 +497,5 @@
     <string name="subscription_required">Потрібна передплата</string>
     <string name="upgrade_blurb_1">Привіт! Моє ім'я Алекс. Я - незалежний розробник Tasks.org</string>
     <string name="upgrade_blurb_2">Я витратив тисячі годин, працюючи над Tasks.org, і я публікую весь код онлайн безоплатно. Щоб підтримати мою роботу, деякі функції потребують підписки</string>
+    <string name="dialog_pane_title">Вікно</string>
 </resources>

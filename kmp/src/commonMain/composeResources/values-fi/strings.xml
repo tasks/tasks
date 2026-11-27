@@ -470,4 +470,5 @@
     <string name="subscription_required">Tilaus vaaditaan</string>
     <string name="upgrade_blurb_1">Moi! Nimeni on Alex. Olen itsenäinen ohjelmistontekijä Tasks.org-ohjelman takana</string>
     <string name="upgrade_blurb_2">Olen käyttänyt tuhansia tunteja työskennellen Tasks.org-ohjelman parissa, ja julkaisen koko lähdekoodin netissä ilmaiseksi. Työni tueksi joidenkin ohjelman ominaisuuksien käyttö vaatii tilauksen</string>
+    <string name="dialog_pane_title">Valintaikkuna</string>
 </resources>

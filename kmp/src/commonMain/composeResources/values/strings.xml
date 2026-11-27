@@ -82,6 +82,7 @@
     <string name="tasks_org_description">Includes Friends &amp; Family Sharing and Email-to-Task</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
+    <string name="dialog_pane_title">Dialog</string>
     <string name="accept">Accept</string>
     <string name="back">Back</string>
     <string name="help">Help</string>

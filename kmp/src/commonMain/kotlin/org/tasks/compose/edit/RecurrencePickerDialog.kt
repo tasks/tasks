@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +21,7 @@ import co.touchlab.kermit.Logger
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.tasks.compose.PlatformBackHandler
 import org.tasks.compose.RepeatRuleSummary
+import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.compose.TasksDialog
 import org.tasks.compose.pickers.BasicRecurrence
 import org.tasks.compose.pickers.BasicRecurrenceOption
@@ -81,7 +81,7 @@ fun RecurrencePickerDialog(
     if (summary is RepeatRuleSummary.Loading) {
         return
     }
-    BasicAlertDialog(onDismissRequest = onDismiss) {
+    TasksBasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
