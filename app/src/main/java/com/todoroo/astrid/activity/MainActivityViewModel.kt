@@ -155,6 +155,14 @@ class MainActivityViewModel @Inject constructor(
             false
         }
 
+    suspend fun refreshTasksGuest(): Boolean? =
+        try {
+            accountDataRepository.fetchAndCache()?.guest
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to refresh guest status")
+            null
+        }
+
     fun openLastViewedFilter() = viewModelScope.launch {
         setFilter(defaultFilterProvider.getLastViewedFilter())
     }

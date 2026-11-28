@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -273,11 +274,18 @@ class MainSettingsComposeFragment : Fragment() {
         )
     }
 
+    private val linkDesktopPurchase =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (inventory.hasPro) {
+                startActivity(Intent(requireContext(), LinkDesktopActivity::class.java))
+            }
+        }
+
     private fun linkDesktop() {
         if (inventory.hasPro) {
             startActivity(Intent(requireContext(), LinkDesktopActivity::class.java))
         } else {
-            startActivity(
+            linkDesktopPurchase.launch(
                 Intent(requireContext(), PurchaseActivity::class.java)
                     .putExtra(EXTRA_NAME_YOUR_PRICE, true)
                     .putExtra(EXTRA_SOURCE, "link_desktop")

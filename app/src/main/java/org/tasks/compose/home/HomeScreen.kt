@@ -42,6 +42,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -131,7 +132,25 @@ fun HomeScreen(
 
     val openTaskAppDialog = remember { mutableStateOf<org.tasks.data.OpenTaskApp?>(null) }
     val guestDialog = remember { mutableStateOf(false) }
+    val guestAccountId = rememberSaveable { mutableStateOf<Long?>(null) }
     val context = LocalContext.current
+    val guestPurchaseScope = rememberCoroutineScope()
+    val guestPurchase =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val accountId = guestAccountId.value
+            guestAccountId.value = null
+            if (result.resultCode != RESULT_OK || accountId == null) {
+                return@rememberLauncherForActivityResult
+            }
+            guestPurchaseScope.launch {
+                if (viewModel.refreshTasksGuest() != false) return@launch
+                val account = viewModel.getAccount(accountId) ?: return@launch
+                newList.launch(
+                    Intent(context, account.listSettingsClass())
+                        .putExtra(EXTRA_CALDAV_ACCOUNT, account)
+                )
+            }
+        }
 
     openTaskAppDialog.value?.let { app ->
         AlertDialog(
@@ -163,12 +182,16 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     if (guestDialog.value) {
         AlertDialog(
-            onDismissRequest = { guestDialog.value = false },
+            onDismissRequest = {
+                guestDialog.value = false
+                guestAccountId.value = null
+            },
             title = { Text(composeStringResource(Res.string.upgrade)) },
             text = { Text(stringResource(R.string.guest_create_list_message)) },
             dismissButton = {
                 TextButton(onClick = {
                     guestDialog.value = false
+                    guestAccountId.value = null
                     scope.launch {
                         val account = viewModel.getOrCreateLocalAccount()
                         newList.launch(
@@ -181,7 +204,7 @@ fun HomeScreen(
             confirmButton = {
                 TextButton(onClick = {
                     guestDialog.value = false
-                    context.startActivity(
+                    guestPurchase.launch(
                         Intent(context, PurchaseActivity::class.java)
                             .putExtra(EXTRA_SOURCE, "guest_create_list")
                             .putExtra(EXTRA_NAME_YOUR_PRICE, false)
@@ -246,6 +269,7 @@ fun HomeScreen(
                                                     NavigationDrawerSubheader.SubheaderType.TASKS -> {
                                                         val account = viewModel.getAccount(it.header.id.toLong())
                                                         if (account != null && viewModel.isTasksGuest()) {
+                                                            guestAccountId.value = account.id
                                                             guestDialog.value = true
                                                         } else if (account != null) {
                                                             newList.launch(
