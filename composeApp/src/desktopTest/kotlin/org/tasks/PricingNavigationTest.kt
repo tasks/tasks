@@ -3,6 +3,7 @@ package org.tasks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import androidx.navigation3.runtime.NavKey
 import org.junit.Test
 import org.tasks.billing.BillingProvider
 import org.tasks.compose.accounts.Platform
@@ -119,6 +120,89 @@ class PricingNavigationTest {
     }
 
     @Test
+    fun leavingTheCelebrationReturnsToWhereAddAccountWasOpened() {
+        assertEquals(
+            listOf(TaskListDestination, SettingsDestination),
+            listOf(TaskListDestination, SettingsDestination, AddAccountDestination, SubscriptionOnboardingDestination)
+                .withoutCloudOnboarding(),
+        )
+    }
+
+    @Test
+    fun leavingTheCelebrationAlsoLeavesAPaywallStillBelowIt() {
+        assertEquals(
+            listOf(TaskListDestination, SettingsDestination),
+            listOf(
+                TaskListDestination,
+                SettingsDestination,
+                AddAccountDestination,
+                PricingDestination(source = Platform.TASKS_ORG.name, mode = PricingMode.CLOUD_ONLY),
+                SubscriptionOnboardingDestination,
+            ).withoutCloudOnboarding(),
+        )
+    }
+
+    @Test
+    fun leavingTheCelebrationReturnsToTheTaskBeingEdited() {
+        val editor = TaskEditDestination(taskId = 1, remoteId = "task")
+        assertEquals(
+            listOf(TaskListDestination, editor),
+            listOf(
+                TaskListDestination,
+                editor,
+                PricingDestination(source = "icons"),
+                SubscriptionOnboardingDestination,
+            ).withoutCloudOnboarding(),
+        )
+    }
+
+    @Test
+    fun leavingTheCelebrationDuringFirstRunLeavesTheDestinationToOnboarding() {
+        assertEquals(
+            emptyList<NavKey>(),
+            listOf(WelcomeDestination, AddAccountDestination, SubscriptionOnboardingDestination).withoutCloudOnboarding(),
+        )
+    }
+
+    @Test
+    fun leavingTheCelebrationKeepsAScreenOpenedAboveIt() {
+        val editor = TaskEditDestination(taskId = 1, remoteId = "task")
+        assertEquals(
+            listOf(TaskListDestination, SettingsDestination, editor),
+            listOf(
+                TaskListDestination,
+                SettingsDestination,
+                AddAccountDestination,
+                SubscriptionOnboardingDestination,
+                editor,
+            ).withoutCloudOnboarding(),
+        )
+    }
+
+    @Test
+    fun leavingTheCelebrationDuringFirstRunDiscardsAScreenOpenedAboveIt() {
+        assertEquals(
+            emptyList<NavKey>(),
+            listOf(
+                WelcomeDestination,
+                AddAccountDestination,
+                SubscriptionOnboardingDestination,
+                TaskEditDestination(taskId = 1, remoteId = "task"),
+            ).withoutCloudOnboarding(),
+        )
+    }
+
+    @Test
+    fun leavingTheCelebrationRemovesOnlyTheEntriesBelowAnEqualScreenAboveIt() {
+        val paywall = PricingDestination(source = "icons")
+        assertEquals(
+            1..2,
+            listOf(TaskListDestination, paywall, SubscriptionOnboardingDestination, paywall)
+                .cloudOnboardingEntries(),
+        )
+    }
+
+    @Test
     fun onlyAResumingPaywallWaitsForTheEntitlementAfterAStorePurchase() {
         assertTrue(AfterPaywall.ResumeSignIn.waitsForEntitlement)
         assertFalse(AfterPaywall.None.waitsForEntitlement)
@@ -136,6 +220,27 @@ class PricingNavigationTest {
         assertFalse(
             PricingDestination(source = Platform.CALDAV.name, resumeSignIn = true).unlocksFeature(configuration)
         )
+    }
+
+    @Test
+    fun aPaywallHidesTheCreateDialogsAndKeepsThem() {
+        val paywall = PricingDestination(source = "icons")
+        assertTrue(paywall.hidesDialogs)
+        assertFalse(paywall.discardsDialogs)
+        assertTrue(RestorePurchasesDestination(source = "icons").hidesDialogs)
+        assertFalse(RestorePurchasesDestination(source = "icons").discardsDialogs)
+    }
+
+    @Test
+    fun theCelebrationDiscardsTheCreateDialogs() {
+        assertTrue(SubscriptionOnboardingDestination.hidesDialogs)
+        assertTrue(SubscriptionOnboardingDestination.discardsDialogs)
+    }
+
+    @Test
+    fun otherScreensLeaveTheCreateDialogsAlone() {
+        assertFalse(TaskListDestination.hidesDialogs)
+        assertFalse(TaskListDestination.discardsDialogs)
     }
 
     private val configuration = PlatformConfiguration(billingProvider = BillingProvider.STRIPE)

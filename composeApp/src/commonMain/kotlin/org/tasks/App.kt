@@ -81,6 +81,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -445,16 +446,9 @@ fun App(
                 if (hasAccount == true) TaskListDestination else WelcomeDestination,
             )
 
-            // This also runs on a fresh composition after the activity is recreated, when the back
-            // stack has already been restored and hasAccount hasn't actually changed. So it has to
-            // decide from the stack's contents, not from "is the top the one screen I expect":
-            // anything else wipes a restored settings, pricing or sign-in screen on every rotation.
-            // Driven off the stack as well as off hasAccount, not keyed on hasAccount alone. The
-            // Add Account exemption below defers the decision, and hasAccount comes from a
-            // watch-the-database flow that cannot re-emit the same value - so keying on it left the
-            // deferred case never revisited: backing out of Add Account with no account landed on a
-            // task list with no view models, nothing rendered in either pane and no way back to
-            // onboarding.
+            val coveredByPaywall = backStack.lastOrNull().hidesDialogs
+            val celebrating = backStack.lastOrNull().discardsDialogs
+
             LaunchedEffect(Unit) {
                 combine(
                     snapshotFlow { hasAccount },
@@ -472,13 +466,20 @@ fun App(
                             isImporting = false,
                             isAddingAccount = addingAccount,
                         )
+                        val leftCloudOnboarding = wasInCloudOnboarding && !routing.state.wasInCloudOnboarding
                         wasInOnboarding = routing.state.wasInOnboarding
                         wasInCloudOnboarding = routing.state.wasInCloudOnboarding
                         when (val navigation = routing.navigation) {
                             is OnboardingNavigation.Push ->
                                 backStack.push(navigation.screen.destination)
                             is OnboardingNavigation.ClearBackStack ->
-                                backStack.replaceAllWith(navigation.screen.destination)
+                                if (
+                                    !leftCloudOnboarding ||
+                                    navigation.screen != OnboardingScreen.HOME ||
+                                    !backStack.leaveCloudOnboarding()
+                                ) {
+                                    backStack.replaceAllWith(navigation.screen.destination)
+                                }
                             null -> Unit
                         }
                     }
@@ -631,6 +632,15 @@ fun App(
             var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
             var createTaskAfterList by rememberSaveable { mutableStateOf(false) }
             var showNewTag by rememberSaveable { mutableStateOf(false) }
+            var celebrations by rememberSaveable { mutableIntStateOf(0) }
+            LaunchedEffect(celebrating) {
+                if (celebrating) {
+                    celebrations++
+                    newListAccountId = null
+                    createTaskAfterList = false
+                    showNewTag = false
+                }
+            }
             val writableListFlow = remember(chromeCaldavDao) { chromeCaldavDao.watchHasWritableList() }
             val hasWritableList by writableListFlow.collectAsState(initial = true)
 
@@ -1017,6 +1027,8 @@ fun App(
                         if (filterPickerViewModel != null) {
                             TaskEditEntry(
                                 destination = destination,
+                                celebrations = celebrations,
+                                coveredByPaywall = coveredByPaywall,
                                 filterPickerViewModel = filterPickerViewModel,
                                 filterTint = taskListState?.filter?.tint ?: 0,
                                 onOpenSubtask = { taskId, remoteId, isDraft ->
@@ -1054,6 +1066,8 @@ fun App(
                             openUrl = openUrl,
                         )
                         SettingsScreen(
+                            celebrations = celebrations,
+                            coveredByPaywall = coveredByPaywall,
                             onBack = { backStack.removeLastOrNull() },
                             onAddAccountClick = { backStack.push(AddAccountDestination) },
                             onLinkDesktopClick = {
@@ -1357,9 +1371,6 @@ fun App(
             )
             }
 
-            // These two are siblings of NavDisplay rather than children of the task list entry, so
-            // they survive navigation and would otherwise stay on top of whatever they navigated
-            // to. NewListDialogHost dismisses itself before calling out; this one is inline.
             NewListDialogHost(
                 accountId = newListAccountId,
                 isDark = isDarkChrome,
@@ -1379,6 +1390,7 @@ fun App(
                     backStack.push(PricingDestination(source = source))
                 },
                 onAddAccount = { backStack.push(AddAccountDestination) },
+                visible = !coveredByPaywall,
             )
 
             cloudSignInSource?.let { source ->
@@ -1443,12 +1455,9 @@ fun App(
             )
 
             if (showNewTag) {
-                // Saveable, because TagSettingsDialog keys its view model on this uuid. A plain
-                // remember handed the dialog a fresh key on every rotation, so the typed name and
-                // colour were replaced by a brand-new view model's empty state.
                 val newTagUuid = rememberSaveable { UUIDHelper.newUUID() }
                 val newTag = remember(newTagUuid) { TagData(remoteId = newTagUuid) }
-                TagSettingsDialog(
+                if (!coveredByPaywall) TagSettingsDialog(
                     tagData = newTag,
                     isDark = isDarkChrome,
                     onDismiss = { created ->
@@ -1459,7 +1468,6 @@ fun App(
                         }
                     },
                     onSubscribe = { source ->
-                        showNewTag = false
                         backStack.push(PricingDestination(source = source))
                     },
                 )
@@ -1873,6 +1881,8 @@ private fun TaskListScreen(
 @Composable
 private fun TaskEditEntry(
     destination: TaskEditDestination,
+    celebrations: Int,
+    coveredByPaywall: Boolean,
     filterPickerViewModel: FilterPickerViewModel,
     backHandlerEnabled: Boolean,
     onAddAccount: () -> Unit,
@@ -1887,11 +1897,15 @@ private fun TaskEditEntry(
     }
     val isDark = isDarkTheme()
     var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var newListOpenedAt by rememberSaveable { mutableIntStateOf(celebrations) }
 
     TaskEditScreen(
         viewModel = taskEditViewModel,
         filterPickerViewModel = filterPickerViewModel,
-        onCreateList = { accountId -> newListAccountId = accountId },
+        onCreateList = { accountId ->
+            newListAccountId = accountId
+            newListOpenedAt = celebrations
+        },
         onSignIn = onAddAccount,
         backHandlerEnabled = backHandlerEnabled,
         filterTint = filterTint,
@@ -1900,7 +1914,7 @@ private fun TaskEditEntry(
     )
 
     NewListDialogHost(
-        accountId = newListAccountId,
+        accountId = newListAccountId?.takeIf { newListOpenedAt == celebrations },
         isDark = isDark,
         onDismiss = { created ->
             newListAccountId = null
@@ -1909,13 +1923,10 @@ private fun TaskEditEntry(
         },
         onSubscribe = onSubscribe,
         onAddAccount = onAddAccount,
+        visible = !coveredByPaywall,
     )
 }
 
-/**
- * Hosts the "create list" dialog for [accountId], resolving the account first. [onDismiss] receives
- * the filter for the created list, or null if the dialog was cancelled or the account is gone.
- */
 @Composable
 internal fun NewListDialogHost(
     accountId: Long?,
@@ -1923,6 +1934,7 @@ internal fun NewListDialogHost(
     onDismiss: (CaldavFilter?) -> Unit,
     onSubscribe: (String) -> Unit,
     onAddAccount: () -> Unit,
+    visible: Boolean = true,
 ) {
     accountId ?: return
     val caldavDao = koinInject<CaldavDao>()
@@ -1930,10 +1942,9 @@ internal fun NewListDialogHost(
         value = caldavDao.getAccount(accountId) ?: run { onDismiss(null); return@produceState }
     }
     account?.let { resolved ->
-        // Saveable for the same reason as the new-tag uuid: ListSettingsDialog keys its view model
-        // on it, so a fresh one on rotation discards whatever the user had typed.
         val newCalendarUuid = rememberSaveable(accountId) { UUIDHelper.newUUID() }
         val newCalendar = remember(newCalendarUuid) { CaldavCalendar(uuid = newCalendarUuid) }
+        if (!visible) return@let
         ListSettingsDialog(
             account = resolved,
             calendar = newCalendar,
@@ -1941,13 +1952,7 @@ internal fun NewListDialogHost(
             onDismiss = { created ->
                 onDismiss(created?.let { CaldavFilter(calendar = it, account = resolved) })
             },
-            // Both of these navigate away. The dialog has to come down first: it draws over the
-            // whole window, and at the App call site it isn't inside NavDisplay at all, so it
-            // would sit on top of the screen it just navigated to.
-            onSubscribe = { source ->
-                onDismiss(null)
-                onSubscribe(source)
-            },
+            onSubscribe = onSubscribe,
             onAddAccount = {
                 onDismiss(null)
                 onAddAccount()
@@ -2849,6 +2854,8 @@ private fun FloatingToolbar(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 private fun SettingsScreen(
+    celebrations: Int,
+    coveredByPaywall: Boolean,
     onBack: () -> Unit,
     onAddAccountClick: () -> Unit,
     onLinkDesktopClick: () -> Unit = {},
@@ -3036,6 +3043,8 @@ private fun SettingsScreen(
                     }
                     is org.tasks.compose.settings.SettingsDestination.TaskDefaults -> {
                         TaskDefaultsDetail(
+                            celebrations = celebrations,
+                            coveredByPaywall = coveredByPaywall,
                             onNavigateBack = {
                                 scope.launch { navigator.navigateBack() }
                             },
@@ -3184,6 +3193,14 @@ private fun SettingsScreen(
             }
         },
     )
+}
+
+private fun MutableList<NavKey>.leaveCloudOnboarding(): Boolean {
+    val entries = cloudOnboardingEntries() ?: return false
+    Snapshot.withMutableSnapshot {
+        repeat(entries.count()) { removeAt(entries.first) }
+    }
+    return true
 }
 
 private fun <T> MutableList<T>.replaceAllWith(item: T) {

@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.kotlin.mock
@@ -33,11 +34,14 @@ class TagSettingsViewModelTest : DatabaseTest() {
     private val tagMetadataSync =
         TagMetadataSync(caldavDao, tagDataDao, mock(), mock(), preferences)
 
-    private fun viewModel(tagData: TagData) = TagSettingsViewModel(
+    private fun viewModel(
+        tagData: TagData,
+        purchaseState: PurchaseState = mock<PurchaseState>(),
+    ) = TagSettingsViewModel(
         tagDataDao = tagDataDao,
         refreshBroadcaster = mock<RefreshBroadcaster>(),
         reporting = mock<Reporting>(),
-        purchaseState = mock<PurchaseState>(),
+        purchaseState = purchaseState,
         tagMetadataSync = tagMetadataSync,
         syncAdapters = mock<SyncAdapters>(),
         isDark = false,
@@ -53,6 +57,19 @@ class TagSettingsViewModelTest : DatabaseTest() {
         val account = caldavDao.getAccount(caldavDao.insert(CaldavAccount()))!!
         preferences.set(TasksPreferences.metadataPrimaryAccount, account.id!!)
         preferences.set(TasksPreferences.metadataStoreAccount, account.id!!)
+    }
+
+    @Test
+    fun `a purchase made behind the dialog unlocks it when refreshed`() {
+        val purchases = FakePurchaseState()
+        val vm = viewModel(TagData(), purchases)
+        vm.openIconPicker()
+
+        purchases.hasPro = true
+        vm.refreshPro()
+
+        assertTrue(vm.viewState.value.hasPro)
+        assertTrue(vm.viewState.value.showIconPicker)
     }
 
     @Test

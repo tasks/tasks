@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,6 +52,8 @@ import tasks.kmp.generated.resources.task_defaults
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskDefaultsDetail(
+    celebrations: Int,
+    coveredByPaywall: Boolean,
     onNavigateBack: () -> Unit,
     onSignIn: () -> Unit = {},
     onSubscribe: (String) -> Unit = {},
@@ -62,6 +65,7 @@ fun TaskDefaultsDetail(
     var showRecurrencePicker by rememberSaveable { mutableStateOf(false) }
     var showDefaultReminders by rememberSaveable { mutableStateOf(false) }
     var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var newListOpenedAt by rememberSaveable { mutableIntStateOf(celebrations) }
     val isDark = isDarkTheme()
     val is24HourFormat = is24HourFormat()
     val refreshBroadcaster = koinInject<ComposeRefreshBroadcaster>()
@@ -133,6 +137,7 @@ fun TaskDefaultsDetail(
                 header.id.toLongOrNull()?.let { accountId ->
                     dismiss()
                     newListAccountId = accountId
+                    newListOpenedAt = celebrations
                 }
             },
             onSignIn = {
@@ -144,7 +149,7 @@ fun TaskDefaultsDetail(
     }
 
     NewListDialogHost(
-        accountId = newListAccountId,
+        accountId = newListAccountId?.takeIf { newListOpenedAt == celebrations },
         isDark = isDark,
         onDismiss = { created ->
             newListAccountId = null
@@ -152,6 +157,7 @@ fun TaskDefaultsDetail(
         },
         onSubscribe = onSubscribe,
         onAddAccount = onAddAccount,
+        visible = !coveredByPaywall,
     )
 
     if (showTagPicker && viewModel.loaded) {

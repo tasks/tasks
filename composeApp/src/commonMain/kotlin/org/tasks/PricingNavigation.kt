@@ -30,6 +30,25 @@ internal fun afterPaywall(
     else -> afterPaywall(destination.source)
 }
 
+internal fun List<NavKey>.cloudOnboardingEntries(): IntRange? {
+    val end = indexOfLast { it is SubscriptionOnboardingDestination }.takeIf { it >= 0 }?.plus(1) ?: size
+    val start = take(end)
+        .dropLastWhile {
+            it is SubscriptionOnboardingDestination || it is PricingDestination || it is AddAccountDestination
+        }
+        .size
+    return when {
+        getOrNull(start - 1) is WelcomeDestination -> null
+        start == 0 && end == size -> null
+        else -> start until end
+    }
+}
+
+internal fun List<NavKey>.withoutCloudOnboarding(): List<NavKey> {
+    val entries = cloudOnboardingEntries() ?: return emptyList()
+    return filterIndexed { index, _ -> index !in entries }
+}
+
 internal fun PricingDestination.unlocksFeature(configuration: PlatformConfiguration): Boolean =
     !resumeSignIn && unlocksFeature(source, configuration)
 
@@ -42,3 +61,9 @@ internal fun afterPaywall(source: String): AfterPaywall = when (Platform.fromSou
     Platform.TASKS_ORG,
     null -> AfterPaywall.None
 }
+
+internal val NavKey?.discardsDialogs: Boolean
+    get() = this is SubscriptionOnboardingDestination
+
+internal val NavKey?.hidesDialogs: Boolean
+    get() = discardsDialogs || this is PricingDestination || this is RestorePurchasesDestination

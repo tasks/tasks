@@ -81,6 +81,8 @@ open class TagSettingsViewModel(
 
     fun setName(value: String) = _viewState.update { it.copy(name = value, nameError = null) }
 
+    fun refreshPro() = _viewState.update { it.copy(hasPro = purchaseState.purchasedThemes()) }
+
     fun openColorPicker() = _viewState.update {
         it.copy(showColorPicker = true, hasPro = purchaseState.purchasedThemes())
     }

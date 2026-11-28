@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +69,7 @@ fun TagSettingsScreen(
     onAddWidget: (() -> Unit)? = null,
 ) {
     val state by viewModel.viewState.collectAsState()
+    LaunchedEffect(Unit) { viewModel.refreshPro() }
     val isNew = state.isNew
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 

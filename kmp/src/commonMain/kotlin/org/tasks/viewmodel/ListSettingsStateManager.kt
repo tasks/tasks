@@ -54,6 +54,10 @@ class ListSettingsStateManager(
         _state.update { it.copy(icon = value) }
     }
 
+    override fun refreshPro() {
+        _state.update { it.copy(hasPro = purchaseState.purchasedThemes()) }
+    }
+
     override fun openColorPicker() {
         _state.update { it.copy(showColorPicker = true, hasPro = purchaseState.purchasedThemes()) }
     }
