@@ -47,4 +47,5 @@ data object SubscriptionOnboardingDestination : NavKey
 data class PricingDestination(
     val source: String,
     val mode: PricingMode? = null,
+    val resumeSignIn: Boolean = false,
 ) : NavKey

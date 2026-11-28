@@ -107,10 +107,7 @@ fun SignInErrorDialog(
                             Text(stringResource(Res.string.cancel))
                         }
                         TextButton(
-                            onClick = {
-                                onDismiss()
-                                onPaymentRequired?.invoke()
-                            },
+                            onClick = { onPaymentRequired?.invoke() },
                         ) {
                             Text(stringResource(Res.string.upgrade))
                         }

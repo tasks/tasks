@@ -30,6 +30,7 @@ sealed interface SignInState {
     data object Idle : SignInState
     data object Loading : SignInState
     data object Finishing : SignInState
+    data object AwaitingPurchase : SignInState
     data class Finished(val outcome: SignInOutcome) : SignInState
 
     sealed interface Error : SignInState {
@@ -85,10 +86,13 @@ class SignInSession(
         get() = active?.platform
     val paywallSource: String?
         get() = active?.paywallSource
+    val offersUpgrade: Boolean
+        get() = !purchaseState.hasTasksSubscription
     private var owner: IndexedValue<Any>? = null
     private var active: Attempt? = null
     private var current: Job? = null
     private var last: Attempt? = null
+    private var pendingResume: Attempt? = null
 
     fun signIn(
         platform: Platform,
@@ -136,6 +140,7 @@ class SignInSession(
     }
 
     private fun launch(attempt: Attempt) {
+        pendingResume = null
         current?.let { previous ->
             current = null
             previous.cancel()
@@ -167,6 +172,13 @@ class SignInSession(
             } catch (e: WrongAccountException) {
                 SignInState.Error.DifferentAccount(e.existingAccount, e.provider)
             } catch (e: PaymentRequiredException) {
+                if (current === self) {
+                    pendingResume = e.resume
+                        ?.let { resume ->
+                            Attempt(attempt.platform, attempt.source, attempt.paywallSource, attempt.owned, resume, attempt.afterSignIn)
+                        }
+                        ?: attempt
+                }
                 if (purchaseState.hasPro && !purchaseState.hasTasksSubscription) {
                     SignInState.Error.UpgradeRequired
                 } else {
@@ -184,13 +196,34 @@ class SignInSession(
         job.start()
     }
 
+    fun awaitPurchase() {
+        val state = _state.value
+        if (state == SignInState.Error.PaymentRequired || state == SignInState.Error.UpgradeRequired) {
+            _state.value = SignInState.AwaitingPurchase
+        }
+    }
+
+    fun onPaywallClosed() {
+        if (_state.value == SignInState.AwaitingPurchase) {
+            cancel()
+        }
+    }
+
+    fun resumeAfterPurchase(): Boolean {
+        if (_state.value != SignInState.AwaitingPurchase) return false
+        val resume = pendingResume ?: return false
+        launch(resume)
+        return true
+    }
+
     fun cancel() {
         if (_state.value == SignInState.Finishing) return
         current?.let { job ->
             current = null
             job.cancel()
         }
-        if (_state.value == SignInState.Loading) {
+        pendingResume = null
+        if (_state.value == SignInState.Loading || _state.value == SignInState.AwaitingPurchase) {
             _state.value = SignInState.Idle
         }
     }
@@ -202,6 +235,7 @@ class SignInSession(
 
     fun dismissError() {
         if (_state.value is SignInState.Error) {
+            pendingResume = null
             _state.value = SignInState.Idle
         }
     }

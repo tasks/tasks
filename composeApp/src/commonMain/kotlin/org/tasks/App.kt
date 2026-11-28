@@ -195,7 +195,6 @@ import org.tasks.compose.pricing.supporterFeatures
 import org.tasks.compose.pricing.cardCheckout
 import org.tasks.compose.pricing.cardPortalLauncher
 import org.tasks.compose.pricing.rememberPaywallSatisfied
-import org.tasks.compose.pricing.unlocksFeature
 import org.tasks.compose.settings.CaldavAccountSettingsDetail
 import org.tasks.compose.accounts.SignInErrorDialog
 import org.tasks.compose.accounts.SignInProgressDialog
@@ -1250,7 +1249,8 @@ fun App(
                         val supporterFeatures = configuration.supporterFeatures
                         val mode = destination.mode
                             ?: PricingMode.forSource(destination.source, supporterFeatures)
-                        val next = afterPaywall(destination.source)
+                        val openedWithTasksAccount = rememberSaveable { addAccountViewModel.hasTasksAccount }
+                        val next = afterPaywall(destination, mode, openedWithTasksAccount)
                         LaunchedEffect(Unit) { tasksPreferences.paywallOpened(destination.source) }
                         val paywallAnalytics = rememberPaywallAnalytics(
                             analytics = reporting,
@@ -1259,13 +1259,14 @@ fun App(
                             provider = configuration.billingProvider,
                         )
                         fun popPricing(): Boolean {
-                            paywallAnalytics.completed()
-                            return if (backStack.lastOrNull() is PricingDestination) {
-                                backStack.removeLastOrNull()
-                                true
-                            } else {
-                                false
+                            val index = backStack.lastIndexOf(destination)
+                            if (index < 0) return false
+                            if (backStack.drop(index + 1).any { it !is SubscriptionOnboardingDestination }) {
+                                return false
                             }
+                            paywallAnalytics.completed()
+                            backStack.removeAt(index)
+                            return true
                         }
                         LaunchedEffect(Unit) {
                             addAccountViewModel.accountAdded.collect {
@@ -1275,7 +1276,7 @@ fun App(
                         val satisfied = rememberPaywallSatisfied(
                             mode = mode,
                             subscription = subscriptionProvider.subscription,
-                            unlocksFeature = unlocksFeature(destination.source, configuration),
+                            unlocksFeature = destination.unlocksFeature(configuration),
                         )
                         val openRestore = {
                             backStack.push(
@@ -1285,9 +1286,9 @@ fun App(
                                 )
                             )
                         }
-                        LaunchedEffect(satisfied, backStack.lastOrNull()) {
-                            if (!satisfied || !popPricing()) {
-                                return@LaunchedEffect
+                        fun finishPaywall() {
+                            if (!popPricing()) {
+                                return
                             }
                             when (next) {
                                 is AfterPaywall.Open -> backStack.push(next.destination)
@@ -1295,7 +1296,18 @@ fun App(
                                     platform = next.platform,
                                     source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
                                 )
+                                AfterPaywall.ResumeSignIn -> signInSession.resumeAfterPurchase()
                                 AfterPaywall.None -> {}
+                            }
+                        }
+                        LaunchedEffect(satisfied, backStack.lastOrNull()) {
+                            if (satisfied) {
+                                finishPaywall()
+                            }
+                        }
+                        fun onStorePurchase() {
+                            if (!next.waitsForEntitlement) {
+                                finishPaywall()
                             }
                         }
                         val suggestedPrice = subscriptionInfo
@@ -1306,12 +1318,12 @@ fun App(
                                 suggestedPrice = suggestedPrice,
                                 openUrl = openUrl,
                                 onRestorePurchases = openRestore,
-                                onPlanChanged = { popPricing() },
+                                onPlanChanged = { onStorePurchase() },
                                 portalUrl = { stripePurchases.portalUrl() },
                                 browserCoversApp = configuration.isAndroid,
                             )
                             BillingProvider.GOOGLE_PLAY ->
-                                checkNotNull(storeBillingProvider).storeBilling(suggestedPrice) { popPricing() }
+                                checkNotNull(storeBillingProvider).storeBilling(suggestedPrice) { onStorePurchase() }
                         }
                         PricingScreen(
                             mode = mode,
@@ -1389,7 +1401,12 @@ fun App(
                 signInSession.claim(signInAttempt, backStack.toList())
             }
             LaunchedEffect(signInSession) {
-                snapshotFlow { backStack.toList() }.collect(signInSession::onBackStackChanged)
+                snapshotFlow { backStack.toList() }.collect { stack ->
+                    signInSession.onBackStackChanged(stack)
+                    if (stack.none { it is PricingDestination && it.resumeSignIn }) {
+                        signInSession.onPaywallClosed()
+                    }
+                }
             }
             SignInProgressDialog(
                 signInState = signInState,
@@ -1401,19 +1418,24 @@ fun App(
                 onRetry = { signInSession.retry() },
                 reporting = reporting,
                 source = signInSource ?: AnalyticsEvents.SOURCE_ADD_ACCOUNT,
-                onPaymentRequired = if (backStack.lastOrNull() is PricingDestination) {
+                onPaymentRequired = if (backStack.lastOrNull() is PricingDestination || !signInSession.offersUpgrade) {
                     null
                 } else {
                     {
+                        signInSession.awaitPurchase()
                         val platform = signInSession.platform
                         backStack.push(
                             if (platform == null || platform == Platform.TASKS_ORG) {
                                 PricingDestination(
                                     mode = PricingMode.CLOUD_ONLY,
-                                    source = signInSession.paywallSource ?: "sign_in_402",
+                                    source = signInSession.paywallSource ?: SOURCE_SIGN_IN_PAYMENT_REQUIRED,
+                                    resumeSignIn = true,
                                 )
                             } else {
-                                PricingDestination(source = signInSession.paywallSource ?: platform.name)
+                                PricingDestination(
+                                    source = signInSession.paywallSource ?: platform.name,
+                                    resumeSignIn = true,
+                                )
                             }
                         )
                     }
