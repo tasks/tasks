@@ -59,8 +59,8 @@ import org.tasks.audio.SoundPlayer
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.calendars.CalendarHelper
-import org.tasks.compose.accounts.AddAccountViewModel
-import org.tasks.compose.settings.SignInAgainViewModel
+import org.tasks.compose.accounts.SignInSessionViewModel
+import org.tasks.viewmodel.AddAccountViewModel
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.data.MergedGeofence
 import org.tasks.data.SubtaskTreeRegistry
@@ -677,7 +677,12 @@ val coreModule: Module = module {
     }
     viewModelOf(::AppViewModel)
     viewModelOf(::AddAccountViewModel)
-    viewModelOf(::SignInAgainViewModel)
+    viewModel {
+        SignInSessionViewModel(
+            signInHandler = lazy { get<SignInHandler>() },
+            purchaseState = get(),
+        )
+    }
     factory<SignInHandler> {
         TasksOrgAccountSignInHandler(
             delegate = get(PlatformSignInHandler),

@@ -170,7 +170,8 @@ import org.tasks.compose.StatusBarScrim
 import org.tasks.compose.UpgradingScreen
 import org.tasks.compose.WelcomeScreenLayout
 import org.tasks.compose.accounts.AddAccountScreen
-import org.tasks.compose.accounts.AddAccountViewModel
+import org.tasks.compose.accounts.LocalSignInSession
+import org.tasks.compose.accounts.SignInSessionViewModel
 import org.tasks.compose.accounts.Platform
 import org.tasks.compose.accounts.requiresPro
 import org.tasks.compose.chips.ChipDataProvider
@@ -197,6 +198,7 @@ import org.tasks.compose.pricing.rememberPaywallSatisfied
 import org.tasks.compose.pricing.unlocksFeature
 import org.tasks.compose.settings.CaldavAccountSettingsDetail
 import org.tasks.compose.accounts.SignInErrorDialog
+import org.tasks.compose.accounts.SignInProgressDialog
 import org.tasks.compose.settings.CaldavAccountSettingsPane
 import org.tasks.compose.settings.DesktopLinkCallbacks
 import org.tasks.compose.settings.RestorePurchasesScreen
@@ -267,6 +269,7 @@ import org.tasks.themes.isDarkTheme
 import org.tasks.themes.TasksTheme
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.reminders.SNOOZE_PICKER_OFFSET
+import org.tasks.viewmodel.AddAccountViewModel
 import org.tasks.viewmodel.AppViewModel
 import org.tasks.viewmodel.CaldavCalendarSettingsViewModel
 import org.tasks.viewmodel.DrawerViewModel
@@ -352,9 +355,11 @@ fun App(
                 is24HourFormat = is24Hour,
             )
         }
+        val signInSession = koinViewModel<SignInSessionViewModel>().session
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalUriHandler provides uriHandler,
             org.tasks.compose.edit.LocalTaskEditDependencies provides taskEditDependencies,
+            LocalSignInSession provides signInSession,
         ) {
         Surface(modifier = Modifier.fillMaxSize()) {
             val appViewModel = koinViewModel<AppViewModel>()
@@ -369,13 +374,35 @@ fun App(
             val storeBillingProvider = remember(koin) { koin.getOrNull<StoreBillingProvider>() }
             val subscriptionInfo by subscriptionProvider.subscription.collectAsState(initial = null)
             var cloudSignInSource by rememberSaveable { mutableStateOf<String?>(null) }
-            var cloudSignInProvider by rememberSaveable { mutableStateOf<SignInProvider?>(null) }
             val signInProviders = if (configuration.appStore == AppStore.APP_STORE) {
                 APP_STORE_SIGN_IN_PROVIDERS
             } else {
                 DEFAULT_SIGN_IN_PROVIDERS
             }
-            var platformSignIn by rememberSaveable { mutableStateOf<String?>(null) }
+            fun showCloudSignIn(source: String) {
+                reporting.logEvent(
+                    AnalyticsEvents.PRICING_SIGN_IN_CLICK,
+                    AnalyticsEvents.PARAM_SOURCE to source,
+                )
+                cloudSignInSource = source
+            }
+            fun signInToTasksOrg(provider: SignInProvider, source: String, owned: Boolean = true) {
+                val oauthProvider = when (provider) {
+                    SignInProvider.GOOGLE -> OAuthProvider.GOOGLE
+                    SignInProvider.GITHUB -> OAuthProvider.GITHUB
+                    SignInProvider.APPLE -> OAuthProvider.APPLE
+                }
+                reporting.logEvent(
+                    AnalyticsEvents.SIGN_IN_PROVIDER_SELECTED,
+                    AnalyticsEvents.PARAM_PROVIDER to oauthProvider.name,
+                )
+                signInSession.signIn(
+                    platform = Platform.TASKS_ORG,
+                    provider = oauthProvider,
+                    source = source,
+                    owned = owned,
+                )
+            }
             var wasInOnboarding by rememberSaveable { mutableStateOf(false) }
             var wasInCloudOnboarding by rememberSaveable { mutableStateOf(false) }
 
@@ -812,7 +839,7 @@ fun App(
             val modalDrawerListState = rememberLazyListState()
 
             TaskListChrome(
-                onCloudSignIn = { cloudSignInSource = AnalyticsEvents.SOURCE_DRAWER },
+                onCloudSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
                 drawerViewModel = drawerViewModel,
                 drawerState = drawerState,
                 // The effective state, not the stored preference: when the window can't hold an
@@ -892,12 +919,6 @@ fun App(
                                 }
                             }
                         }
-                        LaunchedEffect(platformSignIn) {
-                            val platform = platformSignIn ?: return@LaunchedEffect
-                            platformSignIn = null
-                            addAccountViewModel.signIn(Platform.valueOf(platform))
-                        }
-                        val signInState by addAccountViewModel.signInState.collectAsState()
                         AddAccountScreen(
                             configuration = configuration,
                             hasTasksAccount = addAccountViewModel.hasTasksAccount,
@@ -918,7 +939,7 @@ fun App(
                                     Platform.TASKS_ORG -> if (
                                         subscriptionInfo?.isTasksSubscription == true
                                     ) {
-                                        cloudSignInSource = platform.name
+                                        showCloudSignIn(platform.name)
                                     } else {
                                         backStack.push(
                                             PricingDestination(
@@ -929,23 +950,16 @@ fun App(
                                     }
                                     Platform.CALDAV -> backStack.push(CaldavSignInDestination)
                                     Platform.ETEBASE -> backStack.push(EtebaseSignInDestination)
-                                    else -> addAccountViewModel.signIn(platform)
+                                    else -> signInSession.signIn(
+                                        platform = platform,
+                                        source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
+                                    )
                                 }
                             },
                             openUrl = { platform ->
                                 // TODO: handle open URL for platform
                             },
                             openLegalUrl = openUrl,
-                        )
-                        SignInErrorDialog(
-                            signInState = signInState,
-                            onDismiss = { addAccountViewModel.dismissError() },
-                            onRetry = { addAccountViewModel.retry() },
-                            reporting = reporting,
-                            source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
-                            onPaymentRequired = {
-                                backStack.push(PricingDestination(mode = PricingMode.CLOUD_ONLY, source = "sign_in_402"))
-                            },
                         )
                     }
                     entry<CaldavSignInDestination> {
@@ -1066,7 +1080,7 @@ fun App(
                                 )
                             },
                             onSignInClick = { source ->
-                                cloudSignInSource = source
+                                showCloudSignIn(source)
                             },
                             onSubscribedClick = { showManageSheet = true },
                         )
@@ -1189,8 +1203,11 @@ fun App(
                                 providers = signInProviders,
                                 onSignIn = { provider ->
                                     onboardingViewModel.onSignInClicked()
-                                    cloudSignInProvider = provider
-                                    cloudSignInSource = AnalyticsEvents.SOURCE_ONBOARDING
+                                    reporting.logEvent(
+                                        AnalyticsEvents.PRICING_SIGN_IN_CLICK,
+                                        AnalyticsEvents.PARAM_SOURCE to AnalyticsEvents.SOURCE_ONBOARDING,
+                                    )
+                                    signInToTasksOrg(provider, AnalyticsEvents.SOURCE_ONBOARDING)
                                 },
                                 onCreateList = {
                                     scope.launch {
@@ -1225,7 +1242,6 @@ fun App(
                         val hasTasksAccount by remember(chromeCaldavDao) {
                             chromeCaldavDao.watchAccounts().map { accounts -> accounts.any { it.isTasksOrg } }
                         }.collectAsState(initial = addAccountViewModel.hasTasksAccount)
-                        val signInState by addAccountViewModel.signInState.collectAsState()
                         // Signing in and the account landing are published by two independent
                         // queries on the same invalidation, so the onboarding redirect above can
                         // replace the whole stack before these collectors run. This entry is still
@@ -1275,7 +1291,10 @@ fun App(
                             }
                             when (next) {
                                 is AfterPaywall.Open -> backStack.push(next.destination)
-                                is AfterPaywall.SignIn -> platformSignIn = next.platform.name
+                                is AfterPaywall.SignIn -> signInSession.signIn(
+                                    platform = next.platform,
+                                    source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
+                                )
                                 AfterPaywall.None -> {}
                             }
                         }
@@ -1311,19 +1330,7 @@ fun App(
                                     providers = signInProviders,
                                     onSelected = { provider ->
                                         showSignInDialog = false
-                                        val oauthProvider = when (provider) {
-                                            SignInProvider.GOOGLE -> OAuthProvider.GOOGLE
-                                            SignInProvider.GITHUB -> OAuthProvider.GITHUB
-                                            SignInProvider.APPLE -> OAuthProvider.APPLE
-                                        }
-                                        reporting.logEvent(
-                                            AnalyticsEvents.SIGN_IN_PROVIDER_SELECTED,
-                                            AnalyticsEvents.PARAM_PROVIDER to oauthProvider.name,
-                                        )
-                                        addAccountViewModel.signIn(
-                                            platform = Platform.TASKS_ORG,
-                                            provider = oauthProvider,
-                                        )
+                                        signInToTasksOrg(provider, AnalyticsEvents.SOURCE_ADD_ACCOUNT)
                                     },
                                     onHelp = {
                                         showSignInDialog = false
@@ -1333,14 +1340,6 @@ fun App(
                                 )
                             }
                         }
-                        SignInErrorDialog(
-                            signInState = signInState,
-                            onDismiss = { addAccountViewModel.dismissError() },
-                            onRetry = { addAccountViewModel.retry() },
-                            reporting = reporting,
-                            source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
-                            onPaymentRequired = null,
-                        )
                     }
                 },
             )
@@ -1371,61 +1370,55 @@ fun App(
             )
 
             cloudSignInSource?.let { source ->
-                val addAccountViewModel = koinViewModel<AddAccountViewModel>()
-                val signInState by addAccountViewModel.signInState.collectAsState()
-                LaunchedEffect(source) {
-                    reporting.logEvent(
-                        AnalyticsEvents.PRICING_SIGN_IN_CLICK,
-                        AnalyticsEvents.PARAM_SOURCE to source,
+                BasicAlertDialog(onDismissRequest = { cloudSignInSource = null }) {
+                    SignInProviderDialog(
+                        providers = signInProviders,
+                        onSelected = { provider ->
+                            cloudSignInSource = null
+                            signInToTasksOrg(provider, source, owned = false)
+                        },
+                        onHelp = { openUrl("https://tasks.org/docs/sync") },
+                        onCancel = { cloudSignInSource = null },
                     )
                 }
-                LaunchedEffect(Unit) {
-                    addAccountViewModel.accountAdded.collect { cloudSignInSource = null }
-                }
-                val signInWith: (SignInProvider) -> Unit = { provider ->
-                    val oauthProvider = when (provider) {
-                        SignInProvider.GOOGLE -> OAuthProvider.GOOGLE
-                        SignInProvider.GITHUB -> OAuthProvider.GITHUB
-                        SignInProvider.APPLE -> OAuthProvider.APPLE
-                    }
-                    reporting.logEvent(
-                        AnalyticsEvents.SIGN_IN_PROVIDER_SELECTED,
-                        AnalyticsEvents.PARAM_PROVIDER to oauthProvider.name,
-                    )
-                    addAccountViewModel.signIn(
-                        platform = Platform.TASKS_ORG,
-                        provider = oauthProvider,
-                    )
-                }
-                LaunchedEffect(cloudSignInProvider) {
-                    val provider = cloudSignInProvider ?: return@LaunchedEffect
-                    cloudSignInProvider = null
-                    signInWith(provider)
-                }
-                if (source != AnalyticsEvents.SOURCE_ONBOARDING) {
-                    BasicAlertDialog(onDismissRequest = { cloudSignInSource = null }) {
-                        SignInProviderDialog(
-                            providers = signInProviders,
-                            onSelected = signInWith,
-                            onHelp = { openUrl("https://tasks.org/docs/sync") },
-                            onCancel = { cloudSignInSource = null },
-                        )
-                    }
-                }
-                SignInErrorDialog(
-                    signInState = signInState,
-                    onDismiss = { addAccountViewModel.dismissError() },
-                    onRetry = { addAccountViewModel.retry() },
-                    reporting = reporting,
-                    source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
-                    onPaymentRequired = {
-                        cloudSignInSource = null
-                        backStack.push(
-                            PricingDestination(mode = PricingMode.CLOUD_ONLY, source = "sign_in_402")
-                        )
-                    },
-                )
             }
+            val signInState by signInSession.state.collectAsState()
+            val signInSource by signInSession.source.collectAsState()
+            val signInAttempt by signInSession.attempts.collectAsState()
+            LaunchedEffect(signInAttempt) {
+                signInSession.claim(signInAttempt, backStack.toList())
+            }
+            LaunchedEffect(signInSession) {
+                snapshotFlow { backStack.toList() }.collect(signInSession::onBackStackChanged)
+            }
+            SignInProgressDialog(
+                signInState = signInState,
+                onCancel = { signInSession.cancel() },
+            )
+            SignInErrorDialog(
+                signInState = signInState,
+                onDismiss = { signInSession.dismissError() },
+                onRetry = { signInSession.retry() },
+                reporting = reporting,
+                source = signInSource ?: AnalyticsEvents.SOURCE_ADD_ACCOUNT,
+                onPaymentRequired = if (backStack.lastOrNull() is PricingDestination) {
+                    null
+                } else {
+                    {
+                        val platform = signInSession.platform
+                        backStack.push(
+                            if (platform == null || platform == Platform.TASKS_ORG) {
+                                PricingDestination(
+                                    mode = PricingMode.CLOUD_ONLY,
+                                    source = signInSession.paywallSource ?: "sign_in_402",
+                                )
+                            } else {
+                                PricingDestination(source = signInSession.paywallSource ?: platform.name)
+                            }
+                        )
+                    }
+                },
+            )
 
             if (showNewTag) {
                 // Saveable, because TagSettingsDialog keys its view model on this uuid. A plain

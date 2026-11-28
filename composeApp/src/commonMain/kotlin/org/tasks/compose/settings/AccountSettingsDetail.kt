@@ -22,16 +22,16 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.tasks.PlatformConfiguration
 import org.tasks.analytics.AnalyticsEvents
-import org.tasks.analytics.Reporting
 import org.tasks.compose.accounts.Platform
-import org.tasks.compose.accounts.SignInErrorDialog
-import org.tasks.compose.accounts.SignInProgressDialog
+import org.tasks.compose.accounts.LocalSignInSession
 import org.tasks.compose.accounts.supports
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.viewmodel.GoogleTasksAccountViewModel
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.sign_in_with_google
+import org.tasks.sync.SyncAdapters
+import org.tasks.sync.SyncSource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,9 +44,8 @@ internal fun AccountSettingsDetail(
     signInTitle: StringResource = Res.string.sign_in_with_google,
 ) {
     val viewModel = koinViewModel<GoogleTasksAccountViewModel>()
-    val signInAgainViewModel = koinViewModel<SignInAgainViewModel>(key = "sign-in-again-$accountId")
-    val signInState by signInAgainViewModel.signInState.collectAsState()
-    val reporting = koinInject<Reporting>()
+    val signInSession = LocalSignInSession.current
+    val syncAdapters = koinInject<SyncAdapters>()
     val configuration = koinInject<PlatformConfiguration>()
     val canSignIn = configuration.supports(platform)
     LaunchedEffect(accountId) { viewModel.setAccountId(accountId) }
@@ -80,9 +79,11 @@ internal fun AccountSettingsDetail(
                 accountName = accountName,
                 onSignIn = if (canSignIn) {
                     {
-                        signInAgainViewModel.signIn(
+                        signInSession.signIn(
                             platform = platform,
                             loginHint = state.account?.let(loginHint),
+                            source = AnalyticsEvents.SOURCE_SIGN_IN_AGAIN,
+                            afterSignIn = { syncAdapters.sync(SyncSource.USER_INITIATED) },
                         )
                     }
                 } else {
@@ -90,18 +91,6 @@ internal fun AccountSettingsDetail(
                 },
                 onDelete = { viewModel.delete(onNavigateBack) },
                 signInTitle = signInTitle,
-            )
-            SignInErrorDialog(
-                signInState = signInState,
-                onDismiss = { signInAgainViewModel.dismissError() },
-                onRetry = { signInAgainViewModel.retry() },
-                reporting = reporting,
-                source = AnalyticsEvents.SOURCE_SIGN_IN_AGAIN,
-                onPaymentRequired = null,
-            )
-            SignInProgressDialog(
-                signInState = signInState,
-                onCancel = { signInAgainViewModel.cancel() },
             )
         }
     }

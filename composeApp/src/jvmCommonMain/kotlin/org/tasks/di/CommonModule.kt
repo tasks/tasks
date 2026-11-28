@@ -29,7 +29,6 @@ import org.tasks.caldav.CaldavClientProvider
 import org.tasks.caldav.CaldavSynchronizer
 import org.tasks.caldav.TasksBasicAuth
 import org.tasks.calendars.CalendarHelper
-import org.tasks.compose.accounts.AddAccountViewModel
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.data.MergedGeofence
 import org.tasks.data.SubtaskTreeRegistry

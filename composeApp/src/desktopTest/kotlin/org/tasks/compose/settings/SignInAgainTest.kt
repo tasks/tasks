@@ -5,8 +5,11 @@ import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -30,6 +33,8 @@ import org.tasks.auth.SignInHandler
 import org.tasks.billing.PurchaseState
 import org.tasks.caldav.PurchaseTokenInUseException
 import org.tasks.compose.accounts.Platform
+import org.tasks.compose.accounts.SignInOutcome
+import org.tasks.compose.accounts.SignInSession
 import org.tasks.compose.accounts.SignInState
 import org.tasks.http.HttpException
 import org.tasks.sync.SyncAdapters
@@ -40,16 +45,18 @@ import tasks.kmp.generated.resources.microsoft_tasks_permission_not_granted
 import java.io.EOFException
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class SignInAgainViewModelTest {
+class SignInAgainTest {
     private val dispatcher = StandardTestDispatcher()
     private val syncAdapters = mock<SyncAdapters>()
     private val calls = mutableListOf<Triple<Platform, OAuthProvider?, String?>>()
     private val cancelled = mutableListOf<Int>()
     private var result = CompletableDeferred<Unit>()
     private var setup: CompletableDeferred<Unit>? = null
+    private val scope = CoroutineScope(dispatcher + Job())
 
-    private val viewModel by lazy {
-        SignInAgainViewModel(
+    private val session by lazy {
+        SignInSession(
+            scope = scope,
             signInHandler = object : SignInHandler {
                 override suspend fun signIn(
                     platform: Platform,
@@ -76,97 +83,135 @@ class SignInAgainViewModelTest {
                 override val hasPro = false
                 override val hasTasksSubscription = false
             },
-            syncAdapters = syncAdapters,
         )
     }
+
+    private fun signIn(platform: Platform, provider: OAuthProvider? = null, loginHint: String? = null) =
+        session.signIn(platform, provider, loginHint, afterSignIn = { syncAdapters.sync(SyncSource.USER_INITIATED) })
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
 
     @After
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        scope.cancel()
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun tappingAgainAbandonsTheSignInStillWaitingOnTheBrowser() = runTest(dispatcher) {
-        viewModel.signIn(Platform.MICROSOFT, loginHint = "user@example.com")
+        signIn(Platform.MICROSOFT, loginHint = "user@example.com")
         runCurrent()
         result = CompletableDeferred()
-        viewModel.signIn(Platform.MICROSOFT, loginHint = "user@example.com")
+        signIn(Platform.MICROSOFT, loginHint = "user@example.com")
         runCurrent()
 
         assertEquals(2, calls.size)
         assertEquals(listOf(1), cancelled)
-        assertEquals(SignInState.Loading, viewModel.signInState.value)
+        assertEquals(SignInState.Loading, session.state.value)
     }
 
     @Test
     fun cancellingTheProviderPromptSyncsNothing() = runTest(dispatcher) {
-        viewModel.signIn(Platform.MICROSOFT)
+        signIn(Platform.MICROSOFT)
         result.completeExceptionally(CancellationException("Sign in cancelled"))
         runCurrent()
 
-        assertEquals(SignInState.Idle, viewModel.signInState.value)
+        assertEquals(SignInState.Finished(SignInOutcome.CANCELLED), session.state.value)
         verify(syncAdapters, never()).sync(SyncSource.USER_INITIATED)
     }
 
     @Test
     fun cancellingTheSpinnerAbandonsTheSignIn() = runTest(dispatcher) {
-        viewModel.signIn(Platform.TASKS_ORG)
+        signIn(Platform.TASKS_ORG)
         runCurrent()
 
-        viewModel.cancel()
+        session.cancel()
         runCurrent()
 
         assertEquals(listOf(1), cancelled)
-        assertEquals(SignInState.Idle, viewModel.signInState.value)
+        assertEquals(SignInState.Idle, session.state.value)
         verify(syncAdapters, never()).sync(SyncSource.USER_INITIATED)
     }
 
     @Test
     fun cancellingWhileTheAccountIsBeingSavedLetsItFinishAndSync() = runTest(dispatcher) {
         setup = CompletableDeferred()
-        viewModel.signIn(Platform.TASKS_ORG)
+        signIn(Platform.TASKS_ORG)
         result.complete(Unit)
         runCurrent()
-        assertEquals(SignInState.Finishing, viewModel.signInState.value)
+        assertEquals(SignInState.Finishing, session.state.value)
 
-        viewModel.cancel()
+        session.cancel()
         runCurrent()
-        assertEquals(SignInState.Finishing, viewModel.signInState.value)
+        assertEquals(SignInState.Finishing, session.state.value)
 
         setup!!.complete(Unit)
         runCurrent()
 
-        assertEquals(SignInState.Idle, viewModel.signInState.value)
+        assertEquals(SignInState.Finished(SignInOutcome.CREATED), session.state.value)
         verify(syncAdapters).sync(SyncSource.USER_INITIATED)
     }
 
     @Test
     fun cancellingWhileTheAccountIsBeingSavedStillShowsItsFailure() = runTest(dispatcher) {
         setup = CompletableDeferred()
-        viewModel.signIn(Platform.TASKS_ORG)
+        signIn(Platform.TASKS_ORG)
         result.complete(Unit)
         runCurrent()
 
-        viewModel.cancel()
+        session.cancel()
         setup!!.completeExceptionally(PaymentRequiredException())
         runCurrent()
 
-        assertEquals(SignInState.Error.PaymentRequired, viewModel.signInState.value)
+        assertEquals(SignInState.Error.PaymentRequired, session.state.value)
     }
 
     @Test
     fun tappingAgainWhileTheAccountIsBeingSavedIsIgnored() = runTest(dispatcher) {
         setup = CompletableDeferred()
-        viewModel.signIn(Platform.TASKS_ORG)
+        session.signIn(Platform.TASKS_ORG, source = "onboarding")
         result.complete(Unit)
         runCurrent()
 
-        viewModel.signIn(Platform.TASKS_ORG)
+        session.signIn(Platform.MICROSOFT, source = "sign_in_again")
+        setup!!.complete(Unit)
+        runCurrent()
+
+        assertEquals(listOf(Platform.TASKS_ORG), calls.map { it.first })
+        assertEquals(SignInState.Finished(SignInOutcome.CREATED), session.state.value)
+        assertEquals("onboarding", session.source.value)
+    }
+
+    @Test
+    fun tappingAgainWhileAFailingAccountIsBeingSavedStillShowsItsFailure() = runTest(dispatcher) {
+        setup = CompletableDeferred()
+        signIn(Platform.TASKS_ORG)
+        result.complete(Unit)
+        runCurrent()
+
+        signIn(Platform.MICROSOFT)
+        setup!!.completeExceptionally(PaymentRequiredException())
         runCurrent()
 
         assertEquals(1, calls.size)
-        assertEquals(SignInState.Finishing, viewModel.signInState.value)
+        assertEquals(SignInState.Error.PaymentRequired, session.state.value)
+    }
+
+    @Test
+    fun leavingWhileTheAccountIsBeingSavedLetsItFinish() = runTest(dispatcher) {
+        setup = CompletableDeferred()
+        signIn(Platform.TASKS_ORG)
+        result.complete(Unit)
+        runCurrent()
+        session.claim(session.attempts.value, listOf("list", "settings"))
+
+        session.onBackStackChanged(listOf("list"))
+        setup!!.complete(Unit)
+        runCurrent()
+
+        assertEquals(SignInState.Finished(SignInOutcome.CREATED), session.state.value)
+        verify(syncAdapters).sync(SyncSource.USER_INITIATED)
     }
 
     @Test
@@ -179,7 +224,7 @@ class SignInAgainViewModelTest {
             }
         })
         try {
-            viewModel.signIn(Platform.MICROSOFT)
+            signIn(Platform.MICROSOFT)
             result.completeExceptionally(
                 IllegalStateException("No account", IllegalStateException("for user@example.com")),
             )
@@ -196,18 +241,18 @@ class SignInAgainViewModelTest {
 
     @Test
     fun cancellingAfterAFailureLeavesTheErrorOnScreen() = runTest(dispatcher) {
-        viewModel.signIn(Platform.TASKS_ORG)
+        signIn(Platform.TASKS_ORG)
         result.completeExceptionally(PaymentRequiredException())
         runCurrent()
 
-        viewModel.cancel()
+        session.cancel()
 
-        assertEquals(SignInState.Error.PaymentRequired, viewModel.signInState.value)
+        assertEquals(SignInState.Error.PaymentRequired, session.state.value)
     }
 
     @Test
     fun aFailureReportsItsMessageWithoutTheAddress() = runTest(dispatcher) {
-        viewModel.signIn(Platform.MICROSOFT)
+        signIn(Platform.MICROSOFT)
         result.completeExceptionally(IllegalStateException("No account for user@example.com"))
         runCurrent()
 
@@ -216,24 +261,24 @@ class SignInAgainViewModelTest {
                 message = "No account for user@example.com",
                 report = "No account for <email>",
             ),
-            viewModel.signInState.value,
+            session.state.value,
         )
     }
 
     @Test
     fun anErrorWithoutAMessageSaysTheSignInFailedAndReportsItsType() = runTest(dispatcher) {
-        viewModel.signIn(Platform.TASKS_ORG)
+        signIn(Platform.TASKS_ORG)
         result.completeExceptionally(NullPointerException())
 
         assertEquals(
             SignInState.Error.Failed("Sign-in failed", report = "NullPointerException"),
-            viewModel.signInState.first { it != SignInState.Loading },
+            session.state.first { it != SignInState.Loading },
         )
     }
 
     @Test
     fun aDroppedConnectionWithoutAMessageSaysItCouldNotConnectAndReportsItsType() = runTest(dispatcher) {
-        viewModel.signIn(Platform.TASKS_ORG)
+        signIn(Platform.TASKS_ORG)
         result.completeExceptionally(EOFException())
 
         assertEquals(
@@ -241,13 +286,13 @@ class SignInAgainViewModelTest {
                 "Could not connect",
                 report = "EOFException",
             ),
-            viewModel.signInState.first { it != SignInState.Loading },
+            session.state.first { it != SignInState.Loading },
         )
     }
 
     @Test
     fun aMissingGrantReportsTheStringKeyRatherThanTheTranslation() = runTest(dispatcher) {
-        viewModel.signIn(Platform.MICROSOFT)
+        signIn(Platform.MICROSOFT)
         result.completeExceptionally(
             DisplayableException(Res.string.microsoft_tasks_permission_not_granted),
         )
@@ -257,55 +302,55 @@ class SignInAgainViewModelTest {
                 "Microsoft To Do permission was not granted. Please sign in again and grant access to Microsoft To Do on the consent screen.",
                 report = "microsoft_tasks_permission_not_granted",
             ),
-            viewModel.signInState.first { it != SignInState.Loading },
+            session.state.first { it != SignInState.Loading },
         )
     }
 
     @Test
     fun signingInAgainSyncsTheAccount() = runTest(dispatcher) {
-        viewModel.signIn(Platform.TASKS_ORG, OAuthProvider.GITHUB)
+        signIn(Platform.TASKS_ORG, OAuthProvider.GITHUB)
         result.complete(Unit)
         runCurrent()
 
-        assertEquals(SignInState.Idle, viewModel.signInState.value)
+        assertEquals(SignInState.Finished(SignInOutcome.CREATED), session.state.value)
         verify(syncAdapters).sync(SyncSource.USER_INITIATED)
     }
 
     @Test
     fun aFailureIsShownAndNothingSyncs() = runTest(dispatcher) {
-        viewModel.signIn(Platform.TASKS_ORG, OAuthProvider.GOOGLE)
+        signIn(Platform.TASKS_ORG, OAuthProvider.GOOGLE)
         result.completeExceptionally(PurchaseTokenInUseException("b**@e**.com"))
         runCurrent()
 
-        assertEquals(SignInState.Error.AccountInUse("b**@e**.com"), viewModel.signInState.value)
+        assertEquals(SignInState.Error.AccountInUse("b**@e**.com"), session.state.value)
         verify(syncAdapters, never()).sync(SyncSource.USER_INITIATED)
     }
 
     @Test
     fun aServerRejectionShowsItsStatusRatherThanTheRawResponse() = runTest(dispatcher) {
-        viewModel.signIn(Platform.TASKS_ORG)
+        signIn(Platform.TASKS_ORG)
         result.completeExceptionally(HttpException(403, "<html>Forbidden</html>"))
         runCurrent()
 
         assertEquals(
             SignInState.Error.Failed("HTTP 403 - Forbidden", report = "http_403"),
-            viewModel.signInState.value,
+            session.state.value,
         )
     }
 
     @Test
     fun theButtonWorksAgainAfterAFailureIsDismissed() = runTest(dispatcher) {
-        viewModel.signIn(Platform.GOOGLE_TASKS)
+        signIn(Platform.GOOGLE_TASKS)
         result.completeExceptionally(IllegalStateException("access_denied"))
         runCurrent()
         assertEquals(
             SignInState.Error.Failed("access_denied", report = "access_denied"),
-            viewModel.signInState.value,
+            session.state.value,
         )
 
-        viewModel.dismissError()
+        session.dismissError()
         result = CompletableDeferred()
-        viewModel.signIn(Platform.GOOGLE_TASKS)
+        signIn(Platform.GOOGLE_TASKS)
         runCurrent()
 
         assertEquals(2, calls.size)

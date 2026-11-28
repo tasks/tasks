@@ -1,9 +1,11 @@
 package org.tasks.compose.accounts
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -14,8 +16,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.mock
 import org.tasks.auth.OAuthProvider
 import org.tasks.auth.PaymentRequiredException
 import org.tasks.auth.SignInHandler
@@ -23,21 +23,14 @@ import org.tasks.auth.SignInInterruptedException
 import org.tasks.auth.WrongAccountException
 import org.tasks.billing.PurchaseState
 import org.tasks.caldav.PurchaseTokenInUseException
-import org.tasks.data.dao.CaldavDao
-import org.tasks.data.entity.CaldavAccount
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class AddAccountSignInErrorTest {
+class SignInSessionErrorTest {
     private val dispatcher = StandardTestDispatcher()
-    private val accounts = MutableSharedFlow<List<CaldavAccount>>()
+    private val scope = CoroutineScope(dispatcher + Job())
     private var failure: Exception = PaymentRequiredException()
     private var pro = false
     private var cloudTier = false
-
-    private val caldavDao = mock<CaldavDao> {
-        on { watchAccounts() } doReturn accounts
-        onBlocking { getAccounts() } doReturn emptyList()
-    }
 
     private val purchaseState = object : PurchaseState {
         override val hasTasksAccount: Boolean get() = false
@@ -63,7 +56,10 @@ class AddAccountSignInErrorTest {
     fun setUp() = Dispatchers.setMain(dispatcher)
 
     @After
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        scope.cancel()
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun aSupporterTierIsAskedToUpgradeRatherThanToldNothingWasFound() = runTest(dispatcher) {
@@ -109,7 +105,7 @@ class AddAccountSignInErrorTest {
     @Test
     fun signingInAgainAfterADifferentAccountRepeatsTheRequest() = runTest(dispatcher) {
         failure = WrongAccountException("bob@example.com", OAuthProvider.GITHUB)
-        val viewModel = AddAccountViewModel(caldavDao, purchaseState, signInHandler)
+        val viewModel = SignInSession(scope, signInHandler, purchaseState)
         viewModel.signIn(Platform.TASKS_ORG, OAuthProvider.APPLE)
         runCurrent()
 
@@ -124,7 +120,7 @@ class AddAccountSignInErrorTest {
 
     @Test
     fun signingInAgainWithoutAnErrorDoesNothing() = runTest(dispatcher) {
-        val viewModel = AddAccountViewModel(caldavDao, purchaseState, signInHandler)
+        val viewModel = SignInSession(scope, signInHandler, purchaseState)
 
         viewModel.retry()
         runCurrent()
@@ -136,19 +132,19 @@ class AddAccountSignInErrorTest {
     fun anInterruptedSignInIsAFailureReportedByItsType() = runTest(dispatcher) {
         failure = SignInInterruptedException(CancellationException("Parent job is Cancelled"))
 
-        val viewModel = AddAccountViewModel(caldavDao, purchaseState, signInHandler)
+        val viewModel = SignInSession(scope, signInHandler, purchaseState)
         viewModel.signIn(Platform.TASKS_ORG)
 
         assertEquals(
             SignInState.Error.Failed(message = "Sign-in failed", report = "SignInInterruptedException"),
-            viewModel.signInState.first { it != SignInState.Loading },
+            viewModel.state.first { it != SignInState.Loading },
         )
     }
 
     private fun kotlinx.coroutines.test.TestScope.signIn(): SignInState {
-        val viewModel = AddAccountViewModel(caldavDao, purchaseState, signInHandler)
+        val viewModel = SignInSession(scope, signInHandler, purchaseState)
         viewModel.signIn(Platform.TASKS_ORG)
         runCurrent()
-        return viewModel.signInState.value
+        return viewModel.state.value
     }
 }

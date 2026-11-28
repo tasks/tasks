@@ -10,6 +10,8 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import org.tasks.auth.OAuthProvider
 import org.tasks.auth.PaymentRequiredException
+import org.tasks.auth.RedirectSupersededException
+import org.tasks.auth.SignInHandler
 import org.tasks.auth.WrongAccountException
 import org.tasks.auth.signInError
 import org.tasks.billing.PurchaseState
@@ -18,10 +20,17 @@ import org.tasks.http.HttpException
 import org.tasks.ui.DisplayableException
 import kotlin.coroutines.cancellation.CancellationException
 
+enum class SignInOutcome {
+    CREATED,
+    CANCELLED,
+    SUPERSEDED,
+}
+
 sealed interface SignInState {
     data object Idle : SignInState
     data object Loading : SignInState
     data object Finishing : SignInState
+    data class Finished(val outcome: SignInOutcome) : SignInState
 
     sealed interface Error : SignInState {
         val report: String
@@ -52,32 +61,105 @@ sealed interface SignInState {
     }
 }
 
-class SignInAttempts(
+class SignInSession(
     private val scope: CoroutineScope,
+    private val signInHandler: SignInHandler,
     private val purchaseState: PurchaseState,
 ) {
+    private class Attempt(
+        val platform: Platform,
+        val source: String?,
+        val paywallSource: String?,
+        val owned: Boolean,
+        val run: suspend (onAuthorized: () -> Unit) -> Unit,
+        val afterSignIn: suspend () -> Unit,
+    )
+
     private val _state = MutableStateFlow<SignInState>(SignInState.Idle)
     val state: StateFlow<SignInState> = _state
+    private val _source = MutableStateFlow<String?>(null)
+    val source: StateFlow<String?> = _source
+    private val _attempts = MutableStateFlow(0)
+    val attempts: StateFlow<Int> = _attempts
+    val platform: Platform?
+        get() = active?.platform
+    val paywallSource: String?
+        get() = active?.paywallSource
+    private var owner: IndexedValue<Any>? = null
+    private var active: Attempt? = null
     private var current: Job? = null
-    private var last: (suspend (onAuthorized: () -> Unit) -> Unit)? = null
+    private var last: Attempt? = null
 
-    fun start(signIn: suspend (onAuthorized: () -> Unit) -> Unit) {
+    fun signIn(
+        platform: Platform,
+        provider: OAuthProvider? = null,
+        loginHint: String? = null,
+        source: String? = null,
+        paywallSource: String? = null,
+        owned: Boolean = true,
+        afterSignIn: suspend () -> Unit = {},
+    ) {
+        val attempt = Attempt(
+            platform = platform,
+            source = source,
+            paywallSource = paywallSource,
+            owned = owned,
+            run = { onAuthorized -> signInHandler.signIn(platform, provider, loginHint, onAuthorized) },
+            afterSignIn = afterSignIn,
+        )
         if (_state.value == SignInState.Finishing) return
-        last = signIn
-        current?.cancel()
+        last = attempt
+        launch(attempt)
+    }
+
+    fun claim(attempt: Int, stack: List<Any>) {
+        val top = stack.lastOrNull() ?: return
+        if (attempt == _attempts.value && owner == null && active?.owned == true) {
+            owner = IndexedValue(stack.lastIndex, top)
+        }
+    }
+
+    fun onBackStackChanged(stack: List<Any>) {
+        val owner = owner ?: return
+        if (stack.getOrNull(owner.index) != owner.value) {
+            abandon()
+        }
+    }
+
+    private fun abandon() {
+        owner = null
+        when (_state.value) {
+            SignInState.Finishing -> {}
+            is SignInState.Error -> dismissError()
+            else -> cancel()
+        }
+    }
+
+    private fun launch(attempt: Attempt) {
+        current?.let { previous ->
+            current = null
+            previous.cancel()
+        }
+        active = attempt
+        owner = null
+        _source.value = attempt.source
+        _attempts.value++
         _state.value = SignInState.Loading
-        val attempt = scope.launch(start = CoroutineStart.LAZY) {
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             val self = coroutineContext.job
             val outcome = try {
-                signIn {
+                attempt.run {
                     if (current === self) {
                         _state.value = SignInState.Finishing
                     }
                 }
-                SignInState.Idle
+                attempt.afterSignIn()
+                SignInState.Finished(SignInOutcome.CREATED)
             } catch (e: CancellationException) {
                 if (current === self) {
-                        _state.value = SignInState.Idle
+                    _state.value = SignInState.Finished(
+                        if (e is RedirectSupersededException) SignInOutcome.SUPERSEDED else SignInOutcome.CANCELLED
+                    )
                 }
                 throw e
             } catch (e: PurchaseTokenInUseException) {
@@ -98,14 +180,16 @@ class SignInAttempts(
                 _state.value = outcome
             }
         }
-        current = attempt
-        attempt.start()
+        current = job
+        job.start()
     }
 
     fun cancel() {
         if (_state.value == SignInState.Finishing) return
-        current?.cancel()
-        current = null
+        current?.let { job ->
+            current = null
+            job.cancel()
+        }
         if (_state.value == SignInState.Loading) {
             _state.value = SignInState.Idle
         }
@@ -113,7 +197,7 @@ class SignInAttempts(
 
     fun retry() {
         if (_state.value !is SignInState.Error) return
-        last?.let(::start)
+        last?.let(::launch)
     }
 
     fun dismissError() {

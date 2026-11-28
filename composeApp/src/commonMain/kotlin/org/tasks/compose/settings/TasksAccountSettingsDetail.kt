@@ -32,11 +32,9 @@ import org.tasks.billing.EntitlementProvider
 import org.tasks.billing.StripePurchases
 import org.tasks.compose.pricing.cardPortalLauncher
 import org.tasks.compose.accounts.Platform
-import org.tasks.compose.accounts.SignInErrorDialog
-import org.tasks.compose.accounts.SignInProgressDialog
+import org.tasks.compose.accounts.LocalSignInSession
 import org.tasks.TasksUrls
 import org.tasks.analytics.AnalyticsEvents
-import org.tasks.analytics.Reporting
 import org.tasks.viewmodel.TasksAccountViewModel
 import org.tasks.viewmodel.TasksAccountViewModel.Companion.DEFAULT_TOS_VERSION
 import tasks.kmp.generated.resources.Res
@@ -44,6 +42,8 @@ import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.tasks_org
 import tasks.kmp.generated.resources.url_app_passwords
 import tasks.kmp.generated.resources.url_sponsor
+import org.tasks.sync.SyncAdapters
+import org.tasks.sync.SyncSource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,8 +55,8 @@ fun TasksAccountSettingsDetail(
     onSubscribe: () -> Unit,
 ) {
     val viewModel = koinViewModel<TasksAccountViewModel>()
-    val signInAgainViewModel = koinViewModel<SignInAgainViewModel>(key = "sign-in-again-${pane.uuid}")
-    val reporting = koinInject<Reporting>()
+    val signInSession = LocalSignInSession.current
+    val syncAdapters = koinInject<SyncAdapters>()
     val stripePurchases = koinInject<StripePurchases>()
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
@@ -72,7 +72,6 @@ fun TasksAccountSettingsDetail(
     }
 
     val state by viewModel.state.collectAsState()
-    val signInState by signInAgainViewModel.signInState.collectAsState()
     val account = state.account?.takeIf { it.uuid == pane.uuid }
     LaunchedEffect(account?.uuid, account?.password) {
         if (account != null) {
@@ -111,10 +110,13 @@ fun TasksAccountSettingsDetail(
             TasksAccountScreen(
                 state = state,
                 onSignIn = {
-                    signInAgainViewModel.signIn(
+                    signInSession.signIn(
                         platform = Platform.TASKS_ORG,
                         provider = state.account?.tasksOrgProvider ?: OAuthProvider.GOOGLE,
                         loginHint = state.account?.name,
+                        source = AnalyticsEvents.SOURCE_SIGN_IN_AGAIN,
+                        paywallSource = "account_settings",
+                        afterSignIn = { syncAdapters.sync(SyncSource.USER_INITIATED) },
                     )
                 },
                 onSubscribe = onSubscribe,
@@ -176,18 +178,6 @@ fun TasksAccountSettingsDetail(
                     uriHandler.openUri(TasksUrls.TOS)
                 },
                 onDismissTos = { viewModel.dismissTos() },
-            )
-            SignInErrorDialog(
-                signInState = signInState,
-                onDismiss = { signInAgainViewModel.dismissError() },
-                onRetry = { signInAgainViewModel.retry() },
-                reporting = reporting,
-                source = AnalyticsEvents.SOURCE_SIGN_IN_AGAIN,
-                onPaymentRequired = onSubscribe,
-            )
-            SignInProgressDialog(
-                signInState = signInState,
-                onCancel = { signInAgainViewModel.cancel() },
             )
         }
     }
