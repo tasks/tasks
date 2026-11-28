@@ -6,8 +6,6 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-class RedirectSupersededException : CancellationException("Another sign-in was started")
-
 internal enum class Delivery { DELIVERED, IGNORED, NOTHING_WAITING }
 
 internal object PendingRedirect {

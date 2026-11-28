@@ -1,11 +1,11 @@
 package org.tasks.auth
 
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
 import org.tasks.compose.accounts.Platform
 import org.tasks.data.entity.CaldavAccount
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class OAuthSignInHandlerTest {
 

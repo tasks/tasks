@@ -1,7 +1,7 @@
 package org.tasks.compose.accounts
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class ScrubEmailsTest {
     @Test
