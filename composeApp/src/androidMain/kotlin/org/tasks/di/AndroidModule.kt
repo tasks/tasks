@@ -12,7 +12,6 @@ import org.koin.dsl.module
 import org.tasks.analytics.Reporting
 import org.tasks.auth.CannotAccessAccountSignIn
 import org.tasks.auth.DeviceGoogleTasksSignIn
-import org.tasks.auth.MicrosoftSignIn
 import org.tasks.auth.OAuthRedirect
 import org.tasks.auth.OAuthSignInHandler
 import org.tasks.auth.PlatformSignIn
@@ -116,7 +115,7 @@ actual fun platformModule(): Module = module {
     single<GoogleTasksCredentialsProvider> { AccountManagerCredentials(get()) }
     single { GoogleAccountPicker(androidContext(), get()) }
     factory<SignInHandler>(PlatformSignInHandler) {
-        val microsoftSignIn = getOrNull<MicrosoftSignIn>()
+        val microsoftSignIn = getOrNull<PlatformSignIn>(MicrosoftPlatformSignIn)
         OAuthSignInHandler(
             signIn = get<TasksOAuthSignIn>(),
             oauthPlatforms = setOf(Platform.TASKS_ORG),
@@ -132,7 +131,7 @@ actual fun platformModule(): Module = module {
                     ),
                 )
                 if (microsoftSignIn != null) {
-                    put(Platform.MICROSOFT, PlatformSignIn { loginHint, _ -> microsoftSignIn.signIn(loginHint) })
+                    put(Platform.MICROSOFT, microsoftSignIn)
                 }
             },
         )

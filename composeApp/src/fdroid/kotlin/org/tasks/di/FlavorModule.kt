@@ -6,8 +6,8 @@ import org.tasks.AppStore
 import org.tasks.PlatformConfiguration
 import org.tasks.billing.BillingProvider
 import org.tasks.billing.DesktopLinkService
-import org.tasks.auth.MicrosoftSignIn
 import org.tasks.auth.OAuthTokenStore
+import org.tasks.auth.PlatformSignIn
 import org.tasks.auth.TasksOAuthSignIn
 import org.tasks.billing.QrScanner
 import org.tasks.security.KeyStoreEncryption
@@ -34,9 +34,9 @@ val flavorModule = module {
     }
     single<QrScanner> { object : QrScanner { override suspend fun scan(): String? = null } }
     single<DesktopLinkService> { object : DesktopLinkService { override suspend fun confirmLink(code: String) = false } }
-    single<MicrosoftSignIn> {
-        MicrosoftSignIn { loginHint ->
-            get<TasksOAuthSignIn>().signInToMicrosoft(openUrl = {}, loginHint = loginHint)
+    single<PlatformSignIn>(MicrosoftPlatformSignIn) {
+        PlatformSignIn { loginHint, onAuthorized ->
+            get<TasksOAuthSignIn>().signInToMicrosoft(openUrl = {}, loginHint = loginHint, onAuthorized = onAuthorized)
         }
     }
     single<MicrosoftClientProvider> {

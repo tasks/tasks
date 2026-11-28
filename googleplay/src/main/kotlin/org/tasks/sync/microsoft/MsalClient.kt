@@ -80,18 +80,16 @@ class MsalClient(
         application().accounts.map { it.identity() }.subjectsByUsername()
     }
 
-    suspend fun signIn(activity: Activity, loginHint: String?, analytics: Analytics): Boolean {
-        val signIn = acquireToken(activity, loginHint) ?: return false
+    suspend fun addAccount(signIn: MsalSignIn, analytics: Analytics) {
         setupMsalMicrosoftAccount(signIn, caldavDao) {
             analytics.logEvent(
                 AnalyticsEvents.SYNC_ADD_ACCOUNT,
                 AnalyticsEvents.PARAM_TYPE to Constants.SYNC_TYPE_MICROSOFT,
             )
         }
-        return true
     }
 
-    private suspend fun acquireToken(activity: Activity, username: String?): MsalSignIn? =
+    suspend fun acquireToken(activity: Activity, username: String?): MsalSignIn? =
         withContext(Dispatchers.IO) {
             val app = application()
             suspendCancellableCoroutine<MsalSignIn?> { continuation ->

@@ -8,11 +8,12 @@ import org.koin.dsl.module
 import org.tasks.AppStore
 import org.tasks.CurrentActivity
 import org.tasks.R
-import org.tasks.auth.MicrosoftSignIn
+import org.tasks.auth.PlatformSignIn
 import org.tasks.sync.microsoft.AndroidMicrosoftClientProvider
 import org.tasks.sync.microsoft.MicrosoftClientProvider
 import org.tasks.sync.microsoft.MicrosoftTokenSource
 import org.tasks.sync.microsoft.MsalClient
+import org.tasks.sync.microsoft.MsalPlatformSignIn
 import org.tasks.analytics.Reporting
 import org.tasks.analytics.logCloudOnboarding
 import org.tasks.PlatformConfiguration
@@ -38,7 +39,6 @@ import org.tasks.billing.maybeTriggerCloudOnboarding
 import org.tasks.fcm.FcmTokenProvider
 import org.tasks.fcm.GooglePlayFcmTokenProvider
 import org.tasks.sync.SyncAdapters
-import kotlin.coroutines.cancellation.CancellationException
 import org.tasks.sync.SyncSource
 
 val flavorModule = module {
@@ -63,14 +63,13 @@ val flavorModule = module {
     }
     single { MsalClient(androidContext(), R.raw.microsoft_config, get()) }
     single<MicrosoftTokenSource> { get<MsalClient>() }
-    single<MicrosoftSignIn> {
-        MicrosoftSignIn { loginHint ->
-            val activity = get<CurrentActivity>().activity
-                ?: throw IllegalStateException("Microsoft sign-in needs a foreground activity")
-            if (!get<MsalClient>().signIn(activity, loginHint, get<Reporting>())) {
-                throw CancellationException("Sign in cancelled")
-            }
-        }
+    single<PlatformSignIn>(MicrosoftPlatformSignIn) {
+        val currentActivity = get<CurrentActivity>()
+        MsalPlatformSignIn(
+            msal = get(),
+            activity = { currentActivity.activity },
+            analytics = get<Reporting>(),
+        )
     }
     single<MicrosoftClientProvider> {
         AndroidMicrosoftClientProvider(

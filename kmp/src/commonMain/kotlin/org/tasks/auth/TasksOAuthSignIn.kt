@@ -93,8 +93,11 @@ class TasksOAuthSignIn(
     suspend fun signInToMicrosoft(
         openUrl: (String) -> Unit,
         loginHint: String? = null,
+        onAuthorized: () -> Unit = {},
     ) {
-        createMicrosoftAccount(authorize(OAuthProvider.MICROSOFT, openUrl, loginHint))
+        val result = authorize(OAuthProvider.MICROSOFT, openUrl, loginHint)
+        onAuthorized()
+        createMicrosoftAccount(result)
     }
 
     override suspend fun authorize(

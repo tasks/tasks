@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import org.tasks.auth.TasksOAuthSignIn
 import org.tasks.auth.signInError
 import org.tasks.extensions.Context.toast
 import timber.log.Timber
@@ -14,16 +14,19 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MicrosoftSignInViewModel @Inject constructor(
-    private val signIn: TasksOAuthSignIn,
+    private val microsoftSignIn: MicrosoftSignIn,
 ) : ViewModel() {
+    private var signIn: Job? = null
+
     fun signIn(activity: Activity, username: String? = null) {
+        if (signIn?.isActive == true) {
+            return
+        }
         val context = activity.applicationContext
-        viewModelScope.launch {
+        val platformSignIn = microsoftSignIn.from(activity)
+        signIn = viewModelScope.launch {
             try {
-                signIn.signInToMicrosoft(
-                    openUrl = {},
-                    loginHint = username,
-                )
+                platformSignIn.signIn(username) {}
                 Timber.d("Successfully signed in")
             } catch (e: CancellationException) {
                 throw e

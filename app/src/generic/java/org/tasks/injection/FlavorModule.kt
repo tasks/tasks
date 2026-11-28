@@ -26,10 +26,18 @@ import org.tasks.location.MapFragment
 import org.tasks.location.OsmMapFragment
 import org.tasks.wear.WearRefresher
 import javax.inject.Singleton
+import org.tasks.auth.PlatformSignIn
+import org.tasks.auth.TasksOAuthSignIn
+import org.tasks.sync.microsoft.MicrosoftSignIn
 
 @Module
 @InstallIn(SingletonComponent::class)
 class FlavorModule {
+    @Provides
+    fun provideMicrosoftSignIn(signIn: TasksOAuthSignIn): MicrosoftSignIn = MicrosoftSignIn {
+        PlatformSignIn { loginHint, onAuthorized -> signIn.signInToMicrosoft(openUrl = {}, loginHint = loginHint, onAuthorized = onAuthorized) }
+    }
+
     @Provides
     @Singleton
     fun providePlayBilling(billing: NoOpPlayBilling): PlayBilling = billing
