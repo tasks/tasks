@@ -5,37 +5,36 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import com.todoroo.astrid.alarms.AlarmCalculator
 import com.todoroo.astrid.alarms.AlarmService
+import com.todoroo.astrid.gcal.GCalHelper
+import com.todoroo.astrid.repeats.RepeatTaskHelper
 import com.todoroo.astrid.service.AndroidCleanup
+import com.todoroo.astrid.service.TaskCreator
 import com.todoroo.astrid.timers.TimerPlugin
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.ktor.client.plugins.logging.LogLevel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import org.tasks.BuildConfig
 import org.tasks.LocalBroadcastManager
-import com.todoroo.astrid.gcal.GCalHelper
-import com.todoroo.astrid.repeats.RepeatTaskHelper
+import org.tasks.R
+import org.tasks.analytics.Analytics
+import org.tasks.analytics.CrashReporting
 import org.tasks.analytics.Firebase
-import org.tasks.audio.SoundPlayer
-import org.tasks.calendars.CalendarHelper
-import org.tasks.filters.CaldavListCache
-import org.tasks.gtasks.AccountManagerCredentials
-import org.tasks.gtasks.GoogleAccountManager
-import org.tasks.gtasks.GoogleAccountPicker
-import org.tasks.service.TaskCompleter
-import org.tasks.billing.PurchaseState
-import org.tasks.viewmodel.DrawerViewModel
-import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.analytics.Reporting
-import org.tasks.fcm.FcmTokenProvider
-import org.tasks.fcm.PushTokenManager
+import org.tasks.audio.SoundPlayer
+import org.tasks.auth.DeviceGoogleTasksSignIn
+import org.tasks.auth.OAuthSignInHandler
 import org.tasks.auth.PurchaseClaim
 import org.tasks.auth.SchemeRedirect
+import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksOAuthClient
 import org.tasks.auth.TasksOAuthSignIn
 import org.tasks.auth.TasksServerEnvironment
@@ -45,27 +44,21 @@ import org.tasks.billing.Inventory
 import org.tasks.billing.PlayPurchaseStore
 import org.tasks.billing.PlayPurchaseVerifier
 import org.tasks.billing.PlayPurchases
+import org.tasks.billing.PurchaseState
 import org.tasks.billing.StoreSubscriptionProvider
+import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.CaldavClientProvider
-import org.tasks.etebase.EtebaseClientProvider
-import org.tasks.etebase.EtebaseSynchronizer
-import org.tasks.caldav.TasksBasicAuth
-import org.tasks.feed.BlogFeedChecker
-import org.tasks.http.HttpClientFactory
-import org.tasks.http.KtorClientFactory
-import org.tasks.http.OkHttpKtorClientFactory
 import org.tasks.caldav.FileStorage
-import org.tasks.analytics.Analytics
-import org.tasks.analytics.CrashReporting
 import org.tasks.caldav.TasksAccountDataRepository
+import org.tasks.caldav.TasksBasicAuth
 import org.tasks.caldav.VtodoCache
 import org.tasks.caldav.metadata.TagMetadataSync
+import org.tasks.calendars.CalendarHelper
+import org.tasks.compose.accounts.Platform
+import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.drawer.DrawerConfiguration
-import org.tasks.R
 import org.tasks.data.OpenTaskDao
-import org.tasks.opentasks.OpenTaskContentObserver
-import org.tasks.opentasks.OpenTasksSynchronizer
 import org.tasks.data.TaskSaver
 import org.tasks.data.dao.AlarmDao
 import org.tasks.data.dao.Astrid2ContentProviderDao
@@ -84,18 +77,33 @@ import org.tasks.data.dao.TaskDao
 import org.tasks.data.dao.TaskListMetadataDao
 import org.tasks.data.dao.UserActivityDao
 import org.tasks.data.db.Database
+import org.tasks.etebase.EtebaseClientProvider
+import org.tasks.etebase.EtebaseSynchronizer
+import org.tasks.fcm.FcmTokenProvider
+import org.tasks.fcm.PushTokenManager
+import org.tasks.feed.BlogFeedChecker
+import org.tasks.filters.CaldavListCache
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.FilterProvider
 import org.tasks.filters.PreferenceDrawerConfiguration
+import org.tasks.gtasks.AccountManagerCredentials
+import org.tasks.gtasks.GoogleAccountManager
+import org.tasks.gtasks.GoogleAccountPicker
+import org.tasks.http.HttpClientFactory
+import org.tasks.http.KtorClientFactory
+import org.tasks.http.OkHttpKtorClientFactory
 import org.tasks.jobs.BackgroundWork
 import org.tasks.jobs.WorkManager
 import org.tasks.location.Geocoder
 import org.tasks.location.LocationService
 import org.tasks.notifications.Notifier
+import org.tasks.opentasks.OpenTaskContentObserver
+import org.tasks.opentasks.OpenTasksSynchronizer
 import org.tasks.pebble.PebbleMessageHandler
 import org.tasks.pebble.PebbleRefresher
 import org.tasks.pebble.PebbleService
 import org.tasks.preferences.AppPreferences
+import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.InstallId
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
@@ -104,21 +112,17 @@ import org.tasks.repeats.RepeatRuleToString
 import org.tasks.security.AndroidKeyStoreEncryption
 import org.tasks.security.KeyStoreEncryption
 import org.tasks.service.TaskCleanup
+import org.tasks.service.TaskCompleter
 import org.tasks.service.TaskDeleter
 import org.tasks.sync.SyncAdapters
-import org.tasks.preferences.DefaultFilterProvider
-import org.tasks.themes.ColorProvider
-import org.tasks.compose.chips.ChipDataProvider
-import org.tasks.tasklist.HeaderFormatter
-import org.tasks.watch.WatchServiceLogic
-import com.todoroo.astrid.service.TaskCreator
-import io.ktor.client.plugins.logging.LogLevel
-import org.tasks.BuildConfig
 import org.tasks.sync.microsoft.AndroidMicrosoftClientProvider
 import org.tasks.sync.microsoft.MicrosoftClientProvider
-import org.tasks.sync.microsoft.MicrosoftTokenProvider
 import org.tasks.sync.microsoft.MicrosoftSynchronizer
-import kotlinx.serialization.json.Json
+import org.tasks.sync.microsoft.MicrosoftTokenProvider
+import org.tasks.tasklist.HeaderFormatter
+import org.tasks.themes.ColorProvider
+import org.tasks.viewmodel.DrawerViewModel
+import org.tasks.watch.WatchServiceLogic
 import java.util.Locale
 import java.util.concurrent.Executors
 import javax.inject.Singleton
@@ -519,6 +523,25 @@ class ApplicationModule {
     @Singleton
     fun providesTasksOAuthClient(httpClientFactory: HttpClientFactory): TasksOAuthClient =
         httpClientFactory.oauthClient(foreground = false)
+
+    @Provides
+    fun providesSignInHandler(
+        signIn: TasksOAuthSignIn,
+        googleAccountPicker: GoogleAccountPicker,
+        caldavDao: CaldavDao,
+        firebase: Firebase,
+    ): SignInHandler = OAuthSignInHandler(
+        signIn = signIn,
+        oauthPlatforms = setOf(Platform.TASKS_ORG),
+        platformSignIns = mapOf(
+            Platform.GOOGLE_TASKS to DeviceGoogleTasksSignIn(
+                googleAccountPicker = googleAccountPicker,
+                caldavDao = caldavDao,
+                analytics = firebase,
+                authorizedOnAccountChosen = true,
+            ),
+        ),
+    )
 
     @Provides
     @Singleton

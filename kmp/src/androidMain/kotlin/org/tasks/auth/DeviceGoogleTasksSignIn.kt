@@ -14,17 +14,27 @@ class DeviceGoogleTasksSignIn(
     private val googleAccountPicker: GoogleAccountPicker,
     private val caldavDao: CaldavDao,
     private val analytics: Analytics,
+    private val authorizedOnAccountChosen: Boolean = false,
 ) : PlatformSignIn {
 
     override suspend fun signIn(loginHint: String?, onAuthorized: () -> Unit) {
-        val accountName = try {
-            googleAccountPicker.pick(loginHint)
-        } catch (e: GoogleAccountManager.AccountNotFoundException) {
-            throw DisplayableException(Res.string.cannot_access_account)
+        val accountName = if (authorizedOnAccountChosen) {
+            googleAccountPicker.pick(loginHint, onAccountChosen = onAuthorized)
+        } else {
+            googleAccountPicker.pick(loginHint).also { onAuthorized() }
         }
-        onAuthorized()
         withContext(NonCancellable) {
             setupGoogleTasksAccount(accountName, caldavDao, analytics)
+        }
+    }
+}
+
+class CannotAccessAccountSignIn(private val delegate: PlatformSignIn) : PlatformSignIn {
+    override suspend fun signIn(loginHint: String?, onAuthorized: () -> Unit) {
+        try {
+            delegate.signIn(loginHint, onAuthorized)
+        } catch (e: GoogleAccountManager.AccountNotFoundException) {
+            throw DisplayableException(Res.string.cannot_access_account)
         }
     }
 }

@@ -9,6 +9,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -21,9 +23,11 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyBlocking
 import org.tasks.analytics.Firebase
-import org.tasks.auth.SignInViewModel.Outcome
-import org.tasks.auth.SignInViewModel.State
+import org.tasks.billing.PurchaseState
 import org.tasks.caldav.PurchaseTokenInUseException
+import org.tasks.compose.accounts.Platform
+import org.tasks.compose.accounts.SignInOutcome
+import org.tasks.compose.accounts.SignInState
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.http.HttpException
 import java.io.IOException
@@ -33,6 +37,11 @@ class SignInViewModelTest {
     private val authorization = OAuthResult(accessToken = "token")
     private val account = CaldavAccount(name = "user@example.com")
     private val firebase = mock<Firebase>()
+    private val purchaseState = object : PurchaseState {
+        override val hasTasksAccount = false
+        override val hasPro = false
+        override val hasTasksSubscription = false
+    }
 
     @Before
     fun setUp() {
@@ -50,7 +59,7 @@ class SignInViewModelTest {
 
         viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
 
-        assertEquals(State.Finished(Outcome.Created), viewModel.state.value)
+        assertEquals(SignInState.Finished(SignInOutcome.CREATED), viewModel.state.value)
     }
 
     @Test
@@ -59,7 +68,7 @@ class SignInViewModelTest {
 
         viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
 
-        assertEquals(State.Finished(Outcome.Cancelled), viewModel.state.value)
+        assertEquals(SignInState.Finished(SignInOutcome.CANCELLED), viewModel.state.value)
     }
 
     @Test
@@ -68,7 +77,7 @@ class SignInViewModelTest {
 
         viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
 
-        assertEquals(State.Finished(Outcome.Superseded), viewModel.state.value)
+        assertEquals(SignInState.Finished(SignInOutcome.SUPERSEDED), viewModel.state.value)
     }
 
     @Test
@@ -79,7 +88,7 @@ class SignInViewModelTest {
         viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
         viewModel.signIn(OAuthProvider.GITHUB, loginHint = null)
 
-        assertEquals(State.Authorizing, viewModel.state.value)
+        assertEquals(SignInState.Loading, viewModel.state.value)
         verifyBlocking(signIn, times(1)) { authorize(any(), any(), anyOrNull(), anyOrNull()) }
     }
 
@@ -90,10 +99,8 @@ class SignInViewModelTest {
 
         viewModel.signIn(OAuthProvider.GITHUB, loginHint = null)
 
-        assertEquals(
-            State.SubscriptionRequired(OAuthProvider.GITHUB, authorization),
-            viewModel.state.value,
-        )
+        assertEquals(SignInState.Error.PaymentRequired, viewModel.state.value)
+        assertEquals(OAuthProvider.GITHUB, viewModel.provider)
     }
 
     @Test
@@ -103,10 +110,7 @@ class SignInViewModelTest {
 
         viewModel.purchaseStarted()
 
-        assertEquals(
-            State.SubscriptionRequired(OAuthProvider.GOOGLE, authorization, purchasing = true),
-            viewModel.state.value,
-        )
+        assertEquals(SignInState.AwaitingPurchase, viewModel.state.value)
     }
 
     @Test
@@ -121,9 +125,34 @@ class SignInViewModelTest {
 
         viewModel.retryAfterPurchase()
 
-        assertEquals(State.Finished(Outcome.Created), viewModel.state.value)
+        assertEquals(SignInState.Finished(SignInOutcome.CREATED), viewModel.state.value)
         verifyBlocking(signIn, times(1)) { authorize(any(), any(), anyOrNull(), anyOrNull()) }
         verifyBlocking(signIn, times(2)) { createAccount(eq(OAuthProvider.GOOGLE), eq(authorization)) }
+    }
+
+    @Test
+    fun aPaymentRequiredWithoutAResumeSignsInAgainAfterPurchase() {
+        var signIns = 0
+        val handler = object : SignInHandler {
+            override suspend fun signIn(
+                platform: Platform,
+                provider: OAuthProvider?,
+                loginHint: String?,
+                onAuthorized: () -> Unit,
+            ) {
+                if (signIns++ == 0) throw PaymentRequiredException()
+            }
+        }
+        val viewModel = SignInViewModel(handler, purchaseState, firebase)
+        viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
+        assertEquals(SignInState.Error.PaymentRequired, viewModel.state.value)
+        viewModel.purchaseStarted()
+
+        viewModel.retryAfterPurchase()
+
+        assertEquals(SignInState.Finished(SignInOutcome.CREATED), viewModel.state.value)
+        assertEquals(2, signIns)
+        verify(firebase, never()).reportException(any(), any())
     }
 
     @Test
@@ -133,7 +162,7 @@ class SignInViewModelTest {
 
         viewModel.retryAfterPurchase()
 
-        assertEquals(State.Idle, viewModel.state.value)
+        assertEquals(SignInState.Idle, viewModel.state.value)
         verifyBlocking(signIn, never()) { createAccount(any(), any()) }
     }
 
@@ -145,7 +174,7 @@ class SignInViewModelTest {
 
         viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
 
-        assertEquals(State.WrongAccount("u***@example.com"), viewModel.state.value)
+        assertEquals(SignInState.Error.AccountInUse("u***@example.com"), viewModel.state.value)
     }
 
     @Test
@@ -155,7 +184,7 @@ class SignInViewModelTest {
 
         viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
 
-        assertEquals(State.Finished(Outcome.Failed("boom")), viewModel.state.value)
+        assertEquals("boom", (viewModel.state.value as SignInState.Error.Failed).message)
         verify(firebase).reportException(error)
     }
 
@@ -165,7 +194,7 @@ class SignInViewModelTest {
 
         viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
 
-        assertEquals(State.Finished(Outcome.Failed("HTTP 403 - Forbidden")), viewModel.state.value)
+        assertEquals("HTTP 403 - Forbidden", (viewModel.state.value as SignInState.Error.Failed).message)
         verify(firebase, never()).reportException(any(), any())
     }
 
@@ -177,7 +206,7 @@ class SignInViewModelTest {
 
         viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
 
-        assertEquals(State.DifferentAccount("bob@example.com", OAuthProvider.GITHUB), viewModel.state.value)
+        assertEquals(SignInState.Error.DifferentAccount("bob@example.com", OAuthProvider.GITHUB), viewModel.state.value)
         verify(firebase, never()).reportException(any(), any())
     }
 
@@ -194,7 +223,7 @@ class SignInViewModelTest {
         viewModel.retry(OAuthProvider.GITHUB, "bob@example.com")
 
         verifyBlocking(signIn) { authorize(eq(OAuthProvider.GITHUB), any(), eq("bob@example.com"), anyOrNull()) }
-        assertEquals(State.Finished(Outcome.Created), viewModel.state.value)
+        assertEquals(SignInState.Finished(SignInOutcome.CREATED), viewModel.state.value)
     }
 
     @Test
@@ -206,17 +235,17 @@ class SignInViewModelTest {
         viewModel.retry(OAuthProvider.GITHUB, "bob@example.com")
 
         verifyBlocking(signIn, times(1)) { authorize(any(), any(), anyOrNull(), anyOrNull()) }
-        assertEquals(State.WrongAccount("b**@e**.com"), viewModel.state.value)
+        assertEquals(SignInState.Error.AccountInUse("b**@e**.com"), viewModel.state.value)
     }
 
     private fun signIn(
         authorize: suspend () -> OAuthResult = { authorization },
         createAccount: suspend () -> CaldavAccount = { account },
-    ): TasksOAuthSignIn = mock {
+    ): OAuthSignIn = mock {
         onBlocking { authorize(any(), any(), anyOrNull(), anyOrNull()) } doSuspendableAnswer { authorize() }
         onBlocking { createAccount(any(), any()) } doSuspendableAnswer { createAccount() }
     }
 
-    private fun viewModel(signIn: TasksOAuthSignIn) =
-        SignInViewModel(signIn, firebase)
+    private fun viewModel(signIn: OAuthSignIn) =
+        SignInViewModel(OAuthSignInHandler(signIn, oauthPlatforms = setOf(Platform.TASKS_ORG)), purchaseState, firebase)
 }

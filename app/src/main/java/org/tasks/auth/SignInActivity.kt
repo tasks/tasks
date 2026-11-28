@@ -27,12 +27,12 @@ import tasks.kmp.generated.resources.url_sponsor
 import tasks.kmp.generated.resources.wrong_account
 import org.tasks.R
 import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
-import org.tasks.auth.SignInViewModel.Outcome
-import org.tasks.auth.SignInViewModel.State
 import org.tasks.billing.Inventory
 import org.tasks.billing.PurchaseActivity
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
+import org.tasks.compose.accounts.SignInOutcome
+import org.tasks.compose.accounts.SignInState
 import org.tasks.data.dao.CaldavDao
 import org.tasks.extensions.Context.openUri
 import org.tasks.themes.TasksTheme
@@ -57,9 +57,14 @@ class SignInActivity : ComponentActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
                     when (state) {
-                        is State.Finished -> finish(state.outcome)
-                        is State.SubscriptionRequired ->
-                            if (IS_GOOGLE_PLAY && !state.purchasing) {
+                        is SignInState.Finished -> finish(state.outcome)
+                        is SignInState.Error.Failed -> {
+                            returnError(state.message)
+                            finish()
+                        }
+                        SignInState.Error.PaymentRequired,
+                        SignInState.Error.UpgradeRequired ->
+                            if (IS_GOOGLE_PLAY) {
                                 startPurchase()
                             }
                         else -> {}
@@ -88,7 +93,7 @@ class SignInActivity : ComponentActivity() {
                         primary = theme.themeColor.primaryColor,
                     ) {
                         ErrorDialogs()
-                        if (viewModel.state.collectAsStateWithLifecycle().value == State.Idle) {
+                        if (viewModel.state.collectAsStateWithLifecycle().value == SignInState.Idle) {
                             Dialog(onDismissRequest = { finish() }) {
                                 org.tasks.compose.SignInProviderDialog(
                                     onSelected = { provider ->
@@ -136,21 +141,22 @@ class SignInActivity : ComponentActivity() {
     @Composable
     private fun ErrorDialogs() {
         when (val state = viewModel.state.collectAsStateWithLifecycle().value) {
-            is State.WrongAccount ->
+            is SignInState.Error.AccountInUse ->
                 WrongAccountDialog(
-                    message = conflictingAccountMessage(state.maskedEmail),
+                    message = conflictingAccountMessage(state.existingAccount),
                     onDismiss = { finish() },
                 )
-            is State.DifferentAccount ->
+            is SignInState.Error.DifferentAccount ->
                 WrongAccountDialog(
                     message = signedInAsOtherMessage(state.existingAccount),
                     onDismiss = { finish() },
                     onRetry = { retry(state.provider) },
                 )
-            is State.SubscriptionRequired ->
+            SignInState.Error.PaymentRequired,
+            SignInState.Error.UpgradeRequired ->
                 if (!IS_GOOGLE_PLAY) {
                     SubscriptionRequiredDialog(
-                        isGitHub = state.provider == OAuthProvider.GITHUB,
+                        isGitHub = viewModel.provider == OAuthProvider.GITHUB,
                         onDismiss = { finish() },
                     )
                 }
@@ -251,12 +257,11 @@ class SignInActivity : ComponentActivity() {
         viewModel.purchaseStarted()
     }
 
-    private fun finish(outcome: Outcome) {
+    private fun finish(outcome: SignInOutcome) {
         when (outcome) {
-            Outcome.Created -> setResult(RESULT_OK)
-            Outcome.Cancelled -> returnError(getString(R.string.authorization_cancelled))
-            is Outcome.Failed -> returnError(outcome.message)
-            Outcome.Superseded -> {}
+            SignInOutcome.CREATED -> setResult(RESULT_OK)
+            SignInOutcome.CANCELLED -> returnError(getString(R.string.authorization_cancelled))
+            SignInOutcome.SUPERSEDED -> {}
         }
         finish()
     }

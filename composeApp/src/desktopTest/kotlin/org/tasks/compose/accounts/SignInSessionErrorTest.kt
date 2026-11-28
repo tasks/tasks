@@ -23,6 +23,10 @@ import org.tasks.auth.SignInInterruptedException
 import org.tasks.auth.WrongAccountException
 import org.tasks.billing.PurchaseState
 import org.tasks.caldav.PurchaseTokenInUseException
+import org.tasks.http.ConnectionException
+import org.tasks.ui.DisplayableException
+import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.cannot_access_account
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SignInSessionErrorTest {
@@ -39,6 +43,7 @@ class SignInSessionErrorTest {
     }
 
     private val requests = mutableListOf<Pair<Platform, OAuthProvider?>>()
+    private val reported = mutableListOf<Throwable>()
 
     private val signInHandler = object : SignInHandler {
         override suspend fun signIn(
@@ -141,8 +146,35 @@ class SignInSessionErrorTest {
         )
     }
 
+    @Test
+    fun aNetworkFailureIsNotReportedAsACrash() = runTest(dispatcher) {
+        failure = ConnectionException()
+
+        signIn()
+
+        assertEquals(emptyList<Throwable>(), reported)
+    }
+
+    @Test
+    fun aMessageForTheUserIsNotReportedAsACrash() = runTest(dispatcher) {
+        failure = DisplayableException(Res.string.cannot_access_account)
+
+        signIn()
+
+        assertEquals(emptyList<Throwable>(), reported)
+    }
+
+    @Test
+    fun anUnexpectedFailureIsReported() = runTest(dispatcher) {
+        failure = IllegalStateException("boom")
+
+        signIn()
+
+        assertEquals(listOf<Throwable>(failure), reported)
+    }
+
     private fun kotlinx.coroutines.test.TestScope.signIn(): SignInState {
-        val viewModel = SignInSession(scope, signInHandler, purchaseState)
+        val viewModel = SignInSession(scope, signInHandler, purchaseState, reportFailure = { reported += it })
         viewModel.signIn(Platform.TASKS_ORG)
         runCurrent()
         return viewModel.state.value

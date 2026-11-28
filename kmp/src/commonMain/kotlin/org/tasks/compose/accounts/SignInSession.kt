@@ -17,6 +17,8 @@ import org.tasks.auth.signInError
 import org.tasks.billing.PurchaseState
 import org.tasks.caldav.PurchaseTokenInUseException
 import org.tasks.http.HttpException
+import org.tasks.http.isConnectionFailure
+import org.tasks.http.isReadTimeout
 import org.tasks.ui.DisplayableException
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -66,6 +68,7 @@ class SignInSession(
     private val scope: CoroutineScope,
     private val signInHandler: SignInHandler,
     private val purchaseState: PurchaseState,
+    private val reportFailure: (Throwable) -> Unit = {},
 ) {
     private class Attempt(
         val platform: Platform,
@@ -186,6 +189,9 @@ class SignInSession(
                 }
             } catch (e: Exception) {
                 Logger.e { "Sign in failed: ${scrubEmails(e.stackTraceToString())}" }
+                if (e.isUnexpected()) {
+                    reportFailure(e)
+                }
                 SignInState.Error.Failed(message = e.signInError(), report = e.report())
             }
             if (current === self) {
@@ -239,6 +245,12 @@ class SignInSession(
             _state.value = SignInState.Idle
         }
     }
+
+    private fun Exception.isUnexpected(): Boolean =
+        this !is HttpException &&
+            this !is DisplayableException &&
+            !isConnectionFailure() &&
+            !isReadTimeout()
 
     private fun Exception.report(): String = when (this) {
         is HttpException -> "http_$code"

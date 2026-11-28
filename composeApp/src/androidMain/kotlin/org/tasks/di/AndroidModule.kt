@@ -10,6 +10,7 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import org.tasks.analytics.Reporting
+import org.tasks.auth.CannotAccessAccountSignIn
 import org.tasks.auth.DeviceGoogleTasksSignIn
 import org.tasks.auth.MicrosoftSignIn
 import org.tasks.auth.OAuthRedirect
@@ -122,10 +123,12 @@ actual fun platformModule(): Module = module {
             platformSignIns = buildMap {
                 put(
                     Platform.GOOGLE_TASKS,
-                    DeviceGoogleTasksSignIn(
-                        googleAccountPicker = get(),
-                        caldavDao = get(),
-                        analytics = get<Reporting>(),
+                    CannotAccessAccountSignIn(
+                        DeviceGoogleTasksSignIn(
+                            googleAccountPicker = get(),
+                            caldavDao = get(),
+                            analytics = get<Reporting>(),
+                        )
                     ),
                 )
                 if (microsoftSignIn != null) {
