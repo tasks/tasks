@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="github_sponsor">අනුග්‍රාහකයා</string>
     <string name="custom_filter_is_subtask">උප කාර්යයක්වේද</string>
     <string name="custom_filter_has_subtask">උප කාර්යයන් ඇත</string>
     <string name="local_lists">පවත්නා ලැයිස්තු</string>
@@ -40,7 +39,6 @@
     <string name="migrate_count">%s Tasks.org වෙත ගෙන යන්න</string>
     <string name="authentication_required">සත්‍යාපනය අවශ්‍යයි</string>
     <string name="sign_in_with_google">Google සමඟ පුරනය වන්න</string>
-    <string name="github_sponsors">GitHub අනුග්‍රාහකයන්</string>
     <string name="authorization_cancelled">අවසරය අවලංගු කරන ලදි</string>
     <string name="privacy">පෞද්ගලිකත්වය</string>
     <string name="open_source">විවෘත මූලාශ්‍රය</string>
@@ -298,7 +296,6 @@
     <string name="action_create_new_task">නව කාර්යයක් සාදන්න</string>
     <string name="reinitialize_account">නැවත ආරම්භ කරන්න</string>
     <string name="logout">ඉවත් වන්න</string>
-    <string name="subscription">දායකත්වය</string>
     <string name="help_and_feedback">උදව් සහ ප්‍රතිපෝෂණ</string>
     <string name="help">උදව්</string>
     <string name="tasker_list_notification">ලැයිස්තු දැනුම්දීම</string>

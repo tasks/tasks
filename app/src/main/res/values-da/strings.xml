@@ -306,10 +306,8 @@
     <string name="app_password">App-adgangskode</string>
     <string name="migrate_count">Flyt %s til Tasks.org</string>
     <string name="migrating_tasks">Migrerer opgaver</string>
-    <string name="github_sponsor">Sponsor</string>
     <string name="authentication_required">Godkendelse påkrævet</string>
     <string name="sign_in_with_google">Log ind med Google</string>
-    <string name="github_sponsors">GitHub-sponsorer</string>
     <string name="authorization_cancelled">Autorisation annulleret</string>
     <string name="start_date">Startdato</string>
     <string name="always_display_full_date">Vis fuld dato</string>
@@ -337,7 +335,6 @@
     <string name="local_lists">Lokale lister</string>
     <string name="decsync_selection_description">Filbaseret synkronisering</string>
     <string name="background_location_permission_required">Tasks indsamler lokationsdata for at kunne give lokationsbaserede påmindelser, selv når appen er lukket eller ikke er i brug.</string>
-    <string name="subscription">Abonnement</string>
     <string name="filter_criteria_unstarted">Ikke startet</string>
     <string name="header_spacing">Afstand</string>
     <string name="widget_show_title">Vis titel</string>
@@ -390,8 +387,6 @@
     <string name="widget_view_more_tasks">Vis flere opgaver</string>
     <string name="import_failed">Import mislykkedes</string>
     <string name="import_failed_message">Kunne ikke læse sikkerhedskopifil</string>
-    <string name="subscription_required_fdroid">Der kræves et abonnement for at kunne bruge Tasks.org-synkronisering. Abonnementer skal oprettes fra Google Play-versionen af Tasks.</string>
-    <string name="sponsorship_required_fdroid">Der kræves et GitHub-sponsorat for at kunne bruge Tasks.org-synkronisering. Klik nedenfor for at blive sponsor.</string>
     <string name="legal_disclosure_prefix_using">Ved at bruge Tasks.org</string>
     <string name="tos_updated_title">Vi har opdateret vores servicevilkår</string>
     <string name="accept">Acceptér</string>

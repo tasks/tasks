@@ -327,10 +327,8 @@
     <string name="authorization_cancelled">Verificatie geannuleerd</string>
     <string name="sign_in_with_google">Log in met Google</string>
     <string name="authentication_required">Verificatie verplicht</string>
-    <string name="github_sponsor">Sponsor</string>
     <string name="migrate_count">Verplaats %s naar Tasks.org</string>
     <string name="migrating_tasks">Migreert taken</string>
-    <string name="github_sponsors">GitHub sponsors</string>
     <string name="decsync_selection_description">Synchroniseren op de interne opslag</string>
     <string name="copied_to_clipboard">%s naar het klembord gekopiëerd</string>
     <string name="app_password">App wachtwoord</string>
@@ -342,7 +340,6 @@
     <string name="filter_any_start_date">Elke begindatum</string>
     <string name="CFC_startBefore_name">Begint op…</string>
     <string name="CFC_startBefore_text">Begindatum: \?</string>
-    <string name="subscription">Abonnement</string>
     <string name="widget_show_title">Titel tonen</string>
     <string name="tasks_org_account_required">Een Tasks.org account vereist</string>
     <string name="support">Ondersteuning</string>
@@ -404,7 +401,5 @@
     <string name="p_per_list_sort">sortering_op_lijst</string>
     <string name="permission_write_tasks">Taken, lijsten, labels en plaatsen toevoegen, wijzigen en verwijderen</string>
     <string name="guest_create_list_message">Je hebt momenteel gasttoegang tot gedeelde lijsten. Om je eigen privélijsten te maken en te synchroniseren met de cloud, heb je een Tasks.org-abonnement nodig. Of je kunt een gratis lokale lijst maken die op dit apparaat blijft staan.</string>
-    <string name="subscription_required_fdroid">Een abonnement is vereist om Tasks.org sync te gebruiken. Abonnementen moeten worden geïnitieerd vanuit de Google Play-versie van Tasks.</string>
-    <string name="sponsorship_required_fdroid">Een GitHub sponsoring is vereist om Tasks.org sync te gebruiken. Klik hieronder om sponsor te worden.</string>
     <string name="read_more">Meer informatie</string>
 </resources>

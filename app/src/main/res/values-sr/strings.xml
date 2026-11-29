@@ -210,7 +210,6 @@
     <string name="dont_add_to_calendar">Не додавати у календар</string>
     <string name="tasker_create_task">Креирај задатак</string>
     <string name="help">Помоћ</string>
-    <string name="subscription">Претплате</string>
     <string name="logout">Одјави се</string>
     <string name="delete_tasks_warning">%s ће бити избрисан. Ово се не може опозвати!</string>
     <string name="reinitialize_account">Поново иницијализуј</string>
@@ -367,10 +366,8 @@
     <string name="open_source">Кôд отвореног типа</string>
     <string name="privacy">Приватност</string>
     <string name="authorization_cancelled">Отказана ауторизација</string>
-    <string name="github_sponsors">,,GitHub\'\' спонзори</string>
     <string name="sign_in_with_google">Пријави се путем Гугла</string>
     <string name="authentication_required">Неопходна аутентикација</string>
-    <string name="github_sponsor">Спонзор</string>
     <string name="migrating_tasks">Мигрирајући задаци</string>
     <string name="migrate_count">Премести %s на Tasks.org</string>
     <string name="app_password">Шифра апликације</string>
@@ -402,11 +399,9 @@
     <string name="accept">Прихвати</string>
     <string name="tos_updated_title">Ажурирали смо услове коришћења</string>
     <string name="legal_disclosure_prefix_using">Коришћењем Tasks.org</string>
-    <string name="sponsorship_required_fdroid">Потребно је GitHub спонзорство за коришћење Tasks.org синхронизације. Кликни испод да постанеш спонзор.</string>
     <string name="email_to_task_address">Твоја мејл адреса</string>
     <string name="email_to_task">Мејл у задатак</string>
     <string name="per_list_sort_summary">Памти сортирање и групна подешавања за сваку листу независно</string>
-    <string name="subscription_required_fdroid">Потребна претплата за коришћење Tasks.org синхронизације. Претпала мора да буде иницирана од стране Google Play верзије апликације.</string>
     <string name="guest_create_list_message">Тренутно имаш приступ дељеној листи као гост. За креирање и синхронизацију сопствених приватних листи у облаку, потребна је Tasks.org претплата. Или можеш креирати бесплатну локалну листу која ће остати само на овом уређају.</string>
     <string name="read_more">Сазнај више</string>
     <string name="sort_options">Опције сортирања</string>

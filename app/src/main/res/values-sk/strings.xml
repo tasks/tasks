@@ -290,7 +290,6 @@
     <string name="account">Účet</string>
     <string name="your_subscription_expired">Platnosť vášho predplatného skončila. Ak chcete službu používať i naďalej, obnovte odber.</string>
     <string name="backup_location_warning">VAROVANIE: Súbory umiestnené v %s budú odstránené pri odinštalovaní aplikácie! Prosím, vyberte iné umiestnenie, aby ste tak predišli strate údajov.</string>
-    <string name="subscription">Predplatné</string>
     <string name="local_lists">Zoznamy iba na tomto zariadení</string>
     <string name="background_location">Umiestnenie na pozadí</string>
     <string name="backups_ignore_warnings_summary">Ignorujte varovania týkajúce sa zálohovania, ak ich nepotrebujete alebo riešite zálohovanie po svojom</string>
@@ -325,7 +324,6 @@
     <string name="foreground_location">Umiestnenie na popredí</string>
     <string name="price_per_year_with_currency">%s ročne</string>
     <string name="open_source">Otvorený zdrojový kód</string>
-    <string name="github_sponsor">Sponzor</string>
     <string name="migrating_tasks">Prebieha presúvanie úloh</string>
     <string name="migrate_count">Presunúť %s do Tasks.org</string>
     <string name="snackbar_tasks_completed">%d úloh bolo dokončených</string>
@@ -340,7 +338,6 @@
     <string name="settings_default">Predvolený</string>
     <string name="completed">Dokončené</string>
     <string name="back">Späť</string>
-    <string name="github_sponsors">Sponzori na GitHube</string>
     <string name="calendar_event_created">Udalosť v kalendári vytvorená pre %s</string>
     <string name="compact">Kompaktný</string>
     <string name="add_tags">Pridať štítky</string>

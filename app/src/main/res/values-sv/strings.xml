@@ -263,10 +263,8 @@
     <string name="app_password">Applösenord</string>
     <string name="migrate_count">Migrera %s till Tasks.org</string>
     <string name="migrating_tasks">Migrerar uppgifter</string>
-    <string name="github_sponsor">GitHub-sponsor</string>
     <string name="authentication_required">Autentisering krävs</string>
     <string name="sign_in_with_google">Logga in med Google</string>
-    <string name="github_sponsors">GitHub-sponsorer</string>
     <string name="authorization_cancelled">Auktoriseringen avbröts</string>
     <string name="privacy">Integritet</string>
     <string name="open_source">Öppen källkod</string>
@@ -321,7 +319,6 @@
     <string name="collapse_subtasks">Fäll in deluppgifter</string>
     <string name="expand_subtasks">Fäll ut deluppgifter</string>
     <string name="whats_new">Nyheter</string>
-    <string name="subscription">Prenumeration</string>
     <string name="widget_due_date_below_title">Under titeln</string>
     <string name="widget_due_date_after_title">Efter titeln</string>
     <string name="theme_system_default">Följ systemet</string>
@@ -390,8 +387,6 @@
     <string name="widget_view_more_tasks">Visa fler uppgifter</string>
     <string name="import_failed">Importeringen misslyckades</string>
     <string name="import_failed_message">Det gick inte att läsa säkerhetskopian</string>
-    <string name="subscription_required_fdroid">En prenumeration krävs för Tasks.org-synkronisering. Prenumerationen måste tecknas i Google Play-versionen av Tasks.</string>
-    <string name="sponsorship_required_fdroid">Ett GitHub-sponsorskap krävs för Tasks.org-synkronisering. Tryck nedan för att bli sponsor.</string>
     <string name="legal_disclosure_prefix_using">Genom att använda Tasks.org</string>
     <string name="tos_updated_title">Vi har uppdaterat våra användarvillkor</string>
     <string name="accept">Acceptera</string>

@@ -332,7 +332,6 @@
     <string name="local_lists">Listas locais</string>
     <string name="decsync_selection_description">Sincronização baseada em arquivo</string>
     <string name="background_location_permission_required">Tasks coleta dados de localização para permitir lembretes baseados em localização, mesmo quando o aplicativo está fechado ou não estiver sendo usado.</string>
-    <string name="subscription">Assinatura</string>
     <string name="no_app_found">Nenhum aplicativo pode atender a esta solicitação</string>
     <string name="filter_criteria_unstarted">Não iniciadas</string>
     <string name="always_display_full_date">Mostrar data completa</string>
@@ -341,10 +340,8 @@
     <string name="app_password">Senha do aplicativo</string>
     <string name="migrate_count">Mover %s para Tasks.org</string>
     <string name="migrating_tasks">Migrando tarefas</string>
-    <string name="github_sponsor">Patrocinador</string>
     <string name="authentication_required">Autorização necessária</string>
     <string name="sign_in_with_google">Faça login com Google</string>
-    <string name="github_sponsors">Patrocinadores do GitHub</string>
     <string name="authorization_cancelled">Autorização cancelada</string>
     <string name="privacy">Privacidade</string>
     <string name="open_source">Código aberto</string>
@@ -405,8 +402,6 @@
     <string name="p_per_list_sort">classificacao_por_lista</string>
     <string name="per_list_sort_title">Classificação por lista</string>
     <string name="per_list_sort_summary">Lembrar configurações de classificação e grupo para cada lista independentemente</string>
-    <string name="subscription_required_fdroid">Uma inscrição é necessária para usar sincronização Tasks.org. Inscrições devem ser iniciadas da versão Google Play do Tasks.</string>
-    <string name="sponsorship_required_fdroid">É necessário ser um patrocinador do GitHub para usar a sincronização do Tasks.org. Clique abaixo para se tornar um patrocinador.</string>
     <string name="guest_create_list_message">Você tem acesso de convidado a listas compartilhadas. Para criar e compartilhar suas próprias listas privadas na nuvem, é necessário uma inscrição Tasks.org. Ou, você pode criar uma lista local de graça que fica nesse dispositivo.</string>
     <string name="exit">Sair</string>
     <string name="widget_view_more_tasks">Ver mais tarefas</string>

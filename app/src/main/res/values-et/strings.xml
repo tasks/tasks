@@ -212,7 +212,6 @@
     <string name="donate_maybe_later">Võibolla hiljem</string>
     <string name="automatic_backups">Automaatvarundus</string>
     <string name="backups_ignore_warnings">Eira hoiatusi</string>
-    <string name="github_sponsor">Sponsor</string>
     <string name="custom_filter_has_subtask">Alamülesannetega</string>
     <string name="snackbar_task_completed">Ülesanne lõpetatud</string>
     <string name="widget_due_date_below_title">Pealkirja all</string>
@@ -328,7 +327,6 @@
     <string name="location_departed">Väljusid: %s</string>
     <string name="repeats_plural_number_of_times">Kordub iga %1$s, toimub %2$d %3$s</string>
     <string name="linkify_description">Lisa veebisaitide, aadresside ja telefoninumbrite linke</string>
-    <string name="subscription">Tellimus</string>
     <string name="multiline_title">Kasuta mitmerealisi pealkirju</string>
     <string name="multiline_title_on">Kasuta sisestusklahvi reavahetuse lisamiseks</string>
     <string name="sync_warning_microsoft_title">Teave Microsoft To Do sünkroniseerimise kohta</string>
@@ -354,7 +352,6 @@
     <string name="auto_dismiss_datetime">Sulge kuupäevavalija automaatselt</string>
     <string name="android_auto_backup">Androidi varukoopiateenus</string>
     <string name="calendar_event_created">Kalendrisündmus loodud %s jaoks</string>
-    <string name="github_sponsors">Sponsorid GitHubis</string>
     <string name="your_subscription_expired">Sinu tellimus on aegunud. Teenuse jätkamiseks uuenda tellimust.</string>
     <string name="filter_eisenhower_box_4">Mittetähtis ja mittekiire</string>
     <string name="donate_nag">Rahalise toetusega saad edendada meie arendust!</string>
@@ -388,8 +385,6 @@
     <string name="multiline_title_off">Ülesande salvestamiseks vajuta nuppu „Valmis“</string>
     <string name="delete_tasks_warning">%s saab olema kustutatud. Seda tegevust ei saa tagasi pöörata!</string>
     <string name="widget_view_more_tasks">Vaata veel ülesandeid</string>
-    <string name="subscription_required_fdroid">Tasks.org\'i sünkroonimisvõimaluste kasutamiseks on vajalik tellimus. Tellimused peavad olema lisatud Tasks-rakenduse Google Play versioonis.</string>
-    <string name="sponsorship_required_fdroid">Tasks.org\'i sünkroonimisvõimaluste kasutamiseks on vajalik GitHubi sponsorlus. Sponsoriks hakkamiseks klõpsa järgnevat linki.</string>
     <string name="tos_updated_title">Me oleme uuendanud oma kasutustingimusi</string>
     <string name="accept">Nõustu</string>
     <string name="exit">Välju</string>

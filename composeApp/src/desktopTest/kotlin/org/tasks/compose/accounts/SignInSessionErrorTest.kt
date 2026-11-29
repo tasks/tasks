@@ -38,12 +38,14 @@ class SignInSessionErrorTest {
     private val scope = CoroutineScope(dispatcher + Job())
     private var failure: Exception = PaymentRequiredException()
     private var pro = false
+    private var subscribed: Boolean? = null
     private var cloudTier = false
 
     private val purchaseState = object : PurchaseState {
         override val hasTasksAccount: Boolean get() = false
         override val hasPro: Boolean get() = pro
         override val hasTasksSubscription: Boolean get() = cloudTier
+        override val hasSubscription: Boolean get() = subscribed ?: pro
     }
 
     private val requests = mutableListOf<Pair<Platform, OAuthProvider?>>()
@@ -82,6 +84,14 @@ class SignInSessionErrorTest {
     fun aCloudSubscriptionThatTheServerCannotFindIsAPaymentPrompt() = runTest(dispatcher) {
         pro = true
         cloudTier = true
+
+        assertEquals(SignInState.Error.PaymentRequired, signIn())
+    }
+
+    @Test
+    fun proWithoutASubscriptionIsAPaymentPrompt() = runTest(dispatcher) {
+        pro = true
+        subscribed = false
 
         assertEquals(SignInState.Error.PaymentRequired, signIn())
     }

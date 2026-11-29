@@ -15,10 +15,8 @@
     <string name="app_password">Parola aplicației</string>
     <string name="migrate_count">Mută %s în Tasks.org</string>
     <string name="migrating_tasks">Mutarea sarcinilor</string>
-    <string name="github_sponsor">Sponsor</string>
     <string name="authentication_required">Autentificare necesară</string>
     <string name="sign_in_with_google">Conectează-te cu Google</string>
-    <string name="github_sponsors">Sponsorii GitHub</string>
     <string name="authorization_cancelled">Autorizație anulată</string>
     <string name="privacy">Confidențialitate</string>
     <string name="open_source">Sursă deschisă</string>
@@ -32,7 +30,6 @@
     <string name="backups_ignore_warnings">Ignoră avertismentele</string>
     <string name="background_location">Locația de fundal</string>
     <string name="foreground_location">Locația de prim-plan</string>
-    <string name="subscription">Abonare</string>
     <string name="help_and_feedback">Ajutor și reacții</string>
     <string name="help">Ajutor</string>
     <string name="tasker_list_notification">Listă de notificare</string>
@@ -405,8 +402,6 @@
     <string name="banner_subscription_required_body">Plătește oricât dorești pentru a debloca sincronizarea %s</string>
     <string name="per_list_sort_title">Sortare pe listă</string>
     <string name="per_list_sort_summary">Memorizează setările de sortare și grupare pentru fiecare listă în mod independent</string>
-    <string name="subscription_required_fdroid">Este necesar un abonament pentru a utiliza sincronizarea Tasks.org. Abonamentele trebuie să fie inițiate din versiunea Google Play a Tasks.</string>
-    <string name="sponsorship_required_fdroid">Este necesară o sponsorizare GitHub pentru a utiliza sincronizarea Tasks.org. Clic mai jos pentru a deveni sponsor.</string>
     <string name="email_to_task_address">Adresa ta de e-mail</string>
     <string name="guest_create_list_message">În prezent, ai acces pentru invitați la listele partajate. Pentru a crea și sincroniza propriile liste private în cloud, vei avea nevoie de un abonament la Tasks.org. Sau poți crea o listă locală gratuită care rămâne pe acest dispozitiv.</string>
     <string name="legal_disclosure_prefix_using">Prin utilizarea Tasks.org</string>

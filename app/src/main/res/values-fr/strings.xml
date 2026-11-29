@@ -333,11 +333,9 @@
     <string name="background_location_permission_required">Tasks collecte des données de localisation pour permettre des rappels basés sur les emplacements, même lorsque l\'application est fermée ou non utilisée.</string>
     <string name="authorization_cancelled">Autorisation annulée</string>
     <string name="sign_in_with_google">Connectez-vous avec « Google »</string>
-    <string name="github_sponsor">Parrainer</string>
     <string name="authentication_required">Authentification requise</string>
     <string name="migrate_count">Déplacer %s vers Tasks.org</string>
     <string name="migrating_tasks">Migration de tâches</string>
-    <string name="github_sponsors">Parrains « GitHub »</string>
     <string name="decsync_selection_description">Synchronisation basée sur les fichiers</string>
     <string name="copied_to_clipboard">%s copié dans le presse-papiers</string>
     <string name="app_password">Mot de passe de l\'application</string>
@@ -349,7 +347,6 @@
     <string name="filter_any_start_date">N\'importe quelle date de début</string>
     <string name="CFC_startBefore_name">Débute par…</string>
     <string name="CFC_startBefore_text">Débute par : \?</string>
-    <string name="subscription">Abonnement</string>
     <string name="widget_show_title">Afficher le titre</string>
     <string name="tasks_org_account_required">Compte « Tasks.org » requis</string>
     <string name="privacy">Confidentialité</string>
@@ -395,8 +392,6 @@
     <string name="delete_tasks_warning">%s sera supprimé. Cette opération est irréversible !</string>
     <string name="multiline_title_off">Appuyer sur Terminé pour enregistrer la tâche</string>
     <string name="widget_view_more_tasks">Voir plus de tâches</string>
-    <string name="subscription_required_fdroid">Un abonnement est nécessaire pour utiliser la synchronisation avec Tasks.org. Les abonnements doivent être initiés à partir de la version Google Play de Tasks.</string>
-    <string name="sponsorship_required_fdroid">Un parrainage GitHub est nécessaire pour utiliser la synchronisation avec Tasks.org. Cliquez ci-dessous pour devenir un parrain.</string>
     <string name="legal_disclosure_prefix_using">En utilisant Tasks.org</string>
     <string name="tos_updated_title">Nous avons mis à jour nos conditions d\'utilisation</string>
     <string name="accept">Accepter</string>

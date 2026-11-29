@@ -266,10 +266,8 @@
     <string name="app_password">Пароль застосунку</string>
     <string name="migrate_count">Перемістити %s на Tasks.org</string>
     <string name="migrating_tasks">Перенесення завдань</string>
-    <string name="github_sponsor">Спонсор</string>
     <string name="authentication_required">Необхідна аутентифікація</string>
     <string name="sign_in_with_google">Увійти через Google</string>
-    <string name="github_sponsors">Спонсори GitHub</string>
     <string name="authorization_cancelled">Авторизацію скасовано</string>
     <string name="your_subscription_expired">Термін дії вашої підписки закінчився. Підпишіться зараз, щоб відновити обслуговування.</string>
     <string name="custom_filter_is_subtask">Підзавдання</string>
@@ -348,7 +346,6 @@
     <string name="filter_any_start_date">Будь-яка дата початку</string>
     <string name="CFC_startBefore_name">Дата початку…</string>
     <string name="CFC_startBefore_text">Дата початку: \?</string>
-    <string name="subscription">Підписка</string>
     <string name="widget_show_title">Показати заголовок</string>
     <string name="tasks_org_account_required">Потрібен обліковий запис Tasks.org</string>
     <string name="cancel">Скасувати</string>
@@ -411,8 +408,6 @@
     <string name="per_list_sort_title">Сортування за списками</string>
     <string name="per_list_sort_summary">Запам\'ятовувати налаштування сортування та групування для кожного списку окремо</string>
     <string name="permission_write_tasks">Додавайте, змінюйте та видаляйте свої завдання, списки, мітки та місця</string>
-    <string name="subscription_required_fdroid">Для використання синхронізації Tasks.org необхідна передплата. Оформити передплату можна лише у версії Tasks для Google Play.</string>
-    <string name="sponsorship_required_fdroid">Для використання синхронізації Tasks.org необхідне спонсорство на GitHub. Натисніть нижче, щоб стати спонсором.</string>
     <string name="email_to_task">Е-лист до завдання</string>
     <string name="guest_create_list_message">Наразі ви маєте доступ до спільних списків як гість. Щоб створювати власні приватні списки та синхронізувати їх із хмарою, вам знадобиться передплата на Tasks.org. Або ви можете створити безплатний локальний список, який зберігатиметься на цьому пристрої.</string>
 </resources>

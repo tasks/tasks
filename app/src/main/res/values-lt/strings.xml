@@ -265,7 +265,6 @@
     <string name="select_all">Pasirinkti viską</string>
     <string name="filter_today_only">Tik šiandien</string>
     <string name="filter_no_tags">Be etikečių</string>
-    <string name="subscription">Prenumerata</string>
     <string name="widget_due_date_hidden">Paslėpta</string>
     <string name="settings_default">Numatyta</string>
     <string name="share">Dalintis</string>
@@ -306,8 +305,6 @@
     <string name="foreground_location">Vietos nustatymas</string>
     <string name="background_location">Foninis vietos nustatymas</string>
     <string name="multi_select_reschedule">Perplanuoti</string>
-    <string name="github_sponsor">Remti</string>
-    <string name="github_sponsors">GitHub rėmėjai</string>
     <string name="sign_in_with_google">Prisijungti naudojant Google</string>
     <string name="migrate_count">Migruoti %s į Tasks.org</string>
     <string name="migrating_tasks">Migruojamos užduotys</string>

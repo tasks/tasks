@@ -241,7 +241,6 @@
     <string name="tasker_list_notification">Ծանուցումների ցուցակ</string>
     <string name="help">Օգնություն</string>
     <string name="help_and_feedback">Օգնություն և հետադարձ կապ</string>
-    <string name="subscription">Բաժանորդագրություն</string>
     <string name="pro_dashclock_extension">Dashclock ընդլայնումներ</string>
     <string name="logout">Դուրս գալ</string>
     <string name="delete_tasks_warning">%s կջնջվի։ Սա չեղարկել չի լինի։</string>
@@ -363,18 +362,14 @@
     <string name="custom_filter_is_subtask">Ենթաանելիք է</string>
     <string name="custom_filter_has_reminder">Ունի հիշեցում</string>
     <string name="your_subscription_expired">Ձեր բաժանորդագրության ժամկետը լրացել է։ Ծառայությունը վերսկսելու համար բաժանորդագրվեք հիմա։</string>
-    <string name="subscription_required_fdroid">Tasks.org-ի սինխրոնիզացիայից օգտվելու համար անհրաժեշտ է բաժանորդագրություն։ Բաժանորդագրությունը պետք է կատարվի Google Play-ից քաշված վերսիայի միջոցով։</string>
-    <string name="sponsorship_required_fdroid">Tasks.org-ի սինխրոնիզացիան օգտագործելու համար անհրաժեշտ է GitHub-ում հովանավոր դառնալ։ Դրա համար սեղմեք ներքևի կոճակը։</string>
     <string name="price_per_month_with_currency">%s/մշտական</string>
     <string name="price_per_year_with_currency">%s/տարեկան</string>
     <string name="support">Աջակցություն</string>
     <string name="open_source">Բաց կոդով</string>
     <string name="privacy">Գաղտնիություն</string>
     <string name="authorization_cancelled">Նույնականացումը չեղարկվեց</string>
-    <string name="github_sponsors">Հովանավորներ GitHub-ից</string>
     <string name="sign_in_with_google">Մուտք գործել Google-ով</string>
     <string name="authentication_required">Պետք է նույնականացում</string>
-    <string name="github_sponsor">Հովանավոր</string>
     <string name="migrating_tasks">Անելիքների միգրացիա</string>
     <string name="migrate_count">Տեղափոխել %s Tasks.org</string>
     <string name="app_password">Ծրագրի գաղտնաբառ</string>

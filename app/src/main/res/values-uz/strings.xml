@@ -237,7 +237,6 @@
     <string name="tasker_list_notification">Ro‘yxat bildirishnomasi</string>
     <string name="help">Yordam</string>
     <string name="help_and_feedback">Yordam va fikr-mulohazalar</string>
-    <string name="subscription">Obuna</string>
     <string name="back_button_saves_task">Orqaga qaytish tugmasi vazifani saqlaydi</string>
     <string name="show_edit_screen_without_unlock">Qulfni ochmasdan tahrirlash ekranini ko‘rsat</string>
     <string name="show_edit_screen_without_unlock_summary">Qurilma qulfini ochmasdan Tezkor sozlamalar plitasidan foydalanish imkonini beradi</string>
@@ -336,18 +335,14 @@
     <string name="custom_filter_is_subtask">Ichki vazifa</string>
     <string name="custom_filter_has_reminder">Eslatmasi bor</string>
     <string name="your_subscription_expired">Obunangiz muddati tugadi. Xizmatdan foydalanishni davom ettirish uchun hozir obuna bo‘ling.</string>
-    <string name="subscription_required_fdroid">Tasks.org sinxronizatsiyasidan foydalanish uchun obuna talab qilinadi. Obuna Tasks ilovasining Google Play versiyasidan rasmiylashtirilishi kerak.</string>
-    <string name="sponsorship_required_fdroid">Tasks.org sinxronizatsiyasidan foydalanish uchun GitHub homiyligi talab qilinadi. Homiy bo‘lish uchun pastga bosing.</string>
     <string name="price_per_month_with_currency">%s/oy</string>
     <string name="price_per_year_with_currency">%s/yil</string>
     <string name="support">Qoʻllab-quvvatlash</string>
     <string name="open_source">Ochiq kodli</string>
     <string name="privacy">Maxfiylik</string>
     <string name="authorization_cancelled">Ruxsat bekor qilindi</string>
-    <string name="github_sponsors">GitHub Homiylar</string>
     <string name="sign_in_with_google">Google orqali kirish</string>
     <string name="authentication_required">Autentifikatsiya talab qilinadi</string>
-    <string name="github_sponsor">Homiy</string>
     <string name="migrating_tasks">Vazifalarni ko\'chirish</string>
     <string name="migrate_count">%s ni Tasks.org\'ga ko\'chirish</string>
     <string name="app_password">Ilova oʻroni</string>

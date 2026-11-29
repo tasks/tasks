@@ -116,10 +116,8 @@
     <string name="app_password">Lozinka za program</string>
     <string name="migrate_count">Premjesti %s na Tasks.org</string>
     <string name="migrating_tasks">Migriranje zadataka</string>
-    <string name="github_sponsor">Sponzor</string>
     <string name="authentication_required">Autentifikacija je obavezna</string>
     <string name="sign_in_with_google">Google prijava</string>
-    <string name="github_sponsors">GitHub sponzori</string>
     <string name="authorization_cancelled">Autorizacija prekinuta</string>
     <string name="privacy">Privatnost</string>
     <string name="open_source">Otvoreni kod</string>
@@ -164,7 +162,6 @@
     <string name="linkify_description">Dodaj poveznice na web-stranice, adrese i telefonske brojeve</string>
     <string name="reinitialize_account">Vrati na početne vrijednosti</string>
     <string name="pro_dashclock_extension">Proširenje sata na preglednoj ploči</string>
-    <string name="subscription">Pretplata</string>
     <string name="tasker_list_notification">Obavijest popisa</string>
     <string name="tasker_create_task">Stvori zadatak</string>
     <string name="badges_description">Prikaži broj zadataka na ikoni pokretača programa Tasks. Neki pokretači ne podržavaju značke.</string>
@@ -398,8 +395,6 @@
     <string name="import_failed">Uvoz neuspio</string>
     <string name="import_failed_message">Nije moguće čitati datoteku sigurnosne kopije</string>
     <string name="banner_subscription_required_body">Plati koliko god želiš za otključavanje %s sinkronizacije</string>
-    <string name="subscription_required_fdroid">Za korištenje Tasks.org sinkronizacije je potrebna pretplata. Pretplata se mora pokrenuti putem Tasks verzije na Google Playu.</string>
-    <string name="sponsorship_required_fdroid">Za korištenje Tasks.org sinkronizacije je potrebno GitHub sponzorstvo. Klikni dolje da postaneš sponzor.</string>
     <string name="legal_disclosure_prefix_using">Korištenjem Tasks.org-a</string>
     <string name="tos_updated_title">Aktualizirali smo naše uvjete pružanja usluge</string>
     <string name="accept">Prihvati</string>

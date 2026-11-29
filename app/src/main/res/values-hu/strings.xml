@@ -326,17 +326,14 @@
     <string name="background_location_permission_required">A Tasks a helyinformációkat a helyalapú emlékeztetőkhöz használja fel, még akkor is, ha az app be van zárva vagy nincs használatban.</string>
     <string name="authorization_cancelled">Azonosítás megszakítva</string>
     <string name="sign_in_with_google">Bejelentkezés Google fiókkal</string>
-    <string name="github_sponsor">Szponzor</string>
     <string name="authentication_required">Azonosítás szükséges</string>
     <string name="migrate_count">%s mozgatása a Tasks.org-ra</string>
     <string name="migrating_tasks">Feladatok migrálása</string>
-    <string name="github_sponsors">GitHub szponzorok</string>
     <string name="decsync_selection_description">Fájl alapú szinkronizálás</string>
     <string name="app_password">Alkalmazás jelszó</string>
     <string name="copied_to_clipboard">%s a vágólapra másolva</string>
     <string name="local_lists">Helyi listák</string>
     <string name="start_date">Kezdő dátum</string>
-    <string name="subscription">Előfizetés</string>
     <string name="filter_criteria_unstarted">El nem kezdett</string>
     <string name="filter_any_start_date">Tetszőleges kezdő dátum</string>
     <string name="no_start_date">Nincs kezdő dátum</string>
@@ -388,8 +385,6 @@
     <string name="delete_tasks_warning">A(z) %s törlésre kerül. Ez a művelet nem visszavonható!</string>
     <string name="multiline_title_off">Kattints a Kész gombra a feladat elmentéséhez</string>
     <string name="widget_view_more_tasks">További feladatok megtekintése</string>
-    <string name="subscription_required_fdroid">A Tasks.org szinkronizáláshoz előfizetés szükséges. Az előfizetést a Tasks alkalmazás Google Play verziójából lehet kezdeményezni.</string>
-    <string name="sponsorship_required_fdroid">A Tasks.org szinkronizáláshoz GitHub szponzori előfizetés szükséges. A szponzori tagsághoz kattints az alábbi linkre.</string>
     <string name="legal_disclosure_prefix_using">A Tasks.org használata által</string>
     <string name="tos_updated_title">Frissítettük a Szolgáltatási feltételeket</string>
     <string name="accept">Elfogadás</string>

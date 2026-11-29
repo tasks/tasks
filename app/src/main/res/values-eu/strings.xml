@@ -331,8 +331,6 @@
     <string name="always_display_full_date">Erakutsi data osoa</string>
     <string name="start_date">Hasiera data</string>
     <string name="SSD_sort_start">Hasiera dataren arabera</string>
-    <string name="github_sponsor">Babeslea</string>
-    <string name="github_sponsors">GitHub babesleak</string>
     <string name="copied_to_clipboard">%s arbelera kopiatuta</string>
     <string name="app_password">Aplikazioaren pasahitza</string>
     <string name="migrate_count">Eraman %s Tasks.org gunera</string>
@@ -340,7 +338,6 @@
     <string name="authentication_required">Autentifikazioa derrigorrezkoa</string>
     <string name="local_lists">Zerrenda lokalak</string>
     <string name="decsync_selection_description">Fitxategietan oinarritutako sinkronizazioa</string>
-    <string name="subscription">Harpidetza</string>
     <string name="filter_criteria_unstarted">Hasi gabea</string>
     <string name="widget_show_title">Erakutsi izenburua</string>
     <string name="filter_any_start_date">Edozein hasiera data</string>

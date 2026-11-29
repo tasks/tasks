@@ -255,10 +255,8 @@
     <string name="app_password">Kata sandi aplikasi</string>
     <string name="migrate_count">Pindahkan %s ke Tasks.org</string>
     <string name="migrating_tasks">Memindahkan tugas</string>
-    <string name="github_sponsor">Sponsor</string>
     <string name="authentication_required">Otentikasi diperlukan</string>
     <string name="sign_in_with_google">Masuk dengan Google</string>
-    <string name="github_sponsors">Sponsor GitHub</string>
     <string name="authorization_cancelled">Otorisasi dibatalkan</string>
     <string name="your_subscription_expired">Langganan Anda telah berakhir. Berlangganan kembali untuk melanjutkan layanan.</string>
     <string name="custom_filter_is_subtask">Adalah subtugas</string>
@@ -317,7 +315,6 @@
     <string name="collapse_subtasks">Ciutkan subtugas</string>
     <string name="location_departed">Berangkat pada %s</string>
     <string name="location_arrived">Datang pada %s</string>
-    <string name="subscription">Langganan</string>
     <string name="widget_due_date_below_title">Dibawah judul</string>
     <string name="opacity_footer">Opasitas tajuk bawah</string>
     <string name="opacity_row">Opasitas baris</string>
@@ -377,8 +374,6 @@
     <string name="per_list_sort_title">Pengurutan per daftar</string>
     <string name="per_list_sort_summary">Ingat pengaturan urutan dan grup untuk setiap daftar secara terpisah</string>
     <string name="sort_completion_group">Penyelesaian %s</string>
-    <string name="subscription_required_fdroid">Langganan diperlukan untuk menggunakan sinkronisasi Tasks.org. Langganan harus dimulai dari versi Google Play Tasks.</string>
-    <string name="sponsorship_required_fdroid">Sponsor GitHub diperlukan untuk menggunakan sinkronisasi Tasks.org. Klik di bawah untuk menjadi sponsor.</string>
     <string name="price_per_month_with_currency">%s/bulan</string>
     <string name="price_per_year_with_currency">%s/tahun</string>
     <string name="email_to_task">Email ke tugas</string>

@@ -336,7 +336,6 @@
     <string name="theme_dynamic">மாறும்</string>
     <string name="custom_filter_has_subtask">துணை பணிகள் உள்ளன</string>
     <string name="custom_filter_is_subtask">சப்டாச்க்</string>
-    <string name="subscription">சந்தா</string>
     <string name="delete_comment">கருத்து</string>
     <string name="sort_list">பட்டியல் மூலம்</string>
     <string name="change_priority">முன்னுரிமையை மாற்றவும்</string>
@@ -355,13 +354,11 @@
     <string name="auto_dismiss_datetime_edit_summary">பணி திருத்தத்திலிருந்து எடுக்கும்போது ஆட்டோக்ளோச்</string>
     <string name="import_summary_message">கோப்பு %1$s %2$s ஐக் கொண்டுள்ளது.\n\n %3$s இறக்குமதி செய்யப்பட்டன,\n %4$s கள் ஏற்கனவே உள்ளன\n %5$s பிழைகள் இருந்தன</string>
     <string name="price_per_year_with_currency">%s/ஆண்டு</string>
-    <string name="github_sponsors">அறிவிலிமையம் ஒப்புரவாளர்கள்</string>
     <string name="copied_to_clipboard">இடைநிலைப்பலகைக்கு %s நகலெடுக்கப்பட்டது</string>
     <string name="enable_alarms">சரியான நேரத்தில் அறிவிக்கப்படுங்கள்</string>
     <string name="multiline_title">மல்டிலைன் தலைப்புகளை அனுமதிக்கவும்</string>
     <string name="multiline_title_on">வரி இடைவெளிகளைச் சேர்க்க ENTER விசையை அழுத்தவும்</string>
     <string name="authentication_required">ஏற்பு தேவை</string>
-    <string name="github_sponsor">ஒப்புரவாளர்</string>
     <string name="completed">முடிந்தது</string>
     <string name="snackbar_task_completed">பணி முடிந்தது</string>
     <string name="support">உதவி</string>

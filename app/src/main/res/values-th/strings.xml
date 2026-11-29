@@ -35,10 +35,8 @@
     <string name="app_password">รหัสผ่านของแอป</string>
     <string name="migrate_count">ย้าย %s ไปยัง Tasks.org</string>
     <string name="migrating_tasks">กําลังโยกย้ายงาน</string>
-    <string name="github_sponsor">สปอนเซอร์</string>
     <string name="authentication_required">ต้องการการรับรองความถูกต้อง</string>
     <string name="sign_in_with_google">ลงชื่อเข้าใช้ด้วย Google</string>
-    <string name="github_sponsors">ผู้สนับสนุน GitHub</string>
     <string name="logout">ออกจากระบบ</string>
     <string name="authorization_cancelled">ยกเลิกการตรวจสอบแล้ว</string>
     <string name="privacy">ข้อมูลส่วนบุคคล</string>
@@ -115,7 +113,6 @@
     <string name="action_create_new_task">สร้างงานใหม่</string>
     <string name="reinitialize_account">เตรียมใช้งานใหม่</string>
     <string name="pro_dashclock_extension">ส่วนขยาย Dashclock</string>
-    <string name="subscription">การบอกรับสมาชิก</string>
     <string name="help_and_feedback">ความช่วยเหลือและคําติชม</string>
     <string name="help">วิธีใช้</string>
     <string name="tasker_list_notification">รายการแจ้งเตือน</string>

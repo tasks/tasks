@@ -329,7 +329,6 @@
     <string name="always_display_full_date">Pokaż pełną datę</string>
     <string name="cancel">Anuluj</string>
     <string name="ok">OK</string>
-    <string name="github_sponsor">Sponsor</string>
     <string name="authentication_required">Wymagane uwierzytelnienie</string>
     <string name="sign_in_with_google">Zaloguj z Google</string>
     <string name="background_location_permission_required">Tasks zbiera dane o lokalizacji, nawet gdy aplikacja jest zamknięta lub nie jest używana - to jest potrzebne dla przypomnień opartych o lokalizację.</string>
@@ -337,7 +336,6 @@
     <string name="app_password">Hasło aplikacji</string>
     <string name="migrate_count">Przenieś %s do Tasks.org</string>
     <string name="migrating_tasks">Migrowanie zadań</string>
-    <string name="github_sponsors">Sponsorzy GitHub</string>
     <string name="authorization_cancelled">Autoryzacja anulowana</string>
     <string name="your_subscription_expired">Twoja subskrypcja wygasła. Zasubskrybuj teraz, aby wznowić usługę.</string>
     <string name="decsync_selection_description">Synchronizacja oparta na plikach</string>
@@ -349,7 +347,6 @@
     <string name="CFC_startBefore_text">Początek przed: \?</string>
     <string name="start_date">Data rozpoczęcia</string>
     <string name="SSD_sort_start">Wg daty rozpoczęcia</string>
-    <string name="subscription">Subskrypcja</string>
     <string name="widget_show_title">Pokaż tytuł</string>
     <string name="tasks_org_account_required">Wymagane konto Tasks.org</string>
     <string name="privacy">Prywatność</string>

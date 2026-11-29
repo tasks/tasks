@@ -183,7 +183,7 @@ class SignInSession(
                         }
                         ?: attempt
                 }
-                if (purchaseState.hasPro && !purchaseState.hasTasksSubscription) {
+                if (purchaseState.hasSubscription && !purchaseState.hasTasksSubscription) {
                     SignInState.Error.UpgradeRequired
                 } else {
                     SignInState.Error.PaymentRequired

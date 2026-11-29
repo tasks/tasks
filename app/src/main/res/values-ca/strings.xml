@@ -172,7 +172,6 @@
     <string name="repeats_plural_number_of_times">Es repeteix cada %1$s, ocurreix %2$d%3$s</string>
     <string name="tasker_create_task">Crear tasca</string>
     <string name="tasker_list_notification">Notificació de llista</string>
-    <string name="subscription">Subscripció</string>
     <string name="linkify">Mostra els enllaços</string>
     <string name="linkify_description">Afegeix enllaçaos a llocs web, adreces, i números de telèfon</string>
     <string name="location_remind_departure">Recordar a la sortida</string>
@@ -369,10 +368,8 @@
     <string name="open_source">Codi obert</string>
     <string name="privacy">Privacitat</string>
     <string name="authorization_cancelled">Autorització cancel·lada</string>
-    <string name="github_sponsors">Patrocinadors de GitHub</string>
     <string name="sign_in_with_google">Inicieu sessió amb Google</string>
     <string name="authentication_required">Es requereix autenticació</string>
-    <string name="github_sponsor">Patrocinador</string>
     <string name="migrating_tasks">Migració de tasques</string>
     <string name="migrate_count">Mou %s a Tasks.org</string>
     <string name="app_password">Contrasenya de l\'aplicació</string>

@@ -331,16 +331,13 @@
     <string name="background_location_permission_required">Tasks samler posisjonsdata for å kunne utløse posisjonsbaserte påminnelser, selv når programmet er lukket eller ikke i bruk.</string>
     <string name="sign_in_with_google">Logg inn med Google</string>
     <string name="authorization_cancelled">Identietsbekreftelse avbrutt</string>
-    <string name="github_sponsor">Kronerulling</string>
     <string name="authentication_required">Identitetsbekreftelse kreves</string>
     <string name="migrating_tasks">Flytting av gjøremål</string>
-    <string name="github_sponsors">GitHub-sponsorer</string>
     <string name="migrate_count">Flytt %s til Tasks.org</string>
     <string name="decsync_selection_description">Filbasert synkronisering</string>
     <string name="app_password">Programpassord</string>
     <string name="local_lists">Lokale lister</string>
     <string name="copied_to_clipboard">%s kopiert til utklippstavlen</string>
-    <string name="subscription">Abonnement</string>
     <string name="filter_criteria_unstarted">Ikke startet</string>
     <string name="filter_any_start_date">Vilkårlig startdato</string>
     <string name="no_start_date">Ingen startdato</string>

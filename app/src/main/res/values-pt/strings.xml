@@ -304,7 +304,6 @@
     <string name="compact">Compacto</string>
     <string name="caldav_selection_description">Sincronização baseada em padrões abertos da Internet</string>
     <string name="cancel">Cancelar</string>
-    <string name="github_sponsor">Patrocinador</string>
     <string name="migrating_tasks">A migrar as tarefas</string>
     <string name="migrate_count">Mover %s para Tasks.org</string>
     <string name="authorization_cancelled">Autorização cancelada</string>
@@ -322,7 +321,6 @@
     <string name="app_password">Palavra-passe da aplicação</string>
     <string name="authentication_required">É necessário iniciar sessão</string>
     <string name="sign_in_with_google">Iniciar sessão com o Google</string>
-    <string name="github_sponsors">Patrocinadores do GitHub</string>
     <string name="privacy">Privacidade</string>
     <string name="open_source">Código-fonte aberto</string>
     <string name="support">Suporte</string>
@@ -339,7 +337,6 @@
     <string name="automatic_backups">Cópias de segurança automáticas</string>
     <string name="local_lists">Listas locais</string>
     <string name="decsync_selection_description">Sincronização baseada em ficheiro</string>
-    <string name="subscription">Subscrição</string>
     <string name="no_app_found">Nenhuma aplicação pode manipular este pedido</string>
     <string name="filter_criteria_unstarted">Não iniciada</string>
     <string name="widget_show_title">Mostrar título</string>
@@ -395,8 +392,6 @@
     <string name="p_per_list_sort">classificacao_por_lista</string>
     <string name="per_list_sort_title">Classificação por lista</string>
     <string name="per_list_sort_summary">Lembrar configurações de classificação e grupo para cada lista independentemente</string>
-    <string name="subscription_required_fdroid">Uma inscrição é necessária para usar sincronização Tasks.org. Inscrições devem ser iniciadas da versão Google Play do Tasks.</string>
-    <string name="sponsorship_required_fdroid">É necessário ser um patrocinador do GitHub para usar a sincronização do Tasks.org. Clique abaixo para se fazer um patrocinador.</string>
     <string name="email_to_task">Email para tarefa</string>
     <string name="email_to_task_address">O seu email</string>
     <string name="guest_create_list_message">Tem acesso de convidado a listas partilhadas. Para criar e partilhar as suas próprias listas privadas na nuvem, é necessário uma inscrição Tasks.org. Ou então, pode criar uma lista local de graça que fica nesse dispositivo.</string>

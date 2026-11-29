@@ -222,7 +222,6 @@
     <string name="action_new_task">Nova tasko</string>
     <string name="astrid_sort_order_summary">Por ebligi manan ordigon de Astrid por \'Miaj Taskoj\', \'Hodiaŭ\', kaj etikedoj. Ĉi tiu maniero de ordigi estos anstataŭigita per \'Mia ordigo\' per estonta ĝisdatigo</string>
     <string name="gtasks_error_accountNotFound">Konto de %s ne trovite —bonvolu elsaluti kaj reensaluti per la agordoj de Google Tasks.</string>
-    <string name="subscription">Abono</string>
     <string name="now">Nun</string>
     <string name="widget_show_dividers">Vidigi dividilojn</string>
     <string name="local_lists">Lokaj listoj</string>
@@ -288,7 +287,6 @@
     <string name="last_backup_never">neniam</string>
     <string name="backups_ignore_warnings">Ignori avertojn</string>
     <string name="privacy">Privateco</string>
-    <string name="github_sponsor">Sponsoro</string>
     <string name="migrate_count">Movi %s al Tasks.org</string>
     <string name="copied_to_clipboard">%s kopiiĝis al tondujo</string>
     <string name="filter_criteria_unstarted">Nekomencita</string>
@@ -337,7 +335,6 @@
     <string name="background_location">Fona loko</string>
     <string name="multi_select_reschedule">Replani</string>
     <string name="authorization_cancelled">Nuligis rajtigon</string>
-    <string name="github_sponsors">GitHub Sponsoroj</string>
     <string name="authentication_required">Bezonas aŭtentigon</string>
     <string name="migrating_tasks">Transmetas taskojn</string>
     <string name="tasks_org_account_required">Bezonas konton de Tasks.org</string>
@@ -388,12 +385,10 @@
     <string name="banner_app_updated_description">Tasks estis ĝisdatigita al %s. Ĉu vi deziras legi la eldonajn notojn?</string>
     <string name="delete_tasks_warning">Forigas %s. Ne eblas malfari tion!</string>
     <string name="widget_view_more_tasks">Vidi pli da taskoj</string>
-    <string name="subscription_required_fdroid">Uzi sinkronigon de Tasks.org bezonas abonon. Oni devas iniciati abonon per Google Play versio de Tasks.</string>
     <string name="legal_disclosure_prefix_using">Per uzi Tasks.org</string>
     <string name="tos_updated_title">Ni ĝisdatigis niajn Kondiĉojn de Uzado</string>
     <string name="accept">Akcepti</string>
     <string name="exit">Eliri</string>
-    <string name="sponsorship_required_fdroid">Uzi Tasks.org sinkronigon bezonas GitHub sponsorecon. Alklaku suben por fariĝi sponsoro.</string>
     <string name="import_failed">Importo malsukcesis</string>
     <string name="import_failed_message">Malsukcesis legi dosieron de savkopio</string>
     <string name="banner_subscription_required_body">Pagu kiel vi volas por malŝlosi sinkronigon per %s</string>

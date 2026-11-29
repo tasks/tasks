@@ -256,7 +256,6 @@ File %1$s contained %2$s.\n\n
   <string name="tasker_list_notification">List notification</string>
   <string name="help">Help</string>
   <string name="help_and_feedback">Help &amp; feedback</string>
-  <string name="subscription">Subscription</string>
   <string name="pro_dashclock_extension">Dashclock extension</string>
   <string name="logout">Log out</string>
   <string name="delete_tasks_warning">%s will be deleted. This cannot be undone!</string>
@@ -370,18 +369,14 @@ File %1$s contained %2$s.\n\n
   <string name="custom_filter_is_subtask">Is subtask</string>
   <string name="custom_filter_has_reminder">Has reminder</string>
   <string name="your_subscription_expired">Your subscription has expired. Subscribe now to resume service.</string>
-  <string name="subscription_required_fdroid">A subscription is required to use Tasks.org sync. Subscriptions must be initiated from the Google Play version of Tasks.</string>
-  <string name="sponsorship_required_fdroid">A GitHub sponsorship is required to use Tasks.org sync. Click below to become a sponsor.</string>
   <string name="price_per_month_with_currency">%s/month</string>
   <string name="price_per_year_with_currency">%s/year</string>
   <string name="support">Support</string>
   <string name="open_source">Open source</string>
   <string name="privacy">Privacy</string>
   <string name="authorization_cancelled">Authorization cancelled</string>
-  <string name="github_sponsors">GitHub Sponsors</string>
   <string name="sign_in_with_google">Sign in with Google</string>
   <string name="authentication_required">Authentication required</string>
-  <string name="github_sponsor">Sponsor</string>
   <string name="migrating_tasks">Migrating tasks</string>
   <string name="migrate_count">Move %s to Tasks.org</string>
   <string name="app_password">App password</string>

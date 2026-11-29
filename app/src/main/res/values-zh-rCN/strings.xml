@@ -323,11 +323,9 @@
     <string name="background_location_permission_required">Tasks 收集位置数据，以启用基于位置的提醒，即使应用已关闭或未使用。</string>
     <string name="authorization_cancelled">授权被取消</string>
     <string name="sign_in_with_google">使用 Google 登录</string>
-    <string name="github_sponsor">赞助者</string>
     <string name="authentication_required">需要身份验证</string>
     <string name="migrate_count">移动 %s 到 Tasks.org</string>
     <string name="migrating_tasks">正在迁移任务</string>
-    <string name="github_sponsors">Github 赞助者</string>
     <string name="decsync_selection_description">基于文件的同步</string>
     <string name="copied_to_clipboard">%s 已复制到剪贴板</string>
     <string name="app_password">应用密码</string>
@@ -339,7 +337,6 @@
     <string name="CFC_startBefore_name">开始于…</string>
     <string name="CFC_startBefore_text">开始于：?</string>
     <string name="filter_any_start_date">任意开始日期</string>
-    <string name="subscription">订阅</string>
     <string name="widget_show_title">显示标题</string>
     <string name="tasks_org_account_required">需要 Tasks.org 账号</string>
     <string name="privacy">隐私</string>
@@ -385,8 +382,6 @@
     <string name="multiline_title_off">按完成保存任务</string>
     <string name="delete_tasks_warning">%s 将会删除。此操作无法撤销！</string>
     <string name="widget_view_more_tasks">查看更多任务</string>
-    <string name="subscription_required_fdroid">使用 Tasks.org 同步需要订阅。订阅必须通过 Google Play 版本的 Tasks 应用进行。</string>
-    <string name="sponsorship_required_fdroid">使用 Tasks.org 同步功能需要成为 GitHub 赞助者。单击下方成为赞助者。</string>
     <string name="legal_disclosure_prefix_using">使用 Tasks.org</string>
     <string name="tos_updated_title">我们更新了服务条款</string>
     <string name="accept">接受</string>

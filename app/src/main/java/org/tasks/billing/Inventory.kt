@@ -52,7 +52,7 @@ class Inventory @Inject constructor(
     override val hasTasksSubscription: Boolean
         get() = subscriptionProvider.current?.isTasksSubscription == true || hasTasksAccount
 
-    val hasSubscription: Boolean
+    override val hasSubscription: Boolean
         get() = playPurchases.hasPro ||
                 _subscription.value != null ||
                 subscriptionProvider.current != null ||

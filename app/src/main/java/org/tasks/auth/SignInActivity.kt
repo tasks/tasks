@@ -5,11 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
@@ -17,12 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import org.tasks.resources.getString
-import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.url_sponsor
 import org.tasks.R
-import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
 import org.tasks.billing.Inventory
 import org.tasks.billing.PurchaseActivity
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
@@ -60,10 +51,7 @@ class SignInActivity : ComponentActivity() {
                             finish()
                         }
                         SignInState.Error.PaymentRequired,
-                        SignInState.Error.UpgradeRequired ->
-                            if (IS_GOOGLE_PLAY) {
-                                startPurchase()
-                            }
+                        SignInState.Error.UpgradeRequired -> startPurchase()
                         else -> {}
                     }
                 }
@@ -153,64 +141,8 @@ class SignInActivity : ComponentActivity() {
                     onRetry = { (state as? SignInState.Error.DifferentAccount)?.let { retry(it.provider) } },
                     onPaymentRequired = null,
                 )
-            SignInState.Error.PaymentRequired,
-            SignInState.Error.UpgradeRequired ->
-                if (!IS_GOOGLE_PLAY) {
-                    SubscriptionRequiredDialog(
-                        isGitHub = viewModel.provider == OAuthProvider.GITHUB,
-                        onDismiss = { finish() },
-                    )
-                }
             else -> {}
         }
-    }
-
-    @Composable
-    private fun SubscriptionRequiredDialog(
-        isGitHub: Boolean,
-        onDismiss: () -> Unit,
-    ) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = {
-                Text(
-                    stringResource(
-                        if (isGitHub) R.string.github_sponsors else R.string.subscription
-                    )
-                )
-            },
-            text = {
-                Text(
-                    stringResource(
-                        if (isGitHub)
-                            R.string.sponsorship_required_fdroid
-                        else
-                            R.string.subscription_required_fdroid
-                    )
-                )
-            },
-            dismissButton = if (isGitHub) {
-                {
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                }
-            } else null,
-            confirmButton = {
-                TextButton(onClick = {
-                    if (isGitHub) {
-                        openUri(runBlocking { getString(Res.string.url_sponsor) })
-                    }
-                    onDismiss()
-                }) {
-                    Text(
-                        stringResource(
-                            if (isGitHub) R.string.github_sponsor else R.string.ok
-                        )
-                    )
-                }
-            },
-        )
     }
 
     private fun startPurchase() {

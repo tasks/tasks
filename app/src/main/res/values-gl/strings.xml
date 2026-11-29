@@ -184,7 +184,6 @@
     <string name="list_separator_with_space">", "</string>
     <string name="tasker_create_task">Crear tarefa</string>
     <string name="tasker_list_notification">Última notificación</string>
-    <string name="subscription">Suscrición</string>
     <string name="auto_dismiss_datetime_edit">Edición de tarefas</string>
     <string name="CFC_list_name">Na lista.…</string>
     <string name="repeat_option_custom">Personalizado…</string>
@@ -356,8 +355,6 @@
     <string name="support">Asistencia</string>
     <string name="open_source">Código aberto</string>
     <string name="privacy">Privacidade</string>
-    <string name="github_sponsors">Patrocinadores de GitHub</string>
-    <string name="github_sponsor">Patrocinador</string>
     <string name="dismiss">Descartar</string>
     <string name="hint_customize_edit_title">Demasiada información?</string>
     <string name="hint_customize_edit_body">Podes personalizar esta pantalla reorganizando ou eliminando campos</string>

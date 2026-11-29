@@ -145,7 +145,6 @@
     <string name="TEA_timer_est">تقريبًا %s</string>
     <string name="FLA_search_filter">موافقًا ل\'%s\'</string>
     <string name="logout">تسجيل الخروج</string>
-    <string name="subscription">اشتراك</string>
     <string name="list_separator_with_space">"، "</string>
     <string name="password">كلمة السّر</string>
     <string name="user">المستعمل</string>
@@ -275,9 +274,7 @@
     <string name="CFC_dueBefore_name">تستحق في…</string>
     <string name="EPr_cal_end_or_start_at_due_time">وقت حدث التقويم</string>
     <string name="migrating_tasks">ترحيل المهام</string>
-    <string name="github_sponsor">راعي</string>
     <string name="authentication_required">يستلزم التوثيق</string>
-    <string name="github_sponsors">رعاة GitHub</string>
     <string name="authorization_cancelled">تم إلغاء التخويل</string>
     <string name="chip_appearance_text_and_icon">النص والايقونة</string>
     <string name="chips">رقائق</string>

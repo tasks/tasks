@@ -332,10 +332,8 @@
     <string name="authorization_cancelled">Autorizzazione annullata</string>
     <string name="authentication_required">Autenticazione richiesta</string>
     <string name="sign_in_with_google">Accedi con Google</string>
-    <string name="github_sponsor">Diventa uno sponsor</string>
     <string name="migrate_count">Sposta %s su Tasks.org</string>
     <string name="migrating_tasks">Migrazione delle attività in corso</string>
-    <string name="github_sponsors">Sponsor di GitHub</string>
     <string name="decsync_selection_description">Sincronizzazione basata sui file</string>
     <string name="cancel">Annulla</string>
     <string name="ok">OK</string>
@@ -347,7 +345,6 @@
     <string name="app_password">Password dell\'app</string>
     <string name="copied_to_clipboard">%s copiato</string>
     <string name="local_lists">Liste locali</string>
-    <string name="subscription">Abbonamento</string>
     <string name="CFC_startBefore_text">Inizia: \?</string>
     <string name="CFC_startBefore_name">Inizia…</string>
     <string name="widget_show_title">Mostra titolo</string>
@@ -395,8 +392,6 @@
     <string name="multiline_title_off">Premi il tasto di conferma per salvare l\'attività</string>
     <string name="delete_tasks_warning">%s verrà cancellato. L\'operazione non può essere annullata!</string>
     <string name="widget_view_more_tasks">Visualizza ulteriori attività</string>
-    <string name="subscription_required_fdroid">Per utilizzare la sincronizzazione di Tasks.org è necessario un abbonamento. Gli abbonamenti devono essere attivati dalla versione di Tasks su Google Play.</string>
-    <string name="sponsorship_required_fdroid">Per utilizzare la sincronizzazione di Tasks.org serve essere sponsor su GitHub. Clicca sotto per aderire.</string>
     <string name="legal_disclosure_prefix_using">Utilizzando Tasks.org</string>
     <string name="tos_updated_title">Abbiamo aggiornato i Termini di Servizio</string>
     <string name="accept">Accetta</string>

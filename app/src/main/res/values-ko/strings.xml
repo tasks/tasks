@@ -319,10 +319,8 @@
     <string name="background_location_permission_required">앱이 닫히거나 사용하지 않을 때에도 위치 기반 미리 알람이 동작하도록 위치 데이터를 수집합니다.</string>
     <string name="migrate_count">Tasks.org 로 %s 개 이동</string>
     <string name="migrating_tasks">할일 이전 중</string>
-    <string name="github_sponsor">후원자</string>
     <string name="authentication_required">인증 필요</string>
     <string name="sign_in_with_google">구글을 이용해서 로그인</string>
-    <string name="github_sponsors">깃허브 후원자</string>
     <string name="custom_filter_is_subtask">하위할일</string>
     <string name="custom_filter_has_subtask">하위할일 있음</string>
     <string name="always_display_full_date">일시 간략화하지 않고 그대로 표시</string>
@@ -343,7 +341,6 @@
     <string name="local_lists">로컬 목록</string>
     <string name="back">이전</string>
     <string name="decsync_selection_description">파일 기반 동기화</string>
-    <string name="subscription">구독</string>
     <string name="filter_criteria_unstarted">시작하지 않음</string>
     <string name="widget_show_title">제목 표시</string>
     <string name="foreground_location">전경 위치</string>
@@ -399,8 +396,6 @@
     <string name="guest_create_list_message">현재 공유 목록에 게스트 접근 권한이 있습니다. 내 개인 목록을 만들고 클라우드에 동기화하려면 Tasks.org 구독 서비스를 이용해야 합니다. 아니면 무료로 이 기기에만 저장되는 로컬 목록을 만들 수 있습니다.</string>
     <string name="email_to_task">이메일을 할일로</string>
     <string name="email_to_task_address">내 이메일 주소</string>
-    <string name="sponsorship_required_fdroid">GitHub 후원자가 되어야 Tasks.org 동기화를 이용할 수 있습니다. 아래를 눌러 후원자가 되어 보세요.</string>
-    <string name="subscription_required_fdroid">Tasks.org 동기화를 이용하려면 구독해야 합니다. 구독은 Google Play 버전의 Tasks 앱에서 진행해야 합니다.</string>
     <string name="permission_write_tasks">할일, 목록, 태그, 장소를 추가, 변경, 삭제</string>
     <string name="per_list_sort_title">목록별 정렬</string>
     <string name="per_list_sort_summary">각 목록의 개별 정렬 및 분류 설정 기억</string>

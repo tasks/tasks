@@ -259,7 +259,6 @@
     <string name="astrid_sort_order">Ръчно сортиране на Astrid</string>
     <string name="SSD_sort_my_order">Моя подредба</string>
     <string name="list_separator_with_space">", "</string>
-    <string name="subscription">Абонамент</string>
     <string name="header_spacing">Разредка</string>
     <string name="widget_show_dividers">Разделители</string>
     <string name="widget_show_menu">Меню</string>
@@ -328,7 +327,6 @@
     <string name="support_development_subscribe">Отключване на допълнителни възможности и подкрепа на софтуера с отворен код</string>
     <string name="sort_created_group">Създадена %s</string>
     <string name="sort_modified_group">Променена %s</string>
-    <string name="github_sponsor">Дарител</string>
     <string name="tasks_org_account_required">Необходим е профил в Tasks.org</string>
     <string name="sign_in_with_google">Вход с Google</string>
     <string name="migrate_count">Преместване на %s в Tasks.org</string>
@@ -336,7 +334,6 @@
     <string name="app_password">Парола на приложението</string>
     <string name="custom_filter_has_reminder">Има напомняне</string>
     <string name="permission_read_tasks">Пълен дистъп до банката данни на Task</string>
-    <string name="github_sponsors">Дарители от GitHub</string>
     <string name="your_subscription_expired">Абонаментът е изтекъл. Подновете го, за да се възстанови услугата.</string>
     <string name="reset_sort_order">Нулиране на сортирането</string>
     <string name="open_source">Отворен код</string>
@@ -388,8 +385,6 @@
     <string name="multiline_title_off">Докоснете „Готово“ за запазване на задачата</string>
     <string name="delete_tasks_warning">Задачата %s ще бъде премахната. Действието е необратимо!</string>
     <string name="widget_view_more_tasks">Повече задачи</string>
-    <string name="subscription_required_fdroid">За да използвате синхронизацията на Tasks.org е необходим абонамент. Абонаментите трябва да се започват от версията на Tasks в Google Play.</string>
-    <string name="sponsorship_required_fdroid">За да използвате синхронизацията на Tasks.org е необходимо даряване чрез Гитхъб. Докоснете отдолу, за да станете дарител.</string>
     <string name="legal_disclosure_prefix_using">Използвайки Tasks.org</string>
     <string name="tos_updated_title">Променихме условията за използване на услугата</string>
     <string name="accept">Приемане</string>
