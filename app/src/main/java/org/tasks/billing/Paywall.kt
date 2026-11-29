@@ -15,29 +15,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.jetbrains.compose.resources.stringResource
 import org.tasks.PlatformConfiguration
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Firebase
 import org.tasks.analytics.rememberPaywallAnalytics
 import org.tasks.auth.SignInActivity
-import org.tasks.compose.accounts.Platform
 import org.tasks.compose.pricing.PricingMode
 import org.tasks.compose.pricing.PricingScreen
 import org.tasks.compose.pricing.supporterFeatures
 import org.tasks.compose.pricing.cardCheckout
 import org.tasks.compose.pricing.rememberPaywallSatisfied
 import org.tasks.compose.pricing.unlocksFeature
+import org.tasks.compose.settings.rememberRestoreCallbacks
+import org.tasks.compose.settings.restoreSuccessButtonText
 import org.tasks.compose.settings.RestorePurchasesScreen
-import org.tasks.compose.settings.StripeRestoreCallbacks
 import org.tasks.extensions.Context.openUri
 import org.tasks.extensions.Context.toast
 import org.tasks.preferences.TasksPreferences
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.add_platform_account
-import tasks.kmp.generated.resources.caldav
-import tasks.kmp.generated.resources.etesync
-import tasks.kmp.generated.resources.gtasks_GPr_header
 
 @Composable
 fun Paywall(
@@ -110,17 +105,8 @@ fun Paywall(
         RestorePurchasesScreen(
             onBack = { showRestore = false },
             sources = remember(configuration) { restoreSources(configuration) },
-            stripe = StripeRestoreCallbacks(
-                onRequestCode = { email -> stripePurchases.requestRestoreCode(email) },
-                onVerifyCode = { email, code -> stripePurchases.verifyRestoreCode(email, code) },
-                onRestored = { purchase, covered, terms ->
-                    stripePurchases.restore(
-                        purchase = purchase,
-                        covered = covered,
-                        terms = terms,
-                        requireCloud = !nameYourPrice,
-                    )
-                },
+            stripe = stripePurchases.rememberRestoreCallbacks(
+                requireCloud = !nameYourPrice,
                 onUpgrade = { showRestore = false },
             ),
             onGitHubSignIn = {
@@ -128,18 +114,7 @@ fun Paywall(
                     ?: GitHubSponsorClient.VerifyResult.Failed
             },
             analytics = firebase,
-            successButtonText = when (Platform.fromSource(source)) {
-                Platform.CALDAV ->
-                    stringResource(Res.string.add_platform_account, stringResource(Res.string.caldav))
-                Platform.ETEBASE ->
-                    stringResource(Res.string.add_platform_account, stringResource(Res.string.etesync))
-                Platform.GOOGLE_TASKS ->
-                    stringResource(Res.string.add_platform_account, stringResource(Res.string.gtasks_GPr_header))
-                Platform.MICROSOFT,
-                Platform.DAVX5,
-                Platform.TASKS_ORG,
-                null -> null
-            },
+            successButtonText = restoreSuccessButtonText(source),
         )
         return
     }

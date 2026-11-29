@@ -195,13 +195,14 @@ import org.tasks.compose.pricing.supporterFeatures
 import org.tasks.compose.pricing.cardCheckout
 import org.tasks.compose.pricing.cardPortalLauncher
 import org.tasks.compose.pricing.rememberPaywallSatisfied
+import org.tasks.compose.settings.rememberRestoreCallbacks
+import org.tasks.compose.settings.restoreSuccessButtonText
 import org.tasks.compose.settings.CaldavAccountSettingsDetail
 import org.tasks.compose.accounts.SignInErrorDialog
 import org.tasks.compose.accounts.SignInProgressDialog
 import org.tasks.compose.settings.CaldavAccountSettingsPane
 import org.tasks.compose.settings.DesktopLinkCallbacks
 import org.tasks.compose.settings.RestorePurchasesScreen
-import org.tasks.compose.settings.StripeRestoreCallbacks
 import org.tasks.compose.settings.EtebaseAccountSettingsDetail
 import org.tasks.compose.settings.EtebaseAccountSettingsPane
 import org.tasks.compose.settings.GoogleTasksAccountSettingsDetail
@@ -293,15 +294,11 @@ import org.tasks.viewmodel.TaskListViewModel
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.no_task_selected
 import tasks.kmp.generated.resources.add_account
-import tasks.kmp.generated.resources.add_platform_account
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.dismiss
 import tasks.kmp.generated.resources.local_list_description
 import tasks.kmp.generated.resources.local_list_title
-import tasks.kmp.generated.resources.caldav
-import tasks.kmp.generated.resources.etesync
 import tasks.kmp.generated.resources.failed_to_save_task
-import tasks.kmp.generated.resources.gtasks_GPr_header
 import tasks.kmp.generated.resources.not_available_desktop
 import tasks.kmp.generated.resources.resize_panes
 import tasks.kmp.generated.resources.settings
@@ -1146,30 +1143,11 @@ fun App(
                             null
                         }
                         val gitHubSponsorClient = koinInject<GitHubSponsorClient>()
-                        val successButtonText = when (destination.source) {
-                            Platform.CALDAV.name -> stringResource(Res.string.add_platform_account, stringResource(Res.string.caldav))
-                            Platform.ETEBASE.name -> stringResource(Res.string.add_platform_account, stringResource(Res.string.etesync))
-                            Platform.GOOGLE_TASKS.name -> stringResource(Res.string.add_platform_account, stringResource(Res.string.gtasks_GPr_header))
-                            else -> null
-                        }
                         RestorePurchasesScreen(
                             onBack = { backStack.removeLastOrNull() },
                             sources = remember(configuration) { restoreSources(configuration) },
-                            stripe = StripeRestoreCallbacks(
-                                onRequestCode = { email ->
-                                    stripePurchases.requestRestoreCode(email)
-                                },
-                                onVerifyCode = { email, code ->
-                                    stripePurchases.verifyRestoreCode(email, code)
-                                },
-                                onRestored = { purchase, covered, terms ->
-                                    stripePurchases.restore(
-                                        purchase = purchase,
-                                        covered = covered,
-                                        terms = terms,
-                                        requireCloud = destination.forCloud,
-                                    )
-                                },
+                            stripe = stripePurchases.rememberRestoreCallbacks(
+                                requireCloud = destination.forCloud,
                                 onUpgrade = {
                                     if (backStack.getOrNull(backStack.lastIndex - 1) is PricingDestination) {
                                         backStack.removeLastOrNull()
@@ -1194,7 +1172,7 @@ fun App(
                             },
                             onGitHubSignIn = { gitHubSponsorClient.signIn(openUrl) },
                             analytics = reporting,
-                            successButtonText = successButtonText,
+                            successButtonText = restoreSuccessButtonText(destination.source),
                         )
                     }
                     entry<SubscriptionOnboardingDestination> {
