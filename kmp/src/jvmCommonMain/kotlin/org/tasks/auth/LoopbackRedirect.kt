@@ -21,7 +21,6 @@ import java.util.concurrent.ConcurrentHashMap
 
 class LoopbackRedirect(
     private val host: String = LOOPBACK_HOST,
-    private val path: String = "",
     private val timeoutMillis: Long = REDIRECT_TIMEOUT_MILLIS,
 ) : OAuthRedirect {
     private val logger = Logger.withTag(TAG)
@@ -34,19 +33,21 @@ class LoopbackRedirect(
     ): RedirectResult = withContext(Dispatchers.IO) {
         ServerSocket(0, BACKLOG, InetAddress.getByName(host)).use { serverSocket ->
             serverSocket.soTimeout = ACCEPT_POLL_MILLIS
+            val path = client(app).loopbackPath.let { if (it.isEmpty() || it.startsWith("/")) it else "/$it" }
             val redirectUri = "http://$host:${serverSocket.localPort}$path"
             logger.d { "Listening on ${serverSocket.localPort}" }
 
             openUrl(authUrl(redirectUri))
 
             withTimeoutOrNull(timeoutMillis) {
-                serverSocket.awaitRedirect(redirectUri, expectedState)
+                serverSocket.awaitRedirect(redirectUri, path, expectedState)
             } ?: throw IOException("Timed out waiting for the sign-in to finish")
         }
     }
 
     private suspend fun ServerSocket.awaitRedirect(
         redirectUri: String,
+        path: String,
         expectedState: () -> String?,
     ): RedirectResult = coroutineScope {
         val live = ConcurrentHashMap.newKeySet<Socket>()
@@ -68,7 +69,7 @@ class LoopbackRedirect(
                 }
                 launch {
                     try {
-                        socket.readRedirect(redirectUri, expectedState, redirect)
+                        socket.readRedirect(redirectUri, path, expectedState, redirect)
                     } catch (e: Exception) {
                         if (e is CancellationException) throw e
                         logger.w(e) { "Ignoring a request that could not be handled" }
@@ -89,6 +90,7 @@ class LoopbackRedirect(
 
     private fun Socket.readRedirect(
         redirectUri: String,
+        path: String,
         expectedState: () -> String?,
         redirect: CompletableDeferred<RedirectResult>,
     ) {
@@ -100,7 +102,7 @@ class LoopbackRedirect(
             return
         }
         val params = target.redirectParams()
-        if (!target.isCallback() || params.keys.none { it in REDIRECT_PARAMS }) {
+        if (!target.isCallback(path) || params.keys.none { it in REDIRECT_PARAMS }) {
             logger.d { "Ignoring a request that is not the redirect" }
             respondQuietly(NOT_FOUND, "<h2>Not found</h2>")
             return
@@ -118,7 +120,7 @@ class LoopbackRedirect(
             .split(" ")
             .getOrElse(1) { "" }
 
-    private fun String.isCallback(): Boolean {
+    private fun String.isCallback(path: String): Boolean {
         val requestPath = substringBefore("?").let {
             if (it.contains("://")) "/" + it.substringAfter("://").substringAfter("/", "") else it
         }

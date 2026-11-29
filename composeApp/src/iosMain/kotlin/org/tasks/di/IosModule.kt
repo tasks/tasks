@@ -24,6 +24,7 @@ import org.tasks.api.ListManager
 import org.tasks.api.LocalListManager
 import org.tasks.auth.AppleAuthorizer
 import org.tasks.auth.AuthSessionRedirect
+import org.tasks.auth.NativeAuthorizer
 import org.tasks.auth.OAuthProvider
 import org.tasks.auth.OAuthRedirect
 import org.tasks.auth.OAuthSignInHandler
@@ -35,9 +36,6 @@ import org.tasks.auth.authenticate
 import org.tasks.auth.oauthDefaults
 import org.tasks.billing.BillingProvider
 import org.tasks.billing.EntitlementSubscriptionProvider
-import org.tasks.billing.GitHubSponsorClient
-import org.tasks.billing.GitHubSponsorOAuthClient
-import org.tasks.billing.GitHubSponsorVerifier
 import org.tasks.billing.PurchaseEntitlement
 import org.tasks.billing.SubscriptionProvider
 import org.tasks.billing.debugProFlow
@@ -144,19 +142,9 @@ actual fun platformModule(): Module = module {
         val factory = get<KtorClientFactory>()
         TasksOAuthClient { factory.newClient { oauthDefaults() } }
     }
-    single {
-        TasksOAuthSignIn(
-            caldavDao = get(),
-            encryption = get(),
-            serverEnvironment = get(),
-            clientFactory = get(),
-            purchaseClaim = get(),
-            pushTokenManager = get(),
-            analytics = get<Reporting>(),
-            oauthClient = get(),
-            redirect = get(),
-            nativeAuthorizers = mapOf(OAuthProvider.APPLE to AppleAuthorizer(get(), get())),
-        )
+    factory(SignInOAuthClient) { get<TasksOAuthClient>() }
+    single<Map<OAuthProvider, NativeAuthorizer>>(NativeAuthorizers) {
+        mapOf(OAuthProvider.APPLE to AppleAuthorizer(get(), get()))
     }
     single {
         KtorGoogleTasksApiFactory(
@@ -219,12 +207,6 @@ actual fun platformModule(): Module = module {
         ).also { it.initialize() }
     }
     single<OAuthRedirect> { AuthSessionRedirect(authenticate = ::authenticate) }
-    single<GitHubSponsorClient> {
-        GitHubSponsorOAuthClient(
-            verify = get<GitHubSponsorVerifier>()::verify,
-            redirect = get(),
-        )
-    }
     single<SubscriptionProvider> {
         EntitlementSubscriptionProvider(
             entitlement = get(),

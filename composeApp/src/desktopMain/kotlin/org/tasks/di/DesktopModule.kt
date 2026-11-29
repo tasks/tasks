@@ -23,22 +23,17 @@ import org.tasks.api.ApiWriter
 import org.tasks.api.DatabaseApiTaskFactory
 import org.tasks.api.ListManager
 import org.tasks.auth.LoopbackRedirect
+import org.tasks.auth.OAuthRedirect
 import org.tasks.auth.OAuthSignInHandler
 import org.tasks.auth.OAuthTokenStore
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksOAuthSignIn
 import org.tasks.auth.bringAppToForeground
-import org.tasks.auth.oauthClient
 import org.tasks.billing.BillingProvider
 import org.tasks.billing.EntitlementSubscriptionProvider
-import org.tasks.billing.GitHubSponsorApp
-import org.tasks.billing.GitHubSponsorClient
-import org.tasks.billing.GitHubSponsorOAuthClient
-import org.tasks.billing.GitHubSponsorVerifier
 import org.tasks.billing.PurchaseEntitlement
 import org.tasks.billing.SubscriptionProvider
 import org.tasks.billing.debugProFlow
-import org.tasks.caldav.CaldavClientProvider
 import org.tasks.caldav.FileStorage
 import org.tasks.caldav.VtodoCache
 import org.tasks.compose.accounts.Platform as AccountPlatform
@@ -216,19 +211,7 @@ actual fun platformModule(): Module = module {
             cookieDir = cookieDir,
         )
     }
-    factory {
-        TasksOAuthSignIn(
-            caldavDao = get(),
-            encryption = get<KeyStoreEncryption>(),
-            serverEnvironment = get(),
-            clientFactory = get<CaldavClientProvider>(),
-            purchaseClaim = get(),
-            pushTokenManager = get(),
-            analytics = get<Reporting>(),
-            oauthClient = get<OkHttpClientFactory>().oauthClient(foreground = true),
-            redirect = LoopbackRedirect(),
-        )
-    }
+    single<OAuthRedirect> { LoopbackRedirect() }
     factory<SignInHandler>(PlatformSignInHandler) {
         val proxyAuthProvider = get<ProxyAuthProvider>()
         OAuthSignInHandler(
@@ -395,12 +378,6 @@ actual fun platformModule(): Module = module {
             debugPro = get<TasksPreferences>().debugProFlow,
             googleTasksRequiresPro = true,
             verifyBeforeSync = true,
-        )
-    }
-    single<GitHubSponsorClient> {
-        GitHubSponsorOAuthClient(
-            verify = get<GitHubSponsorVerifier>()::verify,
-            redirect = LoopbackRedirect(path = GitHubSponsorApp.LOOPBACK_PATH),
         )
     }
     single { SseTokenProvider(get()) } bind FcmTokenProvider::class

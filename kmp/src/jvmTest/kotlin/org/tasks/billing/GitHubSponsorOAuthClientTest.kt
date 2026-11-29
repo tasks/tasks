@@ -246,7 +246,6 @@ class GitHubSponsorOAuthClientTest {
                 GitHubSponsorClient.VerifyResult.Success
             },
             redirect = LoopbackRedirect(
-                path = GitHubSponsorApp.LOOPBACK_PATH,
                 timeoutMillis = 20_000,
             ),
         )
@@ -269,7 +268,6 @@ class GitHubSponsorOAuthClientTest {
                 GitHubSponsorClient.VerifyResult.Success
             },
             redirect = LoopbackRedirect(
-                path = GitHubSponsorApp.LOOPBACK_PATH,
                 timeoutMillis = 20_000,
             ),
         )
@@ -310,7 +308,6 @@ class GitHubSponsorOAuthClientTest {
         val client = GitHubSponsorOAuthClient(
             verify = { _, _ -> GitHubSponsorClient.VerifyResult.Success },
             redirect = LoopbackRedirect(
-                path = GitHubSponsorApp.LOOPBACK_PATH,
                 timeoutMillis = 2_000,
             ),
         )
@@ -332,7 +329,6 @@ class GitHubSponsorOAuthClientTest {
                 GitHubSponsorClient.VerifyResult.Success
             },
             redirect = LoopbackRedirect(
-                path = GitHubSponsorApp.LOOPBACK_PATH,
                 timeoutMillis = 20_000,
             ),
         )
@@ -624,7 +620,7 @@ class GitHubSponsorOAuthClientTest {
         assertEquals("The sign-in was abandoned", abandoned.await())
     }
 
-    private fun loopback() = LoopbackRedirect(path = GitHubSponsorApp.LOOPBACK_PATH)
+    private fun loopback() = LoopbackRedirect()
 
     private fun redirect(
         await: suspend (authUrl: (redirectUri: String) -> String) -> RedirectResult,

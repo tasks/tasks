@@ -184,6 +184,7 @@ val commonModule = module {
     factory<EtebaseClientFactory> { get<EtebaseClientProvider>() }
     factoryOf(::EtebaseSynchronizer)
     single { get<OkHttpClientFactory>().oauthClient(foreground = false) }
+    factory(SignInOAuthClient) { get<OkHttpClientFactory>().oauthClient(foreground = true) }
     factory {
         GoogleTasksAccountSynchronizer(
             caldavDao = get(),

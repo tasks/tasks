@@ -16,6 +16,7 @@ data class RegisteredClient(
     val clientId: String = "",
     val redirectUri: String? = null,
     val discoveryUrl: String? = null,
+    val loopbackPath: String = "",
 )
 
 interface OAuthApp {

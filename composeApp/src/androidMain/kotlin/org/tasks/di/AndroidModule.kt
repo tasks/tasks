@@ -18,12 +18,8 @@ import org.tasks.auth.PlatformSignIn
 import org.tasks.auth.SchemeRedirect
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksOAuthSignIn
-import org.tasks.auth.tasksOAuthSignIn
 import org.tasks.billing.CompositeSubscriptionProvider
 import org.tasks.billing.EntitlementSubscriptionProvider
-import org.tasks.billing.GitHubSponsorClient
-import org.tasks.billing.GitHubSponsorOAuthClient
-import org.tasks.billing.GitHubSponsorVerifier
 import org.tasks.billing.PurchaseEntitlement
 import org.tasks.billing.StoreSubscriptionProvider
 import org.tasks.billing.SubscriptionProvider
@@ -79,26 +75,7 @@ actual fun platformModule(): Module = module {
         }
     }
     single<KeyStoreEncryption> { AndroidKeyStoreEncryption() }
-    single<GitHubSponsorClient> {
-        GitHubSponsorOAuthClient(
-            verify = get<GitHubSponsorVerifier>()::verify,
-            redirect = get<SchemeRedirect>(),
-        )
-    }
-    single { SchemeRedirect(androidContext()) }
-    single<OAuthRedirect> { get<SchemeRedirect>() }
-    single {
-        get<OkHttpClientFactory>().tasksOAuthSignIn(
-            caldavDao = get(),
-            encryption = get<KeyStoreEncryption>(),
-            serverEnvironment = get(),
-            clientFactory = get(),
-            purchaseClaim = get(),
-            pushTokenManager = get(),
-            analytics = get<Reporting>(),
-            redirect = get(),
-        )
-    }
+    single<OAuthRedirect> { SchemeRedirect(androidContext()) }
     single {
         val tasksPreferences = get<TasksPreferences>()
         GoogleAccountManager(

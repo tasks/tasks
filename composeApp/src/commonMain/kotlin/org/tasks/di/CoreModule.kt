@@ -4,13 +4,18 @@ import org.tasks.viewmodel.EtebaseAccountSettingsViewModel
 import org.tasks.viewmodel.CaldavAccountSettingsViewModel
 import org.tasks.viewmodel.TasksAccountViewModel
 import org.tasks.viewmodel.GoogleTasksAccountViewModel
+import org.tasks.auth.NativeAuthorizer
+import org.tasks.auth.OAuthProvider
 import org.tasks.auth.PurchaseClaim
 import org.tasks.auth.SignInHandler
+import org.tasks.auth.TasksOAuthSignIn
 import org.tasks.auth.TasksOrgAccountSignInHandler
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.billing.DesktopLinkClient
 import org.tasks.billing.DesktopLinkClientImpl
 import org.tasks.billing.EntitlementProvider
+import org.tasks.billing.GitHubSponsorClient
+import org.tasks.billing.GitHubSponsorOAuthClient
 import org.tasks.billing.GitHubSponsorVerifier
 import org.tasks.billing.PurchaseEntitlement
 import org.tasks.billing.StripeCheckouts
@@ -572,6 +577,26 @@ val coreModule: Module = module {
             installId = { get<InstallId>().get() },
         )
     }
+    single<GitHubSponsorClient> {
+        GitHubSponsorOAuthClient(
+            verify = get<GitHubSponsorVerifier>()::verify,
+            redirect = get(),
+        )
+    }
+    single {
+        TasksOAuthSignIn(
+            caldavDao = get(),
+            encryption = get(),
+            serverEnvironment = get(),
+            clientFactory = get(),
+            purchaseClaim = get(),
+            pushTokenManager = get(),
+            analytics = get<Reporting>(),
+            oauthClient = get(SignInOAuthClient),
+            redirect = get(),
+            nativeAuthorizers = getOrNull<Map<OAuthProvider, NativeAuthorizer>>(NativeAuthorizers).orEmpty(),
+        )
+    }
     single<StripeClient> {
         StripeClientImpl(
             httpClientFactory = get(),
@@ -893,5 +918,9 @@ internal fun PreferencesSnapshot.notificationSettings() = NotificationSettings(
 internal fun String.orNull(): String? = takeIf { it.isNotBlank() }
 
 internal val PlatformSignInHandler = named("platformSignInHandler")
+
+internal val SignInOAuthClient = named("signInOAuthClient")
+
+internal val NativeAuthorizers = named("nativeAuthorizers")
 
 expect fun platformModule(): Module

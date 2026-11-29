@@ -14,6 +14,7 @@ import org.koin.core.Koin
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.tasks.auth.SignInHandler
+import org.tasks.billing.GitHubSponsorClient
 import org.tasks.data.db.Database
 import org.tasks.extensions.closeQuietly
 import org.tasks.jobs.BackgroundWork
@@ -25,7 +26,7 @@ import org.tasks.notifications.Notifier
 import org.tasks.service.DesktopCleanup
 import org.tasks.service.TaskCleanup
 
-class NotificationWiringTest {
+class DesktopWiringTest {
     private var koin: Koin? = null
     private var previousDataDir: String? = null
 
@@ -102,6 +103,13 @@ class NotificationWiringTest {
         koin.get<SignInHandler>()
     }
 
+    @Test
+    fun theGitHubSponsorClientIsASingleton() {
+        val koin = start()
+
+        assertSame(koin.get<GitHubSponsorClient>(), koin.get<GitHubSponsorClient>())
+    }
+
     private fun start(): Koin =
         startKoin { modules(commonModule, platformModule()) }.koin.also { koin = it }
 
@@ -112,6 +120,6 @@ class NotificationWiringTest {
     companion object {
         private const val DATA_DIR = "tasks.dataDir"
 
-        private const val TAG = "NotificationWiringTest"
+        private const val TAG = "DesktopWiringTest"
     }
 }
