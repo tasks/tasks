@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 import org.tasks.LocalBroadcastManager
 import org.tasks.R
 import org.tasks.TasksUrls
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.resources.getString
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.url_app_passwords
@@ -109,7 +110,8 @@ class TasksAccount : Fragment() {
                 onSignIn = {
                     activity?.startActivityForResult(
                         Intent(activity, SignInActivity::class.java)
-                            .putExtra(SignInActivity.EXTRA_ACCOUNT, initialAccount.uuid),
+                            .putExtra(SignInActivity.EXTRA_ACCOUNT, initialAccount.uuid)
+                            .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_SIGN_IN_AGAIN),
                         REQUEST_TASKS_ORG,
                     )
                 },

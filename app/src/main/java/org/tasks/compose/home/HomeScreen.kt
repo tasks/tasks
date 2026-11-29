@@ -65,6 +65,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource as composeStringResource
 import org.tasks.R
 import org.tasks.activities.TagSettingsActivity
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.auth.SignInActivity
 import org.tasks.billing.PurchaseActivity
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
@@ -305,6 +306,7 @@ fun HomeScreen(
                                     drawerState.close()
                                     context.startActivity(
                                         Intent(context, SignInActivity::class.java)
+                                            .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_DRAWER)
                                     )
                                 }
                             },

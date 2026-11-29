@@ -681,6 +681,7 @@ val coreModule: Module = module {
         SignInSessionViewModel(
             signInHandler = lazy { get<SignInHandler>() },
             purchaseState = get(),
+            reporting = get(),
         )
     }
     factory<SignInHandler> {

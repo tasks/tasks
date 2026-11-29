@@ -1,6 +1,7 @@
 package org.tasks.auth
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -22,6 +23,7 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyBlocking
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Firebase
 import org.tasks.billing.PurchaseState
 import org.tasks.caldav.PurchaseTokenInUseException
@@ -78,6 +80,41 @@ class SignInViewModelTest {
         viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
 
         assertEquals(SignInState.Finished(SignInOutcome.SUPERSEDED), viewModel.state.value)
+    }
+
+    @Test
+    fun cancellingWhileTheBrowserIsOpenStopsTheSignIn() {
+        var cancelled = false
+        val viewModel = viewModel(signIn(authorize = {
+            try {
+                awaitCancellation()
+            } finally {
+                cancelled = true
+            }
+        }))
+        viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
+
+        assertTrue(viewModel.cancel())
+
+        assertTrue(cancelled)
+        assertEquals(SignInState.Idle, viewModel.state.value)
+    }
+
+    @Test
+    fun cancellingAfterTheBrowserReturnsIsRefusedAndTheAccountIsStillCreated() {
+        val serverReplied = CompletableDeferred<Unit>()
+        val viewModel = viewModel(signIn(createAccount = {
+            serverReplied.await()
+            account
+        }))
+        viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
+
+        assertFalse(viewModel.cancel())
+        assertEquals(SignInState.Finishing, viewModel.state.value)
+
+        serverReplied.complete(Unit)
+
+        assertEquals(SignInState.Finished(SignInOutcome.CREATED), viewModel.state.value)
     }
 
     @Test
@@ -236,6 +273,19 @@ class SignInViewModelTest {
 
         verifyBlocking(signIn, times(1)) { authorize(any(), any(), anyOrNull(), anyOrNull()) }
         assertEquals(SignInState.Error.AccountInUse("b**@e**.com"), viewModel.state.value)
+    }
+
+    @Test
+    fun anErrorIsLoggedWithTheSourceThatOpenedTheSignIn() {
+        val viewModel = viewModel(signIn(createAccount = { throw HttpException(500, "error") }))
+
+        viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null, source = AnalyticsEvents.SOURCE_PAYWALL)
+
+        verify(firebase).logEvent(
+            AnalyticsEvents.SIGN_IN_ERROR,
+            AnalyticsEvents.PARAM_MESSAGE to "http_500",
+            AnalyticsEvents.PARAM_SOURCE to AnalyticsEvents.SOURCE_PAYWALL,
+        )
     }
 
     private fun signIn(

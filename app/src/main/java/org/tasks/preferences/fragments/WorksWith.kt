@@ -58,7 +58,10 @@ class WorksWith : Fragment() {
                     )
                 },
                 onSignInClick = {
-                    startActivity(Intent(context, SignInActivity::class.java))
+                    startActivity(
+                        Intent(context, SignInActivity::class.java)
+                            .putExtra(SignInActivity.EXTRA_SOURCE, "works_with")
+                    )
                 },
                 bottomInsets = {
                     Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))

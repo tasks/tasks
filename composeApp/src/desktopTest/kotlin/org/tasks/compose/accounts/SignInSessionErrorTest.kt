@@ -1,6 +1,8 @@
 package org.tasks.compose.accounts
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,6 +14,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -171,6 +174,47 @@ class SignInSessionErrorTest {
         signIn()
 
         assertEquals(listOf<Throwable>(failure), reported)
+    }
+
+    @Test
+    fun anErrorIsLoggedOnceWithTheSourceThatStartedTheSignIn() = runTest(dispatcher) {
+        failure = WrongAccountException("bob@example.com", OAuthProvider.GITHUB)
+        val logged = mutableListOf<Pair<SignInState.Error, String?>>()
+        val session = SignInSession(scope, signInHandler, purchaseState, reportError = { e, s -> logged += e to s })
+
+        session.signIn(Platform.TASKS_ORG, source = "paywall")
+        runCurrent()
+
+        assertEquals(
+            listOf(SignInState.Error.DifferentAccount("bob@example.com", OAuthProvider.GITHUB) to "paywall"),
+            logged,
+        )
+    }
+
+    @Test
+    fun aCancelledSignInThatFailsLaterLogsNoError() = runTest(dispatcher) {
+        val logged = mutableListOf<SignInState.Error>()
+        val serverReplied = CompletableDeferred<Unit>()
+        val handler = object : SignInHandler {
+            override suspend fun signIn(
+                platform: Platform,
+                provider: OAuthProvider?,
+                loginHint: String?,
+                onAuthorized: () -> Unit,
+            ) {
+                withContext(NonCancellable) { serverReplied.await() }
+                throw IllegalStateException("boom")
+            }
+        }
+        val session = SignInSession(scope, handler, purchaseState, reportError = { e, _ -> logged += e })
+        session.signIn(Platform.TASKS_ORG)
+        runCurrent()
+
+        session.cancel()
+        serverReplied.complete(Unit)
+        runCurrent()
+
+        assertEquals(emptyList<SignInState.Error>(), logged)
     }
 
     private fun kotlinx.coroutines.test.TestScope.signIn(): SignInState {

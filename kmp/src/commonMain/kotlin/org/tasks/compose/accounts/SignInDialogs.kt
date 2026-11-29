@@ -11,15 +11,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.TasksUrls
-import org.tasks.analytics.AnalyticsEvents
-import org.tasks.analytics.Reporting
 import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.compose.settings.conflictingAccountMessage
 import org.tasks.compose.settings.signedInAsOtherMessage
@@ -43,18 +40,9 @@ fun SignInErrorDialog(
     signInState: SignInState?,
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
-    reporting: Reporting,
-    source: String,
     onPaymentRequired: (() -> Unit)?,
 ) {
     val errorState = signInState as? SignInState.Error ?: return
-    LaunchedEffect(errorState) {
-        reporting.logEvent(
-            AnalyticsEvents.SIGN_IN_ERROR,
-            AnalyticsEvents.PARAM_MESSAGE to errorState.report,
-            AnalyticsEvents.PARAM_SOURCE to source,
-        )
-    }
     val offersUpgrade = onPaymentRequired != null && when (errorState) {
         SignInState.Error.PaymentRequired,
         SignInState.Error.UpgradeRequired -> true
@@ -136,9 +124,13 @@ fun SignInProgressDialog(
     onCancel: () -> Unit,
 ) {
     if (signInState != SignInState.Loading && signInState != SignInState.Finishing) return
+    val cancellable = signInState == SignInState.Loading
     TasksBasicAlertDialog(
-        onDismissRequest = {},
-        properties = blocking,
+        onDismissRequest = { if (cancellable) onCancel() },
+        properties = DialogProperties(
+            dismissOnBackPress = cancellable,
+            dismissOnClickOutside = false,
+        ),
     ) {
         Surface(
             shape = MaterialTheme.shapes.medium,
@@ -149,7 +141,7 @@ fun SignInProgressDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 CircularProgressIndicator(modifier = Modifier.padding(16.dp))
-                if (signInState == SignInState.Loading) {
+                if (cancellable) {
                     TextButton(
                         onClick = onCancel,
                         modifier = Modifier.align(Alignment.End),

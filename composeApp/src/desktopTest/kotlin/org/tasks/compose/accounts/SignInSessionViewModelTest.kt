@@ -11,6 +11,7 @@ import org.junit.Before
 import org.junit.Test
 import org.tasks.auth.OAuthProvider
 import org.tasks.auth.SignInHandler
+import org.mockito.kotlin.mock
 import org.tasks.billing.PurchaseState
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -66,5 +67,6 @@ class SignInSessionViewModelTest {
             override val hasPro = false
             override val hasTasksSubscription = false
         },
+        reporting = mock(),
     )
 }

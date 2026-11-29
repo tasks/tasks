@@ -29,6 +29,7 @@ import org.tasks.resources.getString
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.tasks_org
 import tasks.kmp.generated.resources.url_sponsor
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.auth.SignInActivity
 import org.tasks.billing.ModifySubscription
 import org.tasks.billing.PurchaseActivity
@@ -201,7 +202,10 @@ class MainSettingsComposeFragment : Fragment() {
         when (state) {
             is ProCardState.TasksOrgAccount -> handleAccountClick(state.account)
             is ProCardState.SignIn -> {
-                startActivity(Intent(context, SignInActivity::class.java))
+                startActivity(
+                    Intent(context, SignInActivity::class.java)
+                        .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_SETTINGS)
+                )
             }
             is ProCardState.Upgrade -> {
                 startActivity(

@@ -180,7 +180,6 @@ class SignInAgainTest {
 
         assertEquals(listOf(Platform.TASKS_ORG), calls.map { it.first })
         assertEquals(SignInState.Finished(SignInOutcome.CREATED), session.state.value)
-        assertEquals("onboarding", session.source.value)
     }
 
     @Test

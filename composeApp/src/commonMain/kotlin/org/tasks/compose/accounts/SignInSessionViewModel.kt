@@ -3,6 +3,7 @@ package org.tasks.compose.accounts
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import org.tasks.analytics.Reporting
 import org.tasks.auth.OAuthProvider
 import org.tasks.auth.SignInHandler
 import org.tasks.billing.PurchaseState
@@ -10,6 +11,7 @@ import org.tasks.billing.PurchaseState
 class SignInSessionViewModel(
     signInHandler: Lazy<SignInHandler>,
     purchaseState: PurchaseState,
+    reporting: Reporting,
 ) : ViewModel() {
     val session = SignInSession(
         scope = viewModelScope,
@@ -22,6 +24,7 @@ class SignInSessionViewModel(
             ) = signInHandler.value.signIn(platform, provider, loginHint, onAuthorized)
         },
         purchaseState = purchaseState,
+        reportError = reporting::logSignInError,
     )
 }
 

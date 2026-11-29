@@ -5,6 +5,7 @@
  */
 package com.todoroo.astrid.activity
 
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.data.dao.tasksOrgAccount
 import android.app.ActivityOptions
 import android.content.Intent
@@ -330,6 +331,7 @@ class MainActivity : AppCompatActivity() {
                                 Platform.TASKS_ORG ->
                                     syncLauncher.launch(
                                         Intent(this@MainActivity, SignInActivity::class.java)
+                                            .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ADD_ACCOUNT)
                                     )
 
                                 Platform.GOOGLE_TASKS ->
@@ -489,6 +491,7 @@ class MainActivity : AppCompatActivity() {
                                 startActivity(
                                     Intent(this@MainActivity, SignInActivity::class.java)
                                         .putExtra(SignInActivity.EXTRA_PROVIDER, provider.name)
+                                        .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ONBOARDING)
                                 )
                             },
                             onCreateList = {

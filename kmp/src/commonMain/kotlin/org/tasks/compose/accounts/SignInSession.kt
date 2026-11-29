@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import org.tasks.analytics.Analytics
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.auth.OAuthProvider
 import org.tasks.auth.PaymentRequiredException
 import org.tasks.auth.RedirectSupersededException
@@ -69,6 +71,7 @@ class SignInSession(
     private val signInHandler: SignInHandler,
     private val purchaseState: PurchaseState,
     private val reportFailure: (Throwable) -> Unit = {},
+    private val reportError: (SignInState.Error, String?) -> Unit = { _, _ -> },
 ) {
     private class Attempt(
         val platform: Platform,
@@ -81,8 +84,6 @@ class SignInSession(
 
     private val _state = MutableStateFlow<SignInState>(SignInState.Idle)
     val state: StateFlow<SignInState> = _state
-    private val _source = MutableStateFlow<String?>(null)
-    val source: StateFlow<String?> = _source
     private val _attempts = MutableStateFlow(0)
     val attempts: StateFlow<Int> = _attempts
     val platform: Platform?
@@ -150,7 +151,6 @@ class SignInSession(
         }
         active = attempt
         owner = null
-        _source.value = attempt.source
         _attempts.value++
         _state.value = SignInState.Loading
         val job = scope.launch(start = CoroutineStart.LAZY) {
@@ -196,6 +196,9 @@ class SignInSession(
             }
             if (current === self) {
                 _state.value = outcome
+                if (outcome is SignInState.Error) {
+                    reportError(outcome, attempt.source)
+                }
             }
         }
         current = job
@@ -222,8 +225,8 @@ class SignInSession(
         return true
     }
 
-    fun cancel() {
-        if (_state.value == SignInState.Finishing) return
+    fun cancel(): Boolean {
+        if (_state.value == SignInState.Finishing) return false
         current?.let { job ->
             current = null
             job.cancel()
@@ -232,6 +235,7 @@ class SignInSession(
         if (_state.value == SignInState.Loading || _state.value == SignInState.AwaitingPurchase) {
             _state.value = SignInState.Idle
         }
+        return true
     }
 
     fun retry() {
@@ -258,6 +262,13 @@ class SignInSession(
         else -> message?.let(::scrubEmails) ?: this::class.simpleName ?: "no_message"
     }
 }
+
+fun Analytics.logSignInError(error: SignInState.Error, source: String?) =
+    logEvent(
+        AnalyticsEvents.SIGN_IN_ERROR,
+        AnalyticsEvents.PARAM_MESSAGE to error.report,
+        AnalyticsEvents.PARAM_SOURCE to (source ?: AnalyticsEvents.SOURCE_ADD_ACCOUNT),
+    )
 
 private val EMAIL = Regex("[A-Za-z0-9._%+-]+(?:@|%40)[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+")
 

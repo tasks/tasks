@@ -413,14 +413,28 @@ class SignInSessionTest {
     }
 
     @Test
-    fun theSourceFollowsTheSignInThatReplacedIt() = runTest {
+    fun thePlatformFollowsTheSignInThatReplacedIt() = runTest {
         val session = session { awaitCancellation() }
         session.signIn(Platform.MICROSOFT, source = "add_account")
 
         session.signIn(Platform.TASKS_ORG, OAuthProvider.GOOGLE, source = "sign_in_again")
 
-        assertEquals("sign_in_again", session.source.value)
         assertEquals(Platform.TASKS_ORG, session.platform)
+    }
+
+    @Test
+    fun anErrorIsLoggedWithTheSourceOfTheSignInThatReplacedIt() = runTest {
+        val logged = mutableListOf<String?>()
+        var calls = 0
+        val session = session(reportError = { _, source -> logged += source }) {
+            if (calls++ == 0) awaitCancellation()
+            throw WrongAccountException("bob@example.com", OAuthProvider.GOOGLE)
+        }
+        session.signIn(Platform.MICROSOFT, source = "add_account")
+
+        session.signIn(Platform.TASKS_ORG, OAuthProvider.GOOGLE, source = "sign_in_again")
+
+        assertEquals(listOf<String?>("sign_in_again"), logged)
     }
 
     @Test
@@ -437,6 +451,7 @@ class SignInSessionTest {
 
     private fun TestScope.session(
         hasTasksSubscription: Boolean = false,
+        reportError: (SignInState.Error, String?) -> Unit = { _, _ -> },
         signIn: suspend () -> Unit,
     ) = SignInSession(
         scope = CoroutineScope(backgroundScope.coroutineContext + UnconfinedTestDispatcher(testScheduler)),
@@ -453,5 +468,6 @@ class SignInSessionTest {
             override val hasPro = false
             override val hasTasksSubscription = hasTasksSubscription
         },
+        reportError = reportError,
     )
 }

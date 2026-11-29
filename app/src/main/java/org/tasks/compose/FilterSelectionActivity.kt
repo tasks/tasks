@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.todoroo.astrid.activity.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.auth.SignInActivity
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_ACCOUNT
 import org.tasks.compose.pickers.SearchableFilterPicker
@@ -130,6 +131,7 @@ class FilterSelectionActivity : AppCompatActivity() {
                         onSignIn = {
                             signInLauncher.launch(
                                 Intent(this@FilterSelectionActivity, SignInActivity::class.java)
+                                    .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_DRAWER)
                             )
                         },
                         onClick = { filter ->

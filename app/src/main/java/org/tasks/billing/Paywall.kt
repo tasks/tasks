@@ -17,6 +17,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.PlatformConfiguration
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Firebase
 import org.tasks.analytics.rememberPaywallAnalytics
 import org.tasks.auth.SignInActivity
@@ -145,7 +146,12 @@ fun Paywall(
     PricingScreen(
         mode = mode,
         onBack = onBack,
-        onSignIn = { signInLauncher.launch(Intent(context, SignInActivity::class.java)) },
+        onSignIn = {
+            signInLauncher.launch(
+                Intent(context, SignInActivity::class.java)
+                    .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_PAYWALL)
+            )
+        },
         onRestorePurchases = openRestore,
         showSignIn = !hasTasksAccount,
         supporterFeatures = supporterFeatures,

@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import org.jetbrains.compose.resources.stringResource as kmpStringResource
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
@@ -19,27 +18,25 @@ import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import org.tasks.compose.settings.conflictingAccountMessage
-import org.tasks.compose.settings.signedInAsOtherMessage
 import org.tasks.resources.getString
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.url_sponsor
-import tasks.kmp.generated.resources.wrong_account
 import org.tasks.R
 import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
 import org.tasks.billing.Inventory
 import org.tasks.billing.PurchaseActivity
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
-import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
+import org.tasks.analytics.AnalyticsEvents
+import org.tasks.compose.SignInProvider
+import org.tasks.compose.SignInProviderDialog
+import org.tasks.compose.accounts.SignInErrorDialog
 import org.tasks.compose.accounts.SignInOutcome
+import org.tasks.compose.accounts.SignInProgressDialog
 import org.tasks.compose.accounts.SignInState
 import org.tasks.data.dao.CaldavDao
 import org.tasks.extensions.Context.openUri
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
-import tasks.kmp.generated.resources.cancel
-import tasks.kmp.generated.resources.ok
-import tasks.kmp.generated.resources.sign_in
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -82,22 +79,23 @@ class SignInActivity : ComponentActivity() {
                         theme = theme.themeBase.index,
                         primary = theme.themeColor.primaryColor,
                     ) {
-                        ErrorDialogs()
+                        SignInDialogs()
                     }
                 }
-                viewModel.signIn(autoSelect, target.loginHint)
+                viewModel.signIn(autoSelect, target.loginHint, source())
             } else {
                 setContent {
                     TasksTheme(
                         theme = theme.themeBase.index,
                         primary = theme.themeColor.primaryColor,
                     ) {
-                        ErrorDialogs()
-                        if (viewModel.state.collectAsStateWithLifecycle().value == SignInState.Idle) {
+                        SignInDialogs()
+                        val idle = viewModel.state.collectAsStateWithLifecycle().value == SignInState.Idle
+                        if (idle && viewModel.provider == null) {
                             Dialog(onDismissRequest = { finish() }) {
-                                org.tasks.compose.SignInProviderDialog(
+                                SignInProviderDialog(
                                     onSelected = { provider ->
-                                        viewModel.signIn(provider.oauthProvider, loginHint = null)
+                                        viewModel.signIn(provider.oauthProvider, loginHint = null, source())
                                     },
                                     onHelp = {
                                         openUri(R.string.help_url_sync)
@@ -122,28 +120,38 @@ class SignInActivity : ComponentActivity() {
     private fun retry(provider: OAuthProvider) {
         lifecycleScope.launch {
             val target = resolveSignIn(provider)
-            viewModel.retry(target.provider ?: provider, target.loginHint)
+            viewModel.retry(target.provider ?: provider, target.loginHint, source())
         }
     }
 
+    private fun source(): String =
+        intent.getStringExtra(EXTRA_SOURCE) ?: AnalyticsEvents.SOURCE_ADD_ACCOUNT
+
     private fun requestedProvider(): OAuthProvider? =
         intent.getStringExtra(EXTRA_PROVIDER)
-            ?.let { name -> org.tasks.compose.SignInProvider.entries.firstOrNull { it.name == name } }
+            ?.let { name -> SignInProvider.entries.firstOrNull { it.name == name } }
             ?.oauthProvider
 
     @Composable
-    private fun ErrorDialogs() {
-        when (val state = viewModel.state.collectAsStateWithLifecycle().value) {
-            is SignInState.Error.AccountInUse ->
-                WrongAccountDialog(
-                    message = conflictingAccountMessage(state.existingAccount),
-                    onDismiss = { finish() },
-                )
+    private fun SignInDialogs() {
+        val state = viewModel.state.collectAsStateWithLifecycle().value
+        SignInProgressDialog(
+            signInState = state,
+            onCancel = {
+                if (viewModel.cancel()) {
+                    setResult(RESULT_CANCELED)
+                    finish()
+                }
+            },
+        )
+        when (state) {
+            is SignInState.Error.AccountInUse,
             is SignInState.Error.DifferentAccount ->
-                WrongAccountDialog(
-                    message = signedInAsOtherMessage(state.existingAccount),
+                SignInErrorDialog(
+                    signInState = state,
                     onDismiss = { finish() },
-                    onRetry = { retry(state.provider) },
+                    onRetry = { (state as? SignInState.Error.DifferentAccount)?.let { retry(it.provider) } },
+                    onPaymentRequired = null,
                 )
             SignInState.Error.PaymentRequired,
             SignInState.Error.UpgradeRequired ->
@@ -205,46 +213,11 @@ class SignInActivity : ComponentActivity() {
         )
     }
 
-    @Composable
-    private fun WrongAccountDialog(
-        message: String,
-        onDismiss: () -> Unit,
-        onRetry: (() -> Unit)? = null,
-    ) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = {
-                Text(kmpStringResource(Res.string.wrong_account))
-            },
-            text = {
-                Text(message)
-            },
-            confirmButton = {
-                if (onRetry != null) {
-                    TextButton(onClick = onRetry) {
-                        Text(kmpStringResource(Res.string.sign_in))
-                    }
-                } else {
-                    TextButton(onClick = onDismiss) {
-                        Text(kmpStringResource(Res.string.ok))
-                    }
-                }
-            },
-            dismissButton = onRetry?.let {
-                {
-                    TextButton(onClick = onDismiss) {
-                        Text(kmpStringResource(Res.string.cancel))
-                    }
-                }
-            },
-        )
-    }
-
     private fun startPurchase() {
         startActivityForResult(
             Intent(this, PurchaseActivity::class.java)
                 .putExtra(EXTRA_NAME_YOUR_PRICE, false)
-                .putExtra(EXTRA_SOURCE, "sign_in"),
+                .putExtra(PurchaseActivity.EXTRA_SOURCE, PAYWALL_SOURCE),
             RC_PURCHASE
         )
         viewModel.purchaseStarted()
@@ -279,6 +252,8 @@ class SignInActivity : ComponentActivity() {
         const val EXTRA_ERROR = "extra_error"
         const val EXTRA_PROVIDER = "extra_provider"
         const val EXTRA_ACCOUNT = "extra_account"
+        const val EXTRA_SOURCE = "extra_source"
         private const val RC_PURCHASE = 101
+        private const val PAYWALL_SOURCE = "sign_in"
     }
 }

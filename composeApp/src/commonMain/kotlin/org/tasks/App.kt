@@ -1402,7 +1402,6 @@ fun App(
                 }
             }
             val signInState by signInSession.state.collectAsState()
-            val signInSource by signInSession.source.collectAsState()
             val signInAttempt by signInSession.attempts.collectAsState()
             LaunchedEffect(signInAttempt) {
                 signInSession.claim(signInAttempt, backStack.toList())
@@ -1423,8 +1422,6 @@ fun App(
                 signInState = signInState,
                 onDismiss = { signInSession.dismissError() },
                 onRetry = { signInSession.retry() },
-                reporting = reporting,
-                source = signInSource ?: AnalyticsEvents.SOURCE_ADD_ACCOUNT,
                 onPaymentRequired = if (backStack.lastOrNull() is PricingDestination || !signInSession.offersUpgrade) {
                     null
                 } else {
