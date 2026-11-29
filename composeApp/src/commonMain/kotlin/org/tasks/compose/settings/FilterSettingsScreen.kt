@@ -63,8 +63,8 @@ private fun rememberFilterSettingsState(
 }
 
 @Composable
-private fun rememberPickerColors(): List<PickerColor> {
-    return remember {
+private fun rememberPickerColors(): List<PickerColor> =
+    remember {
         ColorProvider.PRESET_COLORS.map { colorValue ->
             PickerColor(
                 originalColor = colorValue,
@@ -74,7 +74,6 @@ private fun rememberPickerColors(): List<PickerColor> {
             )
         }
     }
-}
 
 @Composable
 private fun renderFilterDialogs(
@@ -83,27 +82,28 @@ private fun renderFilterDialogs(
     pickerColors: List<PickerColor>,
 ) {
     FilterDialogsContent(
-        params = FilterDialogParams(
-            showDiscardDialog = state.showDiscardDialog,
-            onDismissDiscard = { state.showDiscardDialog = false },
-            onDiscard = {
-                state.showDiscardDialog = false
-                onBack()
-            },
-            showColorPicker = state.showColorPicker,
-            onDismissColorPicker = { state.showColorPicker = false },
-            onColorSelected = { pickerColor ->
-                state.color = pickerColor.originalColor
-                state.showColorPicker = false
-            },
-            showIconPicker = state.showIconPicker,
-            onDismissIconPicker = { state.showIconPicker = false },
-            onIconSelected = { selectedIcon ->
-                state.icon = selectedIcon ?: ""
-                state.showIconPicker = false
-            },
-            pickerColors = pickerColors,
-        )
+        params =
+            FilterDialogParams(
+                showDiscardDialog = state.showDiscardDialog,
+                onDismissDiscard = { state.showDiscardDialog = false },
+                onDiscard = {
+                    state.showDiscardDialog = false
+                    onBack()
+                },
+                showColorPicker = state.showColorPicker,
+                onDismissColorPicker = { state.showColorPicker = false },
+                onColorSelected = { pickerColor ->
+                    state.color = pickerColor.originalColor
+                    state.showColorPicker = false
+                },
+                showIconPicker = state.showIconPicker,
+                onDismissIconPicker = { state.showIconPicker = false },
+                onIconSelected = { selectedIcon ->
+                    state.icon = selectedIcon ?: ""
+                    state.showIconPicker = false
+                },
+                pickerColors = pickerColors,
+            ),
     )
 }
 
@@ -128,22 +128,23 @@ private fun renderFilterScaffold(
                 },
                 onSaveClick = onSaveClick,
             )
-        }
+        },
     ) { innerPadding ->
         FilterSettingsContent(
-            params = FilterContentParams(
-                innerPadding = innerPadding,
-                name = state.name,
-                onNameChange = { state.name = it },
-                sql = state.sql,
-                onSqlChange = { state.sql = it },
-                color = state.color,
-                onColorClick = { state.showColorPicker = true },
-                icon = state.icon,
-                onIconClick = { state.showIconPicker = true },
-                filterId = filterId,
-                onDeleteClick = { /* TODO: Delete filter */ },
-            )
+            params =
+                FilterContentParams(
+                    innerPadding = innerPadding,
+                    name = state.name,
+                    onNameChange = { state.name = it },
+                    sql = state.sql,
+                    onSqlChange = { state.sql = it },
+                    color = state.color,
+                    onColorClick = { state.showColorPicker = true },
+                    icon = state.icon,
+                    onIconClick = { state.showIconPicker = true },
+                    filterId = filterId,
+                    onDeleteClick = { /* TODO: Delete filter */ },
+                ),
         )
     }
 }
@@ -160,63 +161,65 @@ fun FilterSettingsScreen(
     val state = rememberFilterSettingsState(filterId, filterDao)
     val pickerColors = rememberPickerColors()
 
-    val onSaveClick = createOnSaveClick(
-        scope = scope,
-        params = FilterSaveParams(
-            filterDao = filterDao,
-            filterId = filterId,
-            name = state.name,
-            sql = state.sql,
-            color = state.color,
-            icon = state.icon,
-            onSave = onSave,
-            onSaveCompleted = { state.saveCompleted = true },
-        ),
-    )
+    val onSaveClick =
+        createOnSaveClick(
+            scope = scope,
+            params =
+                FilterSaveParams(
+                    filterDao = filterDao,
+                    filterId = filterId,
+                    name = state.name,
+                    sql = state.sql,
+                    color = state.color,
+                    icon = state.icon,
+                    onSave = onSave,
+                    onSaveCompleted = { state.saveCompleted = true },
+                ),
+        )
 
     renderFilterDialogs(state, onBack, pickerColors)
 
     renderFilterScaffold(filterId, state, onBack, onSaveClick)
-
 }
 
 private fun createOnSaveClick(
     scope: CoroutineScope,
     params: FilterSaveParams,
-): () -> Unit = {
+): () -> Unit =
     {
-        scope.launch {
-            val updatedFilter = params.filterId?.toLongOrNull()?.let { id -> params.filterDao.getById(id) }
-            if (params.filterId == null) {
-                params.filterDao.insert(
-                    Filter(
-                        title = params.name,
-                        sql = params.sql,
-                        color = params.color,
-                        icon = params.icon,
+        {
+            scope.launch {
+                val updatedFilter = params.filterId?.toLongOrNull()?.let { id -> params.filterDao.getById(id) }
+                if (params.filterId == null) {
+                    params.filterDao.insert(
+                        Filter(
+                            title = params.name,
+                            sql = params.sql,
+                            color = params.color,
+                            icon = params.icon,
+                        ),
                     )
-                )
-            } else if (updatedFilter != null) {
-                params.filterDao.update(
-                    Filter(
-                        id = updatedFilter.id,
-                        title = params.name,
-                        sql = params.sql,
-                        values = updatedFilter.values,
-                        criterion = updatedFilter.criterion,
-                        color = params.color,
-                        icon = params.icon,
-                        order = updatedFilter.order,
+                } else if (updatedFilter != null) {
+                    params.filterDao.update(
+                        Filter(
+                            id = updatedFilter.id,
+                            title = params.name,
+                            sql = params.sql,
+                            values = updatedFilter.values,
+                            criterion = updatedFilter.criterion,
+                            color = params.color,
+                            icon = params.icon,
+                            order = updatedFilter.order,
+                        ),
                     )
-                )
-            }
-            if (params.filterId == null || updatedFilter != null) {
-                params.onSave(params.name, params.sql)
-                params.onSaveCompleted()
+                }
+                if (params.filterId == null || updatedFilter != null) {
+                    params.onSave(params.name, params.sql)
+                    params.onSaveCompleted()
+                }
             }
         }
     }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 data class FilterDialogParams(
