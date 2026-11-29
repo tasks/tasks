@@ -100,10 +100,10 @@
     <string name="sort_ascending">Crescente</string>
     <string name="sort_descending">Decrescente</string>
     <string name="completed_tasks_at_bottom">Sposta le attività completate in basso</string>
-    <string name="subtasks">Attività secondaria</string>
+    <string name="subtasks">Attività secondarie</string>
     <string name="sort_not_available">Non disponibile per etichette, filtri o luoghi</string>
     <string name="none">Nessuno</string>
-    <string name="ok">Ok</string>
+    <string name="ok">OK</string>
     <string name="cancel">Annulla</string>
     <string name="accept">Accetta</string>
     <string name="back">Indietro</string>
@@ -333,7 +333,7 @@
     <string name="repeats_plural">Ripeti ogni %1$s</string>
     <string name="repeats_plural_on">Ripetuta ogni %1$s il %2$s</string>
     <string name="repeats_plural_until">Ripeti ogni %1$s fino al %2$s</string>
-    <string name="repeats_plural_number_of_times">Ripetuta ogni %1$s, cade il %2$d %3$s</string>
+    <string name="repeats_plural_number_of_times">Si ripete ogni %1$s, per %2$d %3$s</string>
     <string name="repeats_plural_on_until">Ripeti ogni %1$s il %2$s fino al %3$s</string>
     <string name="repeats_plural_on_number_of_times">Ripetuta ogni %1$s il %2$s, cade il %3$d %4$s</string>
     <string name="repeats_minutely">ogni minuto</string>
@@ -507,7 +507,7 @@
     <string name="TEA_add_subtask">Aggiungi attività secondaria</string>
     <string name="subtasks_multilevel_google_task">Google Tasks non supporta attività secondarie su più livelli</string>
     <string name="subtasks_multilevel_microsoft">Attività secondarie multilivello non supportate da Microsoft To Do</string>
-    <string name="customize_drawer">Personalizza il menù laterale</string>
+    <string name="customize_drawer">Personalizza il menu laterale</string>
     <string name="customize_drawer_summary">Trascina e rilascia le voci del menù per riorganizzarlo</string>
     <string name="hide_unused_tags">Nascondi etichette non usate</string>
     <string name="hide_unused_places">Nascondi luoghi non usati</string>
