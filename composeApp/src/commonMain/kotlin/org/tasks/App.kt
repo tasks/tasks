@@ -1414,10 +1414,7 @@ fun App(
                     }
                 }
             }
-            SignInProgressDialog(
-                signInState = signInState,
-                onCancel = { signInSession.cancel() },
-            )
+            SignInProgressDialog(signInSession)
             SignInErrorDialog(
                 signInState = signInState,
                 onDismiss = { signInSession.dismissError() },

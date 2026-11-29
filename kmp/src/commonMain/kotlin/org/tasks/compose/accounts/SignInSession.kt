@@ -12,6 +12,7 @@ import org.tasks.analytics.Analytics
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.auth.OAuthProvider
 import org.tasks.auth.PaymentRequiredException
+import org.tasks.auth.ProviderSignInException
 import org.tasks.auth.RedirectSupersededException
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.WrongAccountException
@@ -190,7 +191,7 @@ class SignInSession(
             } catch (e: Exception) {
                 Logger.e { "Sign in failed: ${scrubEmails(e.stackTraceToString())}" }
                 if (e.isUnexpected()) {
-                    reportFailure(e)
+                    reportFailure((e as? ProviderSignInException)?.cause ?: e)
                 }
                 SignInState.Error.Failed(message = e.signInError(), report = e.report())
             }
@@ -251,13 +252,15 @@ class SignInSession(
     }
 
     private fun Exception.isUnexpected(): Boolean =
-        this !is HttpException &&
+        (this !is ProviderSignInException || !expected) &&
+            this !is HttpException &&
             this !is DisplayableException &&
             !isConnectionFailure() &&
             !isReadTimeout()
 
     private fun Exception.report(): String = when (this) {
         is HttpException -> "http_$code"
+        is ProviderSignInException -> report
         is DisplayableException -> resource.key
         else -> message?.let(::scrubEmails) ?: this::class.simpleName ?: "no_message"
     }

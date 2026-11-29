@@ -26,6 +26,7 @@ import org.tasks.caldav.CaldavSignInActivity
 import org.tasks.etebase.EtebaseSignInActivity
 import org.tasks.extensions.Context.openUri
 import org.tasks.preferences.TasksPreferences
+import org.tasks.sync.microsoft.MicrosoftSignInDialogs
 import org.tasks.sync.microsoft.MicrosoftSignInViewModel
 import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
@@ -166,6 +167,7 @@ class AddAccountActivity : ComponentActivity() {
                         firebase.logEvent(R.string.event_onboarding_name_your_price)
                     },
                 )
+                MicrosoftSignInDialogs(microsoftVM)
             }
         }
     }

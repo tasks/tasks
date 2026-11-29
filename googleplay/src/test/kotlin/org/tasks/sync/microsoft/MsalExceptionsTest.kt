@@ -1,8 +1,12 @@
 package org.tasks.sync.microsoft
 
+import com.microsoft.identity.client.exception.MsalArgumentException
 import com.microsoft.identity.client.exception.MsalClientException
+import com.microsoft.identity.client.exception.MsalServiceException
 import com.microsoft.identity.client.exception.MsalUiRequiredException
+import com.microsoft.identity.client.exception.MsalUserCancelException
 import com.microsoft.identity.common.java.exception.ErrorStrings
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -101,5 +105,70 @@ class MsalExceptionsTest {
         )
 
         assertSame(exception, exception.toTokenException())
+    }
+
+    @Test
+    fun cancellingThePromptIsAnExpectedSignInFailure() {
+        assertTrue(MsalUserCancelException().toSignInException().expected)
+    }
+
+    @Test
+    fun signInRequiredIsAnExpectedSignInFailure() {
+        val exception = MsalUiRequiredException(MsalUiRequiredException.INVALID_GRANT, "expired")
+
+        assertTrue(exception.toSignInException().expected)
+    }
+
+    @Test
+    fun deniedConsentIsAnExpectedSignInFailure() {
+        val exception = MsalServiceException(MsalServiceException.ACCESS_DENIED, "denied", null)
+
+        assertTrue(exception.toSignInException().expected)
+    }
+
+    @Test
+    fun aNetworkFailureIsAnExpectedSignInFailure() {
+        val exception = MsalClientException(
+            MsalClientException.IO_ERROR,
+            "An IO error occurred",
+            UnknownHostException("Unable to resolve host \"login.microsoftonline.com\""),
+        )
+
+        assertTrue(exception.toSignInException().expected)
+    }
+
+    @Test
+    fun anIoErrorWithoutAConnectivityCauseIsAnUnexpectedSignInFailure() {
+        val exception = MsalClientException(
+            MsalClientException.IO_ERROR,
+            "An IO error occurred",
+            SSLHandshakeException("Chain validation failed"),
+        )
+
+        assertFalse(exception.toSignInException().expected)
+    }
+
+    @Test
+    fun aRejectedRequestIsAnUnexpectedSignInFailure() {
+        val exception = MsalServiceException(MsalServiceException.INVALID_REQUEST, "AADSTS50011", null)
+
+        assertFalse(exception.toSignInException().expected)
+    }
+
+    @Test
+    fun aRedirectUriMismatchIsAnUnexpectedSignInFailure() {
+        val exception = MsalClientException(
+            MsalClientException.REDIRECT_URI_VALIDATION_ERROR,
+            "The redirect URI doesn't match",
+        )
+
+        assertFalse(exception.toSignInException().expected)
+    }
+
+    @Test
+    fun aBadArgumentIsAnUnexpectedSignInFailure() {
+        val exception = MsalArgumentException("scopes", "scopes", "empty scopes")
+
+        assertFalse(exception.toSignInException().expected)
     }
 }

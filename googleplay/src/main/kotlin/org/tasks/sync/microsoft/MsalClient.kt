@@ -12,9 +12,19 @@ import com.microsoft.identity.client.IMultipleAccountPublicClientApplication
 import com.microsoft.identity.client.Prompt
 import com.microsoft.identity.client.PublicClientApplication
 import com.microsoft.identity.client.exception.MsalException
+import com.microsoft.identity.common.java.AuthenticationConstants.LocalBroadcasterAliases.CANCEL_AUTHORIZATION_REQUEST
+import com.microsoft.identity.common.java.util.ported.LocalBroadcaster
+import com.microsoft.identity.common.java.util.ported.PropertyBag
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.tasks.analytics.Analytics
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Constants
@@ -23,6 +33,9 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.http.UnauthorizedException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class MsalClient(
     private val context: Context,
@@ -30,6 +43,7 @@ class MsalClient(
     private val caldavDao: CaldavDao,
 ) : MicrosoftTokenSource {
     private val logger = Logger.withTag(TAG)
+    private val interactiveCancel = InteractiveCancel(CoroutineScope(SupervisorJob() + Dispatchers.IO))
 
     @Volatile private var application: IMultipleAccountPublicClientApplication? = null
 
@@ -92,6 +106,9 @@ class MsalClient(
     suspend fun acquireToken(activity: Activity, username: String?): MsalSignIn? =
         withContext(Dispatchers.IO) {
             val app = application()
+            ensureActive()
+            interactiveCancel.supersede()
+            val finished = Job()
             suspendCancellableCoroutine<MsalSignIn?> { continuation ->
                 val parameters = AcquireTokenParameters.Builder()
                     .startAuthorizationFromActivity(activity)
@@ -106,6 +123,7 @@ class MsalClient(
                     }
                     .withCallback(object : AuthenticationCallback {
                         override fun onSuccess(authenticationResult: IAuthenticationResult) {
+                            finished.complete()
                             val account = authenticationResult.account
                             val username = account.claims?.get(CLAIM_PREFERRED_USERNAME) as? String
                             if (username == null) {
@@ -118,16 +136,19 @@ class MsalClient(
                         }
 
                         override fun onError(exception: MsalException?) {
+                            finished.complete()
                             continuation.resumeWithException(
                                 exception ?: IllegalStateException("Microsoft sign-in failed")
                             )
                         }
 
                         override fun onCancel() {
+                            finished.complete()
                             continuation.resume(null)
                         }
                     })
                     .build()
+                continuation.invokeOnCancellation { interactiveCancel.cancel(finished) }
                 app.acquireToken(parameters)
             }
         }
@@ -142,5 +163,38 @@ class MsalClient(
         private const val CLAIM_PREFERRED_USERNAME = "preferred_username"
         private const val CLAIM_SUBJECT = "sub"
         val SCOPES = listOf("https://graph.microsoft.com/.default")
+    }
+}
+
+internal class InteractiveCancel(
+    private val scope: CoroutineScope,
+    private val timeout: Duration = 30.seconds,
+    private val poll: Duration = 100.milliseconds,
+) {
+    @Volatile private var pending: Job? = null
+
+    fun cancel(finished: Job) {
+        pending = scope.launch { cancelInteractiveRequest(finished, timeout, poll) }
+    }
+
+    fun supersede() {
+        pending?.cancel()
+        pending = null
+    }
+}
+
+internal suspend fun cancelInteractiveRequest(
+    finished: Job,
+    timeout: Duration = 30.seconds,
+    poll: Duration = 100.milliseconds,
+) {
+    withTimeoutOrNull(timeout) {
+        while (finished.isActive) {
+            if (LocalBroadcaster.INSTANCE.hasReceivers(CANCEL_AUTHORIZATION_REQUEST)) {
+                LocalBroadcaster.INSTANCE.broadcast(CANCEL_AUTHORIZATION_REQUEST, PropertyBag())
+                return@withTimeoutOrNull
+            }
+            delay(poll)
+        }
     }
 }

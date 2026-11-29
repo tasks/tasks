@@ -22,6 +22,7 @@ import org.junit.Test
 import org.tasks.auth.OAuthProvider
 import org.tasks.auth.PaymentRequiredException
 import org.tasks.auth.SignInHandler
+import org.tasks.auth.ProviderSignInException
 import org.tasks.auth.SignInInterruptedException
 import org.tasks.auth.WrongAccountException
 import org.tasks.billing.PurchaseState
@@ -174,6 +175,42 @@ class SignInSessionErrorTest {
         signIn()
 
         assertEquals(listOf<Throwable>(failure), reported)
+    }
+
+    @Test
+    fun anExpectedProviderFailureIsNotReportedAsACrash() = runTest(dispatcher) {
+        failure = ProviderSignInException("access_denied", expected = true, IllegalStateException("denied"))
+
+        signIn()
+
+        assertEquals(emptyList<Throwable>(), reported)
+    }
+
+    @Test
+    fun anUnexpectedProviderFailureReportsTheProvidersException() = runTest(dispatcher) {
+        val cause = IllegalStateException("redirect uri mismatch")
+        failure = ProviderSignInException("invalid_request", expected = false, cause)
+
+        signIn()
+
+        assertEquals(listOf<Throwable>(cause), reported)
+    }
+
+    @Test
+    fun aProviderFailureIsLoggedByItsCodeAndShownByItsMessage() = runTest(dispatcher) {
+        failure = ProviderSignInException(
+            "invalid_request",
+            expected = false,
+            IllegalStateException("AADSTS50011: The redirect URI does not match. Trace ID: 1b2c"),
+        )
+
+        assertEquals(
+            SignInState.Error.Failed(
+                message = "AADSTS50011: The redirect URI does not match. Trace ID: 1b2c",
+                report = "invalid_request",
+            ),
+            signIn(),
+        )
     }
 
     @Test

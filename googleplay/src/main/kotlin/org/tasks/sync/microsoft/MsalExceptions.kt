@@ -1,15 +1,39 @@
 package org.tasks.sync.microsoft
 
 import com.microsoft.identity.client.exception.MsalClientException
+import com.microsoft.identity.client.exception.MsalDeclinedScopeException
 import com.microsoft.identity.client.exception.MsalException
+import com.microsoft.identity.client.exception.MsalServiceException
 import com.microsoft.identity.client.exception.MsalUiRequiredException
+import com.microsoft.identity.client.exception.MsalUserCancelException
 import com.microsoft.identity.common.java.exception.ErrorStrings
+import org.tasks.auth.ProviderSignInException
 import org.tasks.http.ConnectionException
 import org.tasks.http.UnauthorizedException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+
+internal fun MsalException.toSignInException() = ProviderSignInException(
+    report = errorCode ?: "msal_error",
+    expected = isExpectedSignInFailure(),
+    cause = this,
+)
+
+private fun MsalException.isExpectedSignInFailure() = when (this) {
+    is MsalUserCancelException,
+    is MsalUiRequiredException,
+    is MsalDeclinedScopeException -> true
+    is MsalServiceException -> errorCode in EXPECTED_SERVICE_ERRORS
+    else -> isNetworkFailure()
+}
+
+private val EXPECTED_SERVICE_ERRORS = setOf(
+    MsalServiceException.ACCESS_DENIED,
+    MsalServiceException.SERVICE_NOT_AVAILABLE,
+    MsalServiceException.REQUEST_TIMEOUT,
+)
 
 internal fun MsalException.toTokenException(): Exception = when {
     this is MsalUiRequiredException -> UnauthorizedException(message, this)

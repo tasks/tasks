@@ -118,6 +118,7 @@ import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.sync.SyncSource
+import org.tasks.sync.microsoft.MicrosoftSignInDialogs
 import org.tasks.sync.microsoft.MicrosoftSignInViewModel
 import org.tasks.themes.ColorProvider
 import org.tasks.themes.TasksTheme
@@ -382,6 +383,7 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                         }
+                        MicrosoftSignInDialogs(microsoftVM)
                         AddAccountScreenWrapper(
                             configuration = configuration,
                             hasTasksAccount = addAccountViewModel.hasTasksAccount,

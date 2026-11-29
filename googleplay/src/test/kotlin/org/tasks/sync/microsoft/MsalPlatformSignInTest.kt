@@ -1,9 +1,12 @@
 package org.tasks.sync.microsoft
 
 import android.app.Activity
+import com.microsoft.identity.client.exception.MsalClientException
+import com.microsoft.identity.client.exception.MsalUserCancelException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -14,6 +17,7 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verifyBlocking
 import org.mockito.kotlin.wheneverBlocking
 import org.tasks.analytics.Analytics
+import org.tasks.auth.ProviderSignInException
 
 class MsalPlatformSignInTest {
     private val events = mutableListOf<String>()
@@ -68,6 +72,14 @@ class MsalPlatformSignInTest {
     }
 
     @Test
+    fun aPromptCancelledThroughOnErrorCancelsTheSignIn() {
+        tokenResult { throw MsalUserCancelException() }
+
+        assertTrue(signIn() is CancellationException)
+        assertEquals(listOf("token requested"), events)
+    }
+
+    @Test
     fun aFailedPromptDoesNotTellTheSession() {
         val failure = IllegalStateException("boom")
         tokenResult { throw failure }
@@ -83,5 +95,17 @@ class MsalPlatformSignInTest {
         assertTrue(e is IllegalStateException)
         assertEquals(emptyList<String>(), events)
         verifyBlocking(msal, never()) { acquireToken(any(), anyOrNull()) }
+    }
+
+    @Test
+    fun anMsalFailureIsReportedByItsErrorCode() {
+        val failure = MsalClientException(MsalClientException.IO_ERROR, "offline")
+        tokenResult { throw failure }
+
+        val e = signIn() as ProviderSignInException
+
+        assertEquals(MsalClientException.IO_ERROR, e.report)
+        assertEquals("offline", e.message)
+        assertSame(failure, e.cause)
     }
 }

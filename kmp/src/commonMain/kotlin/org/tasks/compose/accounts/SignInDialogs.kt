@@ -11,10 +11,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.TasksUrls
 import org.tasks.compose.TasksBasicAlertDialog
@@ -39,7 +41,7 @@ private val blocking = DialogProperties(
 fun SignInErrorDialog(
     signInState: SignInState?,
     onDismiss: () -> Unit,
-    onRetry: () -> Unit,
+    onRetry: (() -> Unit)?,
     onPaymentRequired: (() -> Unit)?,
 ) {
     val errorState = signInState as? SignInState.Error ?: return
@@ -99,7 +101,7 @@ fun SignInErrorDialog(
                         ) {
                             Text(stringResource(Res.string.upgrade))
                         }
-                    } else if (errorState is SignInState.Error.DifferentAccount) {
+                    } else if (errorState is SignInState.Error.DifferentAccount && onRetry != null) {
                         TextButton(onClick = onDismiss) {
                             Text(stringResource(Res.string.cancel))
                         }
@@ -117,6 +119,15 @@ fun SignInErrorDialog(
     }
 }
 
+@Composable
+fun SignInProgressDialog(session: SignInSession) {
+    val signInState by session.state.collectAsStateWithLifecycle()
+    SignInProgressDialog(
+        signInState = signInState,
+        onCancel = { session.cancel() },
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignInProgressDialog(
@@ -126,11 +137,8 @@ fun SignInProgressDialog(
     if (signInState != SignInState.Loading && signInState != SignInState.Finishing) return
     val cancellable = signInState == SignInState.Loading
     TasksBasicAlertDialog(
-        onDismissRequest = { if (cancellable) onCancel() },
-        properties = DialogProperties(
-            dismissOnBackPress = cancellable,
-            dismissOnClickOutside = false,
-        ),
+        onDismissRequest = {},
+        properties = blocking,
     ) {
         Surface(
             shape = MaterialTheme.shapes.medium,
