@@ -3,3 +3,5 @@
 -dontwarn edu.umd.cs.findbugs.annotations.**
 -dontwarn com.google.crypto.tink.subtle.**
 -dontwarn net.jcip.annotations.**
+-dontwarn android.extensions.xr.**
+-dontwarn com.android.extensions.xr.**

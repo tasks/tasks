@@ -43,9 +43,10 @@
 +|    |    |    |    |         |    |    +--- org.jetbrains.kotlin:kotlin-stdlib -> 2.4.21 (*)
 +|    |    |    |    |         |    |    \--- org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> 2.4.21 (c)
 +|    |    |    |    |         |    +--- androidx.collection:collection:1.4.2 -> 1.6.0 (*)
-+|    |    |    |    |         |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.1.0
++|    |    |    |    |         |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.2.0
 +|    |    |    |    |         |    |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
-+|    |    |    |    |         |    |    \--- com.google.guava:listenablefuture:1.0 -> 9999.0-empty-to-avoid-conflict-with-guava
++|    |    |    |    |         |    |    +--- com.google.guava:listenablefuture:1.0 -> 9999.0-empty-to-avoid-conflict-with-guava
++|    |    |    |    |         |    |    \--- androidx.concurrent:concurrent-futures-ktx:1.2.0 (c)
 +|    |    |    |    |         |    +--- androidx.core:core-viewtree:1.0.0
 +|    |    |    |    |         |    |    +--- org.jetbrains.kotlin:kotlin-stdlib -> 2.4.21 (*)
 +|    |    |    |    |         |    |    \--- org.jetbrains.kotlin:kotlin-stdlib:1.8.22 -> 2.4.21 (c)
@@ -84,7 +85,7 @@
 +|    |    |    |    |         |    |         +--- androidx.lifecycle:lifecycle-common:2.11.0 (*)
 +|    |    |    |    |         |    |         +--- androidx.profileinstaller:profileinstaller:1.4.0 -> 1.4.1
 +|    |    |    |    |         |    |         |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
-+|    |    |    |    |         |    |         |    +--- androidx.concurrent:concurrent-futures:1.1.0 (*)
++|    |    |    |    |         |    |         |    +--- androidx.concurrent:concurrent-futures:1.1.0 -> 1.2.0 (*)
 +|    |    |    |    |         |    |         |    +--- androidx.startup:startup-runtime:1.1.1 -> 1.2.0
 +|    |    |    |    |         |    |         |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
 +|    |    |    |    |         |    |         |    |    \--- androidx.tracing:tracing:1.0.0 -> 2.0.0
@@ -442,7 +443,7 @@
 +|    |    |    |         +--- androidx.datastore:datastore-core:1.2.1 (c)
 +|    |    |    |         \--- androidx.datastore:datastore-core-okio:1.2.1 (c)
 +|    |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
-+|    |    |    +--- androidx.concurrent:concurrent-futures:1.1.0 (*)
++|    |    |    +--- androidx.concurrent:concurrent-futures:1.1.0 -> 1.2.0 (*)
 +|    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> 2.4.21 (*)
 +|    |    |    +--- com.google.android.gms:play-services-basement:18.9.0 (*)
 +|    |    |    \--- com.google.android.gms:play-services-tasks:18.4.0 (*)
@@ -823,20 +824,20 @@
 +|    |    |    |         +--- androidx.profileinstaller:profileinstaller:1.4.0 -> 1.4.1 (*)
 +|    |    |    |         +--- androidx.savedstate:savedstate-compose:1.3.0 -> 1.5.0 (*)
 +|    |    |    |         +--- androidx.savedstate:savedstate-ktx:1.3.1 -> 1.5.0 (*)
-+|    |    |    |         +--- androidx.window:window:1.5.0
++|    |    |    |         +--- androidx.window:window:1.5.0 -> 1.5.1
 +|    |    |    |         |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
 +|    |    |    |         |    +--- androidx.collection:collection:1.4.2 -> 1.6.0 (*)
 +|    |    |    |         |    +--- androidx.core:core:1.8.0 -> 1.18.0 (*)
-+|    |    |    |         |    +--- androidx.window:window-core:1.5.0
-+|    |    |    |         |    |    \--- androidx.window:window-core-android:1.5.0
++|    |    |    |         |    +--- androidx.window:window-core:1.5.1
++|    |    |    |         |    |    \--- androidx.window:window-core-android:1.5.1
 +|    |    |    |         |    |         +--- androidx.annotation:annotation:1.9.1 -> 1.10.0 (*)
 +|    |    |    |         |    |         +--- org.jetbrains.kotlin:kotlin-stdlib -> 2.4.21 (*)
-+|    |    |    |         |    |         +--- androidx.window:window:1.5.0 (c)
++|    |    |    |         |    |         +--- androidx.window:window:1.5.1 (c)
 +|    |    |    |         |    |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> 2.4.21 (c)
 +|    |    |    |         |    +--- org.jetbrains.kotlin:kotlin-stdlib -> 2.4.21 (*)
 +|    |    |    |         |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1 -> 1.11.0 (*)
 +|    |    |    |         |    +--- org.jspecify:jspecify:1.0.0
-+|    |    |    |         |    +--- androidx.window:window-core:1.5.0 (c)
++|    |    |    |         |    +--- androidx.window:window-core:1.5.1 (c)
 +|    |    |    |         |    \--- org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> 2.4.21 (c)
 +|    |    |    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
 +|    |    |    |         +--- org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0 -> 1.11.0 (*)
@@ -872,7 +873,7 @@
 +|    |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
 +|    |    |    +--- androidx.annotation:annotation-experimental:1.4.1 -> 1.5.1 (*)
 +|    |    |    +--- androidx.collection:collection:1.4.2 -> 1.6.0 (*)
-+|    |    |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.1.0 (*)
++|    |    |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.2.0 (*)
 +|    |    |    +--- androidx.core:core:1.10.0 -> 1.18.0 (*)
 +|    |    |    +--- androidx.interpolator:interpolator:1.0.0 (*)
 +|    |    |    +--- com.google.guava:listenablefuture:1.0 -> 9999.0-empty-to-avoid-conflict-with-guava
@@ -897,9 +898,9 @@
 +|    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
 +|    |    |    +--- androidx.compose.ui:ui:1.12.1 (c)
 +|    |    |    +--- androidx.compose.ui:ui-geometry:1.12.1 (c)
++|    |    |    +--- androidx.compose.ui:ui-unit:1.12.1 (c)
 +|    |    |    +--- androidx.compose.ui:ui-util:1.12.1 (c)
 +|    |    |    +--- androidx.compose.ui:ui-graphics:1.12.1 (c)
-+|    |    |    +--- androidx.compose.ui:ui-unit:1.12.1 (c)
 +|    |    |    \--- androidx.compose.ui:ui-text:1.12.1 (c)
 +|    |    +--- com.github.tasks:ical4android:fcb0311ca7
 +|    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
@@ -1092,7 +1093,7 @@
 +|    |    |    |         |         |         |         |         +--- androidx.profileinstaller:profileinstaller:1.4.0 -> 1.4.1 (*)
 +|    |    |    |         |         |         |         |         +--- androidx.savedstate:savedstate-compose:1.4.0 -> 1.5.0 (*)
 +|    |    |    |         |         |         |         |         +--- androidx.savedstate:savedstate-ktx:1.3.1 -> 1.5.0 (*)
-+|    |    |    |         |         |         |         |         +--- androidx.window:window:1.5.0 (*)
++|    |    |    |         |         |         |         |         +--- androidx.window:window:1.5.0 -> 1.5.1 (*)
 +|    |    |    |         |         |         |         |         +--- org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.6 -> 2.11.0
 +|    |    |    |         |         |         |         |         |    \--- org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose-android:2.11.0
 +|    |    |    |         |         |         |         |         |         +--- androidx.lifecycle:lifecycle-runtime-compose:2.11.0 (*)
@@ -1732,7 +1733,177 @@
 +|    |    \--- io.opentelemetry:opentelemetry-api:1.18.0 -> 1.62.0 (*)
 +|    +--- org.jetbrains.kotlin:kotlin-stdlib:2.4.10 -> 2.4.21 (*)
 +|    +--- project ':data' (*)
-+|    \--- co.touchlab:kermit:2.2.0 (*)
++|    +--- co.touchlab:kermit:2.2.0 (*)
++|    \--- androidx.xr.compose:compose:1.0.0-rc01
++|         +--- androidx.activity:activity:1.9.3 -> 1.13.0 (*)
++|         +--- androidx.activity:activity-compose:1.9.3 -> 1.13.0 (*)
++|         +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         +--- androidx.compose.animation:animation-core:1.7.5 -> 1.12.1 (*)
++|         +--- androidx.compose.foundation:foundation:1.7.5 -> 1.12.1 (*)
++|         +--- androidx.compose.foundation:foundation-layout:1.7.5 -> 1.12.1 (*)
++|         +--- androidx.compose.runtime:runtime:1.7.5 -> 1.12.1 (*)
++|         +--- androidx.compose.ui:ui:1.7.5 -> 1.12.1 (*)
++|         +--- androidx.compose.ui:ui-unit:1.7.5 -> 1.12.1 (*)
++|         +--- androidx.compose.ui:ui-util:1.6.0 -> 1.12.1 (*)
++|         +--- androidx.core:core-viewtree:1.0.0 (*)
++|         +--- androidx.lifecycle:lifecycle-common:2.10.0 -> 2.11.0 (*)
++|         +--- androidx.lifecycle:lifecycle-runtime:2.10.0 -> 2.11.0 (*)
++|         +--- androidx.lifecycle:lifecycle-runtime-ktx:2.10.0 -> 2.11.0 (*)
++|         +--- androidx.navigationevent:navigationevent-compose:1.0.2 -> 1.1.2 (*)
++|         +--- androidx.savedstate:savedstate:1.2.1 -> 1.5.0 (*)
++|         +--- androidx.window:window:1.5.1 (*)
++|         +--- androidx.xr.runtime:runtime:1.0.0
++|         |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    +--- androidx.core:core:1.1.0 -> 1.18.0 (*)
++|         |    +--- androidx.lifecycle:lifecycle-common:2.8.7 -> 2.11.0 (*)
++|         |    +--- androidx.lifecycle:lifecycle-runtime:2.8.7 -> 2.11.0 (*)
++|         |    +--- androidx.xr.runtime:runtime-interfaces:1.0.0
++|         |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    |    +--- androidx.lifecycle:lifecycle-common:2.8.7 -> 2.11.0 (*)
++|         |    |    +--- org.jetbrains.kotlin:kotlin-stdlib -> 2.4.21 (*)
++|         |    |    +--- androidx.xr.runtime:runtime:1.0.0 (c)
++|         |    |    +--- androidx.xr.runtime:runtime-manifest:1.0.0 (c)
++|         |    |    +--- androidx.xr.runtime:runtime-openxr:1.0.0 (c)
++|         |    |    \--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (c)
++|         |    +--- androidx.xr.runtime:runtime-manifest:1.0.0
++|         |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|         |    |    +--- androidx.xr.runtime:runtime:1.0.0 (c)
++|         |    |    +--- androidx.xr.runtime:runtime-interfaces:1.0.0 (c)
++|         |    |    \--- androidx.xr.runtime:runtime-openxr:1.0.0 (c)
++|         |    +--- androidx.xr.runtime:runtime-openxr:1.0.0
++|         |    |    +--- androidx.lifecycle:lifecycle-common:2.8.7 -> 2.11.0 (*)
++|         |    |    +--- androidx.lifecycle:lifecycle-runtime:2.8.7 -> 2.11.0 (*)
++|         |    |    +--- androidx.xr.runtime:runtime-interfaces:1.0.0 (*)
++|         |    |    +--- org.jetbrains.kotlin:kotlin-stdlib -> 2.4.21 (*)
++|         |    |    +--- androidx.xr.runtime:runtime:1.0.0 (c)
++|         |    |    +--- androidx.xr.runtime:runtime-interfaces:1.0.0 (c)
++|         |    |    +--- androidx.xr.runtime:runtime-manifest:1.0.0 (c)
++|         |    |    \--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (c)
++|         |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|         |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
++|         |    +--- androidx.xr.runtime:runtime-interfaces:1.0.0 (c)
++|         |    +--- androidx.xr.runtime:runtime-manifest:1.0.0 (c)
++|         |    \--- androidx.xr.runtime:runtime-openxr:1.0.0 (c)
++|         +--- androidx.xr.scenecore:scenecore:1.0.0
++|         |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.2.0 (*)
++|         |    +--- androidx.core:core:1.12.0 -> 1.18.0 (*)
++|         |    +--- androidx.media3:media3-exoplayer:1.10.0
++|         |    |    +--- androidx.annotation:annotation:1.6.0 -> 1.10.0 (*)
++|         |    |    +--- androidx.exifinterface:exifinterface:1.3.6 -> 1.3.7
++|         |    |    |    \--- androidx.annotation:annotation:1.2.0 -> 1.10.0 (*)
++|         |    |    +--- androidx.media3:media3-common:1.10.0
++|         |    |    |    +--- androidx.annotation:annotation:1.6.0 -> 1.10.0 (*)
++|         |    |    |    +--- org.jetbrains.kotlin:kotlin-bom:1.8.0 -> 1.8.22 (*)
++|         |    |    |    +--- com.google.guava:guava:33.3.1-android -> 33.4.0-android (*)
++|         |    |    |    +--- androidx.annotation:annotation-experimental:1.3.1 -> 1.5.1 (*)
++|         |    |    |    +--- androidx.media3:media3-container:1.10.0 (c)
++|         |    |    |    +--- androidx.media3:media3-database:1.10.0 (c)
++|         |    |    |    +--- androidx.media3:media3-datasource:1.10.0 (c)
++|         |    |    |    +--- androidx.media3:media3-decoder:1.10.0 (c)
++|         |    |    |    +--- androidx.media3:media3-exoplayer:1.10.0 (c)
++|         |    |    |    \--- androidx.media3:media3-extractor:1.10.0 (c)
++|         |    |    +--- androidx.media3:media3-container:1.10.0
++|         |    |    |    +--- androidx.annotation:annotation:1.6.0 -> 1.10.0 (*)
++|         |    |    |    \--- androidx.media3:media3-common:1.10.0 (*)
++|         |    |    +--- androidx.media3:media3-datasource:1.10.0
++|         |    |    |    +--- androidx.annotation:annotation:1.6.0 -> 1.10.0 (*)
++|         |    |    |    +--- androidx.exifinterface:exifinterface:1.3.6 -> 1.3.7 (*)
++|         |    |    |    +--- androidx.media3:media3-common:1.10.0 (*)
++|         |    |    |    \--- androidx.media3:media3-database:1.10.0
++|         |    |    |         +--- androidx.annotation:annotation:1.6.0 -> 1.10.0 (*)
++|         |    |    |         \--- androidx.media3:media3-common:1.10.0 (*)
++|         |    |    +--- androidx.media3:media3-decoder:1.10.0
++|         |    |    |    +--- androidx.annotation:annotation:1.6.0 -> 1.10.0 (*)
++|         |    |    |    \--- androidx.media3:media3-common:1.10.0 (*)
++|         |    |    +--- androidx.media3:media3-extractor:1.10.0
++|         |    |    |    +--- androidx.annotation:annotation:1.6.0 -> 1.10.0 (*)
++|         |    |    |    +--- androidx.media3:media3-decoder:1.10.0 (*)
++|         |    |    |    +--- androidx.media3:media3-common:1.10.0 (*)
++|         |    |    |    \--- androidx.media3:media3-container:1.10.0 (*)
++|         |    |    +--- androidx.media3:media3-database:1.10.0 (*)
++|         |    |    \--- org.jetbrains.kotlin:kotlin-stdlib:2.0.20 -> 2.4.21 (*)
++|         |    +--- androidx.xr.arcore:arcore:1.0.0
++|         |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    |    +--- androidx.xr.arcore:arcore-openxr:1.0.0
++|         |    |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    |    |    +--- androidx.core:core-ktx:1.12.0 -> 1.18.0 (*)
++|         |    |    |    +--- androidx.xr.arcore:arcore-runtime:1.0.0
++|         |    |    |    |    +--- androidx.activity:activity-ktx:1.8.0 -> 1.13.0 (*)
++|         |    |    |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    |    |    |    +--- androidx.xr.runtime:runtime:1.0.0 (*)
++|         |    |    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|         |    |    |    |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
++|         |    |    |    |    +--- androidx.xr.arcore:arcore:1.0.0 (c)
++|         |    |    |    |    +--- androidx.xr.arcore:arcore-openxr:1.0.0 (c)
++|         |    |    |    |    \--- androidx.xr.arcore:arcore-play-services:1.0.0 (c)
++|         |    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|         |    |    |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
++|         |    |    |    +--- androidx.xr.arcore:arcore:1.0.0 (c)
++|         |    |    |    +--- androidx.xr.arcore:arcore-play-services:1.0.0 (c)
++|         |    |    |    \--- androidx.xr.arcore:arcore-runtime:1.0.0 (c)
++|         |    |    +--- androidx.xr.arcore:arcore-play-services:1.0.0
++|         |    |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    |    |    +--- androidx.xr.arcore:arcore-runtime:1.0.0 (*)
++|         |    |    |    +--- com.google.ar:core:1.56.0
++|         |    |    |    |    \--- androidx.annotation:annotation:1.3.0 -> 1.10.0 (*)
++|         |    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|         |    |    |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
++|         |    |    |    +--- androidx.xr.arcore:arcore:1.0.0 (c)
++|         |    |    |    +--- androidx.xr.arcore:arcore-openxr:1.0.0 (c)
++|         |    |    |    \--- androidx.xr.arcore:arcore-runtime:1.0.0 (c)
++|         |    |    +--- androidx.xr.arcore:arcore-runtime:1.0.0 (*)
++|         |    |    +--- androidx.xr.runtime:runtime:1.0.0 (*)
++|         |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|         |    |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
++|         |    |    +--- androidx.xr.arcore:arcore-openxr:1.0.0 (c)
++|         |    |    +--- androidx.xr.arcore:arcore-play-services:1.0.0 (c)
++|         |    |    \--- androidx.xr.arcore:arcore-runtime:1.0.0 (c)
++|         |    +--- androidx.xr.runtime:runtime:1.0.0 (*)
++|         |    +--- androidx.xr.scenecore:scenecore-runtime:1.0.0
++|         |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.2.0 (*)
++|         |    |    +--- androidx.core:core:1.12.0 -> 1.18.0 (*)
++|         |    |    +--- androidx.media3:media3-exoplayer:1.10.0 (*)
++|         |    |    +--- androidx.xr.arcore:arcore:1.0.0 (*)
++|         |    |    +--- androidx.xr.runtime:runtime:1.0.0 (*)
++|         |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|         |    |    +--- org.jspecify:jspecify:1.0.0
++|         |    |    +--- androidx.xr.scenecore:scenecore:1.0.0 (c)
++|         |    |    +--- androidx.xr.scenecore:scenecore-spatial-core:1.0.0 (c)
++|         |    |    \--- androidx.xr.scenecore:scenecore-spatial-rendering:1.0.0 (c)
++|         |    +--- androidx.xr.scenecore:scenecore-spatial-core:1.0.0
++|         |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.2.0 (*)
++|         |    |    +--- androidx.core:core:1.12.0 -> 1.18.0 (*)
++|         |    |    +--- androidx.media3:media3-exoplayer:1.10.0 (*)
++|         |    |    +--- androidx.xr.arcore:arcore-openxr:1.0.0 (*)
++|         |    |    +--- androidx.xr.runtime:runtime:1.0.0 (*)
++|         |    |    +--- androidx.xr.scenecore:scenecore-runtime:1.0.0 (*)
++|         |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|         |    |    +--- org.jspecify:jspecify:1.0.0
++|         |    |    +--- androidx.xr.scenecore:scenecore:1.0.0 (c)
++|         |    |    +--- androidx.xr.scenecore:scenecore-runtime:1.0.0 (c)
++|         |    |    \--- androidx.xr.scenecore:scenecore-spatial-rendering:1.0.0 (c)
++|         |    +--- androidx.xr.scenecore:scenecore-spatial-rendering:1.0.0
++|         |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
++|         |    |    +--- androidx.xr.runtime:runtime:1.0.0 (*)
++|         |    |    +--- androidx.xr.scenecore:scenecore-runtime:1.0.0 (*)
++|         |    |    +--- androidx.xr.scenecore:scenecore-spatial-core:1.0.0 (*)
++|         |    |    +--- com.google.ar:impress:1.0.0
++|         |    |    |    \--- androidx.concurrent:concurrent-futures:1.2.0 (*)
++|         |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|         |    |    +--- org.jspecify:jspecify:1.0.0
++|         |    |    +--- androidx.xr.scenecore:scenecore:1.0.0 (c)
++|         |    |    +--- androidx.xr.scenecore:scenecore-runtime:1.0.0 (c)
++|         |    |    \--- androidx.xr.scenecore:scenecore-spatial-core:1.0.0 (c)
++|         |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|         |    +--- org.jspecify:jspecify:1.0.0
++|         |    +--- androidx.xr.scenecore:scenecore-runtime:1.0.0 (c)
++|         |    +--- androidx.xr.scenecore:scenecore-spatial-core:1.0.0 (c)
++|         |    \--- androidx.xr.scenecore:scenecore-spatial-rendering:1.0.0 (c)
++|         \--- org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> 2.4.21 (*)
 ++--- com.google.android.play:review-ktx:2.0.2
 +|    +--- androidx.core:core:1.1.0 -> 1.18.0 (*)
 +|    +--- androidx.fragment:fragment:1.1.0 -> 1.9.1 (*)
@@ -1759,10 +1930,11 @@
 +|    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.9.2 -> 2.11.0 (*)
 +|    +--- androidx.wear:wear-remote-interactions:1.1.0
 +|    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
-+|    |    +--- androidx.concurrent:concurrent-futures-ktx:1.1.0
-+|    |    |    +--- androidx.concurrent:concurrent-futures:1.1.0 (*)
-+|    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:1.3.71 -> 2.4.21 (*)
-+|    |    |    \--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.3.4 -> 1.11.0 (*)
++|    |    +--- androidx.concurrent:concurrent-futures-ktx:1.1.0 -> 1.2.0
++|    |    |    +--- androidx.concurrent:concurrent-futures:1.2.0 (*)
++|    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:1.8.22 -> 2.4.21 (*)
++|    |    |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3 -> 1.11.0 (*)
++|    |    |    \--- androidx.concurrent:concurrent-futures:1.2.0 (c)
 +|    |    +--- com.google.android.gms:play-services-basement:17.0.0 -> 18.9.0 (*)
 +|    |    +--- com.google.android.gms:play-services-wearable:17.1.0 -> 19.0.0
 +|    |    |    +--- androidx.core:core:1.0.0 -> 1.18.0 (*)
@@ -1843,8 +2015,7 @@
 +|    +--- com.google.mlkit:barcode-scanning-common:17.0.0
 +|    |    +--- com.google.android.gms:play-services-basement:18.0.0 -> 18.9.0 (*)
 +|    |    \--- com.google.mlkit:vision-common:17.0.0
-+|    |         +--- androidx.exifinterface:exifinterface:1.0.0 -> 1.3.7
-+|    |         |    \--- androidx.annotation:annotation:1.2.0 -> 1.10.0 (*)
++|    |         +--- androidx.exifinterface:exifinterface:1.0.0 -> 1.3.7 (*)
 +|    |         +--- com.google.android.datatransport:transport-api:2.2.1 -> 5.0.0 (*)
 +|    |         +--- com.google.android.datatransport:transport-backend-cct:2.3.3 -> 5.0.0 (*)
 +|    |         +--- com.google.android.datatransport:transport-runtime:2.2.6 -> 5.0.0 (*)
@@ -1974,15 +2145,15 @@
 +|    |         |         +--- androidx.annotation:annotation-experimental:1.5.1 (*)
 +|    |         |         +--- androidx.compose.foundation:foundation:1.10.0 -> 1.12.1 (*)
 +|    |         |         +--- androidx.compose.ui:ui:1.10.0 -> 1.12.1 (*)
-+|    |         |         +--- androidx.window:window:1.5.0 (*)
-+|    |         |         +--- androidx.window:window-core:1.5.0 (*)
++|    |         |         +--- androidx.window:window:1.5.0 -> 1.5.1 (*)
++|    |         |         +--- androidx.window:window-core:1.5.0 -> 1.5.1 (*)
 +|    |         |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
 +|    |         |         \--- androidx.compose.material3.adaptive:adaptive-layout:1.3.0 (c)
 +|    |         +--- androidx.compose.runtime:runtime:1.9.0 -> 1.12.1 (*)
 +|    |         +--- androidx.compose.ui:ui:1.9.0 -> 1.12.1 (*)
 +|    |         +--- androidx.compose.ui:ui-geometry:1.9.0 -> 1.12.1 (*)
 +|    |         +--- androidx.core:core:1.15.0 -> 1.18.0 (*)
-+|    |         +--- androidx.window:window-core:1.4.0 -> 1.5.0 (*)
++|    |         +--- androidx.window:window-core:1.4.0 -> 1.5.1 (*)
 +|    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
 +|    |         \--- androidx.compose.material3.adaptive:adaptive:1.3.0 (c)
 +|    +--- androidx.compose.ui:ui-util:1.9.0 -> 1.12.1 (*)
@@ -2035,7 +2206,7 @@
 +|    |    \--- com.google.dagger:hilt-core:2.59 -> 2.60.1 (*)
 +|    +--- androidx.work:work-runtime:2.3.4 -> 2.12.0
 +|    |    +--- androidx.annotation:annotation-experimental:1.4.1 -> 1.5.1 (*)
-+|    |    +--- androidx.concurrent:concurrent-futures-ktx:1.1.0 (*)
++|    |    +--- androidx.concurrent:concurrent-futures-ktx:1.1.0 -> 1.2.0 (*)
 +|    |    +--- androidx.core:core:1.12.0 -> 1.18.0 (*)
 +|    |    +--- androidx.lifecycle:lifecycle-livedata:2.6.2 -> 2.11.0 (*)
 +|    |    +--- androidx.lifecycle:lifecycle-service:2.6.2 -> 2.11.0 (*)
@@ -2108,7 +2279,7 @@
 +|    +--- androidx.appsearch:appsearch:1.1.0
 +|    |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
 +|    |    +--- androidx.collection:collection:1.4.2 -> 1.6.0 (*)
-+|    |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.1.0 (*)
++|    |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.2.0 (*)
 +|    |    +--- androidx.core:core:1.9.0 -> 1.18.0 (*)
 +|    |    +--- com.google.auto.service:auto-service-annotations:1.0-rc6
 +|    |    +--- com.google.guava:listenablefuture:1.0 -> 9999.0-empty-to-avoid-conflict-with-guava
@@ -2118,7 +2289,7 @@
 +|    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
 +|    |    +--- androidx.appsearch:appsearch:1.1.0 (*)
 +|    |    +--- androidx.collection:collection:1.4.2 -> 1.6.0 (*)
-+|    |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.1.0 (*)
++|    |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.2.0 (*)
 +|    |    +--- androidx.core:core:1.0.0 -> 1.18.0 (*)
 +|    |    +--- org.jspecify:jspecify:1.0.0
 +|    |    \--- androidx.appsearch:appsearch:1.1.0 (c)
@@ -2214,7 +2385,7 @@
 +|    |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
 +|    |    +--- androidx.customview:customview:1.1.0 (*)
 +|    |    +--- androidx.core:core:1.1.0 -> 1.18.0 (*)
-+|    |    +--- androidx.window:window:1.0.0 -> 1.5.0 (*)
++|    |    +--- androidx.window:window:1.0.0 -> 1.5.1 (*)
 +|    |    \--- androidx.transition:transition:1.4.1 -> 1.5.0 (*)
 +|    \--- androidx.collection:collection:1.0.0 -> 1.6.0 (*)
 ++--- androidx.profileinstaller:profileinstaller:1.4.1 (*)
@@ -2256,6 +2427,7 @@
 +|    +--- androidx.compose.ui:ui-tooling-preview:1.12.1 (c)
 +|    +--- androidx.compose.ui:ui-tooling-preview-android:1.12.1 (c)
 +|    +--- androidx.compose.ui:ui-util:1.12.1 (c)
++|    +--- androidx.compose.ui:ui-unit:1.12.1 (c)
 +|    +--- androidx.compose.material3.adaptive:adaptive-android:1.3.0 (c)
 +|    +--- androidx.compose.animation:animation-android:1.12.1 (c)
 +|    +--- androidx.compose.animation:animation-core-android:1.12.1 (c)
@@ -2267,15 +2439,14 @@
 +|    +--- androidx.compose.ui:ui-android:1.12.1 (c)
 +|    +--- androidx.compose.ui:ui-geometry-android:1.12.1 (c)
 +|    +--- androidx.compose.ui:ui-util-android:1.12.1 (c)
++|    +--- androidx.compose.ui:ui-unit-android:1.12.1 (c)
 +|    +--- androidx.compose.ui:ui-graphics:1.12.1 (c)
-+|    +--- androidx.compose.ui:ui-unit:1.12.1 (c)
 +|    +--- androidx.compose.ui:ui-text:1.12.1 (c)
 +|    +--- androidx.compose.material:material-ripple:1.12.1 (c)
 +|    +--- androidx.compose.runtime:runtime-annotation:1.12.1 (c)
 +|    +--- androidx.compose.runtime:runtime-retain:1.12.1 (c)
 +|    +--- androidx.compose.material:material-ripple-android:1.12.1 (c)
 +|    +--- androidx.compose.ui:ui-graphics-android:1.12.1 (c)
-+|    +--- androidx.compose.ui:ui-unit-android:1.12.1 (c)
 +|    +--- androidx.compose.ui:ui-text-android:1.12.1 (c)
 +|    +--- androidx.compose.runtime:runtime-annotation-android:1.12.1 (c)
 +|    +--- androidx.compose.runtime:runtime-retain-android:1.12.1 (c)
