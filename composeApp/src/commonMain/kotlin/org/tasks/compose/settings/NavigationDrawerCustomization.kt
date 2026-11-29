@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -18,26 +18,26 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import org.tasks.compose.PlatformBackHandler
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import org.tasks.themes.TasksIcons
-import org.tasks.compose.components.SymbolIcon
 import org.jetbrains.compose.resources.stringResource
+import org.tasks.compose.PlatformBackHandler
+import org.tasks.compose.components.SymbolIcon
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.CustomFilter
 import org.tasks.filters.FilterListItem
 import org.tasks.filters.NavigationDrawerSubheader
 import org.tasks.filters.PlaceFilter
 import org.tasks.filters.TagFilter
+import org.tasks.themes.TasksIcons
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.customize_drawer
@@ -62,7 +62,7 @@ fun NavigationDrawerCustomization(
     PlatformBackHandler(enabled = true, onBack = onBack)
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
         LazyColumn(
             state = listState,
@@ -79,7 +79,7 @@ fun NavigationDrawerCustomization(
                         is NavigationDrawerSubheader -> "subheader_${item.title}"
                         else -> "item_$item"
                     }
-                }
+                },
             ) { index, item ->
                 NavigationDrawerItemContent(
                     item = item,
@@ -106,12 +106,16 @@ fun NavigationDrawerItemContent(
             SectionHeader(
                 title = item.title ?: "",
                 isCollapsed = collapsedSections.contains(item.title ?: ""),
-                onCreateClick = if (item.addIntentRc != 0) {
-                    { callbacks.onCreateNew(item) }
-                } else null,
+                onCreateClick =
+                    if (item.addIntentRc != 0) {
+                        { callbacks.onCreateNew(item) }
+                    } else {
+                        null
+                    },
                 onToggleCollapse = { callbacks.onToggleCollapse(item.title) },
             )
         }
+
         else -> {
             var sectionTitle: String? = null
             for (i in index - 1 downTo 0) {
@@ -141,22 +145,23 @@ fun SectionHeader(
     onToggleCollapse: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onToggleCollapse() }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onToggleCollapse() }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         if (onCreateClick != null) {
             IconButton(
                 onClick = { onCreateClick() },
-                modifier = Modifier.padding(end = 8.dp)
+                modifier = Modifier.padding(end = 8.dp),
             ) {
                 SymbolIcon(
                     name = TasksIcons.ADD,
@@ -186,10 +191,11 @@ fun NavigationDrawerCustomizationRow(
     val currentIndex = rememberUpdatedState(index)
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable { onClick() }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (item.itemType == FilterListItem.Type.ITEM) {
@@ -197,32 +203,36 @@ fun NavigationDrawerCustomizationRow(
                 name = TasksIcons.DRAG_INDICATOR,
                 contentDescription = null,
                 tint = if (isDragging) MaterialTheme.colorScheme.primary else Color.Gray,
-                modifier = Modifier
-                    .padding(end = 16.dp)
-                    .size(48.dp)
-                    .pointerInput(Unit) {
-                        detectDragGestures(
-                            onDragStart = { offset: androidx.compose.ui.geometry.Offset ->
-                                isDragging = true
-                                totalDrag = 0f
-                            },
-                            onDragEnd = {
-                                isDragging = false
-                                totalDrag = 0f
-                            },
-                            onDragCancel = {
-                                isDragging = false
-                                totalDrag = 0f
+                modifier =
+                    Modifier
+                        .padding(end = 16.dp)
+                        .size(48.dp)
+                        .pointerInput(Unit) {
+                            detectDragGestures(
+                                onDragStart = { offset: androidx.compose.ui.geometry.Offset ->
+                                    isDragging = true
+                                    totalDrag = 0f
+                                },
+                                onDragEnd = {
+                                    isDragging = false
+                                    totalDrag = 0f
+                                },
+                                onDragCancel = {
+                                    isDragging = false
+                                    totalDrag = 0f
+                                },
+                            ) {
+                                change: androidx.compose.ui.input.pointer.PointerInputChange,
+                                dragAmount: androidx.compose.ui.geometry.Offset,
+                                ->
+                                totalDrag += dragAmount.y
+                                val newIndex = currentIndex.value + (totalDrag / 60).toInt()
+                                if (newIndex != currentIndex.value && newIndex >= 0) {
+                                    onReorder(currentIndex.value, newIndex)
+                                    totalDrag = 0f
+                                }
                             }
-                        ) { change: androidx.compose.ui.input.pointer.PointerInputChange, dragAmount: androidx.compose.ui.geometry.Offset ->
-                            totalDrag += dragAmount.y
-                            val newIndex = currentIndex.value + (totalDrag / 60).toInt()
-                            if (newIndex != currentIndex.value && newIndex >= 0) {
-                                onReorder(currentIndex.value, newIndex)
-                                totalDrag = 0f
-                            }
-                        }
-                    }
+                        },
             )
         } else {
             Spacer(modifier = Modifier.width(40.dp))
@@ -230,13 +240,13 @@ fun NavigationDrawerCustomizationRow(
         Text(
             text = getItemTitle(item),
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
     }
 }
 
-private fun getItemTitle(item: FilterListItem): String {
-    return when (item) {
+private fun getItemTitle(item: FilterListItem): String =
+    when (item) {
         is CaldavFilter -> item.title
         is TagFilter -> item.title
         is CustomFilter -> item.title
@@ -244,4 +254,3 @@ private fun getItemTitle(item: FilterListItem): String {
         is NavigationDrawerSubheader -> item.title ?: ""
         else -> ""
     }
-}
