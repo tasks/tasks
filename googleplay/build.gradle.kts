@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.jetbrains.kotlin.android)
+    alias(libs.plugins.kotlin.compose.compiler)
 }
 
 android {
@@ -47,6 +48,12 @@ dependencies {
     api(libs.play.billing.ktx)
     implementation(libs.kermit)
     implementation(libs.androidx.xr.compose)
+    compileOnly(platform(libs.androidx.compose))
+    compileOnly(libs.androidx.ui)
+    testFixturesCompileOnly(platform(libs.androidx.compose))
+    testFixturesCompileOnly(libs.androidx.compose.runtime)
+    testImplementation(platform(libs.androidx.compose))
+    testImplementation(libs.androidx.compose.runtime)
     api(libs.microsoft.authentication) {
         exclude("com.microsoft.device.display", "display-mask")
     }

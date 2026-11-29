@@ -2,7 +2,9 @@ package org.tasks.auth
 
 import org.tasks.kmp.DEV_URL
 import org.tasks.preferences.TasksPreferences
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 
 class TasksServerEnvironment(
     private val tasksPreferences: TasksPreferences,
@@ -52,7 +54,7 @@ class TasksServerEnvironment(
         return currentEnvironment
     }
 
-    suspend fun setEnvironment(env: String) {
+    suspend fun setEnvironment(env: String): Unit = withContext(NonCancellable) {
         currentEnvironment = env
         tasksPreferences.set(TasksPreferences.serverEnvironment, env)
     }

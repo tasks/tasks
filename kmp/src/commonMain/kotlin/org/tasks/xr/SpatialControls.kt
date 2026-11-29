@@ -29,7 +29,7 @@ interface SpatialControls {
 
     fun requestHomeSpace()
 
-    fun requestWidePanel(): PanelRegistration
+    fun holdFullSpace(): PanelRegistration
 
     fun showSidePanel(side: PanelSide, panel: SidePanel): PanelRegistration
 
