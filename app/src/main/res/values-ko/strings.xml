@@ -152,8 +152,8 @@
     <string name="date_shortcut_afternoon">오후</string>
     <string name="date_shortcut_evening">저녁</string>
     <string name="date_shortcut_night">밤</string>
-    <string name="date_shortcut_must_come_before">%1$s 는 %2$s 보다 이전에 위치해야 합니다</string>
-    <string name="date_shortcut_must_come_after">%1$s 는 %2$s 보다 이후에 위치해야 합니다</string>
+    <string name="date_shortcut_must_come_before">%1$s은(는) %2$s보다 이전에 위치해야 합니다</string>
+    <string name="date_shortcut_must_come_after">%1$s은(는) %2$s보다 이후에 위치해야 합니다</string>
     <string name="discard_changes">변경 사항을 폐기할까요\?</string>
     <string name="tag_settings">태그 설정</string>
     <string name="list_settings">목록 설정</string>
@@ -406,4 +406,5 @@
     <string name="per_list_sort_summary">각 목록의 개별 정렬 및 분류 설정 기억</string>
     <string name="banner_subscription_required_body">%s 동기화를 이용하려면 원하시는 만큼 결제해 주세요</string>
     <string name="p_per_list_sort">per_list_sort</string>
+    <string name="shortcut_creation_failed">바로가기 추가 실패</string>
 </resources>
