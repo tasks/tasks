@@ -10,8 +10,8 @@ import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.FilterDao
 import org.tasks.data.dao.LocationDao
 import org.tasks.data.dao.TagDataDao
-import org.tasks.filters.FilterProvider
 import org.tasks.filters.FilterListItem
+import org.tasks.filters.FilterProvider
 import org.tasks.filters.NavigationDrawerSubheader
 
 class NavigationDrawerCustomizationViewModel(
@@ -21,7 +21,6 @@ class NavigationDrawerCustomizationViewModel(
     private val tagDataDao: TagDataDao,
     private val locationDao: LocationDao,
 ) : ViewModel() {
-
     private val _items = MutableStateFlow<List<FilterListItem>>(emptyList())
     val items: StateFlow<List<FilterListItem>> = _items.asStateFlow()
 
@@ -42,7 +41,7 @@ class NavigationDrawerCustomizationViewModel(
             current.add(title)
         }
         _collapsedSections.value = current
-        
+
         // Reload items when expanding a section to load the data
         if (wasCollapsed) {
             loadItems(forceExpand = true)
@@ -55,16 +54,22 @@ class NavigationDrawerCustomizationViewModel(
         }
     }
 
-    fun swapItems(fromIndex: Int, toIndex: Int) {
+    fun swapItems(
+        fromIndex: Int,
+        toIndex: Int,
+    ) {
         viewModelScope.launch {
             val currentList = _items.value.toMutableList()
             val fromItem = currentList.getOrNull(fromIndex)
             val toItem = currentList.getOrNull(toIndex)
-            val shouldSwap = fromItem != null && toItem != null &&
-                fromItem::class.simpleName == toItem::class.simpleName &&
-                !(fromItem is org.tasks.filters.CaldavFilter &&
-                    toItem is org.tasks.filters.CaldavFilter &&
-                    fromItem.account != toItem.account)
+            val shouldSwap =
+                fromItem != null && toItem != null &&
+                    fromItem::class.simpleName == toItem::class.simpleName &&
+                    !(
+                        fromItem is org.tasks.filters.CaldavFilter &&
+                            toItem is org.tasks.filters.CaldavFilter &&
+                            fromItem.account != toItem.account
+                    )
             if (shouldSwap) {
                 currentList.removeAt(fromIndex)
                 currentList.add(toIndex, fromItem)
@@ -91,25 +96,33 @@ class NavigationDrawerCustomizationViewModel(
         val itemsToUpdate = items.filter { it::class.simpleName == referenceItem::class.simpleName }
 
         // For CaldavFilter, filter by account
-        val filteredItems = when (referenceItem) {
-            is org.tasks.filters.CaldavFilter -> {
-                itemsToUpdate.filterIsInstance<org.tasks.filters.CaldavFilter>()
-                    .filter { it.account == referenceItem.account }
+        val filteredItems =
+            when (referenceItem) {
+                is org.tasks.filters.CaldavFilter -> {
+                    itemsToUpdate
+                        .filterIsInstance<org.tasks.filters.CaldavFilter>()
+                        .filter { it.account == referenceItem.account }
+                }
+
+                else -> {
+                    itemsToUpdate
+                }
             }
-            else -> itemsToUpdate
-        }
 
         filteredItems.forEachIndexed { index, item ->
             when (item) {
                 is org.tasks.filters.CaldavFilter -> {
                     item.calendar.id?.let { caldavDao.setOrder(it, index) }
                 }
+
                 is org.tasks.filters.TagFilter -> {
                     tagDataDao.setOrder(item.tagData.id!!, index)
                 }
+
                 is org.tasks.filters.CustomFilter -> {
                     filterDao.setOrder(item.id, index)
                 }
+
                 is org.tasks.filters.PlaceFilter -> {
                     locationDao.setOrder(item.place.id, index)
                 }

@@ -32,17 +32,22 @@ fun CaldavCalendarSettingsScreen(
     CaldavCalendarDiscardDialog(
         show = showDiscardDialog,
         onDismiss = { showDiscardDialog = false },
-        onDiscard = { showDiscardDialog = false; onBack() },
+        onDiscard = {
+            showDiscardDialog = false
+            onBack()
+        },
     )
 
     Scaffold(
-        topBar = { CaldavCalendarTopAppBar(
-            calendarName = calendarName,
-            name = name,
-            onBack = onBack,
-            onSave = { onSave(name) },
-            showDiscardDialog = showDiscardDialog as MutableState<Boolean>,
-        ) },
+        topBar = {
+            CaldavCalendarTopAppBar(
+                calendarName = calendarName,
+                name = name,
+                onBack = onBack,
+                onSave = { onSave(name) },
+                showDiscardDialog = showDiscardDialog as MutableState<Boolean>,
+            )
+        },
     ) { innerPadding ->
         CaldavCalendarContent(
             accountName = accountName,
@@ -73,12 +78,12 @@ fun CaldavCalendarDiscardDialog(
                 Text(
                     text = "Discard changes?",
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = 16.dp)
+                    modifier = Modifier.padding(bottom = 16.dp),
                 )
                 Text(
                     text = "You have unsaved changes. Are you sure you want to discard them?",
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(bottom = 24.dp)
+                    modifier = Modifier.padding(bottom = 24.dp),
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -112,14 +117,14 @@ fun CaldavCalendarTopAppBar(
             }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(Res.string.back)
+                    contentDescription = stringResource(Res.string.back),
                 )
             }
         },
         title = { Text(if (isNew) "New List" else stringResource(Res.string.settings)) },
         actions = {
             TextButton(onClick = onSave) { Text("Save") }
-        }
+        },
     )
 }
 
@@ -131,34 +136,37 @@ fun CaldavCalendarContent(
     innerPadding: androidx.compose.foundation.layout.PaddingValues,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(innerPadding)
-            .padding(16.dp)
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
     ) {
         Text(
             text = "Account: $accountName",
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(bottom = 16.dp)
+            modifier = Modifier.padding(bottom = 16.dp),
         )
 
         Text(
             text = "Calendar Name",
             style = MaterialTheme.typography.labelMedium,
             color = Color.Gray,
-            modifier = Modifier.padding(bottom = 8.dp)
+            modifier = Modifier.padding(bottom = 8.dp),
         )
 
         BasicTextField(
             value = name,
             onValueChange = onNameChange,
-            textStyle = TextStyle(
-                fontSize = 18.sp,
-                color = MaterialTheme.colorScheme.onSurface
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
+            textStyle =
+                TextStyle(
+                    fontSize = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
         )
 
         HorizontalDivider(modifier = Modifier.padding(top = 4.dp))

@@ -30,7 +30,8 @@ class PlaceSettingsState {
     var originalIcon: String = TasksIcons.PLACE
 
     val hasChanges: Boolean
-        get() = name != originalName || latitude != originalLatitude || longitude != originalLongitude ||
+        get() =
+            name != originalName || latitude != originalLatitude || longitude != originalLongitude ||
                 color != originalColor || icon != originalIcon
 }
 
@@ -67,8 +68,8 @@ private fun rememberPlaceSettingsState(
 }
 
 @Composable
-private fun rememberPlacePickerColors(): List<PickerColor> {
-    return remember {
+private fun rememberPlacePickerColors(): List<PickerColor> =
+    remember {
         ColorProvider.PRESET_COLORS.map { colorValue ->
             PickerColor(
                 originalColor = colorValue,
@@ -78,7 +79,6 @@ private fun rememberPlacePickerColors(): List<PickerColor> {
             )
         }
     }
-}
 
 @Composable
 private fun renderPlaceDialogs(
@@ -87,27 +87,28 @@ private fun renderPlaceDialogs(
     pickerColors: List<PickerColor>,
 ) {
     PlaceDialogsContent(
-        params = PlaceDialogParams(
-            showDiscardDialog = state.showDiscardDialog,
-            onDismissDiscard = { state.showDiscardDialog = false },
-            onDiscard = {
-                state.showDiscardDialog = false
-                onBack()
-            },
-            showColorPicker = state.showColorPicker,
-            onDismissColorPicker = { state.showColorPicker = false },
-            onColorSelected = { pickerColor ->
-                state.color = pickerColor.originalColor
-                state.showColorPicker = false
-            },
-            showIconPicker = state.showIconPicker,
-            onDismissIconPicker = { state.showIconPicker = false },
-            onIconSelected = { selectedIcon ->
-                state.icon = selectedIcon ?: ""
-                state.showIconPicker = false
-            },
-            pickerColors = pickerColors,
-        )
+        params =
+            PlaceDialogParams(
+                showDiscardDialog = state.showDiscardDialog,
+                onDismissDiscard = { state.showDiscardDialog = false },
+                onDiscard = {
+                    state.showDiscardDialog = false
+                    onBack()
+                },
+                showColorPicker = state.showColorPicker,
+                onDismissColorPicker = { state.showColorPicker = false },
+                onColorSelected = { pickerColor ->
+                    state.color = pickerColor.originalColor
+                    state.showColorPicker = false
+                },
+                showIconPicker = state.showIconPicker,
+                onDismissIconPicker = { state.showIconPicker = false },
+                onIconSelected = { selectedIcon ->
+                    state.icon = selectedIcon ?: ""
+                    state.showIconPicker = false
+                },
+                pickerColors = pickerColors,
+            ),
     )
 }
 
@@ -132,24 +133,25 @@ private fun renderPlaceScaffold(
                 },
                 onSaveClick = onSaveClick,
             )
-        }
+        },
     ) { innerPadding ->
         PlaceSettingsContent(
-            params = PlaceContentParams(
-                innerPadding = innerPadding,
-                name = state.name,
-                onNameChange = { state.name = it },
-                latitude = state.latitude,
-                onLatitudeChange = { state.latitude = it },
-                longitude = state.longitude,
-                onLongitudeChange = { state.longitude = it },
-                color = state.color,
-                onColorClick = { state.showColorPicker = true },
-                icon = state.icon,
-                onIconClick = { state.showIconPicker = true },
-                placeId = placeId,
-                onDeleteClick = { /* TODO: Delete place */ },
-            )
+            params =
+                PlaceContentParams(
+                    innerPadding = innerPadding,
+                    name = state.name,
+                    onNameChange = { state.name = it },
+                    latitude = state.latitude,
+                    onLatitudeChange = { state.latitude = it },
+                    longitude = state.longitude,
+                    onLongitudeChange = { state.longitude = it },
+                    color = state.color,
+                    onColorClick = { state.showColorPicker = true },
+                    icon = state.icon,
+                    onIconClick = { state.showIconPicker = true },
+                    placeId = placeId,
+                    onDeleteClick = { /* TODO: Delete place */ },
+                ),
         )
     }
 }
@@ -166,20 +168,22 @@ fun PlaceSettingsScreen(
     val state = rememberPlaceSettingsState(placeId, placeDao)
     val pickerColors = rememberPlacePickerColors()
 
-    val onSaveClick = createPlaceOnSaveClick(
-        scope = scope,
-        params = PlaceSaveParams(
-            filterDao = placeDao,
-            filterId = placeId,
-            name = state.name,
-            latitude = state.latitude,
-            longitude = state.longitude,
-            color = state.color,
-            icon = state.icon,
-            onSave = onSave,
-            onSaveCompleted = { state.saveCompleted = true },
-        ),
-    )
+    val onSaveClick =
+        createPlaceOnSaveClick(
+            scope = scope,
+            params =
+                PlaceSaveParams(
+                    filterDao = placeDao,
+                    filterId = placeId,
+                    name = state.name,
+                    latitude = state.latitude,
+                    longitude = state.longitude,
+                    color = state.color,
+                    icon = state.icon,
+                    onSave = onSave,
+                    onSaveCompleted = { state.saveCompleted = true },
+                ),
+        )
 
     renderPlaceDialogs(state, onBack, pickerColors)
     renderPlaceScaffold(placeId, state, onBack, onSaveClick)
@@ -188,40 +192,42 @@ fun PlaceSettingsScreen(
 private fun createPlaceOnSaveClick(
     scope: CoroutineScope,
     params: PlaceSaveParams,
-): () -> Unit = {
+): () -> Unit =
     {
-        scope.launch {
-            val lat = params.latitude.toDoubleOrNull()
-            val lng = params.longitude.toDoubleOrNull()
-            val updatedPlace = params.filterId?.toLongOrNull()?.let { id -> params.filterDao.getPlace(id) }?.let { place ->
-                place.copy(
-                    name = params.name,
-                    latitude = lat ?: place.latitude,
-                    longitude = lng ?: place.longitude,
-                    color = params.color,
-                    icon = params.icon,
-                )
-            }
-            if (params.filterId == null) {
-                params.filterDao.insert(
-                    Place(
-                        name = params.name,
-                        latitude = lat ?: 0.0,
-                        longitude = lng ?: 0.0,
-                        color = params.color,
-                        icon = params.icon,
+        {
+            scope.launch {
+                val lat = params.latitude.toDoubleOrNull()
+                val lng = params.longitude.toDoubleOrNull()
+                val updatedPlace =
+                    params.filterId?.toLongOrNull()?.let { id -> params.filterDao.getPlace(id) }?.let { place ->
+                        place.copy(
+                            name = params.name,
+                            latitude = lat ?: place.latitude,
+                            longitude = lng ?: place.longitude,
+                            color = params.color,
+                            icon = params.icon,
+                        )
+                    }
+                if (params.filterId == null) {
+                    params.filterDao.insert(
+                        Place(
+                            name = params.name,
+                            latitude = lat ?: 0.0,
+                            longitude = lng ?: 0.0,
+                            color = params.color,
+                            icon = params.icon,
+                        ),
                     )
-                )
-            } else if (updatedPlace != null) {
-                params.filterDao.update(updatedPlace)
-            }
-            if (params.filterId == null || updatedPlace != null) {
-                params.onSave(params.name, lat, lng)
-                params.onSaveCompleted()
+                } else if (updatedPlace != null) {
+                    params.filterDao.update(updatedPlace)
+                }
+                if (params.filterId == null || updatedPlace != null) {
+                    params.onSave(params.name, lat, lng)
+                    params.onSaveCompleted()
+                }
             }
         }
     }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 data class PlaceDialogParams(
