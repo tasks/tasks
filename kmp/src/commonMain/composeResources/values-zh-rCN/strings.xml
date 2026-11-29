@@ -720,4 +720,6 @@
     <string name="tasks_org_signed_in_as">您用了不同的账户登录。以 %1$s 身份登录来重新连接 Tasks.org。</string>
     <string name="tasks_org_signed_in_as_another_account">您用了不同的账户登录。用您之前使用的账户登录来重新连接 Tasks.org。</string>
     <string name="microsoft_tasks_permission_not_granted">未授予 Microsoft To Do 权限。 请再次登录并在授权屏幕上授予 Mictosoft To Do 权限。</string>
+    <string name="upgrading_title">正在更新 Tasks.org</string>
+    <string name="upgrading_description">这可能需要一会儿</string>
 </resources>
