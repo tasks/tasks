@@ -131,13 +131,6 @@ class SignInActivity : ComponentActivity() {
             ?.let { name -> org.tasks.compose.SignInProvider.entries.firstOrNull { it.name == name } }
             ?.oauthProvider
 
-    private val org.tasks.compose.SignInProvider.oauthProvider: OAuthProvider
-        get() = when (this) {
-            org.tasks.compose.SignInProvider.GOOGLE -> OAuthProvider.GOOGLE
-            org.tasks.compose.SignInProvider.APPLE -> OAuthProvider.APPLE
-            org.tasks.compose.SignInProvider.GITHUB -> OAuthProvider.GITHUB
-        }
-
     @Composable
     private fun ErrorDialogs() {
         when (val state = viewModel.state.collectAsStateWithLifecycle().value) {

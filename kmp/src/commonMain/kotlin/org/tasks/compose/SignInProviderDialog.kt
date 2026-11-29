@@ -26,6 +26,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.tasks.auth.OAuthProvider
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.cancel
 import tasks.kmp.generated.resources.help
@@ -37,10 +38,10 @@ import tasks.kmp.generated.resources.sign_in_with_apple
 import tasks.kmp.generated.resources.sign_in_with_github
 import tasks.kmp.generated.resources.sign_in_with_google
 
-enum class SignInProvider {
-    GOOGLE,
-    GITHUB,
-    APPLE,
+enum class SignInProvider(val oauthProvider: OAuthProvider) {
+    GOOGLE(OAuthProvider.GOOGLE),
+    GITHUB(OAuthProvider.GITHUB),
+    APPLE(OAuthProvider.APPLE),
 }
 
 val DEFAULT_SIGN_IN_PROVIDERS = listOf(SignInProvider.GOOGLE, SignInProvider.APPLE, SignInProvider.GITHUB)

@@ -146,7 +146,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Reporting
 import org.tasks.analytics.rememberPaywallAnalytics
-import org.tasks.auth.OAuthProvider
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.billing.BillingProvider
 import org.tasks.billing.DesktopLinkClient
@@ -387,11 +386,7 @@ fun App(
                 cloudSignInSource = source
             }
             fun signInToTasksOrg(provider: SignInProvider, source: String, owned: Boolean = true) {
-                val oauthProvider = when (provider) {
-                    SignInProvider.GOOGLE -> OAuthProvider.GOOGLE
-                    SignInProvider.GITHUB -> OAuthProvider.GITHUB
-                    SignInProvider.APPLE -> OAuthProvider.APPLE
-                }
+                val oauthProvider = provider.oauthProvider
                 reporting.logEvent(
                     AnalyticsEvents.SIGN_IN_PROVIDER_SELECTED,
                     AnalyticsEvents.PARAM_PROVIDER to oauthProvider.name,
