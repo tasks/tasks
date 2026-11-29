@@ -69,6 +69,7 @@ kotlin {
                 implementation(libs.androidx.browser)
                 implementation(libs.androidx.sqlite)
                 implementation(libs.androidx.ui.tooling.preview.android)
+                implementation(libs.androidx.ui.text.google.fonts)
                 implementation(libs.bitfire.ical4android.get().toString()) {
                     exclude(group = "commons-logging")
                     exclude(group = "org.json", module = "json")
