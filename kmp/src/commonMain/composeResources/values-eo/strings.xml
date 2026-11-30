@@ -728,4 +728,7 @@
     <string name="tasks_org_signed_in_as">Vi ensalutis per malsama konto. Ensalutu per %1$s por rekonekti Tasks.org.</string>
     <string name="tasks_org_signed_in_as_another_account">Vi ensalutis per malsama konto. Ensalutu per la konto kiun vi antaŭe uzis por rekonekti al Tasks.org.</string>
     <string name="microsoft_tasks_permission_not_granted">Permeso de Microsoft To Do ne estas donita. Bonvolu denove ensaluti kaj doni permeson al Microsoft To Do en la konsentekrano.</string>
+    <string name="upgrading_title">Aktualigas Tasks.org</string>
+    <string name="upgrading_description">Momenton</string>
+    <string name="dialog_pane_title">Dialogujo</string>
 </resources>
