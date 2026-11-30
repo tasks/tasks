@@ -83,7 +83,6 @@ actual fun platformModule(): Module = module {
             supportsLogExport = true,
             billingProvider = BillingProvider.STRIPE,
             appStore = AppStore.APP_STORE,
-            thirdPartySyncRequiresPro = true,
         )
     }
     single<LogExporter> { IosLogExporter(fileLogWriter) }
