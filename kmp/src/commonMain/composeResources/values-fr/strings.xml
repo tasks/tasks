@@ -748,4 +748,6 @@
     <string name="tasks_org_signed_in_as_another_account">Vous vous êtes connecté(e) avec un autre compte. Connectez-vous avec le compte que vous utilisiez auparavant pour vous reconnecter à Tasks.org.</string>
     <string name="microsoft_tasks_permission_not_granted">L\'autorisation pour Microsoft To Do n\'a pas été accordée. Veuillez vous reconnecter et autoriser l\'accès à Microsoft To Do sur l\'écran de consentement.</string>
     <string name="dialog_pane_title">Boîte de dialogue</string>
+    <string name="upgrading_title">Mise à jour de Tasks.org</string>
+    <string name="upgrading_description">Cela peut prendre un moment</string>
 </resources>
