@@ -507,7 +507,7 @@
     <string name="shared_with_me">Delt med mig</string>
     <string name="shared_by">Delt af %1$s</string>
     <string name="guests">Gæster (%1$d/%2$d)</string>
-    <string name="debug">Fejlsøgning</string>
+    <string name="debug">Fejlretning</string>
     <string name="failed_to_save_task">Opgaven kunne ikke gemmes</string>
     <string name="link_desktop">Tilknyt desktop-app</string>
     <string name="link_desktop_description">Lås op for desktop-appen med dit Google Play-abonnement</string>
@@ -709,4 +709,26 @@
     <string name="upgrade_blurb_1">Hej! Jeg hedder Alex. Jeg er den selvstændige udvikler bag Tasks.org</string>
     <string name="upgrade_blurb_2">Jeg har brugt tusindvis af timer på Tasks.org, og jeg udgiver hele kildekoden gratis. For at støtte mit arbejde kræver nogle funktioner et abonnement</string>
     <string name="dialog_pane_title">Dialogboks</string>
+    <string name="subscription_active_google_play">Du har allerede et aktivt Google Play-abonnement.</string>
+    <string name="subscription_active_github">Du har allerede et aktivt GitHub-sponsorat.</string>
+    <string name="subscription_active_card">Du har allerede et aktivt abonnement betalt med betalingskort.</string>
+    <string name="subscription_active_elsewhere">Du har allerede et aktivt abonnement et andet sted.</string>
+    <string name="pricing_custom">Andet beløb</string>
+    <string name="pricing_upgrade_to">Opgrader til %1$s</string>
+    <string name="pricing_change_to">Skift til %1$s</string>
+    <string name="pricing_current_subscription">Nuværende abonnement</string>
+    <string name="pricing_subscribed">Abonneret</string>
+    <string name="pricing_cloud_feature_1_v2">Øjeblikkelig synkronisering mellem Android, iOS og desktop</string>
+    <string name="pricing_nyp_feature_all_platforms">Lås op for Tasks.org til Android, iOS og desktop</string>
+    <string name="pricing_nyp_feature_desktop_and_ios">Lås op for Tasks.org til desktop og iOS</string>
+    <string name="pricing_nyp_feature_no_donation_reminders">Ingen flere påmindelser om donationer</string>
+    <string name="pricing_nyp_feature_third_party_sync">Synkronisering med Google Tasks, Microsoft To Do, CalDAV og EteSync</string>
+    <string name="pricing_feature_trial">7 dages gratis prøveperiode for nye abonnenter</string>
+    <string name="cloud_onboarding_sign_in_body">Log ind for at oprette din Tasks.org Cloud-konto</string>
+    <string name="works_with_xandikos_description">CalDAV-server baseret på Git</string>
+    <string name="tasks_org_signed_in_as">Du har logget ind med en anden konto. Log ind som %1$s for at forbinde Tasks.org igen.</string>
+    <string name="tasks_org_signed_in_as_another_account">Du har logget ind med en anden konto. Log ind med den konto, du brugte før, for at forbinde Tasks.org igen.</string>
+    <string name="microsoft_tasks_permission_not_granted">Der blev ikke givet tilladelse til Microsoft To Do. Log ind igen, og giv adgang til Microsoft To Do på samtykkeskærmen.</string>
+    <string name="upgrading_title">Opdaterer Tasks.org</string>
+    <string name="upgrading_description">Det kan tage et øjeblik</string>
 </resources>
