@@ -1,6 +1,8 @@
 package org.tasks.board
 
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -10,6 +12,8 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -346,16 +350,20 @@ class BoardViewModelTest : TaskListTest() {
         )
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun dropMovesCardBeforeWriting() = runBlocking {
         newTask("a")
         setStatus(newTask("b"), Task.Status.IN_PROCESS)
         val viewModel = viewModel()
         val state = viewModel.await { it.columns.isNotEmpty() }
+        val main = Dispatchers.Default.limitedParallelism(1)
+        Dispatchers.setMain(main)
 
-        viewModel.onDrop(BoardDrop(state.card("a"), BoardColumn.IN_PROGRESS, state.card("b"), null))
-
-        val moved = viewModel.state.value
+        val moved = withContext(main) {
+            viewModel.onDrop(BoardDrop(state.card("a"), BoardColumn.IN_PROGRESS, state.card("b"), null))
+            viewModel.state.value
+        }
         assertEquals(emptyList<String>(), moved.titles(BoardColumn.TODO))
         assertEquals(listOf("b", "a"), moved.titles(BoardColumn.IN_PROGRESS))
         assertEquals(BoardColumn.IN_PROGRESS, moved.card("a").task.task.boardColumn())
