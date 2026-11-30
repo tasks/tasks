@@ -128,7 +128,7 @@ fun Paywall(
             )
         },
         onRestorePurchases = openRestore,
-        showSignIn = !hasTasksAccount,
+        showSignIn = !hasTasksAccount && source != SignInActivity.PAYWALL_SOURCE,
         supporterFeatures = supporterFeatures,
         subscribedSku = subscription?.sku,
         store = when (configuration.billingProvider) {

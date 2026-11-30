@@ -28,6 +28,8 @@ class SignInViewModel @Inject constructor(
     val state: StateFlow<SignInState> = session.state
     var provider: OAuthProvider? = null
         private set
+    var retriedAfterPurchase = false
+        private set
 
     fun signIn(provider: OAuthProvider, loginHint: String?, source: String? = null) {
         if (state.value != SignInState.Idle) {
@@ -40,6 +42,7 @@ class SignInViewModel @Inject constructor(
         if (state.value !is SignInState.Error.DifferentAccount) {
             return
         }
+        retriedAfterPurchase = false
         start(provider, loginHint, source)
     }
 
@@ -47,9 +50,7 @@ class SignInViewModel @Inject constructor(
 
     fun cancel() = session.cancel()
 
-    fun retryAfterPurchase() {
-        session.resumeAfterPurchase()
-    }
+    fun retryAfterPurchase(): Boolean = session.resumeAfterPurchase().also { retriedAfterPurchase = it }
 
     private fun start(provider: OAuthProvider, loginHint: String?, source: String?) {
         this.provider = provider
