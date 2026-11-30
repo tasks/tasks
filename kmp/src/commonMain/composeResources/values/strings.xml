@@ -366,7 +366,7 @@
     <string name="pricing_nyp_feature_all_platforms">Unlock Tasks.org for Android, iOS, and desktop</string>
     <string name="pricing_nyp_feature_desktop_and_ios">Unlock Tasks.org for desktop and iOS</string>
     <string name="pricing_nyp_feature_no_donation_reminders">No more donation reminders</string>
-    <string name="pricing_nyp_feature_third_party_sync">Sync with Google Tasks, Microsoft To Do, CalDAV, and EteSync</string>
+    <string name="pricing_nyp_feature_third_party_sync">Sync with Google Tasks, CalDAV, and EteSync</string>
     <string name="pricing_feature_trial">7-day free trial for new subscribers</string>
     <string name="purchases_restored">Purchases restored</string>
     <string name="checkout_finish_in_browser">Finish your purchase in the browser</string>

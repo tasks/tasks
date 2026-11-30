@@ -740,7 +740,7 @@
     <string name="pricing_nyp_feature_all_platforms">Accédez à Tasks.org sur Android, iOS et l'application de bureau</string>
     <string name="pricing_nyp_feature_desktop_and_ios">Accédez à Tasks.org sur ordinateur et sur iOS</string>
     <string name="pricing_nyp_feature_no_donation_reminders">Plus de rappels de dons</string>
-    <string name="pricing_nyp_feature_third_party_sync">Synchronisation avec Google Tasks, Microsoft To Do, CalDAV et EteSync</string>
+    <string name="pricing_nyp_feature_third_party_sync">Synchronisation avec Google Tasks, CalDAV et EteSync</string>
     <string name="pricing_feature_trial">Essai gratuit de 7 jours pour les nouveaux abonnés</string>
     <string name="cloud_onboarding_sign_in_body">Connectez-vous pour créer votre compte cloud Tasks.org</string>
     <string name="pricing_subscribed">Abonné</string>

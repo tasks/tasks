@@ -222,7 +222,7 @@ class CloudTierCardTest {
 
         assertShowing("Unlock Tasks.org for Android, iOS, and desktop")
         assertShowing("Custom themes and icons")
-        assertShowing("Sync with Google Tasks, Microsoft To Do, CalDAV, and EteSync")
+        assertShowing("Sync with Google Tasks, CalDAV, and EteSync")
         assertShowing("Support open source software")
         assertNotShowing("No more donation reminders")
     }

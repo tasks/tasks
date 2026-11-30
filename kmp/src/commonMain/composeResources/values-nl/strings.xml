@@ -721,7 +721,7 @@
     <string name="pricing_nyp_feature_all_platforms">Tasks.org ontgrendelen voor Android, iOS, en desktop</string>
     <string name="pricing_nyp_feature_desktop_and_ios">Tasks.org ontgrendelen voor desktop en iOS</string>
     <string name="pricing_nyp_feature_no_donation_reminders">Geen donatieherinneringen meer</string>
-    <string name="pricing_nyp_feature_third_party_sync">Synchroniseren met Google Tasks, Microsoft To Do, CalDAV en EteSync</string>
+    <string name="pricing_nyp_feature_third_party_sync">Synchroniseren met Google Tasks, CalDAV en EteSync</string>
     <string name="pricing_feature_trial">7-daagse gratis proefperiode voor nieuwe abonnees</string>
     <string name="cloud_onboarding_sign_in_body">Meld je aan om je Tasks.org Cloud-account aan te maken</string>
 </resources>
