@@ -1,4 +1,4 @@
-### 15.14.2-beta01 (2026-11-27)
+### 15.14.2 (2026-11-30)
 
 * Fix parsing all day dates for Microsoft To Do
 * Fix importing subtasks for Microsoft To Do
@@ -7,6 +7,9 @@
 
 Android:
   * Hide duplicated DAVx5 and CalDAV accounts [#4490](https://github.com/tasks/tasks/issues/4490)
+
+Desktop:
+  * Microsoft To Do sync is now free
 
 ### 15.14.1 (2026-11-17)
 

@@ -427,7 +427,7 @@
     <string name="checkout_finish_in_browser">Завршете го купувањето во прелистувачот</string>
     <string name="pricing_nyp_feature_desktop_and_ios">Отклучете го Tasks.org за десктоп и iOS</string>
     <string name="change_plan">Смени план</string>
-    <string name="pricing_nyp_feature_third_party_sync">Синхронизација со Google Tasks, Microsoft To Do, CalDAV и EteSync</string>
+    <string name="pricing_nyp_feature_third_party_sync">Синхронизација со Google Tasks, CalDAV и EteSync</string>
     <string name="change_plan_message">Вашата претплата ќе се смени во %1$s од денес. Преостанатата вредност од тековната претплата ќе ви биде вратена на сметката или ќе се пресмета во оваа наплата.</string>
     <string name="change_plan_trial">Вашата бесплатна проба завршува на %1$s. По завршувањето на пробата ќе ви биде наплатено %2$s.</string>
     <string name="change_plan_card_declined">Не можевме да го смениме вашиот план. Можеби треба да ја ажурирате картичката.</string>

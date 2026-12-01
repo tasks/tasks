@@ -722,7 +722,7 @@
     <string name="pricing_nyp_feature_all_platforms">Android, iOS ve masaüstü için Tasks.org\'un kilidini aç</string>
     <string name="pricing_nyp_feature_desktop_and_ios">Masaüstü ve iOS için Tasks.org\'un kilidini aç</string>
     <string name="pricing_nyp_feature_no_donation_reminders">Daha çok bağış anımsatıcı yok</string>
-    <string name="pricing_nyp_feature_third_party_sync">Google Tasks, Microsoft To Do, CalDAV ve EteSync ile eşzamanlama</string>
+    <string name="pricing_nyp_feature_third_party_sync">Google Tasks, CalDAV ve EteSync ile eşzamanlama</string>
     <string name="pricing_feature_trial">Yeni aboneler için 7 günlük ücretsiz deneme</string>
     <string name="cloud_onboarding_sign_in_body">Tasks.org Cloud hesabınızı oluşturmak için giriş yapın</string>
     <string name="tasks_org_signed_in_as">Başka hesapla oturum açtınız. Tasks.org\'a yeniden bağlanmak için %1$s olarak oturum açın.</string>

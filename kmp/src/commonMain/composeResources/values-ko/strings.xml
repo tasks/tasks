@@ -711,7 +711,7 @@
     <string name="pricing_feature_trial">신규 구독자를 위한 7일 무료 체험</string>
     <string name="microsoft_tasks_permission_not_granted">Microsoft To Do 권한이 부여되지 않았습니다. 다시 로그인한 뒤 동의 화면에서 Microsoft To Do 접근 권한을 부여해 주세요.</string>
     <string name="cloud_onboarding_sign_in_body">로그인하여 Tasks.org 클라우드 계정 생성</string>
-    <string name="pricing_nyp_feature_third_party_sync">Google 태스크, Microsoft To Do, CalDAV, EteSync와 동기화</string>
+    <string name="pricing_nyp_feature_third_party_sync">Google 태스크, CalDAV, EteSync와 동기화</string>
     <string name="pricing_nyp_feature_no_donation_reminders">후원 독려 알림 비활성화</string>
     <string name="pricing_upgrade_to">%1$s 요금제로 업그레이드</string>
     <string name="pricing_change_to">%1$s 요금제로 변경</string>
