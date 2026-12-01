@@ -1,4 +1,5 @@
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,8 @@ import org.tasks.App
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.compose.StableWindowSize
+import org.tasks.themes.BaseTheme
+import org.tasks.themes.isDarkTheme
 import org.tasks.jobs.BackgroundWork
 import org.tasks.jobs.RefreshScheduler
 import org.tasks.logging.installKermitJulHandler
@@ -142,6 +145,7 @@ private const val SHUTDOWN_SAVE_TIMEOUT_MS = 10_000L
 
 @OptIn(FlowPreview::class)
 fun main() {
+    System.setProperty("apple.awt.application.appearance", "system")
     if (!acquireLock()) {
         signalExistingInstance()
         return
@@ -329,6 +333,15 @@ fun main() {
             visible = windowReady && !closing,
         ) {
             window.minimumSize = Dimension(MIN_WIDTH.value.toInt(), MIN_HEIGHT.value.toInt())
+            val baseTheme by remember { preferences.flow(TasksPreferences.theme, BaseTheme.DEFAULT) }
+                .collectAsState(BaseTheme.DEFAULT)
+            val darkTitleBar = isDarkTheme(baseTheme)
+            LaunchedEffect(window, darkTitleBar) {
+                window.rootPane.putClientProperty(
+                    "apple.awt.windowAppearance",
+                    if (darkTitleBar) "NSAppearanceNameDarkAqua" else "NSAppearanceNameAqua",
+                )
+            }
             val reporting = koinInject<Reporting>()
             val sseClient = koinInject<SseClient>()
             val backgroundWork = koinInject<BackgroundWork>()
