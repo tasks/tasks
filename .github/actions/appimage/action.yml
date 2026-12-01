@@ -40,6 +40,12 @@ runs:
         UPDATE_URL: ${{ inputs.update-url }}
       run: |
         set -euo pipefail
+        VERSION=$(sed -n 's/^VERSION_NAME=//p' "$GITHUB_WORKSPACE/version.properties")
+        if [ -z "$VERSION" ]; then
+          echo "::error::no VERSION_NAME in version.properties"
+          exit 1
+        fi
+        export VERSION
         appimage() {
           local arch=$1 tarball=$DIR/tasks-org-*-linux-$2.tar.gz
           local appdir=$RUNNER_TEMP/AppDir-$arch
