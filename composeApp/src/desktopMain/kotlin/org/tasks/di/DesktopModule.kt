@@ -199,8 +199,24 @@ private fun resolveLogDir(): File {
     return dir.also { it.mkdirs() }
 }
 
-// ktlint:disable function-body-length
 actual fun platformModule(): Module =
+    module {
+        includes(
+            coreModule(),
+            authModule(),
+            dataModule(),
+            mcpModule(),
+            databaseModule(),
+            opentasksModule(),
+            exportModule(),
+            purchaseModule(),
+            sseModule(),
+            notificationsModule(),
+            viewModelModule(),
+        )
+    }
+
+private fun coreModule(): Module =
     module {
         single {
             PlatformConfiguration(
@@ -237,6 +253,10 @@ actual fun platformModule(): Module =
                 cookieDir = cookieDir,
             )
         }
+    }
+
+private fun authModule(): Module =
+    module {
         single<GitHubSponsorClient> {
             object : GitHubSponsorClient {
                 override suspend fun signIn(openUrl: (String) -> Unit): GitHubSponsorClient.VerifyResult =
@@ -292,7 +312,10 @@ actual fun platformModule(): Module =
                 jwtProvider = { get<PurchaseEntitlement>().getJwt() },
             )
         }
+    }
 
+private fun dataModule(): Module =
+    module {
         single { get<Database>().apiDao() }
         single { ApiQueryEngine(get()) }
         single<ApiTaskFactory> {
@@ -349,6 +372,10 @@ actual fun platformModule(): Module =
             )
         }
         single { DatabaseTasksApi(engine = get(), writer = get()) }
+    }
+
+private fun mcpModule(): Module =
+    module {
         single {
             DesktopMcpServerController(
                 preferences = get(),
@@ -369,6 +396,10 @@ actual fun platformModule(): Module =
                 ),
             )
         }
+    }
+
+private fun databaseModule(): Module =
+    module {
         single<Database> {
             val dbFile = File(dataDir, Database.NAME)
             Room
@@ -394,6 +425,10 @@ actual fun platformModule(): Module =
                 httpClientFactory = get(),
             )
         }
+    }
+
+private fun opentasksModule(): Module =
+    module {
         factory<OpenTasksSyncer> {
             val caldavDao = get<org.tasks.data.dao.CaldavDao>()
             val refreshBroadcaster = get<org.tasks.broadcast.RefreshBroadcaster>()
@@ -407,6 +442,10 @@ actual fun platformModule(): Module =
                 }
             }
         }
+    }
+
+private fun exportModule(): Module =
+    module {
         factoryOf(::VtodoCache)
         single {
             TasksJsonExporter(
@@ -424,6 +463,10 @@ actual fun platformModule(): Module =
                 json = get(),
             )
         }
+    }
+
+private fun purchaseModule(): Module =
+    module {
         single {
             PurchaseEntitlement(
                 dataDir = dataDir.path,
@@ -443,6 +486,10 @@ actual fun platformModule(): Module =
                 verifyBeforeSync = true,
             )
         }
+    }
+
+private fun sseModule(): Module =
+    module {
         single { SseTokenProvider(get()) } bind FcmTokenProvider::class
         single {
             SseClient(
@@ -455,6 +502,10 @@ actual fun platformModule(): Module =
                 token = { get<SseTokenProvider>().getToken() },
             )
         }
+    }
+
+private fun notificationsModule(): Module =
+    module {
         single {
             NotificationActionHandler(
                 scope = get(),
@@ -508,6 +559,9 @@ actual fun platformModule(): Module =
                 hold = { get<DesktopNotifier>().hold() },
             )
         }
+    }
+
+private fun viewModelModule(): Module =
+    module {
         viewModelOf(::BackupsViewModel)
     }
-// ktlint:enable function-body-length
