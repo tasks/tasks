@@ -23,6 +23,7 @@ import org.tasks.api.ApiWriter
 import org.tasks.api.DatabaseApiTaskFactory
 import org.tasks.api.ListManager
 import org.tasks.auth.LoopbackRedirect
+import org.tasks.auth.OAuthProvider
 import org.tasks.auth.OAuthRedirect
 import org.tasks.auth.OAuthSignInHandler
 import org.tasks.auth.OAuthTokenStore
@@ -32,6 +33,8 @@ import org.tasks.auth.bringAppToForeground
 import org.tasks.backup.shared.TasksJsonExporter
 import org.tasks.billing.BillingProvider
 import org.tasks.billing.EntitlementSubscriptionProvider
+import org.tasks.billing.GitHubSponsorClient
+import org.tasks.billing.GitHubSponsorVerifier
 import org.tasks.billing.PurchaseEntitlement
 import org.tasks.billing.SubscriptionProvider
 import org.tasks.billing.debugProFlow
@@ -233,7 +236,27 @@ actual fun platformModule(): Module =
                 cookieDir = cookieDir,
             )
         }
+        single<GitHubSponsorClient> {
+            object : GitHubSponsorClient {
+                override suspend fun signIn(openUrl: (String) -> Unit): GitHubSponsorClient.VerifyResult =
+                    GitHubSponsorClient.VerifyResult.Failed
+
+                override fun toString(): String = "GitHubSponsorClient(stub)"
+            }
+        }
         single<OAuthRedirect> { LoopbackRedirect() }
+        single<SignInHandler> {
+            object : SignInHandler {
+                override suspend fun signIn(
+                    platform: org.tasks.compose.accounts.Platform,
+                    provider: org.tasks.auth.OAuthProvider?,
+                    loginHint: String?,
+                    onAuthorized: () -> Unit,
+                ) {
+                    // Desktop sign-in handling - stub implementation
+                }
+            }
+        }
         factory<SignInHandler>(PlatformSignInHandler) {
             val proxyAuthProvider = get<ProxyAuthProvider>()
             OAuthSignInHandler(
