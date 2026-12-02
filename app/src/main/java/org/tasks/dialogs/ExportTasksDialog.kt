@@ -5,17 +5,19 @@ import android.app.ProgressDialog
 import android.content.DialogInterface
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.tasks.backup.TasksJsonExporter
+import org.tasks.injection.ApplicationScope
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class ExportTasksDialog : DialogFragment() {
     @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var tasksJsonExporter: TasksJsonExporter
+    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val progressDialog = dialogBuilder.newProgressDialog().apply {
@@ -27,7 +29,7 @@ class ExportTasksDialog : DialogFragment() {
 
         progressDialog.show()
         isCancelable = false
-        lifecycleScope.launch(NonCancellable) {
+        appScope.launch(Dispatchers.Main.immediate) {
             tasksJsonExporter.exportTasks(
                     activity, TasksJsonExporter.ExportType.EXPORT_TYPE_MANUAL, progressDialog)
         }

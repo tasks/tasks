@@ -1,7 +1,9 @@
 package org.tasks.ui.editviewmodel
 
+import org.tasks.injection.ApplicationScope
 import org.tasks.service.TaskDeleter
 import dagger.hilt.android.testing.HiltAndroidTest
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -40,6 +42,7 @@ class TaskListViewModelTest : InjectingTestCase() {
     @Inject lateinit var caldavDao: CaldavDao
     @Inject lateinit var tasksPreferences: TasksPreferences
     @Inject lateinit var headerFormatter: HeaderFormatter
+    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
     @Before
     override fun setUp() {
@@ -59,6 +62,7 @@ class TaskListViewModelTest : InjectingTestCase() {
             caldavDao = caldavDao,
             tasksPreferences = tasksPreferences,
             headerFormatter = headerFormatter,
+            appScope = appScope,
         )
         viewModel.setFilter(runBlocking { MyTasksFilter.create() })
     }

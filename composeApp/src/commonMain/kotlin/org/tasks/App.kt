@@ -122,8 +122,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import com.todoroo.astrid.alarms.AlarmService
 import org.tasks.compose.pickers.DueDatePickerSheet
@@ -3184,7 +3184,7 @@ private fun SnoozeRequests() {
     val taskRequests = koinInject<TaskRequests>()
     val alarmService = koinInject<AlarmService>()
     val appPreferences = koinInject<AppPreferences>()
-    val scope = rememberCoroutineScope()
+    val appScope = koinInject<CoroutineScope>()
     var request by remember { mutableStateOf<SnoozeRequest?>(null) }
     var datePrefs by remember { mutableStateOf(DatePickerPreferences()) }
     LaunchedEffect(taskRequests) {
@@ -3214,7 +3214,7 @@ private fun SnoozeRequests() {
     val current = request ?: return
     fun snooze(timestamp: Long) {
         request = null
-        scope.launch(NonCancellable) {
+        appScope.launch {
             guarded(
                 tag = "App",
                 what = "Failed to snooze ${current.taskId}",

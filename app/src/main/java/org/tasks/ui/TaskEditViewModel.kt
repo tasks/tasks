@@ -6,7 +6,6 @@ import androidx.annotation.MainThread
 import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.todoroo.astrid.activity.BeastModePreferences
 import com.todoroo.astrid.activity.TaskEditFragment
 import com.todoroo.astrid.alarms.AlarmService
@@ -15,6 +14,7 @@ import org.tasks.data.TaskSaver
 import com.todoroo.astrid.files.FilesControlSet
 import com.todoroo.astrid.gcal.GCalHelper
 import com.todoroo.astrid.repeats.RepeatControlSet
+import org.tasks.injection.ApplicationScope
 import org.tasks.resources.getString
 import org.tasks.service.TaskCompleter
 import org.tasks.data.getDefaultAlarms
@@ -31,6 +31,8 @@ import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentSet
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,6 +118,7 @@ class TaskEditViewModel @Inject constructor(
     private val alarmDao: AlarmDao,
     private val taskAttachmentDao: TaskAttachmentDao,
     private val defaultFilterProvider: DefaultFilterProvider,
+    @ApplicationScope private val appScope: CoroutineScope,
 ) : ViewModel() {
     private val resources = context.resources
     private var cleared = false
@@ -533,7 +536,7 @@ class TaskEditViewModel @Inject constructor(
         }
     }
 
-    fun addComment(message: String?, picture: Uri?) = viewModelScope.launch(NonCancellable) {
+    fun addComment(message: String?, picture: Uri?) = appScope.launch(Dispatchers.IO) {
         val userActivity = UserActivity()
         if (picture != null) {
             val output = FileHelper.copyToUri(context, preferences.attachmentsDirectory!!, picture)

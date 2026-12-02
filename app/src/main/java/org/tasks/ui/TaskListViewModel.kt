@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import org.tasks.R
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.data.TaskSaver
+import org.tasks.injection.ApplicationScope
 import org.tasks.service.TaskCompleter
 import org.tasks.TasksApplication.Companion.IS_GENERIC
 import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
@@ -71,6 +72,7 @@ class TaskListViewModel @Inject constructor(
     private val permissionChecker: PermissionChecker,
     private val caldavDao: CaldavDao,
     headerFormatter: HeaderFormatter,
+    @ApplicationScope private val appScope: CoroutineScope,
 ) : org.tasks.viewmodel.TaskListViewModel(
     taskDao = taskDao,
     taskDeleter = taskDeleter,
@@ -149,7 +151,7 @@ class TaskListViewModel @Inject constructor(
     fun dismissBanner(tookAction: Boolean = false) {
         val currentBanner = _banner.value ?: return
 
-        viewModelScope.launch(NonCancellable) {
+        appScope.launch(Dispatchers.Main.immediate) {
             when (currentBanner) {
                 Banner.NotificationsDisabled -> preferences.warnNotificationsDisabled = tookAction
                 Banner.AlarmsDisabled -> preferences.warnAlarmsDisabled = tookAction

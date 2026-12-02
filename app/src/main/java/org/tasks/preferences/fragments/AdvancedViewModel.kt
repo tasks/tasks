@@ -9,7 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.analytics.Firebase
@@ -21,6 +22,7 @@ import org.tasks.data.db.Database
 import org.tasks.etebase.EtebaseLocalCache
 import org.tasks.files.FileHelper
 import org.tasks.filters.Filter
+import org.tasks.injection.ApplicationScope
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
 import org.tasks.receivers.ShortcutBadger
@@ -37,6 +39,7 @@ class AdvancedViewModel @Inject constructor(
     private val firebase: Firebase,
     private val defaultFilterProvider: DefaultFilterProvider,
     private val refreshBroadcaster: RefreshBroadcaster,
+    @ApplicationScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
     var astridSortEnabled by mutableStateOf(false)
@@ -167,7 +170,7 @@ class AdvancedViewModel @Inject constructor(
             R.string.event_settings_click,
             R.string.param_type to "delete_task_data",
         )
-        viewModelScope.launch(NonCancellable) {
+        appScope.launch(Dispatchers.Main.immediate) {
             context.deleteDatabase(database.name)
             vtodoCache.clear()
             EtebaseLocalCache.clear(context.filesDir.absolutePath)
