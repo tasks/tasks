@@ -255,6 +255,7 @@ private fun logExitReasons(exitReasons: List<ApplicationExitInfo>) {
     }
 }
 
+@Suppress("DEPRECATION")
 private fun Int.toTrimLevelString() = when (this) {
     ComponentCallbacks2.TRIM_MEMORY_COMPLETE -> "COMPLETE"
     ComponentCallbacks2.TRIM_MEMORY_MODERATE -> "MODERATE"
