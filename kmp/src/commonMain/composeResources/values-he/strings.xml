@@ -520,7 +520,6 @@
     <string name="google_play_subscription">מינוי ב־Google Play</string>
     <string name="github_sponsorship">חסות ב־GitHub</string>
     <string name="error_github_verification_failed">האימות נכשל. נא לנסות שוב.</string>
-    <string name="pricing_from">מתוך %1$s</string>
     <string name="pricing_recommended">מומלץ</string>
     <string name="annual">שנתי</string>
     <string name="monthly">חודשי</string>
@@ -581,4 +580,5 @@
     <string name="upgrade_blurb_1">היי! שמי אלכס. אני המתכנת העצמאי מאחורי Tasks.org</string>
     <string name="upgrade_blurb_2">השקעתי אלפי שעות בעבודה על Tasks.org, ואני מפרסם את כל קוד המקור באינטרנט בחינם. כדי לתמוך בעבודה שלי, חלק מהתכונות דורשות מינוי</string>
     <string name="dialog_pane_title">תיבת דו-שיח</string>
+    <string name="above_average">מעל הממוצע</string>
 </resources>

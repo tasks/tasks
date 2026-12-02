@@ -424,4 +424,5 @@
     <string name="upgrade_blurb_1">Sveiki! Mano vardas Aleksas. Esu nepriklausomas Tasks.org kūrėjas</string>
     <string name="upgrade_blurb_2">Aš praleidau tūkstančius valandų dirbdamas su Tasks.org ir nemokamai skelbiu visą pirminį kodą internete. Kad galėčiau palaikyti savo darbą, kai kurioms funkcijoms reikalinga prenumerata</string>
     <string name="dialog_pane_title">Dialogo langas</string>
+    <string name="above_average">Virš vidurkio</string>
 </resources>

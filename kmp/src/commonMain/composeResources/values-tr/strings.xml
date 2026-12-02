@@ -221,7 +221,6 @@
     <string name="github_sponsorship">GitHub Sponsorluğu</string>
     <string name="error_github_verification_failed">Doğrulama başarısız. Yeniden deneyin.</string>
     <string name="pricing_cloud_description">Tüm uygulama içi özellikleri aç ve Tasks.org Cloud eşzamanlamasına bağlan.</string>
-    <string name="pricing_from">Şundan başlayarak: %1$s</string>
     <string name="pricing_nyp_description">Abonelik ücretini siz seçin. Tüm uygulama içi özellikleri açar.</string>
     <string name="pricing_recommended">Önerilen</string>
     <string name="annual">Yıllık</string>
@@ -729,4 +728,5 @@
     <string name="tasks_org_signed_in_as_another_account">Başka hesapla oturum açtınız. Tasks.org\'a yeniden bağlanmadan önce kullandığınız hesap ile oturum açın.</string>
     <string name="microsoft_tasks_permission_not_granted">Microsoft To Do izni verilmedi. Lütfen yeniden oturum açın ve onay ekranında Microsoft To Do\'ya izin verin.</string>
     <string name="dialog_pane_title">Dialog</string>
+    <string name="above_average">Ortalamanın üstü</string>
 </resources>

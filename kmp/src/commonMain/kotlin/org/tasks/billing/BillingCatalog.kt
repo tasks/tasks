@@ -2,7 +2,7 @@ package org.tasks.billing
 
 import kotlin.math.roundToInt
 
-const val DEFAULT_NAME_YOUR_PRICE = 10
+const val DEFAULT_NAME_YOUR_PRICE = 12
 
 data class BillingCatalog(
     val cloud: List<BillingOption> = emptyList(),

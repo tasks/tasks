@@ -243,7 +243,6 @@
     <string name="github_sponsorship">GitHub-sponsorskap</string>
     <string name="error_github_verification_failed">Verifieringen misslyckades. Försök igen.</string>
     <string name="pricing_cloud_description">Lås upp alla appfunktioner och synkronisera med Tasks.org Cloud.</string>
-    <string name="pricing_from">Från %1$s</string>
     <string name="pricing_nyp_description">Välj ditt eget prenumerationspris och lås upp alla appfunktioner.</string>
     <string name="pricing_recommended">Rekommenderad</string>
     <string name="annual">Årsvis</string>
@@ -604,4 +603,5 @@
     <string name="upgrade_blurb_1">Hej! Jag heter Alex. Jag är den oberoende utvecklaren bakom Tasks.org</string>
     <string name="upgrade_blurb_2">Jag har ägnat tusentals timmar åt Tasks.org och publicerar all källkod fritt på nätet. Vissa funktioner kräver en prenumeration för att stödja mitt arbete.</string>
     <string name="dialog_pane_title">Dialogruta</string>
+    <string name="above_average">Över genomsnittet</string>
 </resources>

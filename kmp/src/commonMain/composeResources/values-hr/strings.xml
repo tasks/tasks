@@ -238,7 +238,6 @@
     <string name="google_play_subscription">Google Play pretplata</string>
     <string name="github_sponsorship">GitHub sponzorstvo</string>
     <string name="error_github_verification_failed">Potvrđivanje nije uspjelo. Pokušaj ponovo.</string>
-    <string name="pricing_from">Od %1$s</string>
     <string name="pricing_nyp_description">Odaberi vlastitu cijenu pretplate. Otključava sve funkcije u aplikaciji.</string>
     <string name="pricing_recommended">Preporučeno</string>
     <string name="annual">Godišnje</string>
@@ -603,4 +602,5 @@
     <string name="upgrade_blurb_1">Bok! Moje ime je Alex. Ja sam neovisan programer programa Tasks.org</string>
     <string name="upgrade_blurb_2">Proveo sam tisuće sati radeći na programu Tasks.org, a sav izvorni kod objavljujem na mreži besplatno. U svrhu podržavanja mog rada, neke funkcije zahtijevaju pretplatu</string>
     <string name="dialog_pane_title">Dijaloški okvir</string>
+    <string name="above_average">Iznad prosjeka</string>
 </resources>

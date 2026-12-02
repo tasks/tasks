@@ -223,7 +223,6 @@
     <string name="github_sponsorship">Sponzorování přes GitHub</string>
     <string name="error_github_verification_failed">Ověření selhalo. Prosím, zkuste to znovu.</string>
     <string name="pricing_cloud_description">Odemkněte všechny funkce aplikace a připojte se k Tasks.org Cloud synchronizaci.</string>
-    <string name="pricing_from">Od %1$s</string>
     <string name="pricing_nyp_description">Vyberte si svou vlastní cenu předplatného. Toto odemkne všechny funkce aplikace.</string>
     <string name="pricing_recommended">Doporučené</string>
     <string name="annual">Roční</string>
@@ -604,4 +603,5 @@
     <string name="upgrade_blurb_1">Ahoj! Jmenuji se Alex a jsem nezávislý vývojář aplikace Tasks.org</string>
     <string name="upgrade_blurb_2">Strávil jsem tisíce hodin prací na Tasks.org a bezplatně zveřejňuji veškerý zdrojový kód online. Za účelem podpory mé práce některé funkce vyžadují předplatné</string>
     <string name="dialog_pane_title">Dialogové okno</string>
+    <string name="above_average">Nadprůměrné</string>
 </resources>

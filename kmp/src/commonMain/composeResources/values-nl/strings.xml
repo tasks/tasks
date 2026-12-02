@@ -586,7 +586,6 @@
     <string name="google_play_subscription">Google Play-abonnement</string>
     <string name="github_sponsorship">GitHub-sponsoring</string>
     <string name="error_github_verification_failed">Verificatie mislukt. Probeer het nog eens.</string>
-    <string name="pricing_from">Van %1$s</string>
     <string name="pricing_recommended">Aanbevolen</string>
     <string name="annual">Jaarlijks</string>
     <string name="monthly">Maandelijks</string>
@@ -725,4 +724,5 @@
     <string name="pricing_feature_trial">7-daagse gratis proefperiode voor nieuwe abonnees</string>
     <string name="cloud_onboarding_sign_in_body">Meld je aan om je Tasks.org Cloud-account aan te maken</string>
     <string name="dialog_pane_title">Dialoogvenster</string>
+    <string name="above_average">Bovengemiddeld</string>
 </resources>

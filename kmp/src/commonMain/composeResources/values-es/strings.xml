@@ -258,7 +258,6 @@
     <string name="done">Hecho</string>
     <string name="retry">Reintentar</string>
     <string name="qr_code">Código QR</string>
-    <string name="pricing_from">De %1$s</string>
     <string name="pricing_recommended">Recomendado</string>
     <string name="annual">Anual</string>
     <string name="monthly">Mensual</string>
@@ -550,4 +549,5 @@
     <string name="upgrade_blurb_1">¡Hola! Me llamo Alex. Soy el desarrollador independiente detrás de Tasks.org</string>
     <string name="upgrade_blurb_2">He invertido miles de horas en trabajar en Tasks.org, y todo el código fuente lo publico gratuitamente en internet. Para apoyar mi trabajo, determinadas funciones necesita suscripción</string>
     <string name="dialog_pane_title">Cuadro de diálogo</string>
+    <string name="above_average">Por encima del promedio</string>
 </resources>
