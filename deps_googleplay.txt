@@ -1930,6 +1930,7 @@
 +|         |    +--- androidx.xr.scenecore:scenecore-spatial-core:1.0.0 (c)
 +|         |    \--- androidx.xr.scenecore:scenecore-spatial-rendering:1.0.0 (c)
 +|         \--- org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> 2.4.21 (*)
+++--- com.microsoft.identity.client:msal:8.4.2 (*)
 ++--- com.google.android.play:review-ktx:2.0.2
 +|    +--- androidx.core:core:1.1.0 -> 1.19.0 (*)
 +|    +--- androidx.fragment:fragment:1.1.0 -> 1.9.1 (*)
