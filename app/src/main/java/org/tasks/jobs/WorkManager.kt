@@ -15,8 +15,6 @@ interface WorkManager : BackgroundWork {
 
     override suspend fun sync(source: SyncSource)
 
-    suspend fun startEnqueuedSync()
-
     override fun updateBackgroundSync()
 
     override suspend fun scheduleRefresh(timestamp: Long)

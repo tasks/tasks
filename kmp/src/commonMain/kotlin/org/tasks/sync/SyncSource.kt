@@ -1,14 +1,18 @@
 package org.tasks.sync
 
-enum class SyncSource(val showIndicator: Boolean, val immediate: Boolean = true) {
+enum class SyncSource(
+    val showIndicator: Boolean,
+    val immediate: Boolean = true,
+    val expedited: Boolean = false,
+) {
     NONE(false),
     USER_INITIATED(true),
-    PUSH_NOTIFICATION(false),
+    PUSH_NOTIFICATION(showIndicator = false, expedited = true),
     CONTENT_OBSERVER(true),
     BACKGROUND(false),
     TASK_CHANGE(showIndicator = true, immediate = false),
     METADATA_CHANGE(showIndicator = false, immediate = false),
-    APP_BACKGROUND(false),
+    APP_BACKGROUND(showIndicator = false, expedited = true),
     APP_RESUME(false),
     ACCOUNT_ADDED(true),
     PURCHASE_COMPLETED(true),

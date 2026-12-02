@@ -33,14 +33,17 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tasks.analytics.Firebase
 import org.tasks.billing.Inventory
 import org.tasks.caldav.CaldavClient
+import org.tasks.data.dao.DirtyDao
 import org.tasks.fcm.PushTokenManager
 import org.tasks.jobs.WorkManager
 import org.tasks.location.LocationService
+import org.tasks.notifications.NotificationManager.Companion.createMiscellaneousNotificationChannel
 import org.tasks.opentasks.OpenTaskContentObserver
 import org.tasks.pebble.PebbleService
 import org.tasks.preferences.Preferences
@@ -72,6 +75,7 @@ class TasksApplication : Application(), Configuration.Provider {
     @Inject lateinit var locationService: Lazy<LocationService>
     @Inject lateinit var contentObserver: Lazy<OpenTaskContentObserver>
     @Inject lateinit var syncAdapters: Lazy<SyncAdapters>
+    @Inject lateinit var dirtyDao: Lazy<DirtyDao>
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var pebbleService: PebbleService
     @Inject lateinit var pushTokenManager: Lazy<PushTokenManager>
@@ -88,6 +92,7 @@ class TasksApplication : Application(), Configuration.Provider {
             defaultExceptionHandler?.uncaughtException(thread, throwable) ?: throw throwable
         }
         upgrade()
+        createMiscellaneousNotificationChannel()
         ThemeBase.getThemeBase(preferences, inventory, null).setDefaultNightMode()
         localBroadcastManager.registerRefreshReceiver(RefreshBroadcastReceiver())
         scope.launch { inventory.subscription.collect { firebase.setSku(it?.sku) } }
@@ -105,7 +110,9 @@ class TasksApplication : Application(), Configuration.Provider {
                 override fun onPause(owner: LifecycleOwner) {
                     Timber.d("Application.onPause")
                     owner.lifecycle.coroutineScope.launch {
-                        workManager.get().startEnqueuedSync()
+                        if (dirtyDao.get().hasDirtyTasks().first()) {
+                            workManager.get().sync(SyncSource.APP_BACKGROUND)
+                        }
                     }
                 }
             }

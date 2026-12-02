@@ -5,9 +5,11 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.Bundle
+import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.ConnectivityManagerCompat
 import androidx.hilt.work.HiltWorker
+import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import dagger.Lazy
 import dagger.assisted.Assisted
@@ -18,6 +20,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import org.tasks.broadcast.RefreshBroadcaster
+import org.tasks.R
 import org.tasks.TasksApplication
 import org.tasks.analytics.Firebase
 import org.tasks.billing.Inventory
@@ -33,6 +36,7 @@ import org.tasks.etebase.EtebaseSynchronizer
 import org.tasks.extensions.Context.hasNetworkConnectivity
 import org.tasks.gtasks.AndroidGoogleTaskSynchronizer
 import org.tasks.injection.BaseWorker
+import org.tasks.notifications.NotificationManager
 import org.tasks.opentasks.OpenTasksSynchronizer
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
@@ -96,6 +100,17 @@ class SyncWork @AssistedInject constructor(
 
     private val source: SyncSource
         get() = SyncSource.fromString(inputData.getString(EXTRA_SOURCE))
+
+    override fun getForegroundInfo() = ForegroundInfo(
+        -2,
+        NotificationCompat.Builder(context, NotificationManager.NOTIFICATION_CHANNEL_MISCELLANEOUS)
+            .setSound(null)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setSmallIcon(R.drawable.ic_check_white_24dp)
+            .setContentTitle(context.getString(R.string.app_name))
+            .setContentText(context.getString(R.string.syncing_tasks))
+            .build()
+    )
 
     override val resultOnException: Result
         get() = Result.success()

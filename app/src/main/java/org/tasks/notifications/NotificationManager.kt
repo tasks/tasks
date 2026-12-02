@@ -2,6 +2,7 @@ package org.tasks.notifications
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -11,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat.InterruptionFilter
 import androidx.core.os.ConfigurationCompat
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastTiramisu
+import com.todoroo.andlib.utility.AndroidUtilities.preS
 import com.todoroo.andlib.utility.AndroidUtilities.preUpsideDownCake
 import com.todoroo.astrid.utility.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -634,5 +636,32 @@ class NotificationManager @Inject constructor(
         const val EXTRA_NOTIFICATION_TYPE = "extra_notification_type"
         const val SUMMARY_NOTIFICATION_ID = 0
         private const val GROUP_KEY = "tasks"
+
+        fun Context.createMiscellaneousNotificationChannel() {
+            if (!preS()) {
+                return
+            }
+            createNotificationChannel(
+                NOTIFICATION_CHANNEL_MISCELLANEOUS,
+                R.string.miscellaneous,
+                false,
+            )
+        }
+
+        fun Context.createNotificationChannel(channelId: String, nameResId: Int, alert: Boolean) {
+            getSystemService(android.app.NotificationManager::class.java)
+                .createNotificationChannel(channelId, getString(nameResId), alert)
+        }
+
+        fun android.app.NotificationManager.createNotificationChannel(
+            channelId: String, channelName: String, alert: Boolean
+        ) {
+            val importance = if (alert) android.app.NotificationManager.IMPORTANCE_HIGH else android.app.NotificationManager.IMPORTANCE_LOW
+            val notificationChannel = NotificationChannel(channelId, channelName, importance)
+            notificationChannel.enableLights(alert)
+            notificationChannel.enableVibration(alert)
+            notificationChannel.setShowBadge(alert)
+            createNotificationChannel(notificationChannel)
+        }
     }
 }
