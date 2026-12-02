@@ -10,6 +10,7 @@ import org.tasks.data.entity.Task.Companion.URGENCY_SPECIFIC_DAY
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,6 +19,7 @@ import org.tasks.SuspendFreeze.Companion.freezeAt
 import org.tasks.data.createDueDate
 import org.tasks.data.entity.Alarm
 import org.tasks.data.getDefaultAlarms
+import org.tasks.data.isHidden
 import org.tasks.injection.InjectingTestCase
 import org.tasks.preferences.Preferences
 import org.tasks.time.DateTime
@@ -54,6 +56,73 @@ class TaskCreatorTest : InjectingTestCase() {
         }
 
         assertEquals(DateTime(2021, 2, 4).millis, task.hideUntil)
+    }
+
+    @Test
+    fun setDefaultStartWithFilterDueTime() = runBlocking {
+        preferences.setString(R.string.p_default_hideUntil_key, Task.HIDE_UNTIL_DUE_TIME.toString())
+        val task = freezeAt(DateTime(2021, 2, 4, 14, 56, 34, 126)) {
+            taskCreator.create(mapOf(
+                    DUE_DATE.name!! to VALUE_EOD
+            ), null)
+        }
+
+        assertEquals(
+                createDueDate(URGENCY_SPECIFIC_DAY, DateTime(2021, 2, 4).millis),
+                task.dueDate
+        )
+        assertEquals(task.dueDate, task.hideUntil)
+    }
+
+    @Test
+    fun setDefaultStartWithFilterDueTimeTomorrow() = runBlocking {
+        preferences.setString(R.string.p_default_hideUntil_key, Task.HIDE_UNTIL_DUE_TIME.toString())
+        val task = freezeAt(DateTime(2021, 2, 4, 14, 56, 34, 126)) {
+            taskCreator.create(mapOf(
+                    DUE_DATE.name!! to VALUE_EOD_TOMORROW
+            ), null)
+        }
+
+        assertEquals(
+                createDueDate(URGENCY_SPECIFIC_DAY, DateTime(2021, 2, 5).millis),
+                task.dueDate
+        )
+        assertEquals(task.dueDate, task.hideUntil)
+    }
+
+    @Test
+    fun dueTimeStartCreatedBeforeNoonIsHiddenUntilNoon() = runBlocking {
+        preferences.setString(R.string.p_default_hideUntil_key, Task.HIDE_UNTIL_DUE_TIME.toString())
+        val task = freezeAt(DateTime(2021, 2, 4, 8, 0, 0, 0)) {
+            taskCreator.create(mapOf(
+                    DUE_DATE.name!! to VALUE_EOD
+            ), null)
+        }
+
+        freezeAt(DateTime(2021, 2, 4, 8, 0, 0, 0)) { assertTrue(task.isHidden) }
+        freezeAt(DateTime(2021, 2, 4, 12, 0, 0, 0)) { assertFalse(task.isHidden) }
+
+        assertEquals(DateTime(2021, 2, 4, 12, 0, 0, 0).millis, task.dueDate)
+        assertEquals(task.dueDate, task.hideUntil)
+        assertFalse(Task.hasDueTime(task.dueDate))
+        assertFalse(Task.hasDueTime(task.hideUntil))
+    }
+
+    @Test
+    fun dueTimeStartCreatedAfterNoonIsNotHidden() = runBlocking {
+        preferences.setString(R.string.p_default_hideUntil_key, Task.HIDE_UNTIL_DUE_TIME.toString())
+        val task = freezeAt(DateTime(2021, 2, 4, 13, 0, 0, 0)) {
+            taskCreator.create(mapOf(
+                    DUE_DATE.name!! to VALUE_EOD
+            ), null)
+        }
+
+        freezeAt(DateTime(2021, 2, 4, 13, 0, 0, 0)) { assertFalse(task.isHidden) }
+
+        assertEquals(DateTime(2021, 2, 4, 12, 0, 0, 0).millis, task.dueDate)
+        assertEquals(task.dueDate, task.hideUntil)
+        assertFalse(Task.hasDueTime(task.dueDate))
+        assertFalse(Task.hasDueTime(task.hideUntil))
     }
 
     @Test
