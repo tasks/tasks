@@ -7,12 +7,12 @@ package com.todoroo.astrid.utility
 
 import com.mdimension.jchronic.AstridChronic
 import com.mdimension.jchronic.Chronic
-import org.tasks.repeats.Frequency
-import org.tasks.repeats.Recur
 import org.tasks.Strings.isNullOrEmpty
+import org.tasks.data.createDueDate
 import org.tasks.data.dao.TagDataDao
 import org.tasks.data.entity.Task
-import org.tasks.data.createDueDate
+import org.tasks.repeats.Frequency
+import org.tasks.repeats.Recur
 import timber.log.Timber
 import java.util.Calendar
 import java.util.Locale
@@ -20,12 +20,17 @@ import java.util.regex.Matcher
 import java.util.regex.Pattern
 
 object TitleParser {
-    suspend fun parse(tagDataDao: TagDataDao, task: Task, tags: ArrayList<String>) {
+    suspend fun parse(
+        tagDataDao: TagDataDao,
+        task: Task,
+        tags: ArrayList<String>,
+    ) {
         repeatHelper(task)
         listHelper(
-                tagDataDao,
-                task,
-                tags) // Don't need to know if tags affected things since we don't show alerts for them
+            tagDataDao,
+            task,
+            tags,
+        ) // Don't need to know if tags affected things since we don't show alerts for them
         dayHelper(task)
         priorityHelper(task)
     }
@@ -37,10 +42,16 @@ object TitleParser {
         }
         return if ('(' == pattern[0]) {
             pattern.substring(1, pattern.length - 1)
-        } else pattern
+        } else {
+            pattern
+        }
     }
 
-    suspend fun listHelper(tagDataDao: TagDataDao, task: Task, tags: ArrayList<String>) {
+    suspend fun listHelper(
+        tagDataDao: TagDataDao,
+        task: Task,
+        tags: ArrayList<String>,
+    ) {
         var inputText = task.title
         val tagPattern = Pattern.compile("(\\s|^)#(\\(.*\\)|[^\\s]+)")
         val contextPattern = Pattern.compile("(\\s|^)@(\\(.*\\)|[^\\s]+)")
@@ -50,6 +61,18 @@ object TitleParser {
             if (m.find()) {
                 val tag = trimParenthesis(m.group(2))
                 tagDataDao
+                    .getTagWithCase(tag)
+                    ?.let {
+                        if (!addedTags.contains(it)) {
+                            tags.add(it)
+                        }
+                        addedTags.add(it)
+                    }
+            } else {
+                m = contextPattern.matcher(inputText)
+                if (m.find()) {
+                    val tag = trimParenthesis(m.group(2))
+                    tagDataDao
                         .getTagWithCase(tag)
                         ?.let {
                             if (!addedTags.contains(it)) {
@@ -57,25 +80,15 @@ object TitleParser {
                             }
                             addedTags.add(it)
                         }
-            } else {
-                m = contextPattern.matcher(inputText)
-                if (m.find()) {
-                    val tag = trimParenthesis(m.group(2))
-                    tagDataDao
-                            .getTagWithCase(tag)
-                            ?.let {
-                                if (!addedTags.contains(it)) {
-                                    tags.add(it)
-                                }
-                                addedTags.add(it)
-                            }
                 } else {
                     break
                 }
             }
-            inputText = inputText!!.substring(0, m.start()) + inputText.substring(m.end())
+            // Safe call instead of !! - use ?. with default empty string
+            inputText = inputText?.substring(0, m.start()) + inputText?.substring(m.end())
         }
-        task.title = inputText!!.trim { it <= ' ' }
+        // Safe call instead of !! - use ?.let with default
+        task.title = inputText?.trim { it <= ' ' } ?: ""
     }
 
     private fun strToPriority(priorityStr: String?): Int {
@@ -96,13 +109,14 @@ object TitleParser {
     // priorityHelper parses the string and sets the Task's importance
     private fun priorityHelper(task: Task) {
         var inputText = task.title
-        val importanceStrings = arrayOf(
+        val importanceStrings =
+            arrayOf(
                 """()((^|[^\w!])!+|(^|[^\w!])!\d)($|[^\w!])""",
                 """()(?i)((\s?bang){1,})$""",
                 """(?i)(\spriority\s?(\d)$)""",
                 """(?i)(\sbang\s?(\d)$)""",
-                """(?i)()(\shigh(est)?|\slow(est)?|\stop|\sleast) ?priority$"""
-        )
+                """(?i)()(\shigh(est)?|\slow(est)?|\stop|\sleast) ?priority$""",
+            )
         for (importanceString in importanceStrings) {
             val importancePattern = Pattern.compile(importanceString)
             while (true) {
@@ -110,13 +124,13 @@ object TitleParser {
                 if (m.find()) {
                     task.priority = strToPriority(m.group(2).trim { it <= ' ' })
                     val start = if (m.start() == 0) 0 else m.start() + 1
-                    inputText = inputText!!.substring(0, start) + inputText.substring(m.end())
+                    inputText = inputText?.substring(0, start) + inputText?.substring(m.end())
                 } else {
                     break
                 }
             }
         }
-        task.title = inputText!!.trim { it <= ' ' }
+        task.title = inputText?.trim { it <= ' ' } ?: ""
     }
 
     // helper for dayHelper. Converts am/pm to an int 0/1.
@@ -135,11 +149,16 @@ object TitleParser {
         return time
     }
 
-    private fun removeIfParenthetical(m: Matcher, inputText: String?): String? {
+    private fun removeIfParenthetical(
+        m: Matcher,
+        inputText: String?,
+    ): String? {
         val s = m.group()
         return if (s.startsWith("(") && s.endsWith(")")) {
-            inputText!!.substring(0, m.start()) + inputText.substring(m.end())
-        } else inputText
+            inputText?.substring(0, m.start()) + inputText?.substring(m.end()) ?: ""
+        } else {
+            inputText
+        }
     }
 
     private fun stripParens(s: String): String {
@@ -161,7 +180,8 @@ object TitleParser {
         var inputText = task.title
         var cal: Calendar? = null
         var containsSpecificTime = false
-        val daysOfWeek = arrayOf(
+        val daysOfWeek =
+            arrayOf(
                 "(?i)(\\(|\\b)today(\\)|\\b)",
                 "(?i)(\\(|\\b)tomorrow(\\)|\\b)",
                 "(?i)(\\(|\\b)mon(day(\\)|\\b)|(\\)|\\.))",
@@ -170,8 +190,8 @@ object TitleParser {
                 "(?i)(\\(|\\b)thu(rsday(\\)|\\b)|(\\)|\\.))",
                 "(?i)(\\(|\\b)fri(day(\\)|\\b)|(\\)|\\.))",
                 "(?i)(\\(|\\b)sat(urday(\\)|\\b)|(\\)|\\.))",
-                "(?i)(\\(|\\b)sun(day(\\)|\\b)|(\\)|\\.))"
-        )
+                "(?i)(\\(|\\b)sun(day(\\)|\\b)|(\\)|\\.))",
+            )
         for (date in daysOfWeek) {
             val pattern = Pattern.compile(date)
             val m = pattern.matcher(inputText)
@@ -182,7 +202,8 @@ object TitleParser {
                 // then put it into task
             }
         }
-        val dates = arrayOf(
+        val dates =
+            arrayOf(
                 "(?i)(\\(|\\b)(jan(\\.|uary))(\\s(3[0-1]|[0-2]?[0-9])),?( (\\d{4}|\\d{2}))?(\\)|\\b)",
                 "(?i)(\\(|\\b)(feb(\\.|ruary))(\\s(3[0-1]|[0-2]?[0-9])),?( (\\d{4}|\\d{2}))?(\\)|\\b)",
                 "(?i)(\\(|\\b)(mar(\\.|ch))(\\s(3[0-1]|[0-2]?[0-9])),?( (\\d{4}|\\d{2}))?(\\)|\\b)",
@@ -194,8 +215,8 @@ object TitleParser {
                 "(?i)(\\(|\\b)(sep(\\.|tember))(\\s(3[0-1]|[0-2]?[0-9])),?( (\\d{4}|\\d{2}))?(\\)|\\b)",
                 "(?i)(\\(|\\b)(oct(\\.|ober))(\\s(3[0-1]|[0-2]?[0-9])),?( (\\d{4}|\\d{2}))?(\\)|\\b)",
                 "(?i)(\\(|\\b)(nov(\\.|ember))(\\s(3[0-1]|[0-2]?[0-9])),?( (\\d{4}|\\d{2}))?(\\)|\\b)",
-                "(?i)(\\(|\\b)(dec(\\.|ember))(\\s(3[0-1]|[0-2]?[0-9])),?( (\\d{4}|\\d{2}))?(\\)|\\b)"
-        )
+                "(?i)(\\(|\\b)(dec(\\.|ember))(\\s(3[0-1]|[0-2]?[0-9])),?( (\\d{4}|\\d{2}))?(\\)|\\b)",
+            )
 
         // m.group(2) = "month"
         // m.group(5) = "day"
@@ -211,7 +232,8 @@ object TitleParser {
                 if (m.group(6) != null) {
                     dateCal[Calendar.YEAR] = m.group(6).trim { it <= ' ' }.toInt()
                 } else if (today[Calendar.MONTH] - dateCal[Calendar.MONTH]
-                        > 1) { // if more than a month in the past
+                    > 1
+                ) { // if more than a month in the past
                     dateCal[Calendar.YEAR] = dateCal[Calendar.YEAR] + 1
                 }
                 if (cal == null) {
@@ -226,8 +248,8 @@ object TitleParser {
         }
 
         // for dates in the format MM/DD
-        val p = Pattern.compile(
-                "(?i)(\\(|\\b)(1[0-2]|0?[1-9])(\\/|-)(3[0-1]|[0-2]?[0-9])(\\/|-)?(\\d{4}|\\d{2})?(\\)|\\b)")
+        val p =
+            Pattern.compile("(?i)(\\(|\\b)(1[0-2]|0?[1-9])(\\/|-)(3[0-1]|[0-2]?[0-9])(\\/|-)?(\\d{4}|\\d{2})?(\\)|\\b)")
         val match = p.matcher(inputText)
         if (match.find()) {
             val dCal = Calendar.getInstance()
@@ -268,7 +290,7 @@ object TitleParser {
             val m = pattern.matcher(inputText)
             if (m.find()) {
                 containsSpecificTime = true
-                val timeHour = dayTimes[dayTime]!!
+                val timeHour = dayTimes[dayTime] ?: 8
                 val dayTimesCal = Calendar.getInstance()
                 setCalendarToDefaultTime(dayTimesCal)
                 dayTimesCal[Calendar.HOUR] = timeHour
@@ -280,14 +302,15 @@ object TitleParser {
                 }
             }
         }
-        val times = arrayOf( // [time] am/pm
-                "(?i)(\\b)([01]?\\d):?([0-5]\\d)? ?([ap]\\.?m?\\.?)\\b",  // army time
-                "(?i)\\b(([0-2]?[0-9]):([0-5][0-9]))(\\b)",  // [int] o'clock
-                "(?i)\\b(([01]?\\d)() ?o'? ?clock) ?([ap]\\.?m\\.?)?\\b",  // at [int]
-                "(?i)(\\bat) ([01]?\\d)()($|\\D($|\\D))" // m.group(2) holds the hour
+        val times =
+            arrayOf( // [time] am/pm
+                "(?i)(\\b)([01]?\\d):?([0-5]\\d)? ?([ap]\\.?m?\\.?)\\b", // army time
+                "(?i)\\b(([0-2]?[0-9]):([0-5][0-9]))(\\b)", // [int] o'clock
+                "(?i)\\b(([01]?\\d)() ?o'? ?clock) ?([ap]\\.?m\\.?)?\\b", // at [int]
+                "(?i)(\\bat) ([01]?\\d)()($|\\D($|\\D))", // m.group(2) holds the hour
                 // m.group(3) holds the minutes
                 // m.group(4) holds am/pm
-        )
+            )
         for (time in times) {
             val pattern = Pattern.compile(time)
             val m = pattern.matcher(inputText)
@@ -308,15 +331,17 @@ object TitleParser {
 
                 // sets it to the next occurrence of that hour if no am/pm is provided. doesn't include
                 // military time
-                if (m.group(2).toInt() <= 12
-                        && (m.group(4) == null || m.group(4).trim { it <= ' ' } == "")) {
+                if (m.group(2).toInt() <= 12 &&
+                    (m.group(4) == null || m.group(4).trim { it <= ' ' } == "")
+                ) {
                     while (timeCal.time.time < today.time.time) {
                         timeCal[Calendar.HOUR_OF_DAY] = timeCal[Calendar.HOUR_OF_DAY] + 12
                     }
                 } else { // if am/pm is provided and the time is in the past, set it to the next day.
                     // Military time included.
-                    if (timeCal[Calendar.HOUR] != 0
-                            && timeCal.time.time < today.time.time) {
+                    if (timeCal[Calendar.HOUR] != 0 &&
+                        timeCal.time.time < today.time.time
+                    ) {
                         timeCal[Calendar.DAY_OF_MONTH] = timeCal[Calendar.DAY_OF_MONTH] + 1
                     }
                     if (timeCal[Calendar.HOUR] == 0) {
@@ -335,7 +360,8 @@ object TitleParser {
             }
         }
         if (cal
-                != null) { // if at least one of the above has been called, write to task. else do nothing.
+            != null
+        ) { // if at least one of the above has been called, write to task. else do nothing.
             if (!isNullOrEmpty(inputText)) {
                 task.title = inputText
             }
@@ -374,7 +400,7 @@ object TitleParser {
             val m = pattern.matcher(inputText)
             if (m.find()) {
                 val rtime = repeatTimes[repeatTime]
-                task.recurrence = Recur(frequency = rtime!!, interval = findInterval(inputText)).toString()
+                task.recurrence = Recur(frequency = rtime ?: Frequency.DAILY, interval = findInterval(inputText)).toString()
                 return
             }
         }
@@ -383,7 +409,7 @@ object TitleParser {
             val m = pattern.matcher(inputText)
             if (m.find()) {
                 val rtime = repeatTimesIntervalOne[repeatTimeIntervalOne]
-                task.recurrence = Recur(frequency = rtime!!, interval = 1).toString()
+                task.recurrence = Recur(frequency = rtime ?: Frequency.DAILY, interval = 1).toString()
                 return
             }
         }
@@ -392,10 +418,21 @@ object TitleParser {
     // helper method for repeatHelper.
     private fun findInterval(inputText: String?): Int {
         val wordsToNum = HashMap<String, Int?>()
-        val words = arrayOf(
-                "one", "two", "three", "four", "five", "six",
-                "seven", "eight", "nine", "ten", "eleven", "twelve"
-        )
+        val words =
+            arrayOf(
+                "one",
+                "two",
+                "three",
+                "four",
+                "five",
+                "six",
+                "seven",
+                "eight",
+                "nine",
+                "ten",
+                "eleven",
+                "twelve",
+            )
         for (i in words.indices) {
             wordsToNum[words[i]] = i + 1
             wordsToNum[(i + 1).toString()] = i + 1
@@ -407,7 +444,7 @@ object TitleParser {
         if (m.find() && m.group(1) != null) {
             val intervalStr = m.group(1)
             if (wordsToNum.containsKey(intervalStr)) {
-                interval = wordsToNum[intervalStr]!!
+                interval = wordsToNum[intervalStr] ?: 1
             } else {
                 try {
                     interval = intervalStr.toInt()
