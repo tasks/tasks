@@ -47,24 +47,15 @@ android {
         textReport = true
     }
 
-    compileSdk =
-        libs.versions.android.compileSdk
-            .get()
-            .toInt()
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
         testApplicationId = "org.tasks.test"
         applicationId = libs.versions.applicationId.get()
         versionCode = appVersionCode
         versionName = appVersionName
-        targetSdk =
-            libs.versions.android.targetSdk
-                .get()
-                .toInt()
-        minSdk =
-            libs.versions.android.minSdk
-                .get()
-                .toInt()
+        targetSdk = libs.versions.android.targetSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
         testInstrumentationRunner = "org.tasks.TestRunner"
         resValue("string", "opentasks_authority", "$applicationId.opentasks")
     }
