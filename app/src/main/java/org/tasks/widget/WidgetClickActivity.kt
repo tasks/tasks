@@ -4,32 +4,40 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.todoroo.astrid.activity.MainActivity.Companion.FINISH_AFFINITY
-import org.tasks.data.dao.TaskDao
-import org.tasks.data.TaskSaver
-import org.tasks.service.TaskCompleter
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.analytics.Firebase
 import org.tasks.broadcast.RefreshBroadcaster
+import org.tasks.data.TaskSaver
+import org.tasks.data.dao.TaskDao
 import org.tasks.dialogs.BaseDateTimePicker.OnDismissHandler
 import org.tasks.dialogs.DateTimePicker.Companion.newDateTimePicker
 import org.tasks.filters.Filter
 import org.tasks.intents.TaskIntents
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
+import org.tasks.service.TaskCompleter
 import timber.log.Timber
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
+class WidgetClickActivity :
+    AppCompatActivity(),
+    OnDismissHandler {
     @Inject lateinit var taskCompleter: TaskCompleter
+
     @Inject lateinit var taskDao: TaskDao
+
     @Inject lateinit var taskSaver: TaskSaver
+
     @Inject lateinit var refreshBroadcaster: RefreshBroadcaster
+
     @Inject lateinit var preferences: Preferences
+
     @Inject lateinit var firebase: Firebase
+
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
 
     private val widgetId: Int
@@ -37,7 +45,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
 
     private suspend fun widgetFilter(): Filter =
         defaultFilterProvider.getFilterFromPreference(
-            WidgetPreferences(applicationContext, preferences, widgetId).filterId
+            WidgetPreferences(applicationContext, preferences, widgetId).filterId,
         )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,7 +62,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                 val completed = intent.getBooleanExtra(EXTRA_COMPLETED, false)
                 Timber.tag("$action taskId=$taskId completed=$completed")
                 if (taskId > 0) {
-                    lifecycleScope.launch(NonCancellable) {
+                    lifecycleScope.launch(Dispatchers.IO) {
                         taskCompleter.setComplete(taskId, completed)
                         firebase.completeTask("widget")
                     }
@@ -62,6 +70,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                 logWidgetClick("complete_task")
                 finish()
             }
+
             EDIT_TASK -> {
                 val taskId = intent.getLongExtra(EXTRA_TASK_ID, 0L)
                 Timber.tag("$action taskId=$taskId widgetId=$widgetId")
@@ -73,12 +82,13 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                         startActivity(
                             TaskIntents
                                 .getEditTaskIntent(this@WidgetClickActivity, filter, task)
-                                .putExtra(FINISH_AFFINITY, true)
+                                .putExtra(FINISH_AFFINITY, true),
                         )
                     }
                     finish()
                 }
             }
+
             OPEN_TASK_LIST -> {
                 Timber.tag("$action widgetId=$widgetId")
                 logWidgetClick("open_list")
@@ -87,23 +97,25 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                     startActivity(
                         TaskIntents
                             .getTaskListIntent(this@WidgetClickActivity, filter)
-                            .putExtra(FINISH_AFFINITY, true)
+                            .putExtra(FINISH_AFFINITY, true),
                     )
                     finish()
                 }
             }
+
             TOGGLE_SUBTASKS -> {
                 val taskId = intent.getLongExtra(EXTRA_TASK_ID, 0L)
                 val collapsed = intent.getBooleanExtra(EXTRA_COLLAPSED, false)
                 Timber.d("$action collapsed=$collapsed taskId=$taskId")
                 logWidgetClick("toggle_subtasks")
                 if (taskId > 0) {
-                    lifecycleScope.launch(NonCancellable) {
+                    lifecycleScope.launch(Dispatchers.IO) {
                         taskSaver.setCollapsed(taskId, collapsed)
                     }
                 }
                 finish()
             }
+
             RESCHEDULE_TASK -> {
                 val taskId = intent.getLongExtra(EXTRA_TASK_ID, 0L)
                 Timber.d("$action taskId=$taskId")
@@ -116,17 +128,17 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                             newDateTimePicker(
                                 preferences.getBoolean(
                                     R.string.p_auto_dismiss_datetime_widget,
-                                    false
+                                    false,
                                 ),
-                                task
-                            )
-                                .show(fragmentManager, FRAG_TAG_DATE_TIME_PICKER)
+                                task,
+                            ).show(fragmentManager, FRAG_TAG_DATE_TIME_PICKER)
                         } else {
                             finish()
                         }
                     }
                 }
             }
+
             TOGGLE_GROUP -> {
                 val group = intent.getLongExtra(EXTRA_GROUP, -1)
                 val setCollapsed = intent.getBooleanExtra(EXTRA_COLLAPSED, false)
@@ -144,6 +156,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                 refreshBroadcaster.broadcastRefresh()
                 finish()
             }
+
             else -> {
                 Timber.e("Unknown action $action")
                 finish()

@@ -17,7 +17,7 @@ import androidx.fragment.compose.content
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -25,40 +25,45 @@ import org.tasks.LocalBroadcastManager
 import org.tasks.R
 import org.tasks.TasksUrls
 import org.tasks.analytics.AnalyticsEvents
-import org.tasks.resources.getString
-import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.url_app_passwords
-import tasks.kmp.generated.resources.url_sponsor
 import org.tasks.analytics.Firebase
 import org.tasks.auth.SignInActivity
-import org.tasks.billing.PlayBilling
 import org.tasks.billing.Inventory
+import org.tasks.billing.PlayBilling
 import org.tasks.billing.PurchaseActivity
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
+import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.compose.accounts.AddAccountActivity
 import org.tasks.compose.settings.TasksAccountScreen
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.isPaymentRequired
 import org.tasks.extensions.Context.openUri
-import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.preferences.fragments.MainSettingsComposeFragment.Companion.REQUEST_TASKS_ORG
+import org.tasks.resources.getString
+import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import org.tasks.utility.copyToClipboard
+import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.url_app_passwords
+import tasks.kmp.generated.resources.url_sponsor
 import timber.log.Timber
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class TasksAccount : Fragment() {
-
     @Inject lateinit var inventory: Inventory
+
     @Inject lateinit var localBroadcastManager: LocalBroadcastManager
+
     @Inject lateinit var firebase: Firebase
+
     @Inject lateinit var billing: PlayBilling
+
     @Inject lateinit var caldavDao: CaldavDao
+
     @Inject lateinit var theme: Theme
+
     @Inject lateinit var accountDataRepository: TasksAccountDataRepository
 
     private val viewModel: TasksAccountViewModel by viewModels()
@@ -68,11 +73,15 @@ class TasksAccount : Fragment() {
 
     private var refreshTrigger = mutableIntStateOf(0)
 
-    private val refreshReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            refreshTrigger.intValue++
+    private val refreshReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context,
+                intent: Intent,
+            ) {
+                refreshTrigger.intValue++
+            }
         }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -177,7 +186,7 @@ class TasksAccount : Fragment() {
                 },
                 onLogout = {
                     lifecycleScope.launch {
-                        withContext(NonCancellable) {
+                        withContext(Dispatchers.IO) {
                             viewModel.logout(account ?: initialAccount)
                             inventory.updateTasksAccount()
                         }
@@ -215,7 +224,9 @@ class TasksAccount : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        val defaultColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.content_background)
+        val defaultColor =
+            androidx.core.content.ContextCompat
+                .getColor(requireContext(), R.color.content_background)
         (activity as? org.tasks.preferences.BasePreferences)?.toolbar?.let { toolbar ->
             toolbar.setBackgroundColor(defaultColor)
             (toolbar.parent as? android.view.View)?.setBackgroundColor(defaultColor)
@@ -223,7 +234,11 @@ class TasksAccount : Fragment() {
     }
 
     @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
         if (requestCode == REQUEST_PURCHASE) {
             if (resultCode == Activity.RESULT_OK) {
                 lifecycleScope.launch {
@@ -245,9 +260,10 @@ class TasksAccount : Fragment() {
 
         fun newTasksAccountPreference(account: CaldavAccount): Fragment {
             val fragment = TasksAccount()
-            fragment.arguments = Bundle().apply {
-                putParcelable(EXTRA_ACCOUNT, account)
-            }
+            fragment.arguments =
+                Bundle().apply {
+                    putParcelable(EXTRA_ACCOUNT, account)
+                }
             return fragment
         }
     }

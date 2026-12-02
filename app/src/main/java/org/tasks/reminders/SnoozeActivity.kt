@@ -13,7 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.todoroo.astrid.alarms.AlarmService
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.activities.DateAndTimePickerActivity
@@ -29,8 +29,11 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class SnoozeActivity : AppCompatActivity() {
     @Inject lateinit var alarmService: AlarmService
+
     @Inject lateinit var firebase: Firebase
+
     @Inject lateinit var preferences: Preferences
+
     @Inject lateinit var theme: Theme
 
     private val taskIds: MutableList<Long> = ArrayList()
@@ -77,7 +80,7 @@ class SnoozeActivity : AppCompatActivity() {
 
     private fun snoozeForTime(time: Long) {
         firebase.logEvent(R.string.event_notification, R.string.param_type to "snooze_time")
-        lifecycleScope.launch(NonCancellable) {
+        lifecycleScope.launch(Dispatchers.IO) {
             alarmService.snooze(time, taskIds)
         }
         setResult(Activity.RESULT_OK)
@@ -99,7 +102,11 @@ class SnoozeActivity : AppCompatActivity() {
         startActivityForResult(intent, REQUEST_DATE_TIME)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
         if (requestCode == REQUEST_DATE_TIME) {
             if (resultCode == Activity.RESULT_OK && data != null) {
                 snoozeForTime(data.getLongExtra(DateAndTimePickerActivity.EXTRA_TIMESTAMP, 0L))
@@ -119,16 +126,22 @@ class SnoozeActivity : AppCompatActivity() {
         private const val EXTRA_PICKING_DATE_TIME = "extra_picking_date_time"
         private const val REQUEST_DATE_TIME = 10101
 
-        fun newIntent(context: Context?, id: Long?): Intent =
-                Intent(context, SnoozeActivity::class.java).apply {
-                    flags = FLAGS
-                    putExtra(EXTRA_TASK_ID, id)
-                }
+        fun newIntent(
+            context: Context?,
+            id: Long?,
+        ): Intent =
+            Intent(context, SnoozeActivity::class.java).apply {
+                flags = FLAGS
+                putExtra(EXTRA_TASK_ID, id)
+            }
 
-        fun newIntent(context: Context?, ids: List<Long?>?): Intent =
-                Intent(context, SnoozeActivity::class.java).apply {
-                    flags = FLAGS
-                    putExtra(EXTRA_TASK_IDS, ArrayList<Any?>(ids!!))
-                }
+        fun newIntent(
+            context: Context?,
+            ids: List<Long?>?,
+        ): Intent =
+            Intent(context, SnoozeActivity::class.java).apply {
+                flags = FLAGS
+                putExtra(EXTRA_TASK_IDS, ArrayList<Any?>(ids!!))
+            }
     }
 }

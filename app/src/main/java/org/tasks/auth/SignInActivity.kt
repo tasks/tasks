@@ -7,17 +7,17 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.Dialog
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.R
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.billing.Inventory
 import org.tasks.billing.PurchaseActivity
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
-import org.tasks.analytics.AnalyticsEvents
 import org.tasks.compose.SignInProvider
 import org.tasks.compose.SignInProviderDialog
 import org.tasks.compose.accounts.SignInErrorDialog
@@ -33,7 +33,9 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class SignInActivity : ComponentActivity() {
     @Inject lateinit var theme: Theme
+
     @Inject lateinit var inventory: Inventory
+
     @Inject lateinit var caldavDao: CaldavDao
 
     private val viewModel: SignInViewModel by viewModels()
@@ -45,13 +47,21 @@ class SignInActivity : ComponentActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
                     when (state) {
-                        is SignInState.Finished -> finish(state.outcome)
+                        is SignInState.Finished -> {
+                            finish(state.outcome)
+                        }
+
                         is SignInState.Error.Failed -> {
                             returnError(state.message)
                             finish()
                         }
+
                         SignInState.Error.PaymentRequired,
-                        SignInState.Error.UpgradeRequired -> startPurchase()
+                        SignInState.Error.UpgradeRequired,
+                        -> {
+                            startPurchase()
+                        }
+
                         else -> {}
                     }
                 }
@@ -112,11 +122,11 @@ class SignInActivity : ComponentActivity() {
         }
     }
 
-    private fun source(): String =
-        intent.getStringExtra(EXTRA_SOURCE) ?: AnalyticsEvents.SOURCE_ADD_ACCOUNT
+    private fun source(): String = intent.getStringExtra(EXTRA_SOURCE) ?: AnalyticsEvents.SOURCE_ADD_ACCOUNT
 
     private fun requestedProvider(): OAuthProvider? =
-        intent.getStringExtra(EXTRA_PROVIDER)
+        intent
+            .getStringExtra(EXTRA_PROVIDER)
             ?.let { name -> SignInProvider.entries.firstOrNull { it.name == name } }
             ?.oauthProvider
 
@@ -134,13 +144,16 @@ class SignInActivity : ComponentActivity() {
         )
         when (state) {
             is SignInState.Error.AccountInUse,
-            is SignInState.Error.DifferentAccount ->
+            is SignInState.Error.DifferentAccount,
+            -> {
                 SignInErrorDialog(
                     signInState = state,
                     onDismiss = { finish() },
                     onRetry = { (state as? SignInState.Error.DifferentAccount)?.let { retry(it.provider) } },
                     onPaymentRequired = null,
                 )
+            }
+
             else -> {}
         }
     }
@@ -150,21 +163,31 @@ class SignInActivity : ComponentActivity() {
             Intent(this, PurchaseActivity::class.java)
                 .putExtra(EXTRA_NAME_YOUR_PRICE, false)
                 .putExtra(PurchaseActivity.EXTRA_SOURCE, PAYWALL_SOURCE),
-            RC_PURCHASE
+            RC_PURCHASE,
         )
         viewModel.purchaseStarted()
     }
 
     private fun finish(outcome: SignInOutcome) {
         when (outcome) {
-            SignInOutcome.CREATED -> setResult(RESULT_OK)
-            SignInOutcome.CANCELLED -> returnError(getString(R.string.authorization_cancelled))
+            SignInOutcome.CREATED -> {
+                setResult(RESULT_OK)
+            }
+
+            SignInOutcome.CANCELLED -> {
+                returnError(getString(R.string.authorization_cancelled))
+            }
+
             SignInOutcome.SUPERSEDED -> {}
         }
         finish()
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
         if (requestCode != RC_PURCHASE) {
             super.onActivityResult(requestCode, resultCode, data)
             return
