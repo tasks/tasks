@@ -199,6 +199,7 @@ private fun resolveLogDir(): File {
     return dir.also { it.mkdirs() }
 }
 
+// ktlint:disable function-body-length
 actual fun platformModule(): Module =
     module {
         single {
@@ -509,3 +510,4 @@ actual fun platformModule(): Module =
         }
         viewModelOf(::BackupsViewModel)
     }
+// ktlint:enable function-body-length
