@@ -9,21 +9,24 @@ import org.tasks.themes.chipColors
 import javax.inject.Inject
 
 @Deprecated("remove me")
-class ChipProvider @Inject constructor(
-    private val activity: Activity,
-    private val inventory: Inventory,
-    val lists: ChipDataProvider,
-    private val colorProvider: ColorProvider,
-) {
-    private val isDark = activity.resources.getBoolean(R.bool.is_dark)
+@Suppress("DEPRECATION")
+class ChipProvider
+    @Inject
+    constructor(
+        private val activity: Activity,
+        private val inventory: Inventory,
+        val lists: ChipDataProvider,
+        private val colorProvider: ColorProvider,
+    ) {
+        private val isDark = activity.resources.getBoolean(R.bool.is_dark)
 
-    fun getColor(theme: Int): Int {
-        if (theme != 0) {
-            val color = colorProvider.getChipColor(theme)
-            if (color.isFree || inventory.purchasedThemes()) {
-                return color.primaryColor
+        fun getColor(theme: Int): Int {
+            if (theme != 0) {
+                val color = colorProvider.getChipColor(theme)
+                if (color.isFree || inventory.purchasedThemes()) {
+                    return color.primaryColor
+                }
             }
+            return chipColors(activity.getColor(org.tasks.kmp.R.color.grey_300), isDark).backgroundColor
         }
-        return chipColors(activity.getColor(org.tasks.kmp.R.color.grey_300), isDark).backgroundColor
     }
-}
