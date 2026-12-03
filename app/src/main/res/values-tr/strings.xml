@@ -402,4 +402,6 @@
     <string name="sort_options">Sıralama seçenekleri</string>
     <string name="write_permission_label">Görevleri Değiştir</string>
     <string name="permission_write_tasks">Görevlerinizi, listelerinizi, etiketlerinizi ve konumlarınızı ekleyin, değiştirin ve silin</string>
+    <string name="shortcut_creation_failed">Kısayol eklenemedi</string>
+    <string name="syncing_tasks">Görevler eşzamanlanıyor</string>
 </resources>
