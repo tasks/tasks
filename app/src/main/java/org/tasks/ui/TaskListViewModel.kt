@@ -114,6 +114,7 @@ class TaskListViewModel @Inject constructor(
             } else {
                 emptyList()
             }
+            val blogPost = pendingBlogPost()
             val banner = when {
                 subscriptionAccounts.isNotEmpty() -> {
                     val account = subscriptionAccounts.find { it.isTasksOrg }
@@ -123,6 +124,7 @@ class TaskListViewModel @Inject constructor(
                         isTasksOrg = account.isTasksOrg,
                     )
                 }
+                blogPost != null -> blogPost
                 preferences.getBoolean(R.string.p_just_updated, false) ->
                     Banner.AppUpdated
                 preferences.warnNotificationsDisabled && !permissionChecker.hasNotificationPermission() ->
@@ -135,7 +137,7 @@ class TaskListViewModel @Inject constructor(
                     Banner.WarnMicrosoft
                 accounts.any { it.isGoogleTasks } && preferences.warnGoogleTasks ->
                     Banner.WarnGoogleTasks
-                else -> pendingBlogPost()
+                else -> null
             }
             if (banner != null && banner != _banner.value) {
                 firebase.logEvent(
