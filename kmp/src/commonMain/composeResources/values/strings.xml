@@ -349,9 +349,9 @@
     <string name="error_billing_unavailable">Billing isn't available right now. Please try again later.</string>
     <string name="error_github_verification_failed">Verification failed. Please try again.</string>
     <string name="pricing_cloud_description">Unlock all in-app features and connect to Tasks.org Cloud sync.</string>
-    <string name="pricing_from">From %1$s</string>
     <string name="pricing_nyp_description">Choose your own subscription price. Unlocks all in-app features.</string>
     <string name="pricing_custom">Custom</string>
+    <string name="above_average">Above average</string>
     <string name="pricing_upgrade_to">Upgrade to %1$s</string>
     <string name="pricing_change_to">Change to %1$s</string>
     <string name="pricing_recommended">Recommended</string>

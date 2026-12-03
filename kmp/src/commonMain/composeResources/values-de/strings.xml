@@ -384,7 +384,6 @@
     <string name="pricing_cloud_monthly_note">Monatliche Abrechnung</string>
     <string name="restore_purchases">Käufe wiederherstellen</string>
     <string name="pricing_nyp_description">Wählen Sie Ihren eigenen Abonnementpreis. Schaltet alle In-App-Funktionen frei.</string>
-    <string name="pricing_from">Von %1$s</string>
     <string name="add_tag">Tag hinzufügen</string>
     <string name="cloud_onboarding_faq_desktop_sync_answer">Lade die Desktop-App unter tasks.org/download herunter und melde dich dann mit demselben Google-Konto an.</string>
     <string name="google_tasks_permission_not_granted">Die Berechtigung für Google Tasks wurde nicht erteilt. Bitte melden Sie sich erneut an und gewähren Sie auf dem Zustimmungsbildschirm Zugriff auf Google Tasks.</string>
@@ -708,4 +707,5 @@
     <string name="upgrade_blurb_1">Hallo! Mein Name ist Alex. Ich bin der unabhängige Entwickler hinter Tasks.org</string>
     <string name="upgrade_blurb_2">Ich habe Tausende von Stunden mit der Arbeit an Tasks.org verbracht und veröffentliche den gesamten Quellcode kostenlos online. Um meine Arbeit zu unterstützen, erfordern einige Funktionen ein Abonnement</string>
     <string name="dialog_pane_title">Dialogfeld</string>
+    <string name="above_average">Überdurchschnittlich</string>
 </resources>

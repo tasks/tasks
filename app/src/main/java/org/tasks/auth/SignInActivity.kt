@@ -14,6 +14,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.R
+import org.tasks.resources.getString
+import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.subscription_required
+import tasks.kmp.generated.resources.upgrade_subscription_banner
 import org.tasks.billing.Inventory
 import org.tasks.billing.PurchaseActivity
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
@@ -40,7 +44,6 @@ class SignInActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
@@ -51,7 +54,15 @@ class SignInActivity : ComponentActivity() {
                             finish()
                         }
                         SignInState.Error.PaymentRequired,
-                        SignInState.Error.UpgradeRequired -> startPurchase()
+                        SignInState.Error.UpgradeRequired ->
+                            when {
+                                viewModel.retriedAfterPurchase -> {}
+                                opensPaywall(source()) -> startPurchase()
+                                else -> {
+                                    returnError(paymentMessage(state))
+                                    finish()
+                                }
+                            }
                         else -> {}
                     }
                 }
@@ -141,8 +152,23 @@ class SignInActivity : ComponentActivity() {
                     onRetry = { (state as? SignInState.Error.DifferentAccount)?.let { retry(it.provider) } },
                     onPaymentRequired = null,
                 )
+            SignInState.Error.PaymentRequired,
+            SignInState.Error.UpgradeRequired ->
+                if (viewModel.retriedAfterPurchase) {
+                    SignInErrorDialog(
+                        signInState = state,
+                        onDismiss = { finish() },
+                        onRetry = null,
+                        onPaymentRequired = null,
+                    )
+                }
             else -> {}
         }
+    }
+
+    private suspend fun paymentMessage(state: SignInState): String = when {
+        state == SignInState.Error.UpgradeRequired -> getString(Res.string.upgrade_subscription_banner)
+        else -> getString(Res.string.subscription_required)
     }
 
     private fun startPurchase() {
@@ -169,11 +195,13 @@ class SignInActivity : ComponentActivity() {
             super.onActivityResult(requestCode, resultCode, data)
             return
         }
-        if (inventory.subscription.value?.isTasksSubscription != true) {
+        val resume = resumesAfterPaywall(
+            purchased = resultCode == RESULT_OK,
+            entitled = inventory.subscription.value?.isTasksSubscription == true,
+        )
+        if (!resume || !viewModel.retryAfterPurchase()) {
             finish()
-            return
         }
-        viewModel.retryAfterPurchase()
     }
 
     private fun returnError(message: String?) {
@@ -186,6 +214,6 @@ class SignInActivity : ComponentActivity() {
         const val EXTRA_ACCOUNT = "extra_account"
         const val EXTRA_SOURCE = "extra_source"
         private const val RC_PURCHASE = 101
-        private const val PAYWALL_SOURCE = "sign_in"
+        const val PAYWALL_SOURCE = "sign_in"
     }
 }

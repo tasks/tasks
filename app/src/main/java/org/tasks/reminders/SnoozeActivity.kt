@@ -10,16 +10,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.lifecycleScope
 import com.todoroo.astrid.alarms.AlarmService
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.activities.DateAndTimePickerActivity
 import org.tasks.analytics.Firebase
 import org.tasks.compose.pickers.SnoozeDialog
 import org.tasks.extensions.Context.is24HourFormat
+import org.tasks.injection.ApplicationScope
 import org.tasks.preferences.Preferences
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
@@ -32,6 +32,7 @@ class SnoozeActivity : AppCompatActivity() {
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var preferences: Preferences
     @Inject lateinit var theme: Theme
+    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
     private val taskIds: MutableList<Long> = ArrayList()
     private var pickingDateTime = false
@@ -77,7 +78,7 @@ class SnoozeActivity : AppCompatActivity() {
 
     private fun snoozeForTime(time: Long) {
         firebase.logEvent(R.string.event_notification, R.string.param_type to "snooze_time")
-        lifecycleScope.launch(NonCancellable) {
+        appScope.launch {
             alarmService.snooze(time, taskIds)
         }
         setResult(Activity.RESULT_OK)

@@ -260,7 +260,6 @@
     <string name="error_network">Erro ao conectar. Verifique a sua conexão com a internet.</string>
     <string name="error_no_sponsorship">Patrocínio não encontrado</string>
     <string name="error_sponsorship_delay">Novos patrocínios podem não estar disponíveis imediatamente, tente de novo em alguns minutos.</string>
-    <string name="pricing_from">De %1$s</string>
     <string name="pricing_recommended">Recomendado</string>
     <string name="annual">Anual</string>
     <string name="monthly">Mensal</string>
@@ -559,4 +558,5 @@
     <string name="upgrade_blurb_1">Olá! O meu nome é Alex e sou o programador independente por trás do Tasks.org</string>
     <string name="upgrade_blurb_2">Eu investi centenas de horas a trabalhar no Tasks.org e publico todo o código-fonte na Internet gratuitamente. Para apoiar o meu trabalho, algumas funcionalidades precisam de uma subscrição</string>
     <string name="dialog_pane_title">Caixa de diálogo</string>
+    <string name="above_average">Acima da média</string>
 </resources>

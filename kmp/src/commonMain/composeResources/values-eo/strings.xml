@@ -559,7 +559,6 @@
     <string name="github_sponsorship">GitHub Patronado</string>
     <string name="error_github_verification_failed">Kontrolado malsukcesis. Bonvolu reprovi.</string>
     <string name="pricing_cloud_description">Por malŝlosi ĉiujn aplikaĵajn funkciojn kaj konekti al sinkronigo de Tasks.org Cloud.</string>
-    <string name="pricing_from">De %1$s</string>
     <string name="pricing_nyp_description">Oni elektas propran prezon de abono. Malŝlosas ĉiujn aplikaĵajn funkciojn.</string>
     <string name="pricing_recommended">Rekomendata</string>
     <string name="annual">Jare</string>
@@ -731,4 +730,5 @@
     <string name="upgrading_title">Aktualigas Tasks.org</string>
     <string name="upgrading_description">Momenton</string>
     <string name="dialog_pane_title">Dialogujo</string>
+    <string name="above_average">Super meznombra</string>
 </resources>

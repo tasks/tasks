@@ -1,13 +1,11 @@
 package org.tasks.scheduling
 
-import android.app.NotificationChannel
 import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import com.todoroo.andlib.utility.AndroidUtilities.preS
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import org.tasks.R
@@ -15,6 +13,7 @@ import org.tasks.analytics.Firebase
 import org.tasks.injection.BaseWorker
 import org.tasks.jobs.WorkManager
 import org.tasks.notifications.NotificationManager
+import org.tasks.notifications.NotificationManager.Companion.createNotificationChannel
 
 @HiltWorker
 class NotificationSchedulerWork @AssistedInject constructor(
@@ -35,33 +34,24 @@ class NotificationSchedulerWork @AssistedInject constructor(
 
     private fun createNotificationChannels() {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-        notificationManager.createNotificationChannel(
-                createNotificationChannel(NotificationManager.NOTIFICATION_CHANNEL_DEFAULT, R.string.notifications, true))
-        notificationManager.createNotificationChannel(
-                createNotificationChannel(NotificationManager.NOTIFICATION_CHANNEL_TASKER, R.string.tasker_locale, true))
-        notificationManager.createNotificationChannel(
-                createNotificationChannel(
-                        NotificationManager.NOTIFICATION_CHANNEL_TIMERS, R.string.TEA_timer_controls, true))
-        if (preS()) {
-            notificationManager.createNotificationChannel(
-                createNotificationChannel(
-                    NotificationManager.NOTIFICATION_CHANNEL_MISCELLANEOUS,
-                    R.string.miscellaneous,
-                    false
-                )
+        notificationManager
+            .createNotificationChannel(
+                NotificationManager.NOTIFICATION_CHANNEL_DEFAULT,
+                context.getString(R.string.notifications),
+                true
             )
-        }
-    }
-
-    private fun createNotificationChannel(
-            channelId: String, nameResId: Int, alert: Boolean): NotificationChannel {
-        val channelName = context.getString(nameResId)
-        val importance = if (alert) android.app.NotificationManager.IMPORTANCE_HIGH else android.app.NotificationManager.IMPORTANCE_LOW
-        val notificationChannel = NotificationChannel(channelId, channelName, importance)
-        notificationChannel.enableLights(alert)
-        notificationChannel.enableVibration(alert)
-        notificationChannel.setShowBadge(alert)
-        return notificationChannel
+        notificationManager
+            .createNotificationChannel(
+                NotificationManager.NOTIFICATION_CHANNEL_TASKER,
+                context.getString(R.string.tasker_locale),
+                true
+            )
+        notificationManager
+            .createNotificationChannel(
+                NotificationManager.NOTIFICATION_CHANNEL_TIMERS,
+                context.getString(R.string.TEA_timer_controls),
+                true
+            )
     }
 
     companion object {

@@ -433,4 +433,5 @@
     <string name="upgrade_blurb_1">Hei, jeg heter Alex. Jeg er den uavhengige utvikleren bak Tasks.org</string>
     <string name="upgrade_blurb_2">Jeg har brukt tusenvis av timer på å jobbe med Tasks.org, og jeg offentliggjør all kildekoden på nettet gratis. For å støtte mitt arbeid krever noen funksjoner et abonnement</string>
     <string name="dialog_pane_title">Dialogboks</string>
+    <string name="above_average">Over gjennomsnittet</string>
 </resources>

@@ -529,7 +529,6 @@
     <string name="unlock_pro_opening_browser">Åbner browseren…</string>
     <string name="error_github_verification_failed">Bekræftelsen mislykkedes. Prøv igen.</string>
     <string name="pricing_cloud_description">Lås op for alle funktioner i appen, og synkroniser med Tasks.org Cloud.</string>
-    <string name="pricing_from">Fra %1$s</string>
     <string name="pricing_nyp_description">Vælg selv prisen på dit abonnement. Låser op for alle funktioner i appen.</string>
     <string name="pricing_recommended">Anbefalet</string>
     <string name="annual">Årligt</string>
@@ -731,4 +730,5 @@
     <string name="microsoft_tasks_permission_not_granted">Der blev ikke givet tilladelse til Microsoft To Do. Log ind igen, og giv adgang til Microsoft To Do på samtykkeskærmen.</string>
     <string name="upgrading_title">Opdaterer Tasks.org</string>
     <string name="upgrading_description">Det kan tage et øjeblik</string>
+    <string name="above_average">Over gennemsnit</string>
 </resources>

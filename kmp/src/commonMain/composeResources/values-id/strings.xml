@@ -278,7 +278,6 @@
     <string name="github_sponsorship">Sponsorship GitHub</string>
     <string name="error_github_verification_failed">Verifikasi gagal. Silakan coba lagi.</string>
     <string name="pricing_cloud_description">Buka semua fitur dalam aplikasi dan hubungkan ke sinkronisasi Tasks.org Cloud.</string>
-    <string name="pricing_from">Mulai dari %1$s</string>
     <string name="pricing_nyp_description">Pilih sendiri harga langganan Anda. Membuka semua fitur dalam aplikasi.</string>
     <string name="pricing_recommended">Direkomendasikan</string>
     <string name="annual">Tahunan</string>
@@ -656,4 +655,5 @@
     <string name="upgrade_blurb_1">Hi. Nama saya Alex. Saya adalah pengembang independen dibelakang aplikasi Tasks.org</string>
     <string name="upgrade_blurb_2">Saya telah menghabiskan ribuan jam bekerja pada Tasks.org, dan saya mempublikasikan semua kode sumber online secara gratis. Untuk mendukung pekerjaan saya, beberapa fitur memerlukan berlangganan</string>
     <string name="dialog_pane_title">Dialog</string>
+    <string name="above_average">Diatas rata-rata</string>
 </resources>

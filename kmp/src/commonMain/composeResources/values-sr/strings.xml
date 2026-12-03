@@ -443,7 +443,6 @@
     <string name="github_sponsorship">GitHub спонзорство</string>
     <string name="error_github_verification_failed">Верификација неуспешна. Молим покушај поново.</string>
     <string name="pricing_cloud_description">Откључај све функционалности унутар апликације и повежи се на Tasks.org Cloud синхронизацију.</string>
-    <string name="pricing_from">Од %1$s</string>
     <string name="pricing_nyp_description">Одабери сопствену цену за претплату. Откључава све функционалности унутар апликације.</string>
     <string name="pricing_recommended">Препоручено</string>
     <string name="annual">Годишње</string>
@@ -691,4 +690,5 @@
     <string name="upgrade_blurb_1">Здраво! Моје име је Алекс. Ја сам независни развојни инжењер у ,,Tasks.org'' апликацији</string>
     <string name="upgrade_blurb_2">Провео сам хиљаде часова радећи на апликацији ,,Tasks.org'', коју објављујем онлајн бесплатно. Како бисте подржали мој рад, неке функционалности захтевају претплату</string>
     <string name="dialog_pane_title">Дијалог</string>
+    <string name="above_average">Изнад просека</string>
 </resources>

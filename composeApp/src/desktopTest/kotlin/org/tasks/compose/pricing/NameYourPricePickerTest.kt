@@ -77,7 +77,7 @@ class NameYourPricePickerTest {
         onNodeWithText("Subscribed").assertIsNotEnabled()
     }
 
-    private val ladder = listOf(1, 2, 3, 5, 10, 20).map { dollars ->
+    private val ladder = listOf(1, 2, 6, 10, 12, 18).map { dollars ->
         BillingOption(
             priceId = "pri_$dollars",
             sku = "annual_" + dollars.toString().padStart(2, '0'),
@@ -98,8 +98,8 @@ class NameYourPricePickerTest {
     fun thePresetsOpenOnTheDefaultTier() = runComposeUiTest {
         showLadder()
 
-        onNodeWithText("\$9.99").assertIsSelected()
-        assertShowing("Subscribe for \$9.99/year")
+        chip("\$11.99").assertIsSelected()
+        assertShowing("Subscribe for \$11.99/year")
         assertTrue("expected the presets instead of a slider", sliders().isEmpty())
     }
 
@@ -107,9 +107,9 @@ class NameYourPricePickerTest {
     fun aPresetPicksItsTier() = runComposeUiTest {
         showLadder()
 
-        onNodeWithText("\$4.99").performClick()
+        chip("\$5.99").performClick()
 
-        assertShowing("Subscribe for \$4.99/year")
+        assertShowing("Subscribe for \$5.99/year")
     }
 
     @Test
@@ -121,9 +121,9 @@ class NameYourPricePickerTest {
         assertTrue("expected the slider", sliders().isNotEmpty())
         assertTrue(
             "expected the presets to make way for the slider",
-            onAllNodes(hasText("\$4.99")).fetchSemanticsNodes().isEmpty(),
+            onAllNodes(hasText("\$5.99")).fetchSemanticsNodes().isEmpty(),
         )
-        assertShowing("Subscribe for \$9.99/year")
+        assertShowing("Subscribe for \$11.99/year")
     }
 
     @Test
@@ -132,6 +132,78 @@ class NameYourPricePickerTest {
 
         assertTrue("expected the slider", sliders().isNotEmpty())
         assertShowing("Subscribe for \$1.99/year")
+    }
+
+    @Test
+    fun anAboveAveragePriceOnTheSliderGetsFlair() = runComposeUiTest {
+        showLadder(suggestedPrice = 10)
+
+        assertTrue("expected the slider", sliders().isNotEmpty())
+        assertShowing("Above average")
+    }
+
+    @Test
+    fun aPriceBelowTheCutoffGetsNoFlair() = runComposeUiTest {
+        showLadder(suggestedPrice = 6)
+        onNodeWithText("Custom").performClick()
+        slideTo(1f)
+
+        assertShowing("Subscribe for \$1.99/year")
+        assertNotShowing("Above average")
+    }
+
+    @Test
+    fun sevenDollarsIsAboveAverage() = runComposeUiTest {
+        showPaywall(
+            store = StoreBilling(
+                catalog = BillingCatalog.from(
+                    listOf(6, 7).map { dollars ->
+                        BillingOption(priceId = "pri_$dollars", sku = "annual_0$dollars", amountCents = dollars * 100 - 1)
+                    }
+                ),
+                suggestedPrice = 7,
+                onSelect = {},
+            ),
+            mode = PricingMode.SUPPORTER_FIRST,
+        )
+
+        assertShowing("Above average")
+        slideTo(0f)
+        assertNotShowing("Above average")
+    }
+
+    @Test
+    fun thePresetsHaveNoFlair() = runComposeUiTest {
+        showLadder()
+
+        chip("\$17.99").performClick()
+
+        assertNotShowing("Above average")
+    }
+
+    @Test
+    fun aDollarAMonthIsAboveAverage() = runComposeUiTest {
+        showPaywall(
+            store = StoreBilling(
+                catalog = BillingCatalog.from(
+                    listOf(
+                        BillingOption(priceId = "pri_01", sku = "annual_01", amountCents = 99),
+                        BillingOption(
+                            priceId = "pri_01m",
+                            sku = "monthly_01",
+                            amountCents = 99,
+                            interval = BillingOption.INTERVAL_MONTH,
+                        ),
+                    )
+                ),
+                suggestedPrice = 1,
+                onSelect = {},
+            ),
+            mode = PricingMode.SUPPORTER_FIRST,
+        )
+
+        assertTrue("expected the slider", sliders().isNotEmpty())
+        assertEquals(1, onAllNodes(hasText("Above average")).fetchSemanticsNodes().size)
     }
 
     private val cloud = BillingOption(
@@ -158,21 +230,21 @@ class NameYourPricePickerTest {
         onNodeWithText("Custom").assertDoesNotExist()
         slideTo(4f)
 
-        assertShowing("Upgrade to \$9.99/year")
+        assertShowing("Upgrade to \$11.99/year")
     }
 
     @Test
     fun aSupporterPayingLessIsChanging() = runComposeUiTest {
-        showSupporter(currentSku = "annual_10", suggestedPrice = 10)
+        showSupporter(currentSku = "annual_12", suggestedPrice = 12)
 
-        onNodeWithText("\$4.99").performScrollTo().performClick()
+        chip("\$5.99").performScrollTo().performClick()
 
-        assertShowing("Change to \$4.99/year")
+        assertShowing("Change to \$5.99/year")
     }
 
     @Test
     fun aSupporterMovingToCloudIsUpgrading() = runComposeUiTest {
-        showSupporter(currentSku = "annual_05", suggestedPrice = 5)
+        showSupporter(currentSku = "annual_06", suggestedPrice = 6)
 
         assertShowing("Upgrade to \$29.99/year")
     }
@@ -181,34 +253,69 @@ class NameYourPricePickerTest {
     fun aNewCustomerIsSubscribing() = runComposeUiTest {
         showSupporter(currentSku = null, suggestedPrice = null)
 
-        assertShowing("Subscribe for \$9.99/year")
+        assertShowing("Subscribe for \$11.99/year")
         assertShowing("Subscribe for \$29.99/year")
     }
 
     @Test
-    fun theSupporterPriceStartsFromTheCheapestTier() = runComposeUiTest {
+    fun theHeaderOpensOnTheDefaultTier() = runComposeUiTest {
         showLadder()
 
-        assertShowing("From \$0.99")
+        assertEquals(2, onAllNodes(hasText("\$11.99")).fetchSemanticsNodes().size)
+        assertShowing("\$1.00/month, billed annually")
     }
 
     @Test
     fun choosingATierShowsItsPrice() = runComposeUiTest {
         showLadder()
 
-        onNodeWithText("\$4.99").performClick()
+        chip("\$5.99").performClick()
 
-        assertNotShowing("From ")
-        assertEquals(2, onAllNodes(hasText("\$4.99")).fetchSemanticsNodes().size)
+        assertEquals(2, onAllNodes(hasText("\$5.99")).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun choosingATierShowsItsMonthlyCost() = runComposeUiTest {
+        showLadder()
+
+        chip("\$17.99").performClick()
+
+        assertShowing("\$1.50/month, billed annually")
+    }
+
+    @Test
+    fun aMonthlySupporterIsBilledMonthly() = runComposeUiTest {
+        showPaywall(
+            store = StoreBilling(
+                catalog = BillingCatalog.from(
+                    listOf(
+                        BillingOption(priceId = "pri_02", sku = "annual_02", amountCents = 199),
+                        BillingOption(
+                            priceId = "pri_02m",
+                            sku = "monthly_02",
+                            amountCents = 199,
+                            interval = BillingOption.INTERVAL_MONTH,
+                        ),
+                    )
+                ),
+                currentSku = "monthly_02",
+                suggestedPrice = 2,
+                onSelect = {},
+            ),
+            mode = PricingMode.SUPPORTER_FIRST,
+        )
+
+        assertShowing("Billed monthly")
     }
 
     @Test
     fun aSupporterSeesWhatTheyPay() = runComposeUiTest {
         showSupporter(currentSku = "annual_02", suggestedPrice = 2)
 
-        assertNotShowing("From ")
         assertShowing("\$1.99")
     }
+
+    private fun ComposeUiTest.chip(price: String) = onNode(hasText(price) and hasClickAction())
 
     private fun ComposeUiTest.sliders() =
         onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)).fetchSemanticsNodes()

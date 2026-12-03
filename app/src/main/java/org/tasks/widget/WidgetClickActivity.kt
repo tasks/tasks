@@ -6,9 +6,10 @@ import androidx.lifecycle.lifecycleScope
 import com.todoroo.astrid.activity.MainActivity.Companion.FINISH_AFFINITY
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.TaskSaver
+import org.tasks.injection.ApplicationScope
 import org.tasks.service.TaskCompleter
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.analytics.Firebase
@@ -31,6 +32,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
     @Inject lateinit var preferences: Preferences
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
+    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
     private val widgetId: Int
         get() = intent.getIntExtra(EXTRA_WIDGET, -1)
@@ -54,7 +56,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                 val completed = intent.getBooleanExtra(EXTRA_COMPLETED, false)
                 Timber.tag("$action taskId=$taskId completed=$completed")
                 if (taskId > 0) {
-                    lifecycleScope.launch(NonCancellable) {
+                    appScope.launch {
                         taskCompleter.setComplete(taskId, completed)
                         firebase.completeTask("widget")
                     }
@@ -98,7 +100,7 @@ class WidgetClickActivity : AppCompatActivity(), OnDismissHandler {
                 Timber.d("$action collapsed=$collapsed taskId=$taskId")
                 logWidgetClick("toggle_subtasks")
                 if (taskId > 0) {
-                    lifecycleScope.launch(NonCancellable) {
+                    appScope.launch {
                         taskSaver.setCollapsed(taskId, collapsed)
                     }
                 }

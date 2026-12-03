@@ -102,6 +102,7 @@ object TasksIcons {
     const val SETTINGS = "settings"
     const val SMART_TOY = "smart_toy"
     const val STAR_BORDER = "star_border"
+    const val CELEBRATION = "celebration"
     const val SWAP_VERT = "swap_vert"
     const val SYNC_PROBLEM = "sync_problem"
     const val TERMINAL = "terminal"

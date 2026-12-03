@@ -222,7 +222,6 @@
     <string name="github_sponsorship">Parrainage GitHub</string>
     <string name="error_github_verification_failed">La vérification a échoué. Veuillez réessayer.</string>
     <string name="pricing_cloud_description">Débloquez toutes les fonctionnalités de l'application et connectez-vous à la synchronisation cloud de Tasks.org.</string>
-    <string name="pricing_from">De %1$s</string>
     <string name="pricing_nyp_description">Choisissez le montant de votre abonnement. Accédez à toutes les fonctionnalités de l'application.</string>
     <string name="pricing_recommended">Recommandé</string>
     <string name="restore_purchases">Restaurer les achats</string>
@@ -750,4 +749,5 @@
     <string name="dialog_pane_title">Boîte de dialogue</string>
     <string name="upgrading_title">Mise à jour de Tasks.org</string>
     <string name="upgrading_description">Cela peut prendre un moment</string>
+    <string name="above_average">Au dessus de la moyenne</string>
 </resources>

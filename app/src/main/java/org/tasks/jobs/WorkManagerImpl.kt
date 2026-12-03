@@ -21,8 +21,6 @@ import androidx.work.WorkRequest
 import androidx.work.Worker
 import androidx.work.workDataOf
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastS
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.tasks.BuildConfig
 import org.tasks.R
 import org.tasks.data.OpenTaskDao
@@ -91,12 +89,6 @@ class WorkManagerImpl(
         enqueue(workManager.beginUniqueWork(TAG_MIGRATE_LOCAL, APPEND_OR_REPLACE, builder.build()))
     }
 
-    override suspend fun startEnqueuedSync() {
-        if (getSyncJob().any { it.state == WorkInfo.State.ENQUEUED }) {
-            sync(SyncSource.APP_BACKGROUND)
-        }
-    }
-
     @SuppressLint("EnqueueWork")
     override suspend fun sync(source: SyncSource) {
         throttle.run {
@@ -116,10 +108,12 @@ class WorkManagerImpl(
             if (!openTaskDao.shouldSync()) {
                 builder.setConstraints(networkConstraints)
             }
-            if (!immediate) {
+            if (source.expedited) {
+                builder.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            } else if (!immediate) {
                 builder.setInitialDelay(SYNC_CHANGE_DEBOUNCE_SECONDS, TimeUnit.SECONDS)
             }
-            Timber.d("sync source=$source immediate=$immediate append=$running")
+            Timber.d("sync source=$source immediate=$immediate expedited=${source.expedited} append=$running")
             workManager
                 .beginUniqueWork(TAG_SYNC, if (running) APPEND_OR_REPLACE else REPLACE, builder.build())
                 .enqueue()
@@ -288,10 +282,6 @@ class WorkManagerImpl(
             Intent(context, NotificationReceiver::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-
-    private suspend fun getSyncJob() = withContext(Dispatchers.IO) {
-        workManager.getWorkInfosForUniqueWork(TAG_SYNC).get()
-    }
 }
 
 private const val SYNC_CHANGE_DEBOUNCE_SECONDS = 30L
@@ -314,5 +304,4 @@ val networkConstraints: Constraints
 val blogFeedConstraints: Constraints
     get() = Constraints.Builder()
         .setRequiredNetworkType(NetworkType.UNMETERED)
-        .setRequiresCharging(true)
         .build()

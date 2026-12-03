@@ -207,7 +207,6 @@
     <string name="unlock_pro_opening_browser">正在打开浏览器…</string>
     <string name="error_github_verification_failed">验证失败。请重试。</string>
     <string name="pricing_cloud_description">解锁所有应用内功能并连接到 Tasks.org Cloud 同步。</string>
-    <string name="pricing_from">从 %1$s 起</string>
     <string name="pricing_nyp_description">自定订阅价。解锁所有应用内功能。</string>
     <string name="pricing_recommended">推荐</string>
     <string name="annual">年付</string>
@@ -723,4 +722,5 @@
     <string name="upgrading_title">正在更新 Tasks.org</string>
     <string name="upgrading_description">这可能需要一会儿</string>
     <string name="dialog_pane_title">对话框</string>
+    <string name="above_average">高于平均</string>
 </resources>

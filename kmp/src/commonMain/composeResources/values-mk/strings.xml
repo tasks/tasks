@@ -400,7 +400,6 @@
     <string name="error_billing_unavailable">Наплатата моментално не е достапна. Обидете се повторно подоцна.</string>
     <string name="error_github_verification_failed">Потврдата не успеа. Обидете се повторно.</string>
     <string name="pricing_cloud_description">Отклучете ги сите функции во апликацијата и поврзете се со синхронизацијата Tasks.org Cloud.</string>
-    <string name="pricing_from">Од %1$s</string>
     <string name="pricing_nyp_description">Изберете сами цена на претплатата. Ги отклучува сите функции во апликацијата.</string>
     <string name="pricing_upgrade_to">Надгради на %1$s</string>
     <string name="pricing_custom">Сопствена</string>

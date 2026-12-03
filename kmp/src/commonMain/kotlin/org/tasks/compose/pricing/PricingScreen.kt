@@ -1,10 +1,15 @@
 package org.tasks.compose.pricing
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.graphics.graphicsLayer
 import org.tasks.themes.TasksIcons
 import org.tasks.compose.components.SymbolIcon
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -61,12 +66,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -272,14 +278,12 @@ private fun DeveloperNote() {
                 Text(
                     text = stringResource(Res.string.upgrade_blurb_1),
                     style = MaterialTheme.typography.bodyLarge,
-                    fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(Res.string.upgrade_blurb_2),
                     style = MaterialTheme.typography.bodyMedium,
-                    fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -582,16 +586,16 @@ private fun NameYourPriceTierCard(
     val rungs = store.catalog.supporterRungs
     val cheapestRung = rungs.firstOrNull()
     val chosenSku = selection.sku
-    val shown = chosenSku?.let { store.catalog.price(it) } ?: store.supporterPrice
+    val shown = chosenSku?.let { store.catalog.price(it) }
+        ?: store.supporterPrice
+        ?: store.catalog.supporterRungAt(store.catalog.supporterRungFor(store.suggestedPrice).toFloat())
+    val picker = if (rungs.isNotEmpty()) rememberNameYourPricePicker(store, rungs, selection) else null
 
     TierCard(
         modifier = modifier,
         badge = stringResource(Res.string.pricing_current_subscription).takeIf { isCurrent },
         title = stringResource(Res.string.supporter),
-        price = when {
-            shown != null -> shown.formattedPrice
-            else -> cheapestRung?.formattedPrice?.let { stringResource(Res.string.pricing_from, it) }
-        },
+        price = shown?.formattedPrice,
         loading = store.loadingPrices || chosenSku == null && store.awaitingPlan,
         priceSuffix = stringResource(
             if (shown?.isMonthly == true) {
@@ -601,6 +605,12 @@ private fun NameYourPriceTierCard(
             },
             "",
         ).trim(),
+        reserveBillingNote = true,
+        billingNote = when {
+            shown == null -> null
+            shown.isMonthly -> stringResource(Res.string.pricing_cloud_monthly_note)
+            else -> stringResource(Res.string.pricing_cloud_annual_per_month, shown.formattedMonthlyPrice)
+        },
         description = stringResource(Res.string.pricing_nyp_description)
             .takeIf { features != SupporterFeatures.ANDROID_CARD },
         features = when (features) {
@@ -623,15 +633,15 @@ private fun NameYourPriceTierCard(
         } + listOfNotNull(
             cheapestRung.trialFeature(store).takeIf { features != SupporterFeatures.ANDROID_CARD }
         ),
+        billingToggle = picker?.let { { NameYourPriceSelector(it, store, onSelect) } },
+        priceAccessory = picker?.takeIf { it.custom }?.let { state ->
+            {
+                AboveAverage(visible = state.card.aboveAverage || state.monthly?.aboveAverage == true)
+            }
+        },
         cta = {
             when {
-                rungs.isNotEmpty() -> NameYourPricePicker(
-                    store = store,
-                    rungs = rungs,
-                    onCtaClick = onCtaClick,
-                    onSelect = onSelect,
-                    selection = selection,
-                )
+                picker != null -> NameYourPriceButtons(picker, store, onCtaClick)
                 store.unavailable(cheapestRung) -> Unit
                 else -> LoadingPurchaseButton()
             }
@@ -640,112 +650,154 @@ private fun NameYourPriceTierCard(
 }
 
 @Stable
-internal class NameYourPriceSelection(sku: String? = null, custom: Boolean? = null) {
+internal class NameYourPriceSelection(
+    sku: String? = null,
+    custom: Boolean? = null,
+) {
     var sku by mutableStateOf(sku)
     var custom by mutableStateOf(custom)
 
     companion object {
         val Saver: Saver<NameYourPriceSelection, Any> = listSaver(
             save = { listOf(it.sku, it.custom) },
-            restore = { NameYourPriceSelection(it[0] as String?, it[1] as Boolean?) },
+            restore = {
+                NameYourPriceSelection(
+                    sku = it[0] as String?,
+                    custom = it[1] as Boolean?,
+                )
+            },
         )
     }
 }
 
-internal val PRESET_TIERS = listOf(3, 5, 10, 20)
+internal val PRESET_TIERS = listOf(6, 12, 18)
 
 internal fun presetRungs(rungs: List<BillingOption>): List<Int> =
     PRESET_TIERS.mapNotNull { tier ->
         rungs.indexOfFirst { it.rungDollars == tier }.takeIf { it >= 0 }
     }
 
-@OptIn(ExperimentalLayoutApi::class)
+@Stable
+private class NameYourPricePickerState(
+    val catalog: BillingCatalog,
+    val rungs: List<BillingOption>,
+    val selection: NameYourPriceSelection,
+    initialPosition: Float,
+) {
+    var sliderPosition by mutableFloatStateOf(initialPosition)
+    var dragStart by mutableStateOf<Int?>(null)
+    val presets = presetRungs(rungs)
+
+    val rung: Int get() = sliderPosition.roundToInt()
+    val custom: Boolean get() = selection.custom ?: (rung !in presets)
+    val card: BillingOption get() = catalog.supporterRungAt(sliderPosition)!!
+    val monthly: BillingOption? get() = catalog.supporterMonthlyFor(card)
+
+    fun choose(option: BillingOption) {
+        selection.sku = option.sku
+    }
+}
+
 @Composable
-private fun NameYourPricePicker(
+private fun rememberNameYourPricePicker(
     store: StoreBilling,
     rungs: List<BillingOption>,
-    onCtaClick: () -> Unit,
-    onSelect: (selection: String, price: Int?) -> Unit,
     selection: NameYourPriceSelection,
-) {
-    var sliderPosition by remember(rungs) {
-        mutableFloatStateOf(
-            (rungs.indexOfFirst { it.sku == selection.sku }.takeIf { it >= 0 }
-                ?: store.catalog.supporterRungFor(store.suggestedPrice)).toFloat()
+): NameYourPricePickerState {
+    val state = remember(store.catalog, rungs) {
+        NameYourPricePickerState(
+            catalog = store.catalog,
+            rungs = rungs,
+            selection = selection,
+            initialPosition = (rungs.indexOfFirst { it.sku == selection.sku }.takeIf { it >= 0 }
+                ?: store.catalog.supporterRungFor(store.suggestedPrice)).toFloat(),
         )
     }
-    val presets = remember(rungs) { presetRungs(rungs) }
-    var dragStart by remember(rungs) { mutableStateOf<Int?>(null) }
-    val custom = selection.custom ?: (sliderPosition.roundToInt() !in presets)
-    val onChosen: (BillingOption) -> Unit = { selection.sku = it.sku }
-    val card = store.catalog.supporterRungAt(sliderPosition) ?: return
-    val monthly = store.catalog.supporterMonthlyFor(card)
+    return state
+}
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if (custom) {
-            Slider(
-                value = sliderPosition,
-                onValueChange = {
-                    if (dragStart == null) dragStart = sliderPosition.roundToInt()
-                    sliderPosition = it
-                    selection.custom = true
-                    store.catalog.supporterRungAt(it)?.let(onChosen)
-                },
-                onValueChangeFinished = {
-                    val start = dragStart
-                    dragStart = null
-                    if (start != null && start != sliderPosition.roundToInt()) {
-                        onSelect(
-                            AnalyticsEvents.SELECTION_SLIDER,
-                            store.catalog.supporterRungAt(sliderPosition)?.rungDollars,
-                        )
-                    }
-                },
-                valueRange = 0f..rungs.lastIndex.toFloat().coerceAtLeast(0f),
-                steps = (rungs.size - 2).coerceAtLeast(0),
-                enabled = !store.busy && rungs.size > 1,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        } else {
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            ) {
-                presets.forEach { index ->
-                    FilterChip(
-                        selected = sliderPosition.roundToInt() == index,
-                        onClick = {
-                            val changed = sliderPosition.roundToInt() != index
-                            sliderPosition = index.toFloat()
-                            onChosen(rungs[index])
-                            if (changed) {
-                                onSelect(AnalyticsEvents.SELECTION_PRESET, rungs[index].rungDollars)
-                            }
-                        },
-                        label = { Text(rungs[index].formattedPrice) },
-                        enabled = !store.busy,
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NameYourPriceSelector(
+    state: NameYourPricePickerState,
+    store: StoreBilling,
+    onSelect: (selection: String, price: Int?) -> Unit,
+) {
+    val rungs = state.rungs
+    if (state.custom) {
+        Slider(
+            value = state.sliderPosition,
+            onValueChange = {
+                if (state.dragStart == null) state.dragStart = state.rung
+                state.sliderPosition = it
+                state.selection.custom = true
+                store.catalog.supporterRungAt(it)?.let(state::choose)
+            },
+            onValueChangeFinished = {
+                val start = state.dragStart
+                state.dragStart = null
+                if (start != null && start != state.rung) {
+                    onSelect(
+                        AnalyticsEvents.SELECTION_SLIDER,
+                        store.catalog.supporterRungAt(state.sliderPosition)?.rungDollars,
                     )
                 }
+            },
+            valueRange = 0f..rungs.lastIndex.toFloat().coerceAtLeast(0f),
+            steps = (rungs.size - 2).coerceAtLeast(0),
+            enabled = !store.busy && rungs.size > 1,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    } else {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            state.presets.forEach { index ->
                 FilterChip(
-                    selected = false,
+                    selected = state.rung == index,
                     onClick = {
-                        selection.custom = true
-                        onSelect(AnalyticsEvents.SELECTION_CUSTOM, null)
+                        val changed = state.rung != index
+                        state.sliderPosition = index.toFloat()
+                        state.choose(rungs[index])
+                        if (changed) {
+                            onSelect(AnalyticsEvents.SELECTION_PRESET, rungs[index].rungDollars)
+                        }
                     },
-                    label = { Text(stringResource(Res.string.pricing_custom)) },
+                    label = { Text(rungs[index].formattedPrice) },
                     enabled = !store.busy,
                 )
             }
+            FilterChip(
+                selected = false,
+                onClick = {
+                    state.selection.custom = true
+                    onSelect(AnalyticsEvents.SELECTION_CUSTOM, null)
+                },
+                label = { Text(stringResource(Res.string.pricing_custom)) },
+                enabled = !store.busy,
+            )
         }
-        val annual = stringResource(Res.string.price_per_year_with_currency, card.formattedPrice)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+    }
+}
+
+@Composable
+private fun NameYourPriceButtons(
+    state: NameYourPricePickerState,
+    store: StoreBilling,
+    onCtaClick: () -> Unit,
+) {
+    val card = state.card
+    val monthly = state.monthly
+    val annual = stringResource(Res.string.price_per_year_with_currency, card.formattedPrice)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             PurchaseButton(
                 label = card.ownedOr(
@@ -758,9 +810,14 @@ private fun NameYourPricePicker(
                     onCtaClick()
                     store.onSelect(card)
                 },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
-            if (monthly != null) {
+        }
+        if (monthly != null) {
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 PurchaseButton(
                     label = monthly.ownedOr(
                         store,
@@ -775,9 +832,53 @@ private fun NameYourPricePicker(
                         onCtaClick()
                         store.onSelect(monthly)
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
+        }
+    }
+}
+
+internal const val ABOVE_AVERAGE_DOLLARS = 7
+
+internal val BillingOption.aboveAverage: Boolean
+    get() = (if (isMonthly) rungDollars * 12 else rungDollars) >= ABOVE_AVERAGE_DOLLARS
+
+@Composable
+private fun AboveAverage(
+    visible: Boolean,
+) {
+    val alpha by animateFloatAsState(if (visible) 1f else 0f)
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier
+            .graphicsLayer { this.alpha = alpha }
+            .then(if (visible) Modifier else Modifier.clearAndSetSemantics {}),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+        ) {
+            SymbolIcon(
+                name = TasksIcons.CELEBRATION,
+                contentDescription = null,
+                modifier = Modifier
+                    .size(14.dp)
+                    .then(
+                        if (LocalLayoutDirection.current == LayoutDirection.Rtl) {
+                            Modifier.graphicsLayer(scaleX = -1f)
+                        } else {
+                            Modifier
+                        }
+                    ),
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = stringResource(Res.string.above_average),
+                style = MaterialTheme.typography.labelMedium,
+            )
         }
     }
 }
@@ -832,7 +933,9 @@ private fun TierCard(
     badge: String? = null,
     billingNote: String? = null,
     hasBillingNote: Boolean = false,
+    reserveBillingNote: Boolean = false,
     billingToggle: @Composable (() -> Unit)? = null,
+    priceAccessory: @Composable (() -> Unit)? = null,
     footerDescription: String? = null,
     footerLabel: String? = null,
     onFooterClick: (() -> Unit)? = null,
@@ -845,7 +948,9 @@ private fun TierCard(
             loading = loading,
             billingNote = billingNote,
             hasBillingNote = hasBillingNote,
+            reserveBillingNote = reserveBillingNote,
             billingToggle = billingToggle,
+            priceAccessory = priceAccessory,
             description = description,
             features = features,
             cta = cta,
@@ -915,7 +1020,9 @@ private fun TierCardContent(
     loading: Boolean,
     billingNote: String?,
     hasBillingNote: Boolean,
+    reserveBillingNote: Boolean,
     billingToggle: @Composable (() -> Unit)?,
+    priceAccessory: @Composable (() -> Unit)?,
     description: String?,
     features: List<String>,
     cta: @Composable () -> Unit,
@@ -987,6 +1094,17 @@ private fun TierCardContent(
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp),
             )
+        } else if (reserveBillingNote) {
+            Text(
+                text = PRICE_NOTE_SAMPLE,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp).alpha(0f).clearAndSetSemantics {},
+            )
+        }
+
+        if (priceAccessory != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            priceAccessory()
         }
 
         if (description != null) {
@@ -1086,6 +1204,7 @@ private fun BillingPeriodToggle(
     onToggle: (Boolean) -> Unit,
 ) {
     Surface(
+        modifier = Modifier.minimumInteractiveComponentSize(),
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
     ) {

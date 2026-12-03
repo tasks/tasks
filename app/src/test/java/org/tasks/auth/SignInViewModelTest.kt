@@ -193,6 +193,39 @@ class SignInViewModelTest {
     }
 
     @Test
+    fun aSecondRefusalAfterPurchaseIsRememberedSoThePaywallIsNotReopened() {
+        val viewModel = viewModel(signIn(createAccount = { throw PaymentRequiredException() }))
+        viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
+        viewModel.purchaseStarted()
+
+        viewModel.retryAfterPurchase()
+
+        assertEquals(SignInState.Error.PaymentRequired, viewModel.state.value)
+        assertTrue(viewModel.retriedAfterPurchase)
+    }
+
+    @Test
+    fun signingInWithADifferentAccountCanOpenThePaywallAgain() {
+        var created = 0
+        val signIn = signIn(createAccount = {
+            when (created++) {
+                0 -> throw PaymentRequiredException()
+                1 -> throw WrongAccountException("bob@example.com", OAuthProvider.GITHUB)
+                else -> throw PaymentRequiredException()
+            }
+        })
+        val viewModel = viewModel(signIn)
+        viewModel.signIn(OAuthProvider.GOOGLE, loginHint = null)
+        viewModel.purchaseStarted()
+        viewModel.retryAfterPurchase()
+
+        viewModel.retry(OAuthProvider.GITHUB, "bob@example.com")
+
+        assertEquals(SignInState.Error.PaymentRequired, viewModel.state.value)
+        assertFalse(viewModel.retriedAfterPurchase)
+    }
+
+    @Test
     fun aRetryWithoutAPendingSubscriptionDoesNothing() {
         val signIn = signIn()
         val viewModel = viewModel(signIn)

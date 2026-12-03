@@ -7,16 +7,16 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.TaskSaver
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.compose.edit.Priority
 import org.tasks.data.entity.Task
 import org.tasks.databinding.DialogPriorityPickerBinding
+import org.tasks.injection.ApplicationScope
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -24,6 +24,7 @@ class PriorityPicker : DialogFragment() {
 
     @Inject lateinit var taskDao: TaskDao
     @Inject lateinit var taskSaver: TaskSaver
+    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
     private val taskIds: LongArray
         get() = arguments?.getLongArray(EXTRA_TASKS) ?: longArrayOf()
@@ -64,11 +65,13 @@ class PriorityPicker : DialogFragment() {
     }
 
     private fun changePriority() {
-        lifecycleScope.launch(NonCancellable) {
+        val ids = taskIds.toList()
+        val priority = priorityPickerViewModel.priority.value
+        appScope.launch {
             taskDao
-                .fetch(taskIds.toList())
+                .fetch(ids)
                 .forEach {
-                    taskSaver.save(it.copy(priority = priorityPickerViewModel.priority.value), it)
+                    taskSaver.save(it.copy(priority = priority), it)
                 }
         }
         dismiss()

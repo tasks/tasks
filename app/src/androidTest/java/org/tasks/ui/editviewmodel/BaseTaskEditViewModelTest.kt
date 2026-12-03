@@ -6,10 +6,12 @@ import com.todoroo.astrid.alarms.AlarmService
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.TaskSaver
 import com.todoroo.astrid.gcal.GCalHelper
+import org.tasks.injection.ApplicationScope
 import org.tasks.service.TaskCompleter
 import org.tasks.service.TaskDeleter
 import org.tasks.data.TaskMover
 import com.todoroo.astrid.timers.TimerPlugin
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
@@ -51,6 +53,7 @@ open class BaseTaskEditViewModelTest : InjectingTestCase() {
     @Inject lateinit var alarmDao: AlarmDao
     @Inject lateinit var userActivityDao: UserActivityDao
     @Inject lateinit var caldavDao: CaldavDao
+    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
     protected lateinit var viewModel: TaskEditViewModel
 
@@ -91,6 +94,7 @@ open class BaseTaskEditViewModelTest : InjectingTestCase() {
             taskAttachmentDao = db.taskAttachmentDao(),
             alarmDao = db.alarmDao(),
             defaultFilterProvider = defaultFilterProvider,
+            appScope = appScope,
         )
     }
 

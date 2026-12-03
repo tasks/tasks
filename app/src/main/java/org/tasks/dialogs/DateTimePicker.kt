@@ -6,9 +6,8 @@ import android.view.ViewGroup
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.fragment.compose.content
-import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.tasks.compose.pickers.DueDatePickerSheet
 import org.tasks.compose.pickers.MULTIPLE_DAYS
@@ -23,6 +22,7 @@ import org.tasks.data.setDueDateAdjustingHideUntil
 import org.tasks.date.DateTimeUtils.newDateTime
 import org.tasks.date.DateTimeUtils.toDateTime
 import org.tasks.extensions.Context.is24HourFormat
+import org.tasks.injection.ApplicationScope
 import org.tasks.themes.TasksTheme
 import org.tasks.time.millisOfDay
 import org.tasks.time.startOfDay
@@ -33,6 +33,7 @@ class DateTimePicker : BaseDateTimePicker() {
 
     @Inject lateinit var taskDao: TaskDao
     @Inject lateinit var taskSaver: TaskSaver
+    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
     private val today = newDateTime().startOfDay()
 
@@ -96,7 +97,7 @@ class DateTimePicker : BaseDateTimePicker() {
         val args = requireArguments()
         if (selectedDay != args.getLong(EXTRA_DAY) || selectedTime != args.getInt(EXTRA_TIME)) {
             val taskIds = args.getLongArray(EXTRA_TASKS) ?: longArrayOf()
-            lifecycleScope.launch(NonCancellable) {
+            appScope.launch {
                 taskDao
                     .fetch(taskIds.toList())
                     .forEach {
