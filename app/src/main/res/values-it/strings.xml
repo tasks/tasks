@@ -410,4 +410,5 @@
     <string name="write_permission_label">Modifica attività</string>
     <string name="permission_write_tasks">Aggiungi, modifica ed elimina attività, elenchi, tag e luoghi</string>
     <string name="shortcut_creation_failed">Impossibile aggiungere la scorciatoia</string>
+    <string name="syncing_tasks">Sincronizza attività</string>
 </resources>
