@@ -403,4 +403,5 @@
     <string name="write_permission_label">Muuda ülesandeid</string>
     <string name="permission_write_tasks">Lisa, muuda ja kustuta oma ülesandeid, loendeid, silte ja kohti</string>
     <string name="shortcut_creation_failed">Viite lisamine ei õnnestunud</string>
+    <string name="syncing_tasks">Sünkroonin ülesandeid</string>
 </resources>
