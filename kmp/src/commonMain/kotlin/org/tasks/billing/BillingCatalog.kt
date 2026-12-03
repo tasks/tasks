@@ -1,5 +1,7 @@
 package org.tasks.billing
 
+import org.tasks.kmp.formatCurrency
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 const val DEFAULT_NAME_YOUR_PRICE = 12
@@ -72,7 +74,7 @@ data class BillingOption(
         get() = when {
             isMonthly -> formattedPrice
             formatted != null -> formattedMonthly
-            else -> formatAmount((amountCents + MONTHS_PER_YEAR / 2) / MONTHS_PER_YEAR, currency)
+            else -> formatAmount((amountCents + MONTHS_PER_YEAR - 1) / MONTHS_PER_YEAR, currency)
         }
 
     companion object {
@@ -82,9 +84,28 @@ data class BillingOption(
     }
 }
 
-internal fun formatAmount(cents: Int, currency: String): String {
-    val whole = cents / 100
-    val fraction = (cents % 100).toString().padStart(2, '0')
-    val amount = "$whole.$fraction"
-    return if (currency == "USD") "$$amount" else "$amount $currency"
+internal fun formatAmount(
+    minorUnits: Int,
+    currency: String,
+    languageTag: String? = null,
+    roundUp: Boolean = true,
+): String {
+    val code = currency.uppercase()
+    val scale = if (code in ZERO_DECIMAL_CURRENCIES) 0 else 2
+    return formatCurrency(minorUnits.toLong(), scale, code, roundUp, languageTag)
+        ?: "${plainAmount(minorUnits, scale)} $code"
 }
+
+private fun plainAmount(minorUnits: Int, scale: Int): String {
+    if (scale == 0) {
+        return minorUnits.toString()
+    }
+    val sign = if (minorUnits < 0) "-" else ""
+    val magnitude = abs(minorUnits)
+    return "$sign${magnitude / 100}.${(magnitude % 100).toString().padStart(2, '0')}"
+}
+
+private val ZERO_DECIMAL_CURRENCIES = setOf(
+    "BIF", "CLP", "DJF", "GNF", "JPY", "KMF", "KRW", "MGA",
+    "PYG", "RWF", "VND", "VUV", "XAF", "XOF", "XPF",
+)

@@ -11,6 +11,14 @@ import org.tasks.kmp.org.tasks.time.TextStyle
 
 expect fun formatNumber(number: Int, languageTag: String? = null): String
 
+expect fun formatCurrency(
+    unscaled: Long,
+    scale: Int,
+    currencyCode: String,
+    roundUp: Boolean,
+    languageTag: String? = null,
+): String?
+
 expect val PROD_ID: String
 
 expect val DEV_URL: String

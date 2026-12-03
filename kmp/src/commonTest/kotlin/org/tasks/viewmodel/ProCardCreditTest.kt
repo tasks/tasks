@@ -2,6 +2,7 @@ package org.tasks.viewmodel
 
 import org.tasks.billing.PurchaseTerms
 import org.tasks.billing.SubscriptionProvider
+import org.tasks.billing.formatAmount
 import org.tasks.compose.settings.AccountData
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,7 +20,7 @@ class ProCardCreditTest {
     @Test
     fun aSupportersCreditIsWorthShowing() {
         assertEquals(
-            "$9.00",
+            formatAmount(900, "USD"),
             creditToShow(
                 sub = supporter(PurchaseTerms(creditCents = 900, creditCurrency = "USD")),
                 accountData = null,
@@ -30,7 +31,7 @@ class ProCardCreditTest {
     @Test
     fun creditIsRenderedInTheCurrencyItIsHeldIn() {
         assertEquals(
-            "9.00 EUR",
+            formatAmount(900, "EUR"),
             creditToShow(
                 sub = supporter(PurchaseTerms(creditCents = 900, creditCurrency = "EUR")),
                 accountData = null,
@@ -41,7 +42,7 @@ class ProCardCreditTest {
     @Test
     fun anAccountsCreditIsWorthShowing() {
         assertEquals(
-            "$9.00",
+            formatAmount(900, "USD"),
             creditToShow(
                 sub = null,
                 accountData = AccountData(

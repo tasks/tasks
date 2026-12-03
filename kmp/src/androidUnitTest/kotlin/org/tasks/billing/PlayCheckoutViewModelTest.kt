@@ -84,7 +84,7 @@ class PlayCheckoutViewModelTest {
 
         val state = viewModel.viewState.value
         assertFalse(state.loadingPrices)
-        assertEquals(euroFormat(Locale.US).format(BigDecimal("2.33")), state.catalog.cloudAnnual?.formattedMonthlyPrice)
+        assertEquals(euroFormat(Locale.US).format(BigDecimal("2.34")), state.catalog.cloudAnnual?.formattedMonthlyPrice)
     }
 
     @Test

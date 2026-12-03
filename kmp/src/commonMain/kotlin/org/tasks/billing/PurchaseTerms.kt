@@ -72,5 +72,6 @@ internal fun formatCredit(cents: Int?, currency: String?): String? {
     if (cents == null || cents <= 0 || currency == null) {
         return null
     }
-    return formatAmount(cents, currency)
+    return formatAmount(cents, currency, roundUp = false)
+        .takeUnless { formatted -> formatted.filter { it.isDigit() }.all { it.digitToInt() == 0 } }
 }

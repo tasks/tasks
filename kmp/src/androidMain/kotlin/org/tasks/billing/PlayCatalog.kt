@@ -53,7 +53,7 @@ object PlayCatalog {
     private fun PlayProductInfo.toBillingOption(locale: Locale, onMismatch: (String) -> Unit): BillingOption {
         val monthly = SubscriptionSkus.isMonthly(productId)
         val amount = BigDecimal.valueOf(priceAmountMicros, 6)
-        val monthlyAmount = BigDecimal.valueOf(priceAmountMicros / BillingOption.MONTHS_PER_YEAR, 6)
+        val monthlyAmount = amount.divide(BigDecimal.valueOf(BillingOption.MONTHS_PER_YEAR.toLong()), 6, RoundingMode.CEILING)
         val wholeUnits = amount.remainder(BigDecimal.ONE).signum() == 0 && monthlyAmount >= WHOLE_UNITS_MINIMUM
         val formatters = formatters(locale, wholeUnits)
         val ours = formatters.firstOrNull()?.format(amount)
@@ -77,7 +77,7 @@ object PlayCatalog {
             entitles = SubscriptionSkus.isTasksSubscription(productId),
             trialDays = periodDays(trialPeriod),
             formatted = formattedPrice.takeIf { it.isNotBlank() } ?: ours,
-            formattedMonthly = formatter?.format(monthlyAmount),
+            formattedMonthly = formatter?.roundingUp()?.format(monthlyAmount),
         )
     }
 
@@ -97,6 +97,9 @@ object PlayCatalog {
             }
         }
     }
+
+    private fun NumberFormat.roundingUp(): NumberFormat =
+        (clone() as NumberFormat).apply { roundingMode = RoundingMode.CEILING }
 
     private fun String.spacesNormalized(): String = map { if (it.isWhitespace()) ' ' else it }.joinToString("")
 

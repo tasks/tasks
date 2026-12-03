@@ -2,8 +2,11 @@ package org.tasks.billing
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+
+private const val US = "en-US"
 
 class BillingCatalogTest {
     private fun price(
@@ -34,7 +37,7 @@ class BillingCatalogTest {
 
     @Test
     fun withoutAStoreFormattedPriceTheAmountIsFormatted() {
-        assertEquals("$29.99", price("annual_30", 2999).formattedPrice)
+        assertEquals(formatAmount(2999, "USD"), price("annual_30", 2999).formattedPrice)
     }
 
     @Test
@@ -60,8 +63,8 @@ class BillingCatalogTest {
     fun showsAnAnnualPriceAsAPerMonthFigure() {
         val annual = BillingCatalog.from(listOf(price("annual_30", 2999, entitles = true)))
 
-        assertEquals("${'$'}2.50", annual.cloudAnnual?.formattedMonthlyPrice)
-        assertEquals("${'$'}29.99", annual.cloudAnnual?.formattedPrice)
+        assertEquals(formatAmount(250, "USD"), annual.cloudAnnual?.formattedMonthlyPrice)
+        assertEquals(formatAmount(2999, "USD"), annual.cloudAnnual?.formattedPrice)
     }
 
     @Test
@@ -70,7 +73,7 @@ class BillingCatalogTest {
             listOf(price("monthly_03", 299, BillingOption.INTERVAL_MONTH, entitles = true))
         )
 
-        assertEquals("${'$'}2.99", monthly.cloudMonthly?.formattedMonthlyPrice)
+        assertEquals(formatAmount(299, "USD"), monthly.cloudMonthly?.formattedMonthlyPrice)
     }
 
     @Test
@@ -205,15 +208,120 @@ class BillingCatalogTest {
             )
         )
 
-        assertEquals("$3.00", catalog.cloudMonthly?.formattedPrice)
-        assertEquals("$30.00", catalog.cloudAnnual?.formattedPrice)
-        assertEquals("$1.00", catalog.support.first().formattedPrice)
+        assertEquals(formatAmount(300, "USD"), catalog.cloudMonthly?.formattedPrice)
+        assertEquals(formatAmount(3000, "USD"), catalog.cloudAnnual?.formattedPrice)
+        assertEquals(formatAmount(100, "USD"), catalog.support.first().formattedPrice)
     }
 
     @Test
-    fun namesTheCurrencyWhenItIsNotDollars() {
-        assertEquals("3.00 EUR", formatAmount(300, "EUR"))
-        assertEquals("0.99 EUR", formatAmount(99, "EUR"))
+    fun dollarsGetTheDollarSign() {
+        assertEquals("$2.99", formatAmount(299, "USD", US))
+    }
+
+    @Test
+    fun eurosGetTheEuroSign() {
+        assertEquals("\u20AC3.00", formatAmount(300, "EUR", US))
+        assertEquals("\u20AC0.99", formatAmount(99, "EUR", US))
+    }
+
+    @Test
+    fun theUsersLocalePlacesTheSymbol() {
+        assertEquals("3,00\u00A0\u20AC", formatAmount(300, "EUR", "de-DE"))
+    }
+
+    @Test
+    fun yenGetsTheYenSignAndNoMinorUnit() {
+        assertEquals("\u00A51,740", formatAmount(1740, "JPY", US))
+    }
+
+    @Test
+    fun aStripeZeroDecimalCurrencyShowsNoMinorUnit() {
+        val formatted = formatAmount(5000, "MGA", US)
+
+        assertTrue(formatted.contains("5,000"), formatted)
+        assertFalse(formatted.contains("."), formatted)
+    }
+
+    @Test
+    fun currencyCaseDoesNotMatter() {
+        assertEquals("\u00A51,740", formatAmount(1740, "jpy", US))
+        assertEquals("$2.99", formatAmount(299, "usd", US))
+    }
+
+    @Test
+    fun stripeSendsUgandanShillingsWithTwoDecimals() {
+        val formatted = formatAmount(5_000_000, "UGX", US)
+
+        assertTrue(formatted.contains("50,000"), formatted)
+        assertFalse(formatted.contains("."), formatted)
+    }
+
+    @Test
+    fun stripeSendsIcelandicKronurWithTwoDecimals() {
+        val formatted = formatAmount(50_000, "ISK", US)
+
+        assertTrue(formatted.contains("500"), formatted)
+        assertFalse(formatted.contains("."), formatted)
+    }
+
+    @Test
+    fun aMonthlyShareOfKronurRoundsToWholeKronur() {
+        val formatted = formatAmount(4167, "ISK", US)
+
+        assertTrue(formatted.endsWith("42"), formatted)
+        assertFalse(formatted.contains("."), formatted)
+    }
+
+    @Test
+    fun aKronurFractionRoundsUpRatherThanUnderquoting() {
+        val formatted = formatAmount(4201, "ISK", US)
+
+        assertTrue(formatted.endsWith("43"), formatted)
+    }
+
+    @Test
+    fun aCreditRoundsDownRatherThanOverstatingIt() {
+        val formatted = formatAmount(4201, "ISK", US, roundUp = false)
+
+        assertTrue(formatted.endsWith("42"), formatted)
+    }
+
+    @Test
+    fun aCreditIsNeverShownAsMoreThanIsHeld() {
+        val formatted = formatCredit(4201, "ISK")!!
+
+        assertTrue(formatted.contains("42"), formatted)
+        assertFalse(formatted.contains("43"), formatted)
+    }
+
+    @Test
+    fun aCreditThatRoundsDownToNothingIsHidden() {
+        assertNull(formatCredit(50, "ISK"))
+    }
+
+    @Test
+    fun aMonthlyShareRoundsUpToTheNextMinorUnit() {
+        val annual = price("annual_30", 3001)
+
+        assertEquals(formatAmount(251, "USD"), annual.formattedMonthlyPrice)
+    }
+
+    @Test
+    fun anUnknownCurrencyIsNamed() {
+        assertEquals("1.00 XYZ", formatAmount(100, "xyz", US))
+    }
+
+    @Test
+    fun aNegativeAmountWithAnUnknownCurrencyKeepsItsSign() {
+        assertEquals("-0.50 XYZ", formatAmount(-50, "XYZ", US))
+    }
+
+    @Test
+    fun yenSubscribeLabelMatchesTheCharge() {
+        val price = price("annual_12", 1740, currency = "JPY")
+
+        assertEquals(formatAmount(1740, "JPY"), price.formattedPrice)
+        assertEquals(formatAmount(145, "JPY"), price.formattedMonthlyPrice)
     }
 
     @Test

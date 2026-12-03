@@ -35,7 +35,7 @@ class PlayCatalogTest {
         val price = product("annual_30", formattedPrice = "27,99\u00A0€", priceAmountMicros = 27_990_000, priceCurrencyCode = "EUR")
             .option(Locale.GERMANY)
 
-        assertEquals("2,33\u00A0€", price.formattedMonthlyPrice)
+        assertEquals("2,34\u00A0€", price.formattedMonthlyPrice)
     }
 
     @Test
@@ -133,11 +133,25 @@ class PlayCatalogTest {
     }
 
     @Test
+    fun theFullPriceRoundsHalfUpLikePlay() {
+        val price = product("annual_30", formattedPrice = "", priceAmountMicros = 3_995_000).option(Locale.US)
+
+        assertEquals("$4.00", price.formattedPrice)
+    }
+
+    @Test
+    fun theFullPriceIsNotRoundedUpPastWhatPlayShows() {
+        val price = product("annual_30", formattedPrice = "", priceAmountMicros = 3_991_000).option(Locale.US)
+
+        assertEquals("$3.99", price.formattedPrice)
+    }
+
+    @Test
     fun aDifferentKindOfSpaceStillMatches() {
         val price = product("annual_30", formattedPrice = "27,99\u202F€", priceAmountMicros = 27_990_000, priceCurrencyCode = "EUR")
             .option(Locale.GERMANY)
 
-        assertEquals("2,33\u00A0€", price.formattedMonthlyPrice)
+        assertEquals("2,34\u00A0€", price.formattedMonthlyPrice)
     }
 
     @Test
