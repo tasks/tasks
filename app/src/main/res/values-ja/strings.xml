@@ -148,7 +148,7 @@
     <string name="font_size">フォントサイズ</string>
     <string name="row_spacing">行間隔</string>
     <string name="customize_edit_screen">編集画面をカスタマイズ</string>
-    <string name="add_location">場所を追加</string>
+    <string name="add_location">位置情報を追加</string>
     <string name="remove">削除</string>
     <string name="geofence_radius">ジオフェンスの半径</string>
     <string name="tags">タグ</string>
@@ -195,8 +195,8 @@
     <string name="password">パスワード</string>
     <string name="badges">バッジ</string>
     <string name="list">リスト</string>
-    <string name="repeats_from">繰り返し開始</string>
-    <string name="repeats_plural_number_of_times">%1$sごとに繰り返し、%2$d%3$sに終了</string>
+    <string name="repeats_from">繰り返しの起点</string>
+    <string name="repeats_plural_number_of_times">%1$sごとに繰り返し、%2$d%3$sで終了</string>
     <string name="dont_add_to_calendar">カレンダーに追加しない</string>
     <string name="badges_description">Tasksランチャーアイコンにタスク数を表示します。すべてのランチャーがバッジをサポートしているわけではありません。</string>
     <string name="tasker_create_task">タスクを作成</string>
@@ -295,7 +295,7 @@
     <string name="reset_sort_order">並び順をリセット</string>
     <string name="backups_ignore_warnings">警告を無視する</string>
     <string name="snackbar_task_completed">タスク完了</string>
-    <string name="hint_customize_edit_title">情報量が多すぎる？</string>
+    <string name="hint_customize_edit_title">情報量が多すぎますか？</string>
     <string name="hint_customize_edit_body">この画面は、フィールドを並べ替えたり削除してカスタマイズすることができます</string>
     <string name="davx5_selection_description">DAVx⁵ でタスクを同期する</string>
     <string name="chips">チップ</string>
@@ -379,7 +379,7 @@
     <string name="yesterday">昨日</string>
     <string name="app_settings">アプリ設定</string>
     <string name="banner_app_updated_title">アプリが更新されました</string>
-    <string name="banner_app_updated_description">Tasks が %s に更新されました。リリース ノートを表示しますか?</string>
+    <string name="banner_app_updated_description">Tasks が %s に更新されました。リリース ノートを表示しますか？</string>
     <string name="multiline_title_off">タスクを保存するには「完了」を押してください</string>
     <string name="delete_tasks_warning">%sは削除されます。これは元に戻せません！</string>
     <string name="widget_view_more_tasks">ほかのタスクを表示</string>
@@ -390,7 +390,7 @@
     <string name="tos_updated_title">サービス規約を改定しました</string>
     <string name="accept">了承</string>
     <string name="exit">終了する</string>
-    <string name="legal_disclosure_prefix_using">Tasks.orgを使用</string>
+    <string name="legal_disclosure_prefix_using">Tasks.orgをご利用</string>
     <string name="email_to_task">メールでタスクを追加する</string>
     <string name="per_list_sort_summary">並べ替えやグループの設定を個別に保存する</string>
     <string name="per_list_sort_title">リストごとの並べ替え設定</string>
