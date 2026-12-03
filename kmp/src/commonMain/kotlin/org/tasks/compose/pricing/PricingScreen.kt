@@ -528,6 +528,7 @@ private fun CloudTierCard(
             "",
         ).trim(),
         hasBillingNote = true,
+        reserveBillingNote = true,
         billingNote = if (isAnnual) {
             price?.formattedMonthlyPrice?.let { stringResource(Res.string.pricing_cloud_annual_per_month, it) }
         } else {
@@ -609,7 +610,7 @@ private fun NameYourPriceTierCard(
         billingNote = when {
             shown == null -> null
             shown.isMonthly -> stringResource(Res.string.pricing_cloud_monthly_note)
-            else -> stringResource(Res.string.pricing_cloud_annual_per_month, shown.formattedMonthlyPrice)
+            else -> shown.formattedMonthlyPrice?.let { stringResource(Res.string.pricing_cloud_annual_per_month, it) }
         },
         description = stringResource(Res.string.pricing_nyp_description)
             .takeIf { features != SupporterFeatures.ANDROID_CARD },

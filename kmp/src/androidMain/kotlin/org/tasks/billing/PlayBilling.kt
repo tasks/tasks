@@ -15,6 +15,8 @@ interface PlayBilling {
 
     suspend fun products(skus: List<String>): List<PlayProductInfo>
 
+    suspend fun billingCountry(): String? = null
+
     suspend fun launchPurchaseFlow(
         activity: Activity,
         sku: String,

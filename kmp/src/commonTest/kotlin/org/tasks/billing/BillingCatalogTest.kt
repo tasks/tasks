@@ -50,14 +50,6 @@ class BillingCatalogTest {
         assertEquals("\u20AC2,99", option.formattedMonthlyPrice)
     }
 
-    @Test
-    fun theDerivedPerMonthFigureIsNotStoreFormatted() {
-        val option = price("annual_30", 2799, currency = "EUR", formatted = "\u20AC27,99")
-
-        assertEquals("\u20AC27,99", option.formattedPrice)
-        assertEquals("2.33 EUR", option.formattedMonthlyPrice)
-    }
-
     private fun ladder() = BillingCatalog(
         support = (1..10).map { dollars ->
             price("annual_" + dollars.toString().padStart(2, '0'), dollars * 100 - 1)
@@ -222,6 +214,20 @@ class BillingCatalogTest {
     fun namesTheCurrencyWhenItIsNotDollars() {
         assertEquals("3.00 EUR", formatAmount(300, "EUR"))
         assertEquals("0.99 EUR", formatAmount(99, "EUR"))
+    }
+
+    @Test
+    fun aStoreFormattedPriceWithoutAMonthlyShareIsNotCalculated() {
+        val option = price("annual_30", 3000, formatted = "${'$'}30.00")
+
+        assertNull(option.formattedMonthlyPrice)
+    }
+
+    @Test
+    fun aMonthlyPlanShowsItsStoreFormattedPrice() {
+        val option = price("monthly_03", 300, BillingOption.INTERVAL_MONTH, formatted = "${'$'}3.00")
+
+        assertEquals("${'$'}3.00", option.formattedMonthlyPrice)
     }
 
     @Test

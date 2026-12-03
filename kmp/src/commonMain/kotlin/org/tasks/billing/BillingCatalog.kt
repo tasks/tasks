@@ -59,6 +59,7 @@ data class BillingOption(
     val entitles: Boolean = false,
     val trialDays: Int = 0,
     val formatted: String? = null,
+    val formattedMonthly: String? = null,
 ) {
     val isMonthly: Boolean get() = interval == INTERVAL_MONTH
 
@@ -67,17 +68,17 @@ data class BillingOption(
 
     val formattedPrice: String get() = formatted ?: formatAmount(amountCents, currency)
 
-    val formattedMonthlyPrice: String
-        get() = if (isMonthly) {
-            formattedPrice
-        } else {
-            formatAmount((amountCents + MONTHS_PER_YEAR / 2) / MONTHS_PER_YEAR, currency)
+    val formattedMonthlyPrice: String?
+        get() = when {
+            isMonthly -> formattedPrice
+            formatted != null -> formattedMonthly
+            else -> formatAmount((amountCents + MONTHS_PER_YEAR / 2) / MONTHS_PER_YEAR, currency)
         }
 
     companion object {
         const val INTERVAL_MONTH = "month"
         const val INTERVAL_YEAR = "year"
-        private const val MONTHS_PER_YEAR = 12
+        internal const val MONTHS_PER_YEAR = 12
     }
 }
 
