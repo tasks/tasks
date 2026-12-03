@@ -53,13 +53,13 @@
     <string name="etesync_selection_description">종단간 암호화된 동기화</string>
     <string name="decsync_selection_description">파일 기반 동기화</string>
     <string name="sign_in_to_tasks">Tasks.org에 로그인</string>
-    <string name="sign_in_with_google">구글을 이용해서 로그인</string>
+    <string name="sign_in_with_google">Google로 로그인</string>
     <string name="sign_in_with_github">깃허브를 이용해서 로그인</string>
     <string name="completed">완료</string>
-    <string name="filter_overdue">마감일이 지난</string>
+    <string name="filter_overdue">마감일 지남</string>
     <string name="no_due_date">마감일 없음</string>
     <string name="no_start_date">시작일 없음</string>
-    <string name="no_date">마감일 없음</string>
+    <string name="no_date">날짜 없음</string>
     <string name="sort_due_group">%1$s 마감</string>
     <string name="sort_start_group">%1$s 시작</string>
     <string name="sort_created_group">%1$s 생성</string>
