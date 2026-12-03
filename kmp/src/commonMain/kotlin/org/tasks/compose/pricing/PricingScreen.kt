@@ -615,6 +615,7 @@ private fun NameYourPriceTierCard(
             .takeIf { features != SupporterFeatures.ANDROID_CARD },
         features = when (features) {
             SupporterFeatures.APP_STORE -> listOf(
+                stringResource(Res.string.pricing_nyp_feature_all_platforms),
                 stringResource(Res.string.pricing_nyp_feature_1),
                 stringResource(Res.string.pricing_nyp_feature_2),
                 stringResource(Res.string.pricing_nyp_feature_3),
