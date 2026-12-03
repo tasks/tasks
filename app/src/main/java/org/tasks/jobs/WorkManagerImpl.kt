@@ -304,5 +304,4 @@ val networkConstraints: Constraints
 val blogFeedConstraints: Constraints
     get() = Constraints.Builder()
         .setRequiredNetworkType(NetworkType.UNMETERED)
-        .setRequiresCharging(true)
         .build()
