@@ -49,7 +49,7 @@
     <string name="gplv3_license">GPLv3ライセンス</string>
     <string name="returning_user_import_backup">Tasks.orgのバックアップを読み込む</string>
     <string name="legal_disclosure_prefix_continuing">下のボタンのいずれかで続行</string>
-    <string name="legal_disclosure">%1$s様のご利用により、%2$sおよび%3$sに同意したことになります。Tasksは、%4$sの下で提供されているオープンソースソフトウェアです。</string>
+    <string name="legal_disclosure">%1$sのご利用により、%2$sおよび%3$sに同意したことになります。Tasksは、%4$sの下で提供されているオープンソースソフトウェアです。</string>
     <string name="microsoft_selection_description">個人用 Microsoftアカウントと同期する</string>
     <string name="google_tasks_selection_description">Googleアカウントと同期する基本サービス</string>
     <string name="cost_free">無料</string>
@@ -57,7 +57,7 @@
     <string name="name_your_price_blurb">テーマやアイコンの着せ替え、追加の同期オプションを利用できるようにするためにお好きな金額をお支払いください</string>
     <string name="tasks_org_description">友人・家族との共有や、メールでのタスク追加を含む</string>
     <string name="name_your_price">価格はあなた次第</string>
-    <string name="legal_disclosure_prefix_using">Tasks.orgを使用</string>
+    <string name="legal_disclosure_prefix_using">Tasks.orgをご利用</string>
     <string name="caldav_selection_description">オープンインターネット標準による同期</string>
     <string name="davx5_selection_description">DAVx⁵ でタスクを同期する</string>
     <string name="etesync_selection_description">エンドツーエンド暗号化による同期</string>
@@ -346,7 +346,7 @@
         <item quantity="other">年</item>
     </plurals>
     <plurals name="repeat_occurrence">
-        <item quantity="other">繰り返し回数</item>
+        <item quantity="other">回繰り返したら終了</item>
     </plurals>
     <string name="repeat_monthly_every_day_of_nth_week">%1$s %2$s ごと</string>
     <string name="failed_to_load_task">タスクが読み込めませんでした</string>
@@ -366,17 +366,17 @@
     <string name="repeats_plural">%1$s ごとに繰り返し</string>
     <string name="repeats_plural_on">%1$s ごとの %2$s に繰り返し</string>
     <string name="repeats_plural_until">%1$sごとに繰り返し、%2$sに終了</string>
-    <string name="repeats_plural_number_of_times">%1$sごとに繰り返し、%2$d%3$sに終了</string>
+    <string name="repeats_plural_number_of_times">%1$sごとに繰り返し、%2$d%3$sで終了</string>
     <string name="repeats_plural_on_until">%1$sごとの%2$sに繰り返し、%3$sに終了</string>
     <string name="repeats_plural_on_number_of_times">%1$s を %2$s に %3$d %4$s 繰り返し</string>
-    <string name="repeats_minutely">…分ごとに</string>
-    <string name="repeats_hourly">…時間ごとに</string>
+    <string name="repeats_minutely">毎分</string>
+    <string name="repeats_hourly">毎時</string>
     <string name="repeats_daily">毎日</string>
-    <string name="repeats_weekly">…週ごとに</string>
-    <string name="repeats_monthly">…か月ごとに</string>
-    <string name="repeats_yearly">…年ごとに</string>
+    <string name="repeats_weekly">毎週</string>
+    <string name="repeats_monthly">毎月</string>
+    <string name="repeats_yearly">毎年</string>
     <string name="list_separator_with_space">、</string>
-    <string name="repeats_from">繰り返し開始</string>
+    <string name="repeats_from">繰り返しの起点</string>
     <string name="repeat_type_due">締切日時</string>
     <string name="repeat_type_completion">完了日</string>
     <string name="TEA_control_repeat">繰り返し</string>
