@@ -20,11 +20,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import tasks.kmp.generated.resources.close
+import tasks.kmp.generated.resources.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -113,7 +116,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -135,6 +137,8 @@ import org.tasks.board.BoardViewModel
 import org.tasks.board.carriedBy
 import org.tasks.compose.TasksDialog
 import org.tasks.compose.components.SymbolIcon
+import org.tasks.data.TaskContainer
+import org.tasks.data.entity.Task
 import org.tasks.themes.ColorTone
 import org.tasks.themes.tonalColor
 import org.tasks.themes.TasksIcons
@@ -162,9 +166,13 @@ fun BoardScreen(
     startPanel: (@Composable (closePanel: () -> Unit) -> Unit)? = null,
     editor: (@Composable () -> Unit)? = null,
     onDismissEditor: () -> Unit,
+    settings: BoardSettings? = BoardSettings(),
+    onSettingsChange: ((update: (BoardSettings) -> BoardSettings) -> Unit)? = null,
 ) {
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    val openSettings: (() -> Unit)? = onSettingsChange?.takeIf { settings != null }?.let { { showSettings = true } }
     val actions: @Composable () -> Unit = {
-        BoardActions(onClose = onBack)
+        BoardActions(onSettings = openSettings, onClose = onBack)
     }
     val windowSize = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.toSize().toDpSize() }
     val dialogHeight = min(windowSize.height * 0.9f, 880.dp)
@@ -178,31 +186,47 @@ fun BoardScreen(
             DialogSurface(width = dialogWidth(400.dp), height = dialogHeight) { startPanel { showPicker = false } }
         }
     }
+    if (showSettings && onSettingsChange != null && settings != null) {
+        BoardDialog(onDismiss = { showSettings = false }) {
+            BoardSettingsContent(
+                settings = settings,
+                onChange = onSettingsChange,
+                onDone = { showSettings = false },
+                width = dialogWidth(480.dp),
+                maxHeight = dialogHeight,
+            )
+        }
+    }
     if (editor != null) {
         BoardDialog(onDismiss = onDismissEditor) {
             DialogSurface(width = dialogWidth(600.dp), height = dialogHeight) { editor() }
         }
     }
-    key(state.key) {
-        Whiteboard(
-            state = state,
-            onDrop = onDrop,
-            onCardClick = onCardClick,
-            onToggleSubtasks = onToggleSubtasks,
-            title = state.title,
-            onTitleClick = if (startPanel != null) {
-                { showPicker = true }
-            } else {
-                null
-            },
-            actions = actions,
-            modifier = modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .windowInsetsPadding(WindowInsets.safeDrawing),
-        )
+    CompositionLocalProvider(LocalBoardSettings provides (settings ?: BoardSettings())) {
+        key(state.key) {
+            Whiteboard(
+                state = state,
+                settingsLoaded = settings != null,
+                onDrop = onDrop,
+                onCardClick = onCardClick,
+                onToggleSubtasks = onToggleSubtasks,
+                title = state.title,
+                onTitleClick = if (startPanel != null) {
+                    { showPicker = true }
+                } else {
+                    null
+                },
+                actions = actions,
+                modifier = modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
+            )
+        }
     }
 }
+
+private val LocalBoardSettings = staticCompositionLocalOf { BoardSettings() }
 
 @Composable
 private fun BoardDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
@@ -225,8 +249,15 @@ private fun DialogSurface(width: Dp, height: Dp, content: @Composable () -> Unit
 }
 
 @Composable
-private fun BoardActions(onClose: () -> Unit) {
+private fun BoardActions(onSettings: (() -> Unit)?, onClose: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (onSettings != null) {
+            OrbiterButton(
+                icon = TasksIcons.SETTINGS,
+                contentDescription = stringResource(Res.string.settings),
+                onClick = onSettings,
+            )
+        }
         OrbiterButton(
             icon = TasksIcons.CLEAR,
             contentDescription = stringResource(Res.string.close),
@@ -279,18 +310,20 @@ private class BoardGeometry(
     val width: Float,
     val height: Float,
     hasTitle: Boolean,
+    textScale: Float,
+    noteScale: Float,
     density: Density,
 ) : Density by density {
     val padding = 24.dp.toPx()
-    val spacing = 14.dp.toPx()
-    val stickyHeight = STICKY_HEIGHT.toPx()
-    private val minStickyWidth = 200.dp.toPx()
-    private val maxStickyWidth = 280.dp.toPx()
-    val subtaskStep = 26.dp.toPx() + STICKY_LINE_HEIGHT.toPx()
-    val subtaskIndent = 16.dp.toPx()
+    val spacing = 14.dp.toPx() * noteScale
+    val stickyHeight = STICKY_HEIGHT.toPx() * noteScale
+    private val minStickyWidth = 200.dp.toPx() * noteScale
+    private val maxStickyWidth = 280.dp.toPx() * noteScale
+    val subtaskStep = 26.dp.toPx() + STICKY_LINE_HEIGHT.toPx() * textScale
+    val subtaskIndent = 16.dp.toPx() * noteScale
     val columnWidth = (width - 2 * padding) / COLUMNS.size
-    val headerTop = padding + if (hasTitle) 16.dp.toPx() + 48.sp.toPx() else 0f
-    val areaTop = headerTop + 54.dp.toPx() + 34.sp.toPx()
+    val headerTop = padding + if (hasTitle) 16.dp.toPx() + 48.sp.toPx() * textScale else 0f
+    val areaTop = headerTop + 54.dp.toPx() + 34.sp.toPx() * textScale
     private val margin = 22.dp.toPx()
     val underline = areaTop - margin
     val clipTop = underline + 6.dp.toPx()
@@ -369,6 +402,7 @@ private val TITLE_ICON_SPACE = TITLE_ICON_GAP + TITLE_ICON_SIZE
 @Composable
 private fun Whiteboard(
     state: BoardViewModel.State,
+    settingsLoaded: Boolean,
     onDrop: (BoardDrop) -> Unit,
     onCardClick: ((BoardCard) -> Unit)?,
     onToggleSubtasks: ((BoardCard) -> Unit)?,
@@ -386,6 +420,9 @@ private fun Whiteboard(
     var actionsWidth by remember { mutableIntStateOf(0) }
     val gridStates = COLUMNS.associateWith { rememberLazyStaggeredGridState() }
     val palette = boardPalette()
+    val boardSettings = LocalBoardSettings.current
+    val textScale = boardSettings.textSize.scale
+    val noteScale = boardSettings.noteSize.scale
     BoxWithConstraints(
         modifier = modifier
             .background(palette.board)
@@ -401,7 +438,7 @@ private fun Whiteboard(
                 actions()
             }
         }
-        if (title != null) {
+        if (title != null && settingsLoaded) {
             val actionsInset = with(LocalDensity.current) { actionsWidth.toDp() } + 8.dp
             val centered = maxWidth - actionsInset * 2 >= MIN_TITLE_WIDTH
             val titleInteraction = remember { MutableInteractionSource() }
@@ -445,9 +482,9 @@ private fun Whiteboard(
                     Text(
                         text = title,
                         color = palette.marker,
-                        fontFamily = FontFamily.Cursive,
+                        fontFamily = boardSettings.font.family,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 40.sp,
+                        fontSize = 40.sp * boardSettings.textSize.scale,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -464,16 +501,18 @@ private fun Whiteboard(
                 }
             }
         }
-        if (state.loading) {
+        if (state.loading || !settingsLoaded) {
             CircularProgressIndicator(Modifier.align(Alignment.Center))
             return@BoxWithConstraints
         }
         val density = LocalDensity.current
-        val geometry = remember(constraints.maxWidth, constraints.maxHeight, title != null, density) {
+        val geometry = remember(constraints.maxWidth, constraints.maxHeight, title != null, textScale, noteScale, density) {
             BoardGeometry(
                 width = constraints.maxWidth.toFloat(),
                 height = constraints.maxHeight.toFloat(),
                 hasTitle = title != null,
+                textScale = textScale,
+                noteScale = noteScale,
                 density = density,
             )
         }
@@ -941,8 +980,9 @@ private fun ColumnHeader(
 ) {
     val title = columnTitle(column)
     val x = geometry.columnX(column.ordinal)
-    val fontFamily = FontFamily.Cursive
-    val maxFontSize = 34.sp
+    val settings = LocalBoardSettings.current
+    val fontFamily = settings.font.family
+    val maxFontSize = 34.sp * settings.textSize.scale
     val band = with(density) { (maxFontSize * HEADER_LINE_HEIGHT.value).toPx() }
     Box(
         contentAlignment = Alignment.Center,
@@ -1019,6 +1059,18 @@ private val AUTO_SCROLL_SPEED = 720.dp
 private const val MAX_FRAME_SECONDS = 0.05f
 
 @Composable
+internal fun StickyNotePreview(title: String, settings: BoardSettings, width: Dp) {
+    CompositionLocalProvider(LocalBoardSettings provides settings) {
+        StickyNote(
+            card = BoardCard(TaskContainer(Task(title = title)), color = 0),
+            width = width * settings.noteSize.scale,
+            height = STICKY_HEIGHT * settings.noteSize.scale,
+            lifted = false,
+        )
+    }
+}
+
+@Composable
 private fun StickyNote(
     card: BoardCard,
     width: Dp,
@@ -1041,6 +1093,7 @@ private fun StickyNote(
         targetValue = if (hovered && !lifted) 1f else 0f,
         animationSpec = tween(durationMillis = HOVER_MILLIS),
     )
+    val settings = LocalBoardSettings.current
     val tilt = remember(card.id) { tilt(card.id) }
     val children = card.subtaskCount
     val layers = card.pileLayers()
@@ -1064,7 +1117,7 @@ private fun StickyNote(
         }
     }
     val padding = 10.dp
-    val lineHeight = STICKY_LINE_HEIGHT
+    val lineHeight = STICKY_LINE_HEIGHT * settings.textSize.scale
     val lines = with(LocalDensity.current) {
         ((height - padding * 2).toPx() / lineHeight.toPx()).toInt().coerceIn(1, 3)
     }
@@ -1109,8 +1162,8 @@ private fun StickyNote(
             Text(
                 text = title ?: stringResource(Res.string.no_title),
                 color = if (title != null) paper.ink() else paper.ink().copy(alpha = 0.6f),
-                fontFamily = FontFamily.Cursive,
-                fontSize = STICKY_TEXT_SIZE,
+                fontFamily = settings.font.family,
+                fontSize = STICKY_TEXT_SIZE * settings.textSize.scale,
                 lineHeight = lineHeight,
                 maxLines = if (textAtBottom) 1 else lines,
                 overflow = TextOverflow.Ellipsis,
