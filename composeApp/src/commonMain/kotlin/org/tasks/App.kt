@@ -1119,6 +1119,8 @@ fun App(
                                         when (provider) {
                                             EntitlementProvider.STRIPE -> openCardPortal()
                                             EntitlementProvider.GITHUB_SPONSOR -> openUrl(sponsorUrl)
+                                            EntitlementProvider.APP_STORE ->
+                                                openUrl(TasksUrls.APP_STORE_SUBSCRIPTIONS)
                                             EntitlementProvider.PLAY, null -> openUrl(googlePlayUrl)
                                         }
                                     },

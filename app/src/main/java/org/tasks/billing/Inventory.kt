@@ -13,6 +13,7 @@ import org.tasks.BuildConfig
 import org.tasks.LocalBroadcastManager
 import org.tasks.R
 import org.tasks.TasksApplication.Companion.IS_GENERIC
+import org.tasks.TasksUrls
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
@@ -86,6 +87,8 @@ class Inventory @Inject constructor(
                 stripePurchases.get().portalUrl()?.let { context.openUri(it) }
             EntitlementProvider.GITHUB_SPONSOR ->
                 context.openUri(getString(Res.string.url_sponsor))
+            EntitlementProvider.APP_STORE ->
+                context.openUri(TasksUrls.APP_STORE_SUBSCRIPTIONS)
             EntitlementProvider.PLAY, null ->
                 context.openUri(R.string.manage_subscription_url, subscription.sku)
         }

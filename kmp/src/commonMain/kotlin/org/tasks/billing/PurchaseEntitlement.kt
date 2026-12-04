@@ -22,6 +22,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.tasks.auth.TasksServerEnvironment
+import org.tasks.caldav.TasksAccountResponse
 import org.tasks.http.KtorClientFactory
 import org.tasks.http.jsonBody
 import org.tasks.http.withClient
@@ -231,6 +232,7 @@ class PurchaseEntitlement(
     private fun String?.toProvider(): EntitlementProvider? = when (this) {
         PROVIDER_STRIPE -> EntitlementProvider.STRIPE
         PROVIDER_PLAY -> EntitlementProvider.PLAY
+        TasksAccountResponse.PROVIDER_APPLE -> EntitlementProvider.APP_STORE
         else -> null
     }
 
@@ -314,7 +316,7 @@ class PurchaseEntitlement(
         terms: PurchaseTerms? = null,
         covered: Boolean = true,
     ): StoreResult = checkLock.withLock {
-        if ((provider == EntitlementProvider.GITHUB_SPONSOR || provider == EntitlementProvider.PLAY) &&
+        if (provider != EntitlementProvider.STRIPE &&
             _hasPro.value &&
             _provider.value == EntitlementProvider.STRIPE
         ) {
@@ -514,7 +516,7 @@ class PurchaseEntitlement(
         val url = when (provider) {
             EntitlementProvider.GITHUB_SPONSOR ->
                 "${serverEnvironment.caldavUrl}/desktop/github/refresh"
-            EntitlementProvider.PLAY, EntitlementProvider.STRIPE ->
+            EntitlementProvider.PLAY, EntitlementProvider.STRIPE, EntitlementProvider.APP_STORE ->
                 "${serverEnvironment.caldavUrl}/desktop/refresh"
         }
         return try {
@@ -561,7 +563,7 @@ class PurchaseEntitlement(
     private suspend fun callCheck(entitlement: StoredEntitlement): CheckResponse? {
         val url = when (entitlement.provider) {
             EntitlementProvider.GITHUB_SPONSOR -> return null
-            EntitlementProvider.PLAY, EntitlementProvider.STRIPE ->
+            EntitlementProvider.PLAY, EntitlementProvider.STRIPE, EntitlementProvider.APP_STORE ->
                 "${serverEnvironment.caldavUrl}/desktop/check"
         }
         return try {

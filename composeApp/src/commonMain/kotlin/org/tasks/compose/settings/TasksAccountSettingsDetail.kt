@@ -161,6 +161,8 @@ fun TasksAccountSettingsDetail(
                     when (state.subscriptionProvider) {
                         EntitlementProvider.STRIPE -> openCardPortal()
                         EntitlementProvider.GITHUB_SPONSOR -> uriHandler.openUri(sponsorUrl)
+                        EntitlementProvider.APP_STORE ->
+                            uriHandler.openUri(TasksUrls.APP_STORE_SUBSCRIPTIONS)
                         EntitlementProvider.PLAY, null ->
                             uriHandler.openUri(TasksUrls.GOOGLE_PLAY_SUBSCRIPTIONS)
                     }
