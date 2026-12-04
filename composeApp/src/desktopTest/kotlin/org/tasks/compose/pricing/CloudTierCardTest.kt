@@ -228,14 +228,16 @@ class CloudTierCardTest {
     }
 
     @Test
-    fun aStoreBilledSupporterTierListsInAppFeatures() = runComposeUiTest {
+    fun aPlayBilledSupporterTierUnlocksEveryPlatform() = runComposeUiTest {
         showPaywall(
             StoreBilling(catalog = catalog(annual, monthly, supporter), onSelect = {}),
             mode = PricingMode.CLOUD_FIRST,
         )
 
+        assertShowing("Unlock Tasks.org for Android, iOS, and desktop")
         assertShowing("Custom themes and icons")
-        assertNotShowing("Unlock Tasks.org for Android, iOS, and desktop")
+        assertShowing("Self-hosted synchronization with CalDAV and EteSync")
+        assertShowing("Support open source software")
     }
 
     @Test

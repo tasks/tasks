@@ -85,7 +85,7 @@
     <string name="CFC_gtasks_list_text">목록에: ?</string>
     <string name="gtasks_GTA_clear_completed">완료한 할일 지우기</string>
     <string name="gtasks_GLA_authenticating">인증 중…</string>
-    <string name="gtasks_error_accountNotFound">%s 계정을 찾을 수 없습니다 - 로그아웃하고 구글 태스크 설정에서 다시 로그인해 보세요.</string>
+    <string name="gtasks_error_accountNotFound">%s 계정을 찾을 수 없습니다. Google Task 설정에서 로그아웃하고 다시 로그인해 보세요.</string>
     <string name="premium_record_audio">노트 기록</string>
     <string name="ring_once">한번 울림</string>
     <string name="ring_five_times">다섯번 울림</string>
@@ -210,7 +210,7 @@
     <string name="location_remind_departure">출발 시 알림</string>
     <string name="location_arrived">%s 에 도착</string>
     <string name="location_departed">%s 에서 출발</string>
-    <string name="google_drive_backup">구글 드라이브에 백업</string>
+    <string name="google_drive_backup">Google Drive에 백업</string>
     <string name="location_radius_meters">%s m</string>
     <string name="url">URL</string>
     <string name="list_separator_with_space">", "</string>
@@ -233,7 +233,7 @@
     <string name="show_advanced_settings">고급 설정 표시</string>
     <string name="share">공유</string>
     <string name="select_all">모두 선택</string>
-    <string name="no_date">마감일 없음</string>
+    <string name="no_date">날짜 없음</string>
     <string name="chip_appearance_icon_only">아이콘만</string>
     <string name="chip_appearance_text_only">글자만</string>
     <string name="chip_appearance_text_and_icon">글자와 아이콘</string>
@@ -267,7 +267,7 @@
     <string name="filter_today_only">오늘</string>
     <string name="calendar_event_created">%s 달력 일정 생성</string>
     <string name="display_name">표시 이름</string>
-    <string name="filter_overdue">마감일이 지난</string>
+    <string name="filter_overdue">마감일 지남</string>
     <string name="custom_filter_not">아닌</string>
     <string name="custom_filter_or">또는</string>
     <string name="custom_filter_and">그리고</string>
@@ -320,7 +320,7 @@
     <string name="migrate_count">Tasks.org 로 %s 개 이동</string>
     <string name="migrating_tasks">할일 이전 중</string>
     <string name="authentication_required">인증 필요</string>
-    <string name="sign_in_with_google">구글을 이용해서 로그인</string>
+    <string name="sign_in_with_google">Google로 로그인</string>
     <string name="custom_filter_is_subtask">하위할일</string>
     <string name="custom_filter_has_subtask">하위할일 있음</string>
     <string name="always_display_full_date">일시 간략화하지 않고 그대로 표시</string>
@@ -370,7 +370,7 @@
     <string name="price_per_year_with_currency">%s/년</string>
     <string name="yesterday">어제</string>
     <string name="multiline_title_on">줄을 바꾸려면 엔터키를 누르세요</string>
-    <string name="sync_warning_microsoft_title">마이크로소프트 To Do 동기화</string>
+    <string name="sync_warning_microsoft_title">Microsoft To Do 동기화</string>
     <string name="button_learn_more">더 알아보기</string>
     <string name="sync_warning_google_tasks_title">Google Task 동기화에 대하여</string>
     <string name="multiline_title">여러 줄 제목 허용</string>
@@ -382,7 +382,7 @@
     <string name="banner_app_updated_description">Tasks.org가 방금 %s 버전으로 업데이트되었습니다. 릴리즈 노트를 열까요?</string>
     <string name="multiline_title_off">할 일을 저장하려면 완료를 누르세요</string>
     <string name="sync_warning_microsoft">모든 할 일이 Microsoft To Do와 동기화되지는 않습니다.</string>
-    <string name="sync_warning_google_tasks">모든 할 일이 Google Tasks와 동기화되진 않습니다.</string>
+    <string name="sync_warning_google_tasks">모든 할 일이 Google Tasks와 동기화되진 않습니다</string>
     <string name="import_failed">가져오기 실패</string>
     <string name="import_failed_message">백업 파일을 읽을 수 없습니다</string>
     <string name="sort_options">정렬 옵션</string>
@@ -402,4 +402,5 @@
     <string name="banner_subscription_required_body">%s 동기화를 이용하려면 원하시는 만큼 결제해 주세요</string>
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="shortcut_creation_failed">바로가기 추가 실패</string>
+    <string name="syncing_tasks">할일 동기화 중</string>
 </resources>
