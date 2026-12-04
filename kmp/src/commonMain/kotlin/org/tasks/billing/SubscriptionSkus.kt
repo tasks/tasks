@@ -14,6 +14,11 @@ object SubscriptionSkus {
 
     val SUPPORTER_LADDER: IntRange = 1..25
 
+    val STORE_CATALOG: List<String> =
+        SUPPORTER_LADDER.map { sku(it) }
+            .plus((1..CLOUD_MONTHLY_FLOOR).map { sku(it, monthly = true) })
+            .plus(sku(CLOUD_ANNUAL_FLOOR))
+
     fun isProSubscription(sku: String?): Boolean = sku != null && PATTERN.matches(sku)
 
     fun isMonthly(sku: String?): Boolean = sku?.startsWith("monthly") == true

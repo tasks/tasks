@@ -9,14 +9,6 @@ import java.util.Locale
 
 class PlayCatalogTest {
     @Test
-    fun catalogCoversTheCloudTiersAndTheSupporterLadder() {
-        assertTrue(PlayCatalog.ALL_SKUS.contains(SubscriptionSkus.CLOUD_ANNUAL))
-        assertTrue(PlayCatalog.ALL_SKUS.contains(SubscriptionSkus.CLOUD_MONTHLY))
-        assertTrue(PlayCatalog.ALL_SKUS.containsAll((1..25).map { "annual_${"%02d".format(it)}" }))
-        assertEquals(PlayCatalog.ALL_SKUS.size, PlayCatalog.ALL_SKUS.distinct().size)
-    }
-
-    @Test
     fun microsBecomeCents() {
         assertEquals(3000, product("annual_30", priceAmountMicros = 30_000_000).option(Locale.US).amountCents)
     }

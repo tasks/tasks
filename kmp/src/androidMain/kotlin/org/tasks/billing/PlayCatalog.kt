@@ -16,11 +16,6 @@ data class PlayProductInfo(
 )
 
 object PlayCatalog {
-    val ALL_SKUS: List<String> =
-        SubscriptionSkus.SUPPORTER_LADDER.map { SubscriptionSkus.sku(it) }
-            .plus((1..SubscriptionSkus.CLOUD_MONTHLY_FLOOR).map { SubscriptionSkus.sku(it, monthly = true) })
-            .plus(SubscriptionSkus.sku(SubscriptionSkus.CLOUD_ANNUAL_FLOOR))
-
     private val PERIOD = Regex("^P(?:(\\d+)Y)?(?:(\\d+)M)?(?:(\\d+)W)?(?:(\\d+)D)?$")
 
     fun periodDays(period: String?): Int {

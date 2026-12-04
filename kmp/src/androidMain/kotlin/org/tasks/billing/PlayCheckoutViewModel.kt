@@ -199,7 +199,7 @@ open class PlayCheckoutViewModel(
         while (true) {
             attempts++
             try {
-                val products = billing.products(PlayCatalog.ALL_SKUS)
+                val products = billing.products(SubscriptionSkus.STORE_CATALOG)
                 if (products.isEmpty() && attempts < CATALOG_ATTEMPTS) {
                     delay(CATALOG_RETRY_MILLIS)
                     continue
