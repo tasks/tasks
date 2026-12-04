@@ -1,19 +1,33 @@
 package org.tasks.compose.board
 
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.foundation.Canvas
 import org.tasks.themes.contentColor
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Surface
 import tasks.kmp.generated.resources.close
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,17 +41,18 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -54,8 +69,13 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -172,16 +192,6 @@ private sealed interface Slot {
     data class Card(override val card: BoardCard) : Slot
 }
 
-private sealed interface Hit {
-    val rect: Rect
-
-    data class Sticky(override val rect: Rect, val card: BoardCard) : Hit
-}
-
-private class ColumnLayout(
-    val positions: List<Offset>,
-)
-
 private class BoardGeometry(
     val width: Float,
     val height: Float,
@@ -196,28 +206,21 @@ private class BoardGeometry(
     val columnWidth = (width - 2 * padding) / COLUMNS.size
     val headerTop = padding + if (hasTitle) 16.dp.toPx() + 48.sp.toPx() else 0f
     val areaTop = headerTop + 54.dp.toPx() + 34.sp.toPx()
-    val underline = areaTop - 22.dp.toPx()
+    private val margin = 22.dp.toPx()
+    val underline = areaTop - margin
     val clipTop = underline + 6.dp.toPx()
-    private val columnInset = min(40.dp.toPx(), columnWidth / 10)
+    private val columnInset = min(margin, columnWidth / 10)
     val lanes = max(1, floor((columnWidth - 2 * columnInset + spacing) / (minStickyWidth + spacing)).toInt())
     val stickyWidth = min((columnWidth - 2 * columnInset - (lanes - 1) * spacing) / lanes, maxStickyWidth)
         .coerceAtLeast(min(96.dp.toPx(), columnWidth))
-    private val laneStart = (columnWidth - lanes * stickyWidth - (lanes - 1) * spacing) / 2
+    val laneStart = ((columnWidth - lanes * stickyWidth - (lanes - 1) * spacing) / 2).coerceAtLeast(0f)
 
     fun columnX(index: Int) = padding + index * columnWidth
 
+    fun column(x: Float) =
+        COLUMNS[floor((x - padding) / columnWidth).toInt().coerceIn(0, COLUMNS.lastIndex)]
+
     fun height(slot: Slot) = stickyHeight
-
-    fun layout(column: BoardColumn, slots: List<Slot>): ColumnLayout {
-        val x0 = columnX(column.ordinal) + laneStart
-        val rows = slots.chunked(lanes).map { row -> row.maxOf { height(it) } }
-        val rowTops = rows.runningFold(areaTop) { y, h -> y + h + spacing }
-        val positions = slots.indices.map { i ->
-            Offset(x0 + (i % lanes) * (stickyWidth + spacing), rowTops[i / lanes])
-        }
-        return ColumnLayout(positions = positions)
-    }
-
 }
 
 private val COLUMNS = BoardColumn.entries
@@ -233,6 +236,7 @@ private fun Whiteboard(
     modifier: Modifier = Modifier,
 ) {
     var actionsWidth by remember { mutableIntStateOf(0) }
+    val gridStates = COLUMNS.associateWith { rememberLazyStaggeredGridState() }
     val palette = boardPalette()
     BoxWithConstraints(
         modifier = modifier
@@ -288,82 +292,113 @@ private fun Whiteboard(
             hasTitle = title != null,
             density = density,
         )
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val stickyWidth = with(density) { geometry.stickyWidth.toDp() }
         val stickyHeight = with(density) { geometry.stickyHeight.toDp() }
-        val slots = COLUMNS.associateWith { column ->
-            state.cards(column).map { Slot.Card(it) }
-        }
-        val layouts = COLUMNS.associateWith { column -> geometry.layout(column, slots.getValue(column)) }
+        val latestGeometry by rememberUpdatedState(geometry)
+        val latestRtl by rememberUpdatedState(rtl)
+        val latestOnCardClick by rememberUpdatedState(onCardClick)
 
-        Canvas(Modifier.fillMaxSize()) {
+        fun board(position: Offset) =
+            if (latestRtl) Offset(latestGeometry.width - position.x, position.y) else position
+
+        val slots = COLUMNS.associateWith { column -> state.cards(column).map { Slot.Card(it) } }
+
+        Canvas(Modifier.fillMaxSize().graphicsLayer { if (rtl) scaleX = -1f }) {
             drawMarkerLines(geometry, palette.marker)
         }
         COLUMNS.forEach { column ->
-            ColumnHeader(column, geometry, density, palette)
+            ColumnHeader(
+                column = column,
+                geometry = geometry,
+                density = density,
+                palette = palette,
+            )
         }
 
-        val hits = mutableListOf<Hit>()
-        fun onScreen(y: Float, height: Float) =
-            y + height >= geometry.clipTop - geometry.stickyHeight && y <= geometry.height + geometry.stickyHeight
-
-        fun stickyRect(position: Offset) =
-            Rect(position.x, position.y, position.x + geometry.stickyWidth, position.y + geometry.stickyHeight)
+        val viewportWidth = with(density) { geometry.columnWidth.toDp() }
+        val viewportHeight = with(density) { (geometry.height - geometry.clipTop).coerceAtLeast(0f).toDp() }
 
         Box(
             Modifier
                 .fillMaxSize()
-                .drawWithContent {
-                    clipRect(top = geometry.clipTop) {
-                        this@drawWithContent.drawContent()
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val first = event.changes.firstOrNull() ?: continue
+                        }
                     }
                 }
         ) {
             COLUMNS.forEach { column ->
-                val columnSlots = slots.getValue(column)
-                val layout = layouts.getValue(column)
-                columnSlots.forEachIndexed { index, slot ->
-                    val position = layout.positions[index]
-                    if (!onScreen(position.y, geometry.height(slot))) return@forEachIndexed
-                    val card = slot.card
-                    key(card.id) {
-                        StickyNote(
-                            card = card,
-                            width = stickyWidth,
-                            height = stickyHeight,
-                            modifier = Modifier.offset { position.round() },
-                        )
+                val gridState = gridStates.getValue(column)
+                val label = columnTitle(column)
+                NoteColumn(
+                    slots = slots.getValue(column),
+                    geometry = geometry,
+                    state = gridState,
+                    modifier = Modifier
+                        .offset { IntOffset(geometry.columnX(column.ordinal).roundToInt(), geometry.clipTop.roundToInt()) }
+                        .size(viewportWidth, viewportHeight)
+                        .semantics { contentDescription = label },
+                ) { slot ->
+                    when (slot) {
+                        is Slot.Card -> {
+                            val card by rememberUpdatedState(slot.card)
+                            StickyNote(
+                                card = slot.card,
+                                width = stickyWidth,
+                                height = stickyHeight,
+                                modifier = Modifier
+                                    .openable { latestOnCardClick?.invoke(card) }
+                                    .pointerInput(slot.card.id) {
+                                        awaitEachGesture {
+                                            val down = awaitFirstDown(requireUnconsumed = false)
+                                            if (down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) {
+                                                return@awaitEachGesture
+                                            }
+                                            val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                                            if ((up.position - down.position).getDistance() <= viewConfiguration.touchSlop) {
+                                                latestOnCardClick?.invoke(card)
+                                            }
+                                        }
+                                    },
+                            )
+                        }
                     }
-                    val rect = stickyRect(position)
-                    hits.add(Hit.Sticky(rect, card))
                 }
             }
         }
-        val latestHits by rememberUpdatedState(hits.toList())
-        val latestGeometry by rememberUpdatedState(geometry)
-        val latestOnCardClick by rememberUpdatedState(onCardClick)
-
-        fun hit(offset: Offset): Hit? {
-            if (offset.y < latestGeometry.clipTop) return null
-            return latestHits.lastOrNull { it.rect.contains(offset) }
-        }
-
-        Box(
-            Modifier
-                .fillMaxSize()
-                .zIndex(2f)
-                .pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        when (val target = hit(offset)) {
-                            is Hit.Sticky -> latestOnCardClick?.invoke(target.card)
-                            null -> {}
-                        }
-                    }
-                },
-        )
     }
 }
 
-private fun Offset.round() = IntOffset(x.roundToInt(), y.roundToInt())
+@Composable
+private fun NoteColumn(
+    slots: List<Slot>,
+    geometry: BoardGeometry,
+    state: LazyStaggeredGridState,
+    modifier: Modifier,
+    content: @Composable (Slot) -> Unit,
+) = with(geometry) {
+    LazyVerticalStaggeredGrid(
+        columns = StaggeredGridCells.Fixed(lanes),
+        state = state,
+        contentPadding = PaddingValues(
+            start = laneStart.toDp(),
+            end = laneStart.toDp(),
+            top = (areaTop - clipTop).toDp(),
+            bottom = padding.toDp(),
+        ),
+        verticalItemSpacing = spacing.toDp(),
+        horizontalArrangement = Arrangement.spacedBy(spacing.toDp()),
+        modifier = modifier,
+    ) {
+        items(slots, key = { it.card.id }) { slot ->
+            Box(Modifier.animateItem()) { content(slot) }
+        }
+    }
+}
 
 @Composable
 private fun ColumnHeader(
@@ -372,11 +407,7 @@ private fun ColumnHeader(
     density: Density,
     palette: BoardPalette,
 ) {
-    val title = when (column) {
-        BoardColumn.TODO -> stringResource(Res.string.board_column_todo)
-        BoardColumn.IN_PROGRESS -> stringResource(Res.string.board_column_in_progress)
-        BoardColumn.DONE -> stringResource(Res.string.done)
-    }
+    val title = columnTitle(column)
     val x = geometry.columnX(column.ordinal)
     val fontFamily = FontFamily.Cursive
     val maxFontSize = 34.sp
@@ -387,7 +418,8 @@ private fun ColumnHeader(
             .offset { IntOffset(x.roundToInt(), geometry.headerTop.roundToInt()) }
             .width(with(density) { geometry.columnWidth.toDp() })
             .height(with(density) { band.toDp() })
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 12.dp)
+            .clearAndSetSemantics { },
     ) {
         Text(
             text = title,
@@ -401,6 +433,32 @@ private fun ColumnHeader(
         )
     }
 }
+
+@Composable
+private fun columnTitle(column: BoardColumn) = when (column) {
+    BoardColumn.TODO -> stringResource(Res.string.board_column_todo)
+    BoardColumn.IN_PROGRESS -> stringResource(Res.string.board_column_in_progress)
+    BoardColumn.DONE -> stringResource(Res.string.done)
+}
+
+private fun Modifier.openable(onOpen: () -> Unit) =
+    semantics(mergeDescendants = true) {
+        onClick {
+            onOpen()
+            true
+        }
+    }
+        .onKeyEvent { event ->
+            if (event.type == KeyEventType.KeyDown && event.key in OPEN_KEYS) {
+                onOpen()
+                true
+            } else {
+                false
+            }
+        }
+        .focusable()
+
+private val OPEN_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar)
 
 private val HEADER_LINE_HEIGHT = 1.15.em
 
@@ -530,6 +588,7 @@ internal fun Color.ink() = Color(contentColor(toArgb()))
 
 private fun tilt(id: Long) = ((id * 37 % 9).toInt() - 4) * 0.55f
 
+
 private data class BoardPalette(
     val board: Color,
     val marker: Color,
@@ -562,3 +621,4 @@ private val StickyYellow = Color(0xFFFFF27A)
 internal val STICKY_HEIGHT = 104.dp
 internal val STICKY_TEXT_SIZE = 20.sp
 internal val STICKY_LINE_HEIGHT = 22.sp
+
