@@ -151,11 +151,7 @@ val commonModule =
                     get<OpenTasksSyncer>().sync(hasPro = pass.hasPro)
                 }
             object : BackgroundWork {
-                override fun updateCalendar(task: Task) {}
-
                 override suspend fun scheduleRefresh(timestamp: Long) = refreshScheduler.schedule(timestamp)
-
-                override suspend fun scheduleBlogFeedCheck() {}
 
                 override fun migrateLocalTasks(
                     localAccount: CaldavAccount,

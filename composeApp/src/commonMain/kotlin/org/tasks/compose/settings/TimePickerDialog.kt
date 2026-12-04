@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -39,80 +40,127 @@ fun TimePickerDialog(
     var showHourPicker by remember { mutableStateOf(false) }
     var showMinutePicker by remember { mutableStateOf(false) }
 
-    BasicAlertDialog(
-        onDismissRequest = onDismiss,
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        TimePickerDialogContent(
+            hour = hour,
+            minute = minute,
+            showHourPicker = showHourPicker,
+            showMinutePicker = showMinutePicker,
+            onHourClick = { showHourPicker = true },
+            onMinuteClick = { showMinutePicker = true },
+            onHourSelected = {
+                hour = it
+                showHourPicker = false
+            },
+            onMinuteSelected = {
+                minute = it
+                showMinutePicker = false
+            },
+            onHourDismiss = { showHourPicker = false },
+            onMinuteDismiss = { showMinutePicker = false },
+            onDismiss = onDismiss,
+            onConfirm = { onTimeSelected((hour * 3600 + minute * 60) * 1000) },
+        )
+    }
+}
+
+@Composable
+private fun TimePickerDialogContent(
+    hour: Int,
+    minute: Int,
+    showHourPicker: Boolean,
+    showMinutePicker: Boolean,
+    onHourClick: () -> Unit,
+    onMinuteClick: () -> Unit,
+    onHourSelected: (Int) -> Unit,
+    onMinuteSelected: (Int) -> Unit,
+    onHourDismiss: () -> Unit,
+    onMinuteDismiss: () -> Unit,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
     ) {
-        Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
-        ) {
-            Column(modifier = Modifier.padding(24.dp)) {
-                Text(
-                    text = "Select Time",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                )
-                Column(
-                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(bottom = 24.dp),
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        // Hour selector
-                        Button(onClick = { showHourPicker = true }) {
-                            Text(String.format("%02d", hour))
-                        }
-                        Text(":", Modifier.padding(top = 8.dp))
-                        // Minute selector
-                        Button(onClick = { showMinutePicker = true }) {
-                            Text(String.format("%02d", minute))
-                        }
-                    }
-
-                    if (showHourPicker) {
-                        SimpleNumberPicker(
-                            title = "Hour",
-                            range = 0..23,
-                            initialValue = hour,
-                            onValueSelected = {
-                                hour = it
-                                showHourPicker = false
-                            },
-                            onDismiss = { showHourPicker = false },
-                        )
-                    }
-
-                    if (showMinutePicker) {
-                        SimpleNumberPicker(
-                            title = "Minute",
-                            range = 0..59,
-                            initialValue = minute,
-                            onValueSelected = {
-                                minute = it
-                                showMinutePicker = false
-                            },
-                            onDismiss = { showMinutePicker = false },
-                        )
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    TextButton(onClick = onDismiss) {
-                        Text("Cancel")
-                    }
-                    TextButton(onClick = {
-                        val millisOfDay = (hour * 3600 + minute * 60) * 1000
-                        onTimeSelected(millisOfDay)
-                    }) {
-                        Text(stringResource(Res.string.ok))
-                    }
-                }
-            }
+        Column(modifier = Modifier.padding(24.dp)) {
+            Text(
+                text = "Select Time",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
+            TimeSelectorRow(
+                hour = hour,
+                minute = minute,
+                showHourPicker = showHourPicker,
+                showMinutePicker = showMinutePicker,
+                onHourClick = onHourClick,
+                onMinuteClick = onMinuteClick,
+                onHourSelected = onHourSelected,
+                onMinuteSelected = onMinuteSelected,
+                onHourDismiss = onHourDismiss,
+                onMinuteDismiss = onMinuteDismiss,
+            )
+            DialogActionsRow(onDismiss = onDismiss, onConfirm = onConfirm)
         }
+    }
+}
+
+@Composable
+private fun TimeSelectorRow(
+    hour: Int,
+    minute: Int,
+    showHourPicker: Boolean,
+    showMinutePicker: Boolean,
+    onHourClick: () -> Unit,
+    onMinuteClick: () -> Unit,
+    onHourSelected: (Int) -> Unit,
+    onMinuteSelected: (Int) -> Unit,
+    onHourDismiss: () -> Unit,
+    onMinuteDismiss: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(bottom = 24.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Button(onClick = onHourClick) { Text(String.format("%02d", hour)) }
+            Text(":", Modifier.padding(top = 8.dp))
+            Button(onClick = onMinuteClick) { Text(String.format("%02d", minute)) }
+        }
+        if (showHourPicker) {
+            SimpleNumberPicker(
+                title = "Hour",
+                range = 0..23,
+                initialValue = hour,
+                onValueSelected = onHourSelected,
+                onDismiss = onHourDismiss,
+            )
+        }
+        if (showMinutePicker) {
+            SimpleNumberPicker(
+                title = "Minute",
+                range = 0..59,
+                initialValue = minute,
+                onValueSelected = onMinuteSelected,
+                onDismiss = onMinuteDismiss,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DialogActionsRow(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+    ) {
+        TextButton(onClick = onDismiss) { Text("Cancel") }
+        TextButton(onClick = onConfirm) { Text(stringResource(Res.string.ok)) }
     }
 }
 
@@ -125,9 +173,7 @@ fun SimpleNumberPicker(
     onValueSelected: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    BasicAlertDialog(
-        onDismissRequest = onDismiss,
-    ) {
+    BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(
             shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surface,
@@ -152,14 +198,10 @@ fun SimpleNumberPicker(
                     }
                 }
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = onDismiss) {
-                        Text("Cancel")
-                    }
+                    TextButton(onClick = onDismiss) { Text("Cancel") }
                 }
             }
         }
