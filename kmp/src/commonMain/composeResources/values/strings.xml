@@ -389,6 +389,7 @@
     <string name="pricing_nyp_feature_no_donation_reminders">No more donation reminders</string>
     <string name="pricing_nyp_feature_third_party_sync">Sync with Google Tasks, CalDAV, and EteSync</string>
     <string name="pricing_feature_trial">7-day free trial for new subscribers</string>
+    <string name="pricing_renewal_disclosure">Subscriptions renew automatically at the price shown for each billing period until you cancel. Free trials convert to a paid subscription when they end. Cancel at least 24 hours before your renewal date to avoid being charged for the next period.</string>
     <string name="purchases_restored">Purchases restored</string>
     <string name="checkout_finish_in_browser">Finish your purchase in the browser</string>
     <string name="checkout_expired">The payment page expired. Please try again.</string>

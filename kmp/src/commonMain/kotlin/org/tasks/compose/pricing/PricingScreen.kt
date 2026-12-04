@@ -1,5 +1,7 @@
 package org.tasks.compose.pricing
 
+import org.tasks.TasksUrls
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -249,12 +251,36 @@ private fun BillingOption.ownedOr(store: StoreBilling, label: String): String = 
 }
 
 @Composable
-private fun RestoreFooter(onRestorePurchases: () -> Unit) {
-    TextButton(
-        onClick = onRestorePurchases,
-        modifier = Modifier.padding(top = 16.dp),
+private fun LegalFooter(onRestorePurchases: (() -> Unit)?) {
+    val uriHandler = LocalUriHandler.current
+    Column(
+        modifier = Modifier
+            .widthIn(max = 480.dp)
+            .padding(top = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(Res.string.restore_purchases))
+        Text(
+            text = stringResource(Res.string.pricing_renewal_disclosure),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(top = 8.dp),
+        ) {
+            if (onRestorePurchases != null) {
+                TextButton(onClick = onRestorePurchases) {
+                    Text(stringResource(Res.string.restore_purchases))
+                }
+            }
+            TextButton(onClick = { uriHandler.openUri(TasksUrls.TOS) }) {
+                Text(stringResource(Res.string.terms_of_service))
+            }
+            TextButton(onClick = { uriHandler.openUri(TasksUrls.PRIVACY_POLICY) }) {
+                Text(stringResource(Res.string.privacy_policy))
+            }
+        }
     }
 }
 
@@ -498,9 +524,7 @@ fun PricingScreen(
                     }
                 }
 
-                if (cloudOnly) {
-                    RestoreFooter(onRestorePurchases)
-                }
+                LegalFooter(onRestorePurchases.takeIf { cloudOnly })
 
                 Spacer(modifier = Modifier.height(24.dp))
             }
