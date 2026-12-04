@@ -214,6 +214,8 @@ import org.tasks.compose.settings.HelpAndFeedbackDetail
 import org.tasks.compose.settings.NavigationDrawerDetail
 import org.tasks.compose.settings.NotificationsDetail
 import org.tasks.compose.settings.TaskDefaultsDetail
+import org.tasks.compose.settings.DateAndTimeScreenCallbacks
+import org.tasks.compose.settings.DateAndTimeScreenState
 import org.tasks.compose.settings.LinkDesktopScreen
 import org.tasks.compose.settings.ListSettingsScreen
 import org.tasks.compose.settings.TagSettingsScreen
@@ -3177,27 +3179,32 @@ private fun SettingsScreen(
                     is org.tasks.compose.settings.SettingsDestination.DateAndTime -> {
                         val dateAndTimeVM = koinViewModel<DateAndTimeViewModel>()
                         DateAndTimeScreen(
-                            fullDateEnabled = dateAndTimeVM.fullDateEnabled,
-                            morningSummary = dateAndTimeVM.morningSummary,
-                            afternoonSummary = dateAndTimeVM.afternoonSummary,
-                            eveningSummary = dateAndTimeVM.eveningSummary,
-                            nightSummary = dateAndTimeVM.nightSummary,
-                            autoDismissListEnabled = dateAndTimeVM.autoDismissListEnabled,
-                            autoDismissEditEnabled = dateAndTimeVM.autoDismissEditEnabled,
-                            autoDismissWidgetEnabled = dateAndTimeVM.autoDismissWidgetEnabled,
-                            onFullDate = { dateAndTimeVM.updateFullDate(it) },
-                            onMorning = { dateAndTimeVM.updateMorning(it) },
-                            onAfternoon = { dateAndTimeVM.updateAfternoon(it) },
-                            onEvening = { dateAndTimeVM.updateEvening(it) },
-                            onNight = { dateAndTimeVM.updateNight(it) },
-                            onAutoDismissList = { dateAndTimeVM.updateAutoDismissList(it) },
-                            onAutoDismissEdit = { dateAndTimeVM.updateAutoDismissEdit(it) },
-                            onAutoDismissWidget = { dateAndTimeVM.updateAutoDismissWidget(it) },
-                            onAutoDismissInfo = { dateAndTimeVM.openAutoDismissInfo() },
-                            onDismissAutoDismissInfo = { dateAndTimeVM.dismissAutoDismissInfo() },
-                            onNavigateBack = {
-                                scope.launch { navigator.navigateBack() }
-                            },
+                            state = DateAndTimeScreenState(
+                                fullDateEnabled = dateAndTimeVM.fullDateEnabled,
+                                morningSummary = dateAndTimeVM.morningSummary,
+                                afternoonSummary = dateAndTimeVM.afternoonSummary,
+                                eveningSummary = dateAndTimeVM.eveningSummary,
+                                nightSummary = dateAndTimeVM.nightSummary,
+                                autoDismissListEnabled = dateAndTimeVM.autoDismissListEnabled,
+                                autoDismissEditEnabled = dateAndTimeVM.autoDismissEditEnabled,
+                                autoDismissWidgetEnabled = dateAndTimeVM.autoDismissWidgetEnabled,
+                                showAutoDismissInfo = dateAndTimeVM.showAutoDismissInfo,
+                            ),
+                            callbacks = DateAndTimeScreenCallbacks(
+                                onFullDate = { dateAndTimeVM.updateFullDate(it) },
+                                onMorning = { dateAndTimeVM.updateMorning(it) },
+                                onAfternoon = { dateAndTimeVM.updateAfternoon(it) },
+                                onEvening = { dateAndTimeVM.updateEvening(it) },
+                                onNight = { dateAndTimeVM.updateNight(it) },
+                                onAutoDismissList = { dateAndTimeVM.updateAutoDismissList(it) },
+                                onAutoDismissEdit = { dateAndTimeVM.updateAutoDismissEdit(it) },
+                                onAutoDismissWidget = { dateAndTimeVM.updateAutoDismissWidget(it) },
+                                onAutoDismissInfo = { dateAndTimeVM.openAutoDismissInfo() },
+                                onDismissAutoDismissInfo = { dateAndTimeVM.dismissAutoDismissInfo() },
+                                onNavigateBack = {
+                                    scope.launch { navigator.navigateBack() }
+                                },
+                            ),
                         )
                     }
                     is org.tasks.compose.settings.SettingsDestination.NavigationDrawer -> {
