@@ -110,9 +110,9 @@ private fun TimeSelectorRow(
         modifier = Modifier.padding(bottom = 24.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Button(onClick = actions.onHourClick) { Text(String.format("%02d", state.hour)) }
+            Button(onClick = actions.onHourClick) { Text(if (state.hour < 10) "0${state.hour}" else "${state.hour}") }
             Text(":", Modifier.padding(top = 8.dp))
-            Button(onClick = actions.onMinuteClick) { Text(String.format("%02d", state.minute)) }
+            Button(onClick = actions.onMinuteClick) { Text(if (state.minute < 10) "0${state.minute}" else "${state.minute}") }
         }
         if (state.showHourPicker) {
             SimpleNumberPicker(
@@ -178,7 +178,7 @@ fun SimpleNumberPicker(
                             onClick = { onValueSelected(value) },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(String.format("%02d", value))
+                            Text(if (value < 10) "0$value" else "$value")
                         }
                     }
                 }
