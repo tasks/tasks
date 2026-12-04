@@ -79,22 +79,26 @@ internal fun BoardSettingsContent(
                     )
                 }
                 Section(stringResource(Res.string.board_font)) {
+                    val downloadable = downloadableFontsSupported()
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        BoardFont.entries.forEach { font ->
-                            FilterChip(
-                                selected = font == settings.font,
-                                onClick = { onChange { it.copy(font = font) } },
-                                label = {
-                                    Text(
-                                        text = stringResource(font.titleRes),
-                                        fontFamily = font.family,
-                                        fontSize = 18.sp,
-                                    )
-                                },
-                            )
-                        }
+                        BoardFont.entries
+                            .filter { downloadable || it.googleFont == null }
+                            .forEach { font ->
+                                FilterChip(
+                                    selected = font == settings.font ||
+                                        (font == BoardFont.SYSTEM && !downloadable && settings.font.googleFont != null),
+                                    onClick = { onChange { it.copy(font = font) } },
+                                    label = {
+                                        Text(
+                                            text = font.googleFont ?: stringResource(font.titleRes!!),
+                                            fontFamily = font.family,
+                                            fontSize = 18.sp,
+                                        )
+                                    },
+                                )
+                            }
                     }
                 }
                 SizeSlider(

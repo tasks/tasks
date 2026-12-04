@@ -29,9 +29,31 @@ import tasks.kmp.generated.resources.board_size_regular
 import tasks.kmp.generated.resources.board_size_small
 import tasks.kmp.generated.resources.board_size_smaller
 
-enum class BoardFont(val titleRes: StringResource, val family: FontFamily) {
+enum class BoardFont(
+    val googleFont: String?,
+    val titleRes: StringResource?,
+    private val systemFamily: FontFamily,
+) {
     HANDWRITING(Res.string.board_font_handwriting, FontFamily.Cursive),
+    CAVEAT("Caveat"),
+    PATRICK_HAND("Patrick Hand"),
+    PERMANENT_MARKER("Permanent Marker"),
+    INDIE_FLOWER("Indie Flower"),
+    KALAM("Kalam"),
+    ARCHITECTS_DAUGHTER("Architects Daughter"),
+    GOCHI_HAND("Gochi Hand"),
+    SHADOWS_INTO_LIGHT("Shadows Into Light"),
+    GLORIA_HALLELUJAH("Gloria Hallelujah"),
     SYSTEM(Res.string.board_font_system, FontFamily.SansSerif),
+    ;
+
+    constructor(googleFont: String) : this(googleFont, null, FontFamily.SansSerif)
+
+    constructor(titleRes: StringResource, systemFamily: FontFamily) : this(null, titleRes, systemFamily)
+
+    val family: FontFamily by lazy {
+        googleFont?.let { googleFontFamily(it) } ?: systemFamily
+    }
 }
 
 enum class BoardSize(val scale: Float, val title: StringResource) {
