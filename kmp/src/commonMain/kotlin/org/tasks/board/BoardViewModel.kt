@@ -87,9 +87,17 @@ class BoardViewModel(
         val key: String = "",
         val columns: Map<BoardColumn, List<BoardCard>> = emptyMap(),
         val canReorder: Boolean = false,
+        val order: Map<Long, Int> = emptyMap(),
         val loading: Boolean = true,
     ) {
         fun cards(column: BoardColumn): List<BoardCard> = columns[column].orEmpty()
+
+        fun ignores(drop: BoardDrop): Boolean =
+            drop.card.task.task.boardColumn() == drop.column &&
+                (drop.card.isSubtask || !canReorder || drop.column == BoardColumn.DONE)
+
+        fun afterDrop(drop: BoardDrop): Map<BoardColumn, List<BoardCard>> =
+            if (ignores(drop)) columns else columns.withDrop(drop)
 
         fun canDrag(card: BoardCard): Boolean =
             !card.task.task.readOnly &&
@@ -130,7 +138,8 @@ class BoardViewModel(
         val groups = mutableListOf<Group>()
         val stack = ArrayDeque<Entry>()
         val descendants = mutableMapOf<Long, MutableList<Long>>()
-        fetchTasks(preferences).forEach { container ->
+        val tasks = fetchTasks(preferences)
+        tasks.forEach { container ->
             while (stack.isNotEmpty() && stack.last().indent >= container.indent) {
                 stack.removeLast()
             }
@@ -168,6 +177,7 @@ class BoardViewModel(
                 it.copy(
                     columns = columns,
                     canReorder = filter.supportsManualSort() && preferences.isManualSort,
+                    order = tasks.withIndex().associate { (index, task) -> task.id to index },
                     loading = false,
                 )
             }
@@ -184,11 +194,11 @@ class BoardViewModel(
             return
         }
         val sameColumn = card.task.task.boardColumn() == drop.column
-        if (sameColumn && (card.isSubtask || !current.canReorder || drop.column == BoardColumn.DONE)) {
+        if (current.ignores(drop)) {
             return
         }
         pendingDrops.incrementAndFetch()
-        val target = _state.updateAndGet { it.copy(columns = it.columns.withDrop(drop)) }.columns
+        val target = _state.updateAndGet { it.copy(columns = it.afterDrop(drop)) }.columns
             .getValue(drop.column)
         val index = target.indexOfFirst { it.id == card.id }
         val before = target.subList(0, index).asReversed().map { it.id }

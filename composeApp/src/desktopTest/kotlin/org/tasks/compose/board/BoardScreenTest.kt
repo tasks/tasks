@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onRoot
@@ -34,10 +35,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.tasks.board.BoardCard
 import org.tasks.board.BoardColumn
+import org.tasks.board.BoardDrop
 import org.tasks.board.BoardViewModel
 import org.tasks.data.TaskContainer
 import org.tasks.data.entity.Task
@@ -74,6 +77,217 @@ class BoardScreenTest {
         loading = false,
     )
 
+    private fun drag(
+        canReorder: Boolean,
+        title: String,
+        by: Offset,
+        width: Int = 1000,
+        touch: Boolean = false,
+    ): BoardDrop? {
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = width, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state(canReorder),
+                            onDrop = { result = it },
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            if (touch) {
+                onNodeWithText(title, useUnmergedTree = true).performTouchInput {
+                    down(center)
+                    repeat(20) { moveBy(by / 20f) }
+                    up()
+                }
+            } else {
+                onNodeWithText(title, useUnmergedTree = true).performMouseInput {
+                    moveTo(center)
+                    press()
+                    repeat(20) { moveBy(by / 20f) }
+                    release()
+                }
+            }
+            waitForIdle()
+        }
+        return result
+    }
+
+    @Test
+    fun draggingFromSubtaskToggleMovesCard() {
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 70, title = "parent", isCollapsed = true), children = 2),
+            color = 0,
+            subtaskCount = 2,
+        )
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                                loading = false,
+                            ),
+                            onDrop = { result = it },
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            onNodeWithText("2", useUnmergedTree = true).performMouseInput {
+                moveTo(center)
+                press()
+                repeat(20) { moveBy(Offset(330f, 0f) / 20f) }
+                release()
+            }
+            waitForIdle()
+        }
+        assertEquals(parent, result!!.card)
+    }
+
+    @Test
+    fun touchSwipeOnCardDoesNotDrag() {
+        assertNull(drag(canReorder = false, title = "alpha", by = Offset(650f, 0f), touch = true))
+    }
+
+    @Test
+    fun touchLongPressDrags() {
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state(canReorder = false),
+                            onDrop = { result = it },
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            mainClock.autoAdvance = false
+            onNodeWithText("alpha", useUnmergedTree = true).performTouchInput { down(center) }
+            mainClock.advanceTimeBy(1000)
+            onRoot().performTouchInput {
+                repeat(20) { moveBy(Offset(650f, 0f) / 20f) }
+                up()
+            }
+            mainClock.advanceTimeByFrame()
+        }
+        val drop = result!!
+        assertEquals(a, drop.card)
+        assertEquals(BoardColumn.DONE, drop.column)
+    }
+
+    @Test
+    fun touchMovedBeforeLongPressDoesNotPickUpCardUnderFinger() {
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state(canReorder = false),
+                            onDrop = { result = it },
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            val corner = onNodeWithText("alpha", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.bottomRight
+            val target = onNodeWithText("doing", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center
+            mainClock.autoAdvance = false
+            onRoot().performTouchInput {
+                down(corner)
+                repeat(5) { moveBy((target - corner) / 5f, delayMillis = 10) }
+            }
+            mainClock.advanceTimeBy(1000)
+            onRoot().performTouchInput {
+                repeat(10) { moveBy(Offset(30f, 0f)) }
+                up()
+            }
+            mainClock.advanceTimeByFrame()
+        }
+        assertNull(result)
+    }
+
+    @Test
+    fun dragToAnotherColumn() {
+        val drop = drag(canReorder = false, title = "alpha", by = Offset(650f, 0f))!!
+
+        assertEquals(a, drop.card)
+        assertEquals(BoardColumn.DONE, drop.column)
+    }
+
+    @Test
+    fun dropIntoDoneGoesOnTopInManualSort() {
+        val drop = drag(canReorder = true, title = "charlie", by = Offset(650f, 200f))!!
+
+        assertEquals(BoardColumn.DONE, drop.column)
+        assertNull(drop.previous)
+        assertEquals(done, drop.next)
+    }
+
+    @Test
+    fun verticalDragInDoneDoesNothingInManualSort() {
+        assertNull(drag(canReorder = true, title = "done", by = Offset(0f, 300f)))
+    }
+
+    @Test
+    fun dragBelowNeighborInManualSort() {
+        val drop = drag(canReorder = true, title = "alpha", by = Offset(0f, 300f))!!
+
+        assertEquals(BoardColumn.TODO, drop.column)
+        assertEquals(c, drop.previous)
+        assertNull(drop.next)
+    }
+
+    @Test
+    fun dropBetweenCardsInAnotherColumn() {
+        val drop = drag(canReorder = true, title = "charlie", by = Offset(300f, -260f))!!
+
+        assertEquals(BoardColumn.IN_PROGRESS, drop.column)
+        assertNull(drop.previous)
+        assertEquals(doing, drop.next)
+    }
+
+    @Test
+    fun verticalDragWithoutManualSortDoesNothing() {
+        assertNull(drag(canReorder = false, title = "alpha", by = Offset(0f, 300f)))
+    }
+
+    @Test
+    fun wideBoardFillsRowsBeforeWrapping() {
+        val drop = drag(canReorder = true, title = "alpha", by = Offset(280f, 0f), width = 1800)!!
+
+        assertEquals(BoardColumn.TODO, drop.column)
+        assertEquals(b, drop.previous)
+        assertEquals(c, drop.next)
+    }
+
+    @Test
+    fun wideBoardDropsIntoSecondLane() {
+        val drop = drag(canReorder = true, title = "charlie", by = Offset(280f, -120f), width = 1800)!!
+
+        assertEquals(BoardColumn.TODO, drop.column)
+        assertEquals(a, drop.previous)
+        assertEquals(b, drop.next)
+    }
+
     @Test
     fun tapOpensCard() {
         var clicked: BoardCard? = null
@@ -83,6 +297,7 @@ class BoardScreenTest {
                     MaterialTheme {
                         BoardScreen(
                             state = state(canReorder = true),
+                            onDrop = {},
                             onBack = {},
                             onDismissEditor = {},
                             onCardClick = { clicked = it },
@@ -105,6 +320,7 @@ class BoardScreenTest {
                     MaterialTheme {
                         BoardScreen(
                             state = state(canReorder = false),
+                            onDrop = {},
                             onBack = {},
                             onDismissEditor = {},
                             editor = { androidx.compose.material3.Text("editor") },
@@ -137,6 +353,7 @@ class BoardScreenTest {
                                 columns = mapOf(BoardColumn.TODO to listOf(parent)),
                                 loading = false,
                             ),
+                            onDrop = {},
                             onBack = {},
                             onDismissEditor = {},
                             onToggleSubtasks = { toggled = it },
@@ -180,6 +397,7 @@ class BoardScreenTest {
                                 columns = mapOf(BoardColumn.TODO to listOf(parent)),
                                 loading = false,
                             ),
+                            onDrop = {},
                             onBack = {},
                             onDismissEditor = {},
                             onCardClick = { clicks.add(it) },
@@ -204,7 +422,7 @@ class BoardScreenTest {
             setContent {
                 CompositionLocalProvider(LocalDensity provides Density(1f)) {
                     MaterialTheme {
-                        BoardScreen(state = state, onBack = {}, onDismissEditor = {}, modifier = Modifier.fillMaxSize())
+                        BoardScreen(state = state, onDrop = {}, onBack = {}, onDismissEditor = {}, modifier = Modifier.fillMaxSize())
                     }
                 }
             }
@@ -226,7 +444,7 @@ class BoardScreenTest {
             setContent {
                 CompositionLocalProvider(LocalDensity provides Density(1f)) {
                     MaterialTheme {
-                        BoardScreen(state = state, onBack = {}, onDismissEditor = {}, modifier = Modifier.fillMaxSize())
+                        BoardScreen(state = state, onDrop = {}, onBack = {}, onDismissEditor = {}, modifier = Modifier.fillMaxSize())
                     }
                 }
             }
@@ -249,6 +467,7 @@ class BoardScreenTest {
                     MaterialTheme {
                         BoardScreen(
                             state = BoardViewModel.State(title = "Board", columns = emptyMap(), loading = false),
+                            onDrop = {},
                             onBack = {},
                             onDismissEditor = {},
                             modifier = Modifier.fillMaxSize(),
@@ -259,6 +478,45 @@ class BoardScreenTest {
             val bounds = onNodeWithText("Board", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             assertTrue("title has no width: $bounds", bounds.width > 0f)
         }
+    }
+
+    @Test
+    fun puttingCardBackAtBottomOfScrolledColumnDoesNotReorder() {
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(BoardColumn.TODO to many()),
+                                canReorder = true,
+                                loading = false,
+                            ),
+                            onDrop = { result = it },
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            val spot = onNodeWithText("task 1", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center
+            onRoot().performMouseInput {
+                moveTo(spot)
+                scroll(100f)
+            }
+            waitForIdle()
+            onNodeWithText("task 11", useUnmergedTree = true).performMouseInput {
+                moveTo(center)
+                press()
+                repeat(20) { moveBy(Offset(0f, 1.5f)) }
+                release()
+            }
+            waitForIdle()
+        }
+        assertNull(result)
     }
 
     @Test
@@ -288,6 +546,7 @@ class BoardScreenTest {
                                 columns = mapOf(BoardColumn.TODO to listOf(parent)),
                                 loading = false,
                             ),
+                            onDrop = {},
                             onBack = {},
                             onDismissEditor = {},
                             onCardClick = { clicks.add(it) },
@@ -305,12 +564,46 @@ class BoardScreenTest {
     }
 
     @Test
+    fun refreshDuringDragDoesNotReorderInPlace() {
+        var state by mutableStateOf(state(canReorder = true))
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(state = state, onDrop = { result = it }, onBack = {}, onDismissEditor = {}, modifier = Modifier.fillMaxSize())
+                    }
+                }
+            }
+            val row = onNodeWithText("charlie", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top -
+                onNodeWithText("bravo", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+            mainClock.autoAdvance = false
+            onNodeWithText("charlie", useUnmergedTree = true).performMouseInput {
+                moveTo(center)
+                press()
+                repeat(10) { moveBy(Offset(0f, 4f)) }
+            }
+            mainClock.advanceTimeByFrame()
+            state = state.copy(
+                columns = state.columns + (BoardColumn.TODO to listOf(card(6, "new"), a, b, c))
+            )
+            mainClock.advanceTimeByFrame()
+            onRoot().performMouseInput {
+                repeat(10) { moveBy(Offset(0f, (row - 40f) / 10f)) }
+                release()
+            }
+            mainClock.advanceTimeByFrame()
+        }
+        assertNull(result)
+    }
+
+    @Test
     fun narrowWindowKeepsNotesReadable() {
         runDesktopComposeUiTest(width = 360, height = 700) {
             setContent {
                 CompositionLocalProvider(LocalDensity provides Density(1f)) {
                     MaterialTheme {
-                        BoardScreen(state = state(canReorder = false), onBack = {}, onDismissEditor = {}, modifier = Modifier.fillMaxSize())
+                        BoardScreen(state = state(canReorder = false), onDrop = {}, onBack = {}, onDismissEditor = {}, modifier = Modifier.fillMaxSize())
                     }
                 }
             }
@@ -337,6 +630,7 @@ class BoardScreenTest {
                                 columns = mapOf(BoardColumn.TODO to listOf(card(1, " "))),
                                 loading = false,
                             ),
+                            onDrop = {},
                             onBack = {},
                             onDismissEditor = {},
                             modifier = Modifier.fillMaxSize(),
@@ -361,6 +655,7 @@ class BoardScreenTest {
                                 columns = mapOf(BoardColumn.TODO to listOf(card(1, title))),
                                 loading = false,
                             ),
+                            onDrop = {},
                             onBack = {},
                             onDismissEditor = {},
                             modifier = Modifier.fillMaxSize(),
@@ -373,9 +668,100 @@ class BoardScreenTest {
         }
     }
 
+    @Test
+    fun mouseHoldBeforeDragMovesCard() {
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(state = state(canReorder = false), onDrop = { result = it }, onBack = {}, onDismissEditor = {}, modifier = Modifier.fillMaxSize())
+                    }
+                }
+            }
+            mainClock.autoAdvance = false
+            onNodeWithText("alpha", useUnmergedTree = true).performMouseInput {
+                moveTo(center)
+                press()
+            }
+            mainClock.advanceTimeBy(1000)
+            onRoot().performMouseInput {
+                repeat(20) { moveBy(Offset(650f, 0f) / 20f) }
+                release()
+            }
+            mainClock.advanceTimeByFrame()
+        }
+        assertEquals(BoardColumn.DONE, result!!.column)
+    }
+
+    @Test
+    fun touchHoldBesideCardsThenSwipeScrolls() {
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(BoardColumn.TODO to many()),
+                                loading = false,
+                            ),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            val before = onNodeWithText("task 1", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val spot = Offset(30f, before.center.y + 200f)
+            mainClock.autoAdvance = false
+            onRoot().performTouchInput { down(spot) }
+            mainClock.advanceTimeBy(1000)
+            onRoot().performTouchInput {
+                repeat(20) { moveBy(Offset(0f, -300f) / 20f) }
+                up()
+            }
+            mainClock.advanceTimeByFrame()
+            val after = onAllNodesWithText("task 1", useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+            assertTrue("column did not scroll: $after", after == null || after.top < before.top - 100f)
+        }
+    }
+
+    @Test
+    fun touchHoldAndReleaseDoesNotOpenCard() {
+        val clicks = mutableListOf<BoardCard>()
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state(canReorder = false),
+                            onDrop = { result = it },
+                            onBack = {},
+                            onDismissEditor = {},
+                            onCardClick = { clicks.add(it) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            mainClock.autoAdvance = false
+            onNodeWithText("alpha", useUnmergedTree = true).performTouchInput { down(center) }
+            mainClock.advanceTimeBy(1000)
+            onRoot().performTouchInput { up() }
+            mainClock.advanceTimeBy(1000)
+        }
+        assertTrue("opened $clicks", clicks.isEmpty())
+        assertNull(result)
+    }
+
     @Composable
     private fun ManyBoard(
         onCardClick: (BoardCard) -> Unit = {},
+        onDrop: (BoardDrop) -> Unit = {},
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
     ) {
         CompositionLocalProvider(LocalDensity provides Density(1f), LocalLayoutDirection provides layoutDirection) {
@@ -386,6 +772,7 @@ class BoardScreenTest {
                         columns = mapOf(BoardColumn.TODO to many()),
                         loading = false,
                     ),
+                    onDrop = onDrop,
                     onBack = {},
                     onDismissEditor = {},
                     onCardClick = onCardClick,
@@ -490,8 +877,9 @@ class BoardScreenTest {
     @Test
     fun secondaryMouseButtonDoesNotScrollOrOpen() {
         val clicks = mutableListOf<BoardCard>()
+        val drops = mutableListOf<BoardDrop>()
         runDesktopComposeUiTest(width = 1000, height = 700) {
-            setContent { ManyBoard(onCardClick = { clicks.add(it) }) }
+            setContent { ManyBoard(onCardClick = { clicks.add(it) }, onDrop = { drops.add(it) }) }
             val spot = onNodeWithText("task 1", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center
             onRoot().performMouseInput {
                 moveTo(spot)
@@ -505,6 +893,7 @@ class BoardScreenTest {
             assertEquals(0f, columnScroll("To do"))
         }
         assertTrue("opened $clicks", clicks.isEmpty())
+        assertTrue("dropped $drops", drops.isEmpty())
     }
 
     @Test
@@ -531,6 +920,7 @@ class BoardScreenTest {
                     MaterialTheme {
                         BoardScreen(
                             state = BoardViewModel.State(title = "Board", columns = mapOf(BoardColumn.TODO to listOf(parent) + others), loading = false),
+                            onDrop = {},
                             onBack = {},
                             onDismissEditor = {},
                             modifier = Modifier.fillMaxSize(),
