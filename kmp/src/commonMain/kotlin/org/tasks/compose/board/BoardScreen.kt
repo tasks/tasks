@@ -8,6 +8,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridS
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.foundation.Canvas
 import org.tasks.kmp.formatNumber
@@ -33,7 +35,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
@@ -56,6 +60,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -84,7 +90,15 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.focus.onFocusChanged
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -121,6 +135,8 @@ import org.tasks.themes.TasksIcons
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.board_column_in_progress
 import tasks.kmp.generated.resources.board_column_todo
+import tasks.kmp.generated.resources.collapse_subtasks
+import tasks.kmp.generated.resources.expand_subtasks
 import tasks.kmp.generated.resources.done
 import tasks.kmp.generated.resources.no_title
 import kotlin.math.floor
@@ -225,6 +241,12 @@ private data class Drag(
     val pointerId: PointerId,
 )
 
+private data class Hover(
+    val stack: Long,
+    val note: Long,
+    val label: Boolean,
+)
+
 private data class StackHit(
     val card: BoardCard,
     val origin: Offset,
@@ -273,22 +295,45 @@ private class BoardGeometry(
 
     fun indent(card: BoardCard) = min(subtaskIndent * card.level, maxIndent)
 
-    fun hit(card: BoardCard, position: Offset): StackHit? {
-        fun label(rect: Rect) = rect.contains(position) &&
-            position.x >= rect.right - labelWidth && position.y >= rect.bottom - labelHeight
-        (listOf(card) + card.subtasks).forEachIndexed { i, note ->
+    fun shape(card: BoardCard) = StackShape(
+        card = card,
+        areas = (listOf(card) + card.subtasks).mapIndexed { i, note ->
             val left = if (i == 0) 0f else indent(note)
             val top = i * subtaskStep
             val rect = Rect(left, top, stickyWidth, top + stickyHeight)
-            val pile = pileStep * note.pileLayers().toFloat()
-            if (Rect(rect.left, rect.top, rect.right + pile.x, rect.bottom + pile.y).contains(position)) {
+            NoteArea(note, rect, (0..note.pileLayers()).map { rect.translate(pileStep * it.toFloat()) })
+        },
+        labelSize = Size(labelWidth, labelHeight),
+    )
+}
+
+private class StackShape(
+    private val card: BoardCard,
+    private val areas: List<NoteArea>,
+    private val labelSize: Size,
+) {
+    val reach = areas.flatMap { it.sheets }.let { sheets ->
+        Offset(sheets.maxOf { it.right }, sheets.maxOf { it.bottom })
+    }
+
+    fun hit(position: Offset): StackHit? {
+        fun label(rect: Rect) = rect.contains(position) &&
+            position.x >= rect.right - labelSize.width && position.y >= rect.bottom - labelSize.height
+        areas.forEachIndexed { i, (note, rect, sheets) ->
+            if (sheets.any { it.contains(position) }) {
                 val carried = if (i == 0) card.subtasks else card.subtasks.carriedBy(i - 1)
-                return StackHit(note, Offset(left, top), carried, note.subtaskCount > 0 && label(rect))
+                return StackHit(note, rect.topLeft, carried, note.subtaskCount > 0 && label(rect))
             }
         }
         return null
     }
 }
+
+private data class NoteArea(
+    val note: BoardCard,
+    val rect: Rect,
+    val sheets: List<Rect>,
+)
 
 private val COLUMNS = BoardColumn.entries
 
@@ -308,6 +353,8 @@ private fun Whiteboard(
 ) {
     var drag by remember { mutableStateOf<Drag?>(null) }
     var move by remember { mutableStateOf<Move?>(null) }
+    var hover by remember { mutableStateOf<Hover?>(null) }
+    val raised = remember { { hover?.stack } }
     val pointer = remember { mutableStateOf(Offset.Zero) }
     val pointers = remember { mutableMapOf<PointerId, Offset>() }
     var actionsWidth by remember { mutableIntStateOf(0) }
@@ -361,12 +408,14 @@ private fun Whiteboard(
             return@BoxWithConstraints
         }
         val density = LocalDensity.current
-        val geometry = BoardGeometry(
-            width = constraints.maxWidth.toFloat(),
-            height = constraints.maxHeight.toFloat(),
-            hasTitle = title != null,
-            density = density,
-        )
+        val geometry = remember(constraints.maxWidth, constraints.maxHeight, title != null, density) {
+            BoardGeometry(
+                width = constraints.maxWidth.toFloat(),
+                height = constraints.maxHeight.toFloat(),
+                hasTitle = title != null,
+                density = density,
+            )
+        }
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val stickyWidth = with(density) { geometry.stickyWidth.toDp() }
         val stickyHeight = with(density) { geometry.stickyHeight.toDp() }
@@ -376,6 +425,26 @@ private fun Whiteboard(
         val latestOnDrop by rememberUpdatedState(onDrop)
         val latestOnCardClick by rememberUpdatedState(onCardClick)
         val latestOnToggleSubtasks by rememberUpdatedState(onToggleSubtasks)
+        val open = remember(onCardClick != null) {
+            if (onCardClick != null) {
+                { card: BoardCard ->
+                    hover = null
+                    latestOnCardClick?.invoke(card)
+                    Unit
+                }
+            } else {
+                null
+            }
+        }
+        val toggle = remember(onToggleSubtasks != null) {
+            if (onToggleSubtasks != null) { card: BoardCard -> latestOnToggleSubtasks?.invoke(card); Unit } else null
+        }
+
+        val latestOpen by rememberUpdatedState(open)
+        val latestToggle by rememberUpdatedState(toggle)
+        LaunchedEffect(open, toggle) { hover = null }
+
+        fun action(hit: StackHit) = if (hit.label) latestToggle else latestOpen
 
         fun board(position: Offset) =
             if (latestRtl) Offset(latestGeometry.width - position.x, position.y) else position
@@ -443,6 +512,7 @@ private fun Whiteboard(
                 grab = if (latestRtl) Offset(latestGeometry.stickyWidth - grab.x, grab.y) else grab,
                 pointerId = pointerId,
             )
+            hover = null
             return true
         }
 
@@ -530,6 +600,7 @@ private fun Whiteboard(
                     cards = columns[column].orEmpty(),
                     geometry = geometry,
                     state = gridState,
+                    raised = raised,
                     modifier = Modifier
                         .offset { IntOffset(geometry.columnX(column.ordinal).roundToInt(), geometry.clipTop.roundToInt()) }
                         .size(viewportWidth, viewportHeight)
@@ -542,9 +613,29 @@ private fun Whiteboard(
                             palette,
                         )
                         else -> {
-                            val card by rememberUpdatedState(item)
+                            val shape by rememberUpdatedState(remember(item, geometry) { geometry.shape(item) })
+                            val hovered by remember(item.id) {
+                                derivedStateOf { hover?.takeIf { it.stack == item.id }?.note }
+                            }
+                            DisposableEffect(item.id) {
+                                onDispose { if (hover?.stack == item.id) hover = null }
+                            }
+                            LaunchedEffect(item) {
+                                val current = hover?.takeIf { it.stack == item.id } ?: return@LaunchedEffect
+                                val note = (listOf(item) + item.subtasks).firstOrNull { it.id == current.note }
+                                if (note == null || (current.label && note.subtaskCount == 0)) hover = null
+                            }
                             fun local(position: Offset) =
-                                if (latestRtl) Offset(latestGeometry.stickyWidth - position.x, position.y) else position
+                                if (latestRtl) Offset(shape.reach.x - position.x, position.y) else position
+                            fun hoverAt(position: Offset) {
+                                if (drag != null) return
+                                val hit = shape.hit(local(position))?.takeIf { action(it) != null }
+                                hover = when {
+                                    hit != null -> Hover(item.id, hit.card.id, hit.label)
+                                    hover?.stack == item.id -> null
+                                    else -> hover
+                                }
+                            }
                             NoteStack(
                                 card = item,
                                 geometry = geometry,
@@ -552,8 +643,33 @@ private fun Whiteboard(
                                 stickyHeight = stickyHeight,
                                 ghosts = movingIds,
                                 palette = palette,
-                                onOpen = { latestOnCardClick?.invoke(it) },
-                                modifier = Modifier
+                                onOpen = open,
+                                onToggle = toggle,
+                                hovered = hovered,
+                                reach = shape.reach,
+                                input = Modifier
+                                    .pointerHoverIcon(if (hovered != null) PointerIcon.Hand else PointerIcon.Default)
+                                    .pointerInput(item.id) {
+                                        awaitPointerEventScope {
+                                            while (true) {
+                                                val event = awaitPointerEvent()
+                                                val change = event.changes.firstOrNull() ?: continue
+                                                when (event.type) {
+                                                    PointerEventType.Enter, PointerEventType.Move -> {
+                                                        if (!change.pressed) hoverAt(change.position)
+                                                    }
+                                                    PointerEventType.Release -> {
+                                                        if (change.type !in LONG_PRESS_TYPES && !change.isConsumed) {
+                                                            hoverAt(change.position)
+                                                        }
+                                                    }
+                                                    PointerEventType.Exit -> {
+                                                        if (hover?.stack == item.id) hover = null
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                     .pointerInput(item.id) {
                                         awaitEachGesture {
                                             val down = awaitFirstDown(requireUnconsumed = false)
@@ -561,13 +677,12 @@ private fun Whiteboard(
                                                 return@awaitEachGesture
                                             }
                                             val origin = local(down.position)
-                                            val hit = latestGeometry.hit(card, origin) ?: return@awaitEachGesture
+                                            val hit = shape.hit(origin) ?: return@awaitEachGesture
                                             fun tap() {
-                                                if (hit.label) {
-                                                    latestOnToggleSubtasks?.invoke(hit.card)
-                                                } else {
-                                                    latestOnCardClick?.invoke(hit.card)
+                                                if (!hit.label) {
+                                                    currentEvent.changes.firstOrNull { it.id == down.id }?.consume()
                                                 }
+                                                action(hit)?.invoke(hit.card)
                                             }
                                             fun released(): Boolean {
                                                 val up = currentEvent.changes.firstOrNull { it.id == down.id } ?: return false
@@ -632,6 +747,7 @@ private fun NoteColumn(
     cards: List<BoardCard>,
     geometry: BoardGeometry,
     state: LazyStaggeredGridState,
+    raised: () -> Long?,
     modifier: Modifier,
     content: @Composable (BoardCard) -> Unit,
 ) = with(geometry) {
@@ -649,7 +765,22 @@ private fun NoteColumn(
         modifier = modifier,
     ) {
         items(cards, key = { it.id }) { card ->
-            Box(Modifier.animateItem()) { content(card) }
+            val isRaised by remember(card.id) { derivedStateOf { raised() == card.id } }
+            var settling by remember(card.id) { mutableStateOf(false) }
+            LaunchedEffect(isRaised) {
+                if (isRaised) {
+                    settling = true
+                } else if (settling) {
+                    delay(HOVER_MILLIS.toLong())
+                    settling = false
+                }
+            }
+            val z = when {
+                isRaised -> 2f
+                settling -> 1f
+                else -> 0f
+            }
+            Box(Modifier.zIndex(z).animateItem()) { content(card) }
         }
     }
 }
@@ -665,6 +796,10 @@ private fun NoteStack(
     modifier: Modifier = Modifier,
     lifted: Boolean = false,
     onOpen: ((BoardCard) -> Unit)? = null,
+    onToggle: ((BoardCard) -> Unit)? = null,
+    hovered: Long? = null,
+    reach: Offset = Offset.Zero,
+    input: Modifier? = null,
 ) {
     val density = LocalDensity.current
     val height = with(density) { geometry.height(card).toDp() }
@@ -684,7 +819,11 @@ private fun NoteStack(
                         height = stickyHeight,
                         lifted = false,
                         textAtBottom = true,
-                        modifier = if (onOpen == null) offset else offset.openable { onOpen(subtask) },
+                        modifier = offset,
+                        hovered = hovered == subtask.id,
+                        interactive = input != null,
+                        onOpen = onOpen,
+                        onToggle = onToggle,
                     )
                 }
             }
@@ -694,8 +833,19 @@ private fun NoteStack(
             width = stickyWidth,
             height = stickyHeight,
             lifted = lifted,
-            modifier = if (onOpen == null) Modifier else Modifier.openable { onOpen(card) },
+            hovered = hovered == card.id,
+            interactive = input != null,
+            onOpen = onOpen,
+            onToggle = onToggle,
         )
+        if (input != null) {
+            Box(
+                Modifier
+                    .wrapContentSize(Alignment.TopStart, unbounded = true)
+                    .size(with(density) { reach.x.toDp() }, with(density) { reach.y.toDp() })
+                    .then(input)
+            )
+        }
     }
 }
 
@@ -762,24 +912,40 @@ private fun columnTitle(column: BoardColumn) = when (column) {
     BoardColumn.DONE -> stringResource(Res.string.done)
 }
 
-private fun Modifier.openable(onOpen: () -> Unit) =
-    semantics(mergeDescendants = true) {
-        onClick {
-            onOpen()
-            true
-        }
-    }
-        .onKeyEvent { event ->
-            if (event.type == KeyEventType.KeyDown && event.key in OPEN_KEYS) {
+private fun Modifier.openable(
+    onOpen: (() -> Unit)?,
+    toggle: CustomAccessibilityAction?,
+    interactions: MutableInteractionSource,
+    pressed: MutableSet<Key>,
+): Modifier {
+    val merged = semantics(mergeDescendants = true) {
+        if (onOpen != null) {
+            onClick {
                 onOpen()
                 true
-            } else {
-                false
             }
         }
-        .focusable()
+        if (toggle != null) {
+            customActions = listOf(toggle)
+        }
+    }
+    val primary = onOpen ?: toggle?.let { { it.action() } } ?: return merged
+    return merged
+        .onKeyEvent { event ->
+            if (event.key !in OPEN_KEYS) return@onKeyEvent false
+            when (event.type) {
+                KeyEventType.KeyDown -> pressed.add(event.key)
+                KeyEventType.KeyUp -> if (pressed.remove(event.key)) primary()
+            }
+            true
+        }
+        .onFocusChanged { if (!it.isFocused) pressed.clear() }
+        .focusable(interactionSource = interactions)
+}
 
 private val OPEN_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar)
+
+private const val HOVER_MILLIS = 150
 
 private val HEADER_LINE_HEIGHT = 1.15.em
 
@@ -799,12 +965,43 @@ private fun StickyNote(
     lifted: Boolean,
     modifier: Modifier = Modifier,
     textAtBottom: Boolean = false,
+    hovered: Boolean = false,
+    interactive: Boolean = false,
+    onOpen: ((BoardCard) -> Unit)? = null,
+    onToggle: ((BoardCard) -> Unit)? = null,
 ) {
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val latestCard by rememberUpdatedState(card)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val paper = stickyColor(card.color, isDarkBoard())
     val title = card.task.title?.takeIf { it.isNotBlank() }
+    val hover by animateFloatAsState(
+        targetValue = if (hovered && !lifted) 1f else 0f,
+        animationSpec = tween(durationMillis = HOVER_MILLIS),
+    )
     val tilt = remember(card.id) { tilt(card.id) }
     val children = card.subtaskCount
     val layers = card.pileLayers()
+    val toggleLabel = stringResource(
+        if (card.subtasksExpanded) Res.string.collapse_subtasks else Res.string.expand_subtasks
+    )
+    val toggle = remember(onToggle, children > 0, toggleLabel) {
+        onToggle?.takeIf { children > 0 }?.let {
+            CustomAccessibilityAction(toggleLabel) {
+                it(latestCard)
+                true
+            }
+        }
+    }
+    val pressed = remember { mutableSetOf<Key>() }
+    val openable = remember(interactive, onOpen, toggle) {
+        if (!interactive) {
+            Modifier
+        } else {
+            Modifier.openable(onOpen?.let { { it(latestCard) } }, toggle, interactions, pressed)
+        }
+    }
     val padding = 10.dp
     val lineHeight = STICKY_LINE_HEIGHT
     val lines = with(LocalDensity.current) {
@@ -812,9 +1009,13 @@ private fun StickyNote(
     }
     Box(
         modifier = modifier
+            .then(openable)
             .size(width, height)
             .graphicsLayer {
-                rotationZ = if (lifted) 0f else tilt
+                rotationZ = if (lifted) 0f else tilt * (1 - 0.5f * hover)
+                scaleX = 1f + 0.03f * hover
+                scaleY = 1f + 0.03f * hover
+                translationY = -2.dp.toPx() * hover
                 clip = false
             },
     ) {
@@ -823,9 +1024,9 @@ private fun StickyNote(
                 Modifier
                     .size(width, height)
                     .graphicsLayer {
-                        translationX = PILE_STEP_X.toPx() * depth
+                        translationX = PILE_STEP_X.toPx() * depth * if (rtl) -1 else 1
                         translationY = PILE_STEP_Y.toPx() * depth
-                        rotationZ = PILE_TILTS[depth]
+                        rotationZ = PILE_TILTS[depth] * if (rtl) -1 else 1
                         shadowElevation = 3.dp.toPx()
                         shape = RectangleShape
                     }
@@ -836,11 +1037,12 @@ private fun StickyNote(
             modifier = Modifier
                 .size(width, height)
                 .graphicsLayer {
-                    shadowElevation = if (lifted) 18.dp.toPx() else 3.dp.toPx()
+                    shadowElevation = if (lifted) 18.dp.toPx() else (3 + 5 * hover).dp.toPx()
                     shape = RectangleShape
                     clip = false
                 }
                 .background(paper.paperBrush())
+                .then(if (focused && !lifted) Modifier.border(2.dp, paper.ink().copy(alpha = 0.7f)) else Modifier)
                 .padding(horizontal = STICKY_PADDING_X, vertical = padding),
         ) {
             Text(

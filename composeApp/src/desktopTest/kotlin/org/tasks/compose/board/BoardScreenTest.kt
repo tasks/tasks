@@ -25,6 +25,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.runtime.CompositionLocalProvider
@@ -407,6 +410,163 @@ class BoardScreenTest {
             waitForIdle()
         }
         assertEquals(parent, toggled)
+    }
+
+    @Test
+    fun accessibilityActionTogglesSubtasks() {
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 50, title = "parent", isCollapsed = true), children = 2),
+            color = 0,
+            subtaskCount = 2,
+        )
+        var toggled: BoardCard? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                MaterialTheme {
+                    BoardScreen(
+                        state = BoardViewModel.State(
+                            title = "Board",
+                            columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                            loading = false,
+                        ),
+                        onDrop = {},
+                        onBack = {},
+                        onDismissEditor = {},
+                        onToggleSubtasks = { toggled = it },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            onNodeWithText("parent").performCustomAccessibilityActionWithLabel("Expand subtasks")
+            waitForIdle()
+        }
+        assertEquals(parent, toggled)
+    }
+
+    @Test
+    fun keyboardTogglesSubtasksWithoutClickHandler() {
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 50, title = "parent", isCollapsed = true), children = 2),
+            color = 0,
+            subtaskCount = 2,
+        )
+        var toggled: BoardCard? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                MaterialTheme {
+                    BoardScreen(
+                        state = BoardViewModel.State(
+                            title = "Board",
+                            columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                            loading = false,
+                        ),
+                        onDrop = {},
+                        onBack = {},
+                        onDismissEditor = {},
+                        onToggleSubtasks = { toggled = it },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            onNodeWithText("parent").requestFocus()
+            onRoot().performKeyInput { pressKey(Key.Enter) }
+            waitForIdle()
+        }
+        assertEquals(parent, toggled)
+    }
+
+    @Test
+    fun cardWithoutClickHandlerIsNotClickable() {
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                MaterialTheme {
+                    BoardScreen(
+                        state = state(canReorder = true),
+                        onDrop = {},
+                        onBack = {},
+                        onDismissEditor = {},
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            onNodeWithText("bravo").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+        }
+    }
+
+    @Test
+    fun clickingPileEdgeOpensCollapsedCard() {
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 49, title = "parent", isCollapsed = true), children = 2),
+            color = 0,
+            subtaskCount = 2,
+        )
+        val clicks = mutableListOf<BoardCard>()
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                                loading = false,
+                            ),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            onCardClick = { clicks.add(it) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            val bounds = onNodeWithText("parent").fetchSemanticsNode().boundsInRoot
+            onRoot().performMouseInput { click(Offset(bounds.right + 7f, bounds.top + 3f)) }
+            waitForIdle()
+            assertEquals(emptyList<BoardCard>(), clicks)
+            onRoot().performMouseInput { click(Offset(bounds.right + 7f, bounds.bottom + 9f)) }
+            waitForIdle()
+        }
+        assertEquals(listOf(parent), clicks)
+    }
+
+    @Test
+    fun rtlTapNearEdgeOfPiledCardOpensIt() {
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 49, title = "parent", isCollapsed = true), children = 2),
+            color = 0,
+            subtaskCount = 2,
+        )
+        val clicks = mutableListOf<BoardCard>()
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(
+                    LocalDensity provides Density(1f),
+                    LocalLayoutDirection provides LayoutDirection.Rtl,
+                ) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                                loading = false,
+                            ),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            onCardClick = { clicks.add(it) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            val bounds = onNodeWithText("parent").fetchSemanticsNode().boundsInRoot
+            onRoot().performMouseInput { click(Offset(bounds.right - 5f, bounds.center.y)) }
+            waitForIdle()
+            onRoot().performMouseInput { click(Offset(bounds.left - 7f, bounds.bottom + 9f)) }
+            waitForIdle()
+        }
+        assertEquals(listOf(parent, parent), clicks)
     }
 
     @Test
