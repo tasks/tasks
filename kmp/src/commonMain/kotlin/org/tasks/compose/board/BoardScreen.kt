@@ -112,6 +112,7 @@ import org.tasks.board.BoardCard
 import org.tasks.board.BoardColumn
 import org.tasks.board.BoardDrop
 import org.tasks.board.BoardViewModel
+import org.tasks.board.carriedBy
 import org.tasks.compose.TasksDialog
 import org.tasks.compose.components.SymbolIcon
 import org.tasks.themes.ColorTone
@@ -218,6 +219,7 @@ private fun Move.index(cards: List<BoardCard>) =
 
 private data class Drag(
     val card: BoardCard,
+    val carried: List<BoardCard>,
     val from: BoardColumn,
     val grab: Offset,
     val pointerId: PointerId,
@@ -225,6 +227,8 @@ private data class Drag(
 
 private data class StackHit(
     val card: BoardCard,
+    val origin: Offset,
+    val carried: List<BoardCard>,
     val label: Boolean,
 )
 
@@ -278,7 +282,8 @@ private class BoardGeometry(
             val rect = Rect(left, top, stickyWidth, top + stickyHeight)
             val pile = pileStep * note.pileLayers().toFloat()
             if (Rect(rect.left, rect.top, rect.right + pile.x, rect.bottom + pile.y).contains(position)) {
-                return StackHit(note, note.subtaskCount > 0 && label(rect))
+                val carried = if (i == 0) card.subtasks else card.subtasks.carriedBy(i - 1)
+                return StackHit(note, Offset(left, top), carried, note.subtaskCount > 0 && label(rect))
             }
         }
         return null
@@ -376,7 +381,7 @@ private fun Whiteboard(
             if (latestRtl) Offset(latestGeometry.width - position.x, position.y) else position
 
         val current = drag
-        val movingId = current?.card?.id
+        val movingIds = current?.let { drag -> (listOf(drag.card) + drag.carried).map { it.id }.toSet() }.orEmpty()
         val shownMove = move
         val columns = if (current != null && shownMove != null) {
             state.afterDrop(state.drop(current, shownMove))
@@ -390,10 +395,11 @@ private fun Whiteboard(
             val state = latestState
             val center = board(active.center(pointer.value, geometry))
             val column = geometry.column(center.x)
+            if (active.card.isSubtask && column == active.from) return null
             val index = when {
                 column == active.from && (!state.canReorder || column == BoardColumn.DONE) -> state.indexOf(active)
                 column == BoardColumn.DONE -> 0
-                !state.canReorder -> state.sortedIndex(active.card, column)
+                !state.canReorder || active.card.isSubtask -> state.sortedIndex(active.card, column)
                 else -> {
                     val shown = latestColumns[column].orEmpty()
                     val placeholder = shown.indexOfFirst { it.id == active.card.id }
@@ -420,15 +426,21 @@ private fun Whiteboard(
         }
 
         fun startDrag(column: BoardColumn, hit: StackHit, local: Offset, pointerId: PointerId): Boolean {
-            if (drag != null || hit.card.isSubtask || !latestState.canDrag(hit.card)) return false
+            if (drag != null || !latestState.canDrag(hit.card)) return false
+            val grab = local - hit.origin
             pointer.value = pointers[pointerId] ?: pointer.value
-            val cards = latestState.cards(column)
-            val index = cards.indexOfFirst { it.id == hit.card.id }
-            move = if (index < 0) null else Move(column, cards.getOrNull(index + 1)?.id)
+            move = if (hit.card.isSubtask) {
+                null
+            } else {
+                val cards = latestState.cards(column)
+                val index = cards.indexOfFirst { it.id == hit.card.id }
+                if (index < 0) null else Move(column, cards.getOrNull(index + 1)?.id)
+            }
             drag = Drag(
                 card = hit.card,
+                carried = hit.carried,
                 from = column,
-                grab = if (latestRtl) Offset(latestGeometry.stickyWidth - local.x, local.y) else local,
+                grab = if (latestRtl) Offset(latestGeometry.stickyWidth - grab.x, grab.y) else grab,
                 pointerId = pointerId,
             )
             return true
@@ -441,7 +453,7 @@ private fun Whiteboard(
             move = null
             val state = latestState
             val fromIndex = state.indexOf(finished)
-            if (target == null || fromIndex < 0) return
+            if (target == null || (!finished.card.isSubtask && fromIndex < 0)) return
             val drop = state.drop(finished, target)
             if (target.column == finished.from && drop.next?.id == state.cards(finished.from).getOrNull(fromIndex + 1)?.id) {
                 return
@@ -524,7 +536,7 @@ private fun Whiteboard(
                         .semantics { contentDescription = label },
                 ) { item ->
                     when (item.id) {
-                        movingId -> Placeholder(
+                        in movingIds -> Placeholder(
                             stickyWidth,
                             with(density) { geometry.height(item).toDp() },
                             palette,
@@ -538,6 +550,8 @@ private fun Whiteboard(
                                 geometry = geometry,
                                 stickyWidth = stickyWidth,
                                 stickyHeight = stickyHeight,
+                                ghosts = movingIds,
+                                palette = palette,
                                 onOpen = { latestOnCardClick?.invoke(it) },
                                 modifier = Modifier
                                     .pointerInput(item.id) {
@@ -590,12 +604,15 @@ private fun Whiteboard(
             }
         }
         if (current != null) {
-            val height = geometry.height(current.card)
+            val group = current.group()
+            val height = geometry.height(group)
             NoteStack(
-                card = current.card,
+                card = group,
                 geometry = geometry,
                 stickyWidth = stickyWidth,
                 stickyHeight = stickyHeight,
+                ghosts = emptySet(),
+                palette = palette,
                 lifted = true,
                 modifier = Modifier
                     .zIndex(4f)
@@ -643,6 +660,8 @@ private fun NoteStack(
     geometry: BoardGeometry,
     stickyWidth: Dp,
     stickyHeight: Dp,
+    ghosts: Set<Long>,
+    palette: BoardPalette,
     modifier: Modifier = Modifier,
     lifted: Boolean = false,
     onOpen: ((BoardCard) -> Unit)? = null,
@@ -656,14 +675,18 @@ private fun NoteStack(
             val width = with(density) { (geometry.stickyWidth - indent).toDp() }
             val offset = Modifier.offset { Offset(indent, (i + 1) * geometry.subtaskStep).round() }
             key(subtask.id) {
-                StickyNote(
-                    card = subtask,
-                    width = width,
-                    height = stickyHeight,
-                    lifted = false,
-                    textAtBottom = true,
-                    modifier = if (onOpen == null) offset else offset.openable { onOpen(subtask) },
-                )
+                if (subtask.id in ghosts) {
+                    Placeholder(width, stickyHeight, palette, offset)
+                } else {
+                    StickyNote(
+                        card = subtask,
+                        width = width,
+                        height = stickyHeight,
+                        lifted = false,
+                        textAtBottom = true,
+                        modifier = if (onOpen == null) offset else offset.openable { onOpen(subtask) },
+                    )
+                }
             }
         }
         StickyNote(
@@ -682,7 +705,7 @@ private fun Drag.center(pointer: Offset, geometry: BoardGeometry) =
 private fun BoardViewModel.State.drop(drag: Drag, move: Move): BoardDrop {
     val others = cards(move.column).filterNot { it.id == drag.card.id }
     val index = move.index(others)
-    return BoardDrop(drag.card, move.column, others.getOrNull(index - 1), others.getOrNull(index), drag.card.subtasks)
+    return BoardDrop(drag.card, move.column, others.getOrNull(index - 1), others.getOrNull(index), drag.carried)
 }
 
 private fun BoardViewModel.State.indexOf(drag: Drag) =
@@ -691,6 +714,11 @@ private fun BoardViewModel.State.indexOf(drag: Drag) =
 private fun BoardViewModel.State.sortedIndex(card: BoardCard, column: BoardColumn): Int {
     val position = order[card.id] ?: return cards(column).count { it.id != card.id }
     return cards(column).count { it.id != card.id && (order[it.id] ?: Int.MAX_VALUE) < position }
+}
+
+private fun Drag.group(): BoardCard {
+    val base = card.level
+    return card.copy(level = 0, subtasks = carried.map { it.copy(level = it.level - base) })
 }
 
 @Composable

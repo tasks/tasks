@@ -156,6 +156,47 @@ class BoardScreenTest {
     }
 
     @Test
+    fun draggingSubtaskOutUpdatesParentCount() {
+        val first = BoardCard(TaskContainer(task = Task(id = 81, title = "first", parent = 80)), 0, level = 1)
+        val second = BoardCard(TaskContainer(task = Task(id = 82, title = "second", parent = 80)), 0, level = 1)
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 80, title = "parent"), children = 2),
+            color = 0,
+            subtasks = listOf(first, second),
+            subtaskCount = 2,
+        )
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                                loading = false,
+                            ),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            onNodeWithText("2", useUnmergedTree = true).assertExists()
+            mainClock.autoAdvance = false
+            onNodeWithText("second", useUnmergedTree = true).performMouseInput {
+                moveTo(center)
+                press()
+                repeat(10) { moveBy(Offset(30f, 0f)) }
+            }
+            mainClock.advanceTimeByFrame()
+            onNodeWithText("2", useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithText("1", useUnmergedTree = true).assertExists()
+        }
+    }
+
+    @Test
     fun touchSwipeOnCardDoesNotDrag() {
         assertNull(drag(canReorder = false, title = "alpha", by = Offset(650f, 0f), touch = true))
     }
@@ -411,6 +452,49 @@ class BoardScreenTest {
             waitForIdle()
         }
         assertEquals("b", clicks.single().task.title)
+    }
+
+    @Test
+    fun draggingSubtaskCarriesItsSubtasks() {
+        val child = BoardCard(TaskContainer(task = Task(id = 61, title = "child", parent = 60), children = 1), 0, level = 1, subtaskCount = 1)
+        val grandchild = BoardCard(TaskContainer(task = Task(id = 62, title = "grandchild", parent = 61)), 0, level = 2)
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 60, title = "parent"), children = 2),
+            color = 0,
+            subtasks = listOf(child, grandchild),
+            subtaskCount = 2,
+        )
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                                loading = false,
+                            ),
+                            onDrop = { result = it },
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            onNodeWithText("child", useUnmergedTree = true).performMouseInput {
+                moveTo(center)
+                press()
+                repeat(20) { moveBy(Offset(330f, 0f) / 20f) }
+                release()
+            }
+            waitForIdle()
+        }
+        val drop = result!!
+        assertEquals(child, drop.card)
+        assertEquals(BoardColumn.IN_PROGRESS, drop.column)
+        assertEquals(listOf(grandchild), drop.carried)
     }
 
     @Test

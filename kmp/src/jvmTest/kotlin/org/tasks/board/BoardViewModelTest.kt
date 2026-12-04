@@ -385,6 +385,95 @@ class BoardViewModelTest : TaskListTest() {
     }
 
     @Test
+    fun withDropNestsSubtaskUnderParent() {
+        val parent = BoardCard(org.tasks.data.TaskContainer(Task(id = 1, title = "parent")), 0)
+        val first = BoardCard(org.tasks.data.TaskContainer(Task(id = 2, title = "first", parent = 1)), 0, level = 1)
+        val third = BoardCard(org.tasks.data.TaskContainer(Task(id = 4, title = "third", parent = 1)), 0, level = 1)
+        val second = BoardCard(
+            org.tasks.data.TaskContainer(Task(id = 3, title = "second", parent = 1, status = Task.Status.IN_PROCESS)),
+            0,
+        )
+        val columns = mapOf(
+            BoardColumn.TODO to listOf(parent.copy(subtasks = listOf(first, third), subtaskCount = 2)),
+            BoardColumn.IN_PROGRESS to listOf(second),
+        )
+        val order = mapOf(1L to 0, 2L to 1, 3L to 2, 4L to 3)
+
+        val result = columns.withDrop(BoardDrop(second, BoardColumn.TODO, null, null), order)
+
+        val todo = result.getValue(BoardColumn.TODO)
+        assertEquals(listOf("parent"), todo.map { it.task.title })
+        assertEquals(listOf("first", "second", "third"), todo[0].subtasks.map { it.task.title })
+        assertEquals(1, todo[0].subtasks[1].level)
+        assertEquals(3, todo[0].subtaskCount)
+        assertEquals(BoardColumn.TODO, todo[0].subtasks[1].task.task.boardColumn())
+        assertEquals(emptyList<BoardCard>(), result.getValue(BoardColumn.IN_PROGRESS))
+    }
+
+    @Test
+    fun withDropCountsNestedSubtaskInEveryAncestor() {
+        val root = BoardCard(org.tasks.data.TaskContainer(Task(id = 1, title = "root")), 0)
+        val parent = BoardCard(org.tasks.data.TaskContainer(Task(id = 2, title = "parent", parent = 1)), 0, level = 1)
+        val sibling = BoardCard(org.tasks.data.TaskContainer(Task(id = 3, title = "sibling", parent = 1)), 0, level = 1)
+        val child = BoardCard(
+            org.tasks.data.TaskContainer(Task(id = 4, title = "child", parent = 2, status = Task.Status.IN_PROCESS)),
+            0,
+            subtaskCount = 1,
+            subtasks = listOf(
+                BoardCard(
+                    org.tasks.data.TaskContainer(Task(id = 5, title = "grandchild", parent = 4, status = Task.Status.IN_PROCESS)),
+                    0,
+                    level = 1,
+                )
+            ),
+        )
+        val columns = mapOf(
+            BoardColumn.TODO to listOf(root.copy(subtasks = listOf(parent, sibling), subtaskCount = 2)),
+            BoardColumn.IN_PROGRESS to listOf(child),
+        )
+
+        val result = columns.withDrop(BoardDrop(child, BoardColumn.TODO, null, null, child.subtasks))
+
+        val todo = result.getValue(BoardColumn.TODO).single()
+        assertEquals(listOf("parent", "child", "grandchild", "sibling"), todo.subtasks.map { it.task.title })
+        assertEquals(listOf(1, 2, 3, 1), todo.subtasks.map { it.level })
+        assertEquals(4, todo.subtaskCount)
+        assertEquals(listOf(2, 1, 0, 0), todo.subtasks.map { it.subtaskCount })
+    }
+
+    @Test
+    fun droppingSubtaskBackIntoParentsColumnNestsIt() = runBlocking {
+        val parent = newTask("parent")
+        val child = newTask("child", parent = parent.id)
+        setStatus(child, Task.Status.IN_PROCESS)
+        val viewModel = viewModel(manualSort = true)
+        val state = viewModel.await { it.titles(BoardColumn.IN_PROGRESS) == listOf("child") }
+
+        viewModel.onDrop(BoardDrop(state.card("child"), BoardColumn.TODO, state.card("parent"), null))
+
+        val nested = viewModel.state.value
+        assertEquals(listOf("parent"), nested.titles(BoardColumn.TODO))
+        assertEquals(listOf("child"), nested.card("parent").subtasks.map { it.task.title })
+        assertEquals(1, nested.card("parent").subtaskCount)
+        awaitTask(child.id) { it.status == Task.Status.NEEDS_ACTION }
+        Unit
+    }
+
+    @Test
+    fun withDropKeepsSubtaskTopLevelUnderCollapsedParent() {
+        val parent = BoardCard(org.tasks.data.TaskContainer(Task(id = 1, title = "parent", isCollapsed = true)), 0)
+        val child = BoardCard(
+            org.tasks.data.TaskContainer(Task(id = 2, title = "child", parent = 1, status = Task.Status.IN_PROCESS)),
+            0,
+        )
+        val columns = mapOf(BoardColumn.TODO to listOf(parent), BoardColumn.IN_PROGRESS to listOf(child))
+
+        val result = columns.withDrop(BoardDrop(child, BoardColumn.TODO, parent, null))
+
+        assertEquals(listOf("parent", "child"), result.getValue(BoardColumn.TODO).map { it.task.title })
+    }
+
+    @Test
     fun withDropPutsDoneOnTop() {
         val a = BoardCard(org.tasks.data.TaskContainer(Task(id = 1, title = "a")), 0)
         val b = BoardCard(org.tasks.data.TaskContainer(Task(id = 2, title = "b", completionDate = 1)), 0)

@@ -97,7 +97,7 @@ class BoardViewModel(
                 (drop.card.isSubtask || !canReorder || drop.column == BoardColumn.DONE)
 
         fun afterDrop(drop: BoardDrop): Map<BoardColumn, List<BoardCard>> =
-            if (ignores(drop)) columns else columns.withDrop(drop)
+            if (ignores(drop)) columns else columns.withDrop(drop, order)
 
         fun canDrag(card: BoardCard): Boolean =
             !card.task.task.readOnly &&
@@ -201,9 +201,9 @@ class BoardViewModel(
         val target = _state.updateAndGet { it.copy(columns = it.afterDrop(drop)) }.columns
             .getValue(drop.column)
         val index = target.indexOfFirst { it.id == card.id }
-        val before = target.subList(0, index).asReversed().map { it.id }
-        val after = target.subList(index + 1, target.size).map { it.id }
-        val shouldReorder = current.canReorder && !card.isSubtask && drop.column != BoardColumn.DONE
+        val shouldReorder = index >= 0 && current.canReorder && !card.isSubtask && drop.column != BoardColumn.DONE
+        val before = if (shouldReorder) target.subList(0, index).asReversed().map { it.id } else emptyList()
+        val after = if (shouldReorder) target.subList(index + 1, target.size).map { it.id } else emptyList()
         viewModelScope.launch {
             try {
                 val refresh = mutex.withLock {
@@ -335,7 +335,49 @@ internal fun BoardCard.without(moved: BoardCard, movedIds: Set<Long>): BoardCard
     return copy(subtasks = remaining, subtaskCount = subtaskCount - removedFrom(subtasks))
 }
 
-internal fun Map<BoardColumn, List<BoardCard>>.withDrop(drop: BoardDrop): Map<BoardColumn, List<BoardCard>> {
+internal fun List<BoardCard>.nested(group: BoardCard, order: Map<Long, Int>): List<BoardCard>? {
+    val parentId = group.task.parent
+    if (parentId <= 0) return null
+    for ((rootIndex, root) in withIndex()) {
+        val parentIndex = if (root.id == parentId) -1 else root.subtasks.indexOfFirst { it.id == parentId }
+        if (parentIndex < 0 && root.id != parentId) continue
+        val parent = if (parentIndex < 0) root else root.subtasks[parentIndex]
+        if (parent.task.isCollapsed) return null
+        val level = parent.level + 1
+        val start = parentIndex + 1
+        val end = if (parentIndex < 0) root.subtasks.size else start + root.subtasks.carriedBy(parentIndex).size
+        val position = order[group.id]
+        val index = position?.let { p ->
+            (start until end).firstOrNull { i ->
+                root.subtasks[i].level == level && (order[root.subtasks[i].id] ?: Int.MAX_VALUE) > p
+            }
+        } ?: end
+        val added = 1 + group.subtaskCount
+        val ancestors = mutableSetOf<Int>()
+        var ancestorLevel = level
+        for (i in parentIndex downTo 0) {
+            if (root.subtasks[i].level < ancestorLevel) {
+                ancestors.add(i)
+                ancestorLevel = root.subtasks[i].level
+            }
+        }
+        val inserted = listOf(group.copy(level = level, subtasks = emptyList())) +
+            group.subtasks.map { it.copy(level = it.level + level) }
+        val subtasks = root.subtasks
+            .mapIndexed { i, subtask -> if (i in ancestors) subtask.copy(subtaskCount = subtask.subtaskCount + added) else subtask }
+            .toMutableList()
+            .apply { addAll(index, inserted) }
+        return toMutableList().apply {
+            set(rootIndex, root.copy(subtasks = subtasks, subtaskCount = root.subtaskCount + added))
+        }
+    }
+    return null
+}
+
+internal fun Map<BoardColumn, List<BoardCard>>.withDrop(
+    drop: BoardDrop,
+    order: Map<Long, Int> = emptyMap(),
+): Map<BoardColumn, List<BoardCard>> {
     fun BoardCard.moved(): BoardCard {
         val task = task.task
         return copy(
@@ -359,6 +401,10 @@ internal fun Map<BoardColumn, List<BoardCard>>.withDrop(drop: BoardDrop): Map<Bo
             .filterNot { it.id in movedIds }
             .map { it.without(drop.card, movedIds) }
     }.toMutableMap()
+    result.getValue(drop.column).nested(moved, order)?.let {
+        result[drop.column] = it
+        return result
+    }
     val target = result.getValue(drop.column).toMutableList()
     val index = if (drop.column == BoardColumn.DONE) 0 else drop.previous?.let { previous -> target.indexOfFirst { it.id == previous.id }.takeIf { it >= 0 }?.plus(1) }
         ?: drop.next?.let { next -> target.indexOfFirst { it.id == next.id }.takeIf { it >= 0 } }
