@@ -122,6 +122,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
@@ -218,7 +219,8 @@ fun BoardScreen(
             )
         }
     }
-    if (editor != null && fullSpace) {
+    val dockEditor = fullSpace && remember(editor != null) { fullSpace }
+    if (editor != null && dockEditor) {
         DockedPanel(spatial = spatial, side = PanelSide.END, width = 480.dp) { editor() }
     } else if (editor != null) {
         BoardDialog(onDismiss = onDismissEditor) {
@@ -263,7 +265,8 @@ fun BoardScreen(
                 null
             },
             actions = if (fullSpace) null else actions,
-            onBoardTap = if (fullSpace && editor != null) onDismissEditor else null,
+            onBoardTap = if (dockEditor && editor != null) onDismissEditor else null,
+            openWhileDragging = fullSpace,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
@@ -533,10 +536,13 @@ private fun Whiteboard(
     onTitleClick: (() -> Unit)?,
     actions: (@Composable () -> Unit)?,
     onBoardTap: (() -> Unit)? = null,
+    openWhileDragging: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val currentOnBoardTap by rememberUpdatedState(onBoardTap)
+    val currentOpenWhileDragging by rememberUpdatedState(openWhileDragging)
     val cardPresses = remember { mutableSetOf<PointerId>() }
+    val scrollStops = remember { mutableSetOf<PointerId>() }
     var drag by remember { mutableStateOf<Drag?>(null) }
     var move by remember { mutableStateOf<Move?>(null) }
     var hover by remember { mutableStateOf<Hover?>(null) }
@@ -655,7 +661,7 @@ private fun Whiteboard(
             if (onCardClick != null) {
                 { card: BoardCard ->
                     hover = null
-                    latestOnCardClick?.invoke(card)
+                    if (drag == null || currentOpenWhileDragging) latestOnCardClick?.invoke(card)
                     Unit
                 }
             } else {
@@ -809,6 +815,9 @@ private fun Whiteboard(
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             event.changes.forEach {
                                 if (it.pressed) pointers[it.id] = it.position else pointers.remove(it.id)
+                                if (it.changedToDownIgnoreConsumed() && gridStates.values.any { grid -> grid.isScrollInProgress }) {
+                                    scrollStops.add(it.id)
+                                }
                             }
                             val active = drag ?: continue
                             val change = event.changes.firstOrNull { it.id == active.pointerId } ?: continue
@@ -821,10 +830,17 @@ private fun Whiteboard(
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
-                        val onCard = cardPresses.remove(down.id)
+                        val blocked = down.id in cardPresses || down.id in scrollStops
                         cardPresses.clear()
+                        scrollStops.clear()
+                        if (down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) {
+                            return@awaitEachGesture
+                        }
                         val up = waitForUpOrCancellation(PointerEventPass.Final) ?: return@awaitEachGesture
-                        if (!onCard && (up.position - down.position).getDistance() <= viewConfiguration.touchSlop) {
+                        if (!blocked &&
+                            (up.position - down.position).getDistance() <= viewConfiguration.touchSlop &&
+                            up.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis
+                        ) {
                             currentOnBoardTap?.invoke()
                         }
                     }

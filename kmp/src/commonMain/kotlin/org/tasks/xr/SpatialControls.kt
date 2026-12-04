@@ -8,6 +8,10 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.savedstate.compose.LocalSavedStateRegistryOwner
 import androidx.compose.ui.unit.Dp
 
 enum class OrbiterAnchor { TOP_CENTER, TOP_END, BOTTOM_CENTER }
@@ -59,6 +63,15 @@ fun SpatialSidePanel(
     content: @Composable () -> Unit,
 ) {
     val locals by rememberUpdatedState(currentCompositionLocalContext)
+    val viewModelStoreOwner = LocalViewModelStoreOwner.current
+    val scoped by rememberUpdatedState(
+        listOfNotNull(
+            LocalSaveableStateRegistry provides LocalSaveableStateRegistry.current,
+            LocalLifecycleOwner provides LocalLifecycleOwner.current,
+            LocalSavedStateRegistryOwner provides LocalSavedStateRegistryOwner.current,
+            viewModelStoreOwner?.let { LocalViewModelStoreOwner provides it },
+        ).toTypedArray()
+    )
     val latest by rememberUpdatedState(content)
     DisposableEffect(spatial, side, width) {
         val registration = spatial.showSidePanel(
@@ -67,7 +80,9 @@ fun SpatialSidePanel(
                 val panelLocals = currentCompositionLocalContext
                 CompositionLocalProvider(locals) {
                     CompositionLocalProvider(panelLocals) {
-                        latest()
+                        CompositionLocalProvider(*scoped) {
+                            latest()
+                        }
                     }
                 }
             },
