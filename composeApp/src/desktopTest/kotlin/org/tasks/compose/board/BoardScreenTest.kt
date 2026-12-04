@@ -658,6 +658,36 @@ class BoardScreenTest {
     }
 
     @Test
+    fun pickingListClosesPicker() {
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state(canReorder = false),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            startPanel = { closePanel ->
+                                androidx.compose.material3.TextButton(onClick = closePanel) {
+                                    androidx.compose.material3.Text("pick me")
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            onNodeWithText("pick me", useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithText("Board", useUnmergedTree = true).performTouchInput { click(center) }
+            waitForIdle()
+            onNodeWithText("pick me", useUnmergedTree = true).performTouchInput { click(center) }
+            waitForIdle()
+            onNodeWithText("pick me", useUnmergedTree = true).assertDoesNotExist()
+        }
+    }
+
+    @Test
     fun switchingListsResetsScroll() {
         var state by mutableStateOf(
             BoardViewModel.State(title = "Board", key = "one", columns = mapOf(BoardColumn.TODO to many()), loading = false)

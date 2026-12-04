@@ -17,6 +17,7 @@ import androidx.compose.foundation.border
 import org.tasks.themes.contentColor
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +40,9 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.foundation.layout.Box
@@ -67,6 +71,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -153,6 +159,7 @@ fun BoardScreen(
     modifier: Modifier = Modifier,
     onCardClick: ((BoardCard) -> Unit)? = null,
     onToggleSubtasks: ((BoardCard) -> Unit)? = null,
+    startPanel: (@Composable (closePanel: () -> Unit) -> Unit)? = null,
     editor: (@Composable () -> Unit)? = null,
     onDismissEditor: () -> Unit,
 ) {
@@ -162,6 +169,15 @@ fun BoardScreen(
     val windowSize = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.toSize().toDpSize() }
     val dialogHeight = min(windowSize.height * 0.9f, 880.dp)
     fun dialogWidth(preferred: Dp) = min(preferred, windowSize.width - 32.dp).coerceAtLeast(0.dp)
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(startPanel == null) {
+        if (startPanel == null) showPicker = false
+    }
+    if (showPicker && startPanel != null) {
+        BoardDialog(onDismiss = { showPicker = false }) {
+            DialogSurface(width = dialogWidth(400.dp), height = dialogHeight) { startPanel { showPicker = false } }
+        }
+    }
     if (editor != null) {
         BoardDialog(onDismiss = onDismissEditor) {
             DialogSurface(width = dialogWidth(600.dp), height = dialogHeight) { editor() }
@@ -174,6 +190,11 @@ fun BoardScreen(
             onCardClick = onCardClick,
             onToggleSubtasks = onToggleSubtasks,
             title = state.title,
+            onTitleClick = if (startPanel != null) {
+                { showPicker = true }
+            } else {
+                null
+            },
             actions = actions,
             modifier = modifier
                 .fillMaxSize()
@@ -340,6 +361,10 @@ private val COLUMNS = BoardColumn.entries
 private val LONG_PRESS_TYPES = setOf(PointerType.Touch, PointerType.Stylus, PointerType.Eraser)
 
 private val MIN_TITLE_WIDTH = 160.dp
+private val TITLE_SHAPE = RoundedCornerShape(16.dp)
+private val TITLE_ICON_GAP = 4.dp
+private val TITLE_ICON_SIZE = 32.dp
+private val TITLE_ICON_SPACE = TITLE_ICON_GAP + TITLE_ICON_SIZE
 
 @Composable
 private fun Whiteboard(
@@ -348,6 +373,7 @@ private fun Whiteboard(
     onCardClick: ((BoardCard) -> Unit)?,
     onToggleSubtasks: ((BoardCard) -> Unit)?,
     title: String?,
+    onTitleClick: (() -> Unit)?,
     actions: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -378,8 +404,8 @@ private fun Whiteboard(
         if (title != null) {
             val actionsInset = with(LocalDensity.current) { actionsWidth.toDp() } + 8.dp
             val centered = maxWidth - actionsInset * 2 >= MIN_TITLE_WIDTH
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            val titleInteraction = remember { MutableInteractionSource() }
+            Box(
                 modifier = Modifier
                     .align(if (centered) Alignment.TopCenter else Alignment.TopStart)
                     .zIndex(3f)
@@ -388,19 +414,54 @@ private fun Whiteboard(
                         start = if (centered) actionsInset else 12.dp,
                         end = actionsInset,
                     )
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    .then(
+                        if (onTitleClick != null) {
+                            Modifier.clickable(
+                                interactionSource = titleInteraction,
+                                indication = null,
+                                role = Role.Button,
+                                onClick = onTitleClick,
+                            )
+                        } else {
+                            Modifier
+                        }
+                    ),
             ) {
-                Text(
-                    text = title,
-                    color = palette.marker,
-                    fontFamily = FontFamily.Cursive,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 40.sp,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+                if (onTitleClick != null) {
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .clip(TITLE_SHAPE)
+                            .indication(titleInteraction, ripple())
+                    )
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                ) {
+                    if (onTitleClick != null && centered) {
+                        Spacer(Modifier.width(TITLE_ICON_SPACE))
+                    }
+                    Text(
+                        text = title,
+                        color = palette.marker,
+                        fontFamily = FontFamily.Cursive,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 40.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (onTitleClick != null) {
+                        SymbolIcon(
+                            TasksIcons.ARROW_DROP_DOWN,
+                            contentDescription = null,
+                            tint = palette.marker,
+                            modifier = Modifier.padding(start = TITLE_ICON_GAP).size(TITLE_ICON_SIZE),
+                        )
+                    }
+                }
             }
         }
         if (state.loading) {
