@@ -34,7 +34,10 @@ import org.tasks.auth.TasksOAuthClient
 import org.tasks.auth.TasksOAuthSignIn
 import org.tasks.auth.authenticate
 import org.tasks.auth.oauthDefaults
+import org.tasks.billing.AppStoreClient
 import org.tasks.billing.BillingProvider
+import org.tasks.billing.BridgedAppStoreClient
+import org.tasks.billing.installedAppStore
 import org.tasks.billing.EntitlementSubscriptionProvider
 import org.tasks.billing.PurchaseEntitlement
 import org.tasks.billing.SubscriptionProvider
@@ -207,6 +210,7 @@ actual fun platformModule(): Module = module {
         ).also { it.initialize() }
     }
     single<OAuthRedirect> { AuthSessionRedirect(authenticate = ::authenticate) }
+    single<AppStoreClient> { BridgedAppStoreClient(checkNotNull(installedAppStore)) }
     single<SubscriptionProvider> {
         EntitlementSubscriptionProvider(
             entitlement = get(),

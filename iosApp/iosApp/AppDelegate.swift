@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         FirebaseApp.configure()
         CrashlyticsKt.installCrashlytics()
         AnalyticsBridgeKt.installAnalytics(analytics: PostHogBridge())
+        AppStoreBridgeKt.installAppStore(store: StoreKitBridge())
         application.registerForRemoteNotifications()
         return true
     }
