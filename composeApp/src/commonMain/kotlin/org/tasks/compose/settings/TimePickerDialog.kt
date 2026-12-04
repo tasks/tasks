@@ -3,7 +3,6 @@ package org.tasks.compose.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,6 +26,24 @@ import org.jetbrains.compose.resources.stringResource
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.ok
 
+data class TimePickerState(
+    val hour: Int = 0,
+    val minute: Int = 0,
+    val showHourPicker: Boolean = false,
+    val showMinutePicker: Boolean = false,
+)
+
+data class TimePickerActions(
+    val onHourClick: () -> Unit = {},
+    val onMinuteClick: () -> Unit = {},
+    val onHourSelected: (Int) -> Unit = {},
+    val onMinuteSelected: (Int) -> Unit = {},
+    val onHourDismiss: () -> Unit = {},
+    val onMinuteDismiss: () -> Unit = {},
+    val onDismiss: () -> Unit = {},
+    val onConfirm: () -> Unit = {},
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimePickerDialog(
@@ -35,49 +52,36 @@ fun TimePickerDialog(
     onDismiss: () -> Unit,
 ) {
     val totalSeconds = initialTimeMillis / 1000
-    var hour by remember { mutableIntStateOf((totalSeconds / 3600) % 24) }
-    var minute by remember { mutableIntStateOf((totalSeconds % 3600) / 60) }
-    var showHourPicker by remember { mutableStateOf(false) }
-    var showMinutePicker by remember { mutableStateOf(false) }
+    var state by remember {
+        mutableStateOf(
+            TimePickerState(
+                hour = (totalSeconds / 3600) % 24,
+                minute = (totalSeconds % 3600) / 60,
+            ),
+        )
+    }
 
     BasicAlertDialog(onDismissRequest = onDismiss) {
         TimePickerDialogContent(
-            hour = hour,
-            minute = minute,
-            showHourPicker = showHourPicker,
-            showMinutePicker = showMinutePicker,
-            onHourClick = { showHourPicker = true },
-            onMinuteClick = { showMinutePicker = true },
-            onHourSelected = {
-                hour = it
-                showHourPicker = false
-            },
-            onMinuteSelected = {
-                minute = it
-                showMinutePicker = false
-            },
-            onHourDismiss = { showHourPicker = false },
-            onMinuteDismiss = { showMinutePicker = false },
-            onDismiss = onDismiss,
-            onConfirm = { onTimeSelected((hour * 3600 + minute * 60) * 1000) },
+            state = state,
+            actions = TimePickerActions(
+                onHourClick = { state = state.copy(showHourPicker = true) },
+                onMinuteClick = { state = state.copy(showMinutePicker = true) },
+                onHourSelected = { state = state.copy(hour = it, showHourPicker = false) },
+                onMinuteSelected = { state = state.copy(minute = it, showMinutePicker = false) },
+                onHourDismiss = { state = state.copy(showHourPicker = false) },
+                onMinuteDismiss = { state = state.copy(showMinutePicker = false) },
+                onDismiss = onDismiss,
+                onConfirm = { onTimeSelected((state.hour * 3600 + state.minute * 60) * 1000) },
+            ),
         )
     }
 }
 
 @Composable
 private fun TimePickerDialogContent(
-    hour: Int,
-    minute: Int,
-    showHourPicker: Boolean,
-    showMinutePicker: Boolean,
-    onHourClick: () -> Unit,
-    onMinuteClick: () -> Unit,
-    onHourSelected: (Int) -> Unit,
-    onMinuteSelected: (Int) -> Unit,
-    onHourDismiss: () -> Unit,
-    onMinuteDismiss: () -> Unit,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
+    state: TimePickerState,
+    actions: TimePickerActions,
 ) {
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -89,35 +93,16 @@ private fun TimePickerDialogContent(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(bottom = 16.dp),
             )
-            TimeSelectorRow(
-                hour = hour,
-                minute = minute,
-                showHourPicker = showHourPicker,
-                showMinutePicker = showMinutePicker,
-                onHourClick = onHourClick,
-                onMinuteClick = onMinuteClick,
-                onHourSelected = onHourSelected,
-                onMinuteSelected = onMinuteSelected,
-                onHourDismiss = onHourDismiss,
-                onMinuteDismiss = onMinuteDismiss,
-            )
-            DialogActionsRow(onDismiss = onDismiss, onConfirm = onConfirm)
+            TimeSelectorRow(state = state, actions = actions)
+            DialogActionsRow(onDismiss = actions.onDismiss, onConfirm = actions.onConfirm)
         }
     }
 }
 
 @Composable
 private fun TimeSelectorRow(
-    hour: Int,
-    minute: Int,
-    showHourPicker: Boolean,
-    showMinutePicker: Boolean,
-    onHourClick: () -> Unit,
-    onMinuteClick: () -> Unit,
-    onHourSelected: (Int) -> Unit,
-    onMinuteSelected: (Int) -> Unit,
-    onHourDismiss: () -> Unit,
-    onMinuteDismiss: () -> Unit,
+    state: TimePickerState,
+    actions: TimePickerActions,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -125,26 +110,26 @@ private fun TimeSelectorRow(
         modifier = Modifier.padding(bottom = 24.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Button(onClick = onHourClick) { Text(String.format("%02d", hour)) }
+            Button(onClick = actions.onHourClick) { Text(String.format("%02d", state.hour)) }
             Text(":", Modifier.padding(top = 8.dp))
-            Button(onClick = onMinuteClick) { Text(String.format("%02d", minute)) }
+            Button(onClick = actions.onMinuteClick) { Text(String.format("%02d", state.minute)) }
         }
-        if (showHourPicker) {
+        if (state.showHourPicker) {
             SimpleNumberPicker(
                 title = "Hour",
                 range = 0..23,
-                initialValue = hour,
-                onValueSelected = onHourSelected,
-                onDismiss = onHourDismiss,
+                initialValue = state.hour,
+                onValueSelected = actions.onHourSelected,
+                onDismiss = actions.onHourDismiss,
             )
         }
-        if (showMinutePicker) {
+        if (state.showMinutePicker) {
             SimpleNumberPicker(
                 title = "Minute",
                 range = 0..59,
-                initialValue = minute,
-                onValueSelected = onMinuteSelected,
-                onDismiss = onMinuteDismiss,
+                initialValue = state.minute,
+                onValueSelected = actions.onMinuteSelected,
+                onDismiss = actions.onMinuteDismiss,
             )
         }
     }
