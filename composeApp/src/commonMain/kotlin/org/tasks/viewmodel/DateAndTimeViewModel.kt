@@ -11,6 +11,7 @@ import org.tasks.preferences.TasksPreferences
 class DateAndTimeViewModel(
     private val preferences: TasksPreferences,
 ) : ViewModel() {
+
     var fullDateEnabled by mutableStateOf(false)
         private set
     var morningSummary by mutableStateOf("09:00")
@@ -36,27 +37,22 @@ class DateAndTimeViewModel(
 
     fun refreshState() {
         viewModelScope.launch {
-            fullDateEnabled =
-                preferences.get(
-                    TasksPreferences.alwaysDisplayFullDate,
-                    false,
-                )
-            morningSummary =
-                formatTime(
-                    preferences.get(TasksPreferences.morningShortcut, 9 * 60 * 60 * 1000),
-                )
-            afternoonSummary =
-                formatTime(
-                    preferences.get(TasksPreferences.afternoonShortcut, 14 * 60 * 60 * 1000),
-                )
-            eveningSummary =
-                formatTime(
-                    preferences.get(TasksPreferences.eveningShortcut, 18 * 60 * 60 * 1000),
-                )
-            nightSummary =
-                formatTime(
-                    preferences.get(TasksPreferences.nightShortcut, 21 * 60 * 60 * 1000),
-                )
+            fullDateEnabled = preferences.get(
+                TasksPreferences.alwaysDisplayFullDate,
+                false
+            )
+            morningSummary = formatTime(
+                preferences.get(TasksPreferences.morningShortcut, 9 * 60 * 1000)
+            )
+            afternoonSummary = formatTime(
+                preferences.get(TasksPreferences.afternoonShortcut, 14 * 60 * 1000)
+            )
+            eveningSummary = formatTime(
+                preferences.get(TasksPreferences.eveningShortcut, 18 * 60 * 60 * 1000)
+            )
+            nightSummary = formatTime(
+                preferences.get(TasksPreferences.nightShortcut, 21 * 60 * 60 * 1000)
+            )
             autoDismissListEnabled = preferences.get(TasksPreferences.autoDismissDateTimeList, false)
             autoDismissEditEnabled = preferences.get(TasksPreferences.autoDismissDateTimeEdit, false)
             autoDismissWidgetEnabled = preferences.get(TasksPreferences.autoDismissDateTimeWidget, false)
@@ -70,48 +66,24 @@ class DateAndTimeViewModel(
         }
     }
 
-    fun updateAutoDismissList(enabled: Boolean) {
-        autoDismissListEnabled = enabled
+    fun updateAutoDismissSetting(setting: String, enabled: Boolean) {
         viewModelScope.launch {
-            preferences.set(TasksPreferences.autoDismissDateTimeList, enabled)
+            when (setting) {
+                "list" -> preferences.set(TasksPreferences.autoDismissDateTimeList, enabled)
+                "edit" -> preferences.set(TasksPreferences.autoDismissDateTimeEdit, enabled)
+                "widget" -> preferences.set(TasksPreferences.autoDismissDateTimeWidget, enabled)
+            }
         }
     }
 
-    fun updateAutoDismissEdit(enabled: Boolean) {
-        autoDismissEditEnabled = enabled
+    fun updateTime(type: String, minutes: Int) {
         viewModelScope.launch {
-            preferences.set(TasksPreferences.autoDismissDateTimeEdit, enabled)
-        }
-    }
-
-    fun updateAutoDismissWidget(enabled: Boolean) {
-        autoDismissWidgetEnabled = enabled
-        viewModelScope.launch {
-            preferences.set(TasksPreferences.autoDismissDateTimeWidget, enabled)
-        }
-    }
-
-    fun updateMorning(minutes: Int) {
-        viewModelScope.launch {
-            preferences.set(TasksPreferences.morningShortcut, minutes * 60 * 1000)
-        }
-    }
-
-    fun updateAfternoon(minutes: Int) {
-        viewModelScope.launch {
-            preferences.set(TasksPreferences.afternoonShortcut, minutes * 60 * 1000)
-        }
-    }
-
-    fun updateEvening(minutes: Int) {
-        viewModelScope.launch {
-            preferences.set(TasksPreferences.eveningShortcut, minutes * 60 * 1000)
-        }
-    }
-
-    fun updateNight(minutes: Int) {
-        viewModelScope.launch {
-            preferences.set(TasksPreferences.nightShortcut, minutes * 60 * 1000)
+            when (type) {
+                "morning" -> preferences.set(TasksPreferences.morningShortcut, minutes * 60 * 1000)
+                "afternoon" -> preferences.set(TasksPreferences.afternoonShortcut, minutes * 60 * 1000)
+                "evening" -> preferences.set(TasksPreferences.eveningShortcut, minutes * 60 * 1000)
+                "night" -> preferences.set(TasksPreferences.nightShortcut, minutes * 60 * 1000)
+            }
         }
     }
 
@@ -122,11 +94,11 @@ class DateAndTimeViewModel(
     fun dismissAutoDismissInfo() {
         showAutoDismissInfo = false
     }
-}
 
-private fun formatTime(millisOfDay: Int): String {
-    val totalSeconds = millisOfDay / 1000
-    val hours = (totalSeconds / 3600) % 24
-    val minutes = (totalSeconds % 3600) / 60
-    return String.format("%02d:%02d", hours, minutes)
+    private fun formatTime(millisOfDay: Int): String {
+        val totalSeconds = millisOfDay / 1000
+        val hours = (totalSeconds / 3600) % 24
+        val minutes = (totalSeconds % 3600) / 60
+        return String.format("%02d:%02d", hours, minutes)
+    }
 }
