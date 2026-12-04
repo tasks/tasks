@@ -31,12 +31,17 @@ import androidx.compose.ui.unit.dp
 import org.tasks.compose.components.SymbolIcon
 import org.tasks.themes.TasksIcons
 
+private const val DEFAULT_MORNING = "09:00"
+private const val DEFAULT_AFTERNOON = "14:00"
+private const val DEFAULT_EVENING = "18:00"
+private const val DEFAULT_NIGHT = "21:00"
+
 data class DateAndTimeScreenState(
     val fullDateEnabled: Boolean = false,
-    val morningSummary: String = "09:00",
-    val afternoonSummary: String = "14:00",
-    val eveningSummary: String = "18:00",
-    val nightSummary: String = "21:00",
+    val morningSummary: String = DEFAULT_MORNING,
+    val afternoonSummary: String = DEFAULT_AFTERNOON,
+    val eveningSummary: String = DEFAULT_EVENING,
+    val nightSummary: String = DEFAULT_NIGHT,
     val autoDismissListEnabled: Boolean = false,
     val autoDismissEditEnabled: Boolean = false,
     val autoDismissWidgetEnabled: Boolean = false,
@@ -58,10 +63,10 @@ data class DateAndTimeScreenCallbacks(
 )
 
 data class TimeShortcutsState(
-    val morningSummary: String = "09:00",
-    val afternoonSummary: String = "14:00",
-    val eveningSummary: String = "18:00",
-    val nightSummary: String = "21:00",
+    val morningSummary: String = DEFAULT_MORNING,
+    val afternoonSummary: String = DEFAULT_AFTERNOON,
+    val eveningSummary: String = DEFAULT_EVENING,
+    val nightSummary: String = DEFAULT_NIGHT,
 )
 
 data class TimeShortcutsCallbacks(
@@ -89,10 +94,10 @@ data class TimePickerDialogsState(
     val showAfternoonPicker: Boolean = false,
     val showEveningPicker: Boolean = false,
     val showNightPicker: Boolean = false,
-    val morningSummary: String = "09:00",
-    val afternoonSummary: String = "14:00",
-    val eveningSummary: String = "18:00",
-    val nightSummary: String = "21:00",
+    val morningSummary: String = DEFAULT_MORNING,
+    val afternoonSummary: String = DEFAULT_AFTERNOON,
+    val eveningSummary: String = DEFAULT_EVENING,
+    val nightSummary: String = DEFAULT_NIGHT,
 )
 
 data class TimePickerDialogsCallbacks(
@@ -127,8 +132,26 @@ fun DateAndTimeScreen(
             Spacer(modifier = Modifier.height(16.dp))
             FullDateSection(fullDateEnabled = state.fullDateEnabled, onFullDate = callbacks.onFullDate)
             Spacer(modifier = Modifier.height(16.dp))
-            TimeShortcutsSection(toTimeShortcutsState(state), { pickerState = pickerState.copy(showMorningPicker = true) }, { pickerState = pickerState.copy(showAfternoonPicker = true) }, { pickerState = pickerState.copy(showEveningPicker = true) }, { pickerState = pickerState.copy(showNightPicker = true) })
-            AutoDismissSection(toAutoDismissState(state), callbacks)
+            TimeShortcutsSection(
+                TimeShortcutsState(
+                    morningSummary = state.morningSummary,
+                    afternoonSummary = state.afternoonSummary,
+                    eveningSummary = state.eveningSummary,
+                    nightSummary = state.nightSummary,
+                ),
+                { pickerState = pickerState.copy(showMorningPicker = true) },
+                { pickerState = pickerState.copy(showAfternoonPicker = true) },
+                { pickerState = pickerState.copy(showEveningPicker = true) },
+                { pickerState = pickerState.copy(showNightPicker = true) },
+            )
+            AutoDismissSection(
+                AutoDismissState(
+                    listEnabled = state.autoDismissListEnabled,
+                    editEnabled = state.autoDismissEditEnabled,
+                    widgetEnabled = state.autoDismissWidgetEnabled,
+                ),
+                callbacks,
+            )
             Spacer(modifier = Modifier.height(16.dp))
             if (state.showAutoDismissInfo) {
                 AutoDismissInfoDialog(onDismiss = callbacks.onDismissAutoDismissInfo)
@@ -145,7 +168,16 @@ fun DateAndTimeScreen(
             )
             TimePickerDialogs(
                 pickerDialogState,
-                toTimePickerDialogsCallbacks(state, callbacks),
+                TimePickerDialogsCallbacks(
+                    onMorning = callbacks.onMorning,
+                    onAfternoon = callbacks.onAfternoon,
+                    onEvening = callbacks.onEvening,
+                    onNight = callbacks.onNight,
+                    onDismissMorning = {},
+                    onDismissAfternoon = {},
+                    onDismissEvening = {},
+                    onDismissNight = {},
+                ),
                 {
                     pickerState = pickerState.copy(
                         showMorningPicker = false,
@@ -163,33 +195,11 @@ fun DateAndTimeScreen(
     }
 }
 
-private fun toTimeShortcutsState(state: DateAndTimeScreenState): TimeShortcutsState {
-    return TimeShortcutsState(
-        morningSummary = state.morningSummary,
-        afternoonSummary = state.afternoonSummary,
-        eveningSummary = state.eveningSummary,
-        nightSummary = state.nightSummary,
-    )
-}
-
 private fun toAutoDismissState(state: DateAndTimeScreenState): AutoDismissState {
     return AutoDismissState(
         listEnabled = state.autoDismissListEnabled,
         editEnabled = state.autoDismissEditEnabled,
         widgetEnabled = state.autoDismissWidgetEnabled,
-    )
-}
-
-private fun toTimePickerDialogsCallbacks(state: DateAndTimeScreenState, callbacks: DateAndTimeScreenCallbacks): TimePickerDialogsCallbacks {
-    return TimePickerDialogsCallbacks(
-        onMorning = callbacks.onMorning,
-        onAfternoon = callbacks.onAfternoon,
-        onEvening = callbacks.onEvening,
-        onNight = callbacks.onNight,
-        onDismissMorning = {},
-        onDismissAfternoon = {},
-        onDismissEvening = {},
-        onDismissNight = {},
     )
 }
 
