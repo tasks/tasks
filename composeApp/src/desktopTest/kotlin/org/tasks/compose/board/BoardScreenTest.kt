@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.rightClick
@@ -23,6 +22,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
@@ -41,6 +41,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.performClick
+import org.tasks.xr.LocalSpatialControls
+import org.tasks.xr.OrbiterAnchor
+import org.tasks.xr.PanelRegistration
+import org.tasks.xr.PanelSide
+import org.tasks.xr.SidePanel
+import org.tasks.xr.SpatialControls
+import org.tasks.xr.SpatialDialogOptions
 import org.tasks.board.BoardCard
 import org.tasks.board.BoardColumn
 import org.tasks.board.BoardDrop
@@ -1030,6 +1040,102 @@ class BoardScreenTest {
         }
         assertTrue("opened $clicks", clicks.isEmpty())
         assertNull(result)
+    }
+    private class FakeSpatialControls : SpatialControls {
+        override var isFullSpace by mutableStateOf(false)
+        override fun requestFullSpace() { isFullSpace = true }
+        override fun requestHomeSpace() { isFullSpace = false }
+        override fun holdFullSpace() = PanelRegistration {}
+        override fun showSidePanel(side: PanelSide, panel: SidePanel) = PanelRegistration {}
+
+        @Composable
+        override fun Orbiter(anchor: OrbiterAnchor, content: @Composable () -> Unit) = content()
+
+        @Composable
+        override fun Dialog(onDismiss: () -> Unit, options: SpatialDialogOptions, content: @Composable () -> Unit) =
+            content()
+    }
+
+    private fun fullSpaceEditorTaps(tap: androidx.compose.ui.test.ComposeUiTest.() -> Unit): Pair<Int, List<BoardCard>> {
+        val spatial = FakeSpatialControls().apply { requestFullSpace() }
+        var dismissed = 0
+        val clicked = mutableListOf<BoardCard>()
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f), LocalSpatialControls provides spatial) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state(canReorder = false),
+                            onDrop = {},
+                            onBack = {},
+                            onCardClick = { clicked += it },
+                            onDismissEditor = { dismissed++ },
+                            editor = { Text("editor") },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            waitForIdle()
+            tap()
+            waitForIdle()
+        }
+        return dismissed to clicked
+    }
+
+    @Test
+    fun tappingBoardInFullSpaceDismissesEditor() {
+        val (dismissed, clicked) = fullSpaceEditorTaps {
+            onRoot().performTouchInput { click(Offset(width / 2f, height - 10f)) }
+        }
+        assertEquals(1, dismissed)
+        assertTrue(clicked.isEmpty())
+    }
+
+    @Test
+    fun tappingCardInFullSpaceOpensItWithoutDismissing() {
+        val (dismissed, clicked) = fullSpaceEditorTaps {
+            onNodeWithText("bravo", useUnmergedTree = true).performTouchInput { click(center) }
+        }
+        assertEquals(0, dismissed)
+        assertEquals(listOf(b), clicked)
+    }
+
+    @Test
+    fun draggingBoardInFullSpaceKeepsEditor() {
+        val (dismissed, _) = fullSpaceEditorTaps {
+            onRoot().performTouchInput { swipe(Offset(width / 2f, height - 10f), Offset(width / 2f - 200f, height - 10f)) }
+        }
+        assertEquals(0, dismissed)
+    }
+
+    @Test
+    fun pickerStaysClosedAfterFullSpaceRoundTrip() {
+        val spatial = FakeSpatialControls()
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f), LocalSpatialControls provides spatial) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state(canReorder = false),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            startPanel = { Text("picker") },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            onNodeWithText("Board", useUnmergedTree = true).performClick()
+            waitForIdle()
+            onNodeWithText("picker", useUnmergedTree = true).assertExists()
+            spatial.requestFullSpace()
+            waitForIdle()
+            spatial.requestHomeSpace()
+            waitForIdle()
+            onNodeWithText("picker", useUnmergedTree = true).assertDoesNotExist()
+        }
     }
 
     @Composable

@@ -752,6 +752,8 @@
     <string name="board_column_todo">To do</string>
     <string name="board_column_in_progress">In progress</string>
     <string name="close">Close</string>
+    <string name="board_full_space">Switch to Full Space</string>
+    <string name="board_home_space">Switch to Home Space</string>
     <string name="board_settings">Board settings</string>
     <string name="board_font">Font</string>
     <string name="board_font_handwriting">Handwriting</string>

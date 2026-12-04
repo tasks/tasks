@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import org.tasks.kmp.formatNumber
 import androidx.compose.foundation.border
@@ -22,9 +23,15 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
+import tasks.kmp.generated.resources.lists
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Surface
+import org.tasks.xr.SpatialControls
+import org.tasks.xr.SpatialSidePanel
+import org.tasks.xr.PanelSide
 import androidx.compose.runtime.CompositionLocalProvider
 import tasks.kmp.generated.resources.close
 import tasks.kmp.generated.resources.settings
@@ -48,6 +55,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -142,9 +150,12 @@ import org.tasks.data.entity.Task
 import org.tasks.themes.ColorTone
 import org.tasks.themes.tonalColor
 import org.tasks.themes.TasksIcons
+import org.tasks.xr.LocalSpatialControls
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.board_column_in_progress
 import tasks.kmp.generated.resources.board_column_todo
+import tasks.kmp.generated.resources.board_full_space
+import tasks.kmp.generated.resources.board_home_space
 import tasks.kmp.generated.resources.collapse_subtasks
 import tasks.kmp.generated.resources.expand_subtasks
 import tasks.kmp.generated.resources.done
@@ -169,19 +180,29 @@ fun BoardScreen(
     settings: BoardSettings? = BoardSettings(),
     onSettingsChange: ((update: (BoardSettings) -> BoardSettings) -> Unit)? = null,
 ) {
+    val spatial = LocalSpatialControls.current
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings: (() -> Unit)? = onSettingsChange?.takeIf { settings != null }?.let { { showSettings = true } }
     val actions: @Composable () -> Unit = {
-        BoardActions(onSettings = openSettings, onClose = onBack)
+        BoardActions(spatial = spatial, onSettings = openSettings, onClose = onBack)
+    }
+    val fullSpace = spatial?.isFullSpace == true
+    DisposableEffect(spatial) {
+        val registration = spatial?.holdFullSpace()
+        onDispose { registration?.release() }
     }
     val windowSize = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.toSize().toDpSize() }
     val dialogHeight = min(windowSize.height * 0.9f, 880.dp)
     fun dialogWidth(preferred: Dp) = min(preferred, windowSize.width - 32.dp).coerceAtLeast(0.dp)
     var showPicker by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(startPanel == null) {
-        if (startPanel == null) showPicker = false
+    LaunchedEffect(fullSpace, startPanel == null) {
+        if (fullSpace || startPanel == null) showPicker = false
     }
-    if (showPicker && startPanel != null) {
+    var showDockedPanel by rememberSaveable { mutableStateOf(true) }
+    if (fullSpace && startPanel != null && showDockedPanel) {
+        DockedPanel(spatial = spatial, side = PanelSide.START, width = 360.dp) { startPanel {} }
+    }
+    if (showPicker && startPanel != null && !fullSpace) {
         BoardDialog(onDismiss = { showPicker = false }) {
             DialogSurface(width = dialogWidth(400.dp), height = dialogHeight) { startPanel { showPicker = false } }
         }
@@ -197,31 +218,57 @@ fun BoardScreen(
             )
         }
     }
-    if (editor != null) {
+    if (editor != null && fullSpace) {
+        DockedPanel(spatial = spatial, side = PanelSide.END, width = 480.dp) { editor() }
+    } else if (editor != null) {
         BoardDialog(onDismiss = onDismissEditor) {
             DialogSurface(width = dialogWidth(600.dp), height = dialogHeight) { editor() }
         }
     }
-    CompositionLocalProvider(LocalBoardSettings provides (settings ?: BoardSettings())) {
+    Row(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        if (fullSpace) {
+            DockedPanel(spatial = spatial, side = PanelSide.BOTTOM, width = 560.dp, background = false) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    ControlBar(
+                        title = state.title,
+                        spatial = spatial,
+                        onMenu = if (startPanel != null) {
+                            { showDockedPanel = !showDockedPanel }
+                        } else {
+                            null
+                        },
+                        onSettings = openSettings,
+                        onClose = onBack,
+                    )
+                }
+            }
+        }
+        CompositionLocalProvider(LocalBoardSettings provides (settings ?: BoardSettings())) {
         key(state.key) {
-            Whiteboard(
-                state = state,
-                settingsLoaded = settings != null,
-                onDrop = onDrop,
-                onCardClick = onCardClick,
-                onToggleSubtasks = onToggleSubtasks,
-                title = state.title,
-                onTitleClick = if (startPanel != null) {
-                    { showPicker = true }
-                } else {
-                    null
-                },
-                actions = actions,
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .windowInsetsPadding(WindowInsets.safeDrawing),
-            )
+        Whiteboard(
+            state = state,
+            settingsLoaded = settings != null,
+            onDrop = onDrop,
+            onCardClick = onCardClick,
+            onToggleSubtasks = onToggleSubtasks,
+            title = if (fullSpace) null else state.title,
+            onTitleClick = if (startPanel != null) {
+                { showPicker = true }
+            } else {
+                null
+            },
+            actions = if (fullSpace) null else actions,
+            onBoardTap = if (fullSpace && editor != null) onDismissEditor else null,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+        )
+        }
         }
     }
 }
@@ -238,6 +285,28 @@ private fun BoardDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) 
 }
 
 @Composable
+private fun DockedPanel(
+    spatial: SpatialControls,
+    side: PanelSide,
+    width: Dp,
+    background: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    SpatialSidePanel(spatial = spatial, side = side, width = width) {
+        if (background) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                content()
+            }
+        } else {
+            content()
+        }
+    }
+}
+
+@Composable
 private fun DialogSurface(width: Dp, height: Dp, content: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(28.dp),
@@ -249,8 +318,62 @@ private fun DialogSurface(width: Dp, height: Dp, content: @Composable () -> Unit
 }
 
 @Composable
-private fun BoardActions(onSettings: (() -> Unit)?, onClose: () -> Unit) {
+private fun ControlBar(
+    title: String,
+    spatial: SpatialControls,
+    onMenu: (() -> Unit)?,
+    onSettings: (() -> Unit)?,
+    onClose: () -> Unit,
+) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+        ) {
+            if (onMenu != null) {
+                IconButton(onClick = onMenu) {
+                    SymbolIcon(TasksIcons.MENU, contentDescription = stringResource(Res.string.lists))
+                }
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .widthIn(max = 320.dp)
+                    .padding(horizontal = 8.dp),
+            )
+            IconButton(onClick = spatial::requestHomeSpace) {
+                SymbolIcon(TasksIcons.CLOSE_FULLSCREEN, contentDescription = stringResource(Res.string.board_home_space))
+            }
+            if (onSettings != null) {
+                IconButton(onClick = onSettings) {
+                    SymbolIcon(TasksIcons.SETTINGS, contentDescription = stringResource(Res.string.settings))
+                }
+            }
+            IconButton(onClick = onClose) {
+                SymbolIcon(TasksIcons.CLEAR, contentDescription = stringResource(Res.string.close))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoardActions(spatial: SpatialControls?, onSettings: (() -> Unit)?, onClose: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (spatial != null) {
+            OrbiterButton(
+                icon = TasksIcons.OPEN_IN_FULL,
+                contentDescription = stringResource(Res.string.board_full_space),
+                onClick = spatial::requestFullSpace,
+            )
+        }
         if (onSettings != null) {
             OrbiterButton(
                 icon = TasksIcons.SETTINGS,
@@ -409,8 +532,11 @@ private fun Whiteboard(
     title: String?,
     onTitleClick: (() -> Unit)?,
     actions: (@Composable () -> Unit)?,
+    onBoardTap: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+    val currentOnBoardTap by rememberUpdatedState(onBoardTap)
+    val cardPresses = remember { mutableSetOf<PointerId>() }
     var drag by remember { mutableStateOf<Drag?>(null) }
     var move by remember { mutableStateOf<Move?>(null) }
     var hover by remember { mutableStateOf<Hover?>(null) }
@@ -692,6 +818,17 @@ private fun Whiteboard(
                         }
                     }
                 }
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
+                        val onCard = cardPresses.remove(down.id)
+                        cardPresses.clear()
+                        val up = waitForUpOrCancellation(PointerEventPass.Final) ?: return@awaitEachGesture
+                        if (!onCard && (up.position - down.position).getDistance() <= viewConfiguration.touchSlop) {
+                            currentOnBoardTap?.invoke()
+                        }
+                    }
+                }
         ) {
             COLUMNS.forEach { column ->
                 val gridState = gridStates.getValue(column)
@@ -778,6 +915,7 @@ private fun Whiteboard(
                                             }
                                             val origin = local(down.position)
                                             val hit = shape.hit(origin) ?: return@awaitEachGesture
+                                            cardPresses.add(down.id)
                                             fun tap() {
                                                 if (!hit.label) {
                                                     currentEvent.changes.firstOrNull { it.id == down.id }?.consume()

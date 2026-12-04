@@ -1,8 +1,13 @@
 package org.tasks.xr
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.currentCompositionLocalContext
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.unit.Dp
 
 enum class OrbiterAnchor { TOP_CENTER, TOP_END, BOTTOM_CENTER }
@@ -45,3 +50,28 @@ interface SpatialControls {
 }
 
 val LocalSpatialControls = compositionLocalOf<SpatialControls?> { null }
+
+@Composable
+fun SpatialSidePanel(
+    spatial: SpatialControls,
+    side: PanelSide,
+    width: Dp,
+    content: @Composable () -> Unit,
+) {
+    val locals by rememberUpdatedState(currentCompositionLocalContext)
+    val latest by rememberUpdatedState(content)
+    DisposableEffect(spatial, side, width) {
+        val registration = spatial.showSidePanel(
+            side,
+            SidePanel(width) {
+                val panelLocals = currentCompositionLocalContext
+                CompositionLocalProvider(locals) {
+                    CompositionLocalProvider(panelLocals) {
+                        latest()
+                    }
+                }
+            },
+        )
+        onDispose { registration.release() }
+    }
+}

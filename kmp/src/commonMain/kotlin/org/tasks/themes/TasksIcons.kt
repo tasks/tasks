@@ -28,6 +28,8 @@ object TasksIcons {
     const val EVENT = "event"
     const val REPEAT = "repeat"
     const val SUBTASK = "subdirectory_arrow_right"
+    const val OPEN_IN_FULL = "open_in_full"
+    const val CLOSE_FULLSCREEN = "close_fullscreen"
 
     const val ABC = "abc"
     const val API = "api"
