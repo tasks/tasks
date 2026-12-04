@@ -89,6 +89,10 @@ data class TimePickerDialogsState(
     val showAfternoonPicker: Boolean = false,
     val showEveningPicker: Boolean = false,
     val showNightPicker: Boolean = false,
+    val morningSummary: String = "09:00",
+    val afternoonSummary: String = "14:00",
+    val eveningSummary: String = "18:00",
+    val nightSummary: String = "21:00",
 )
 
 data class TimePickerDialogsCallbacks(
@@ -129,10 +133,32 @@ fun DateAndTimeScreen(
             if (state.showAutoDismissInfo) {
                 AutoDismissInfoDialog(onDismiss = callbacks.onDismissAutoDismissInfo)
             }
-            TimePickerDialogs(pickerState, callbacks, state, onDismissMorning = { pickerState = pickerState.copy(showMorningPicker = false) },
-                onDismissAfternoon = { pickerState = pickerState.copy(showAfternoonPicker = false) },
-                onDismissEvening = { pickerState = pickerState.copy(showEveningPicker = false) },
-                onDismissNight = { pickerState = pickerState.copy(showNightPicker = false) })
+            val pickerDialogState = TimePickerDialogsState(
+                showMorningPicker = pickerState.showMorningPicker,
+                showAfternoonPicker = pickerState.showAfternoonPicker,
+                showEveningPicker = pickerState.showEveningPicker,
+                showNightPicker = pickerState.showNightPicker,
+                morningSummary = state.morningSummary,
+                afternoonSummary = state.afternoonSummary,
+                eveningSummary = state.eveningSummary,
+                nightSummary = state.nightSummary,
+            )
+            TimePickerDialogs(
+                pickerDialogState,
+                toTimePickerDialogsCallbacks(state, callbacks),
+                {
+                    pickerState = pickerState.copy(
+                        showMorningPicker = false,
+                        showAfternoonPicker = false,
+                        showEveningPicker = false,
+                        showNightPicker = false,
+                        morningSummary = state.morningSummary,
+                        afternoonSummary = state.afternoonSummary,
+                        eveningSummary = state.eveningSummary,
+                        nightSummary = state.nightSummary,
+                    )
+                }
+            )
         }
     }
 }
@@ -151,6 +177,19 @@ private fun toAutoDismissState(state: DateAndTimeScreenState): AutoDismissState 
         listEnabled = state.autoDismissListEnabled,
         editEnabled = state.autoDismissEditEnabled,
         widgetEnabled = state.autoDismissWidgetEnabled,
+    )
+}
+
+private fun toTimePickerDialogsCallbacks(state: DateAndTimeScreenState, callbacks: DateAndTimeScreenCallbacks): TimePickerDialogsCallbacks {
+    return TimePickerDialogsCallbacks(
+        onMorning = callbacks.onMorning,
+        onAfternoon = callbacks.onAfternoon,
+        onEvening = callbacks.onEvening,
+        onNight = callbacks.onNight,
+        onDismissMorning = {},
+        onDismissAfternoon = {},
+        onDismissEvening = {},
+        onDismissNight = {},
     )
 }
 
@@ -248,39 +287,35 @@ private fun AutoDismissInfoDialog(onDismiss: () -> Unit) {
 @Composable
 private fun TimePickerDialogs(
     state: TimePickerDialogsState,
-    callbacks: DateAndTimeScreenCallbacks,
-    screenState: DateAndTimeScreenState,
-    onDismissMorning: () -> Unit,
-    onDismissAfternoon: () -> Unit,
-    onDismissEvening: () -> Unit,
-    onDismissNight: () -> Unit,
+    callbacks: TimePickerDialogsCallbacks,
+    onDismiss: () -> Unit,
 ) {
     if (state.showMorningPicker) {
         TimePickerDialog(
-            initialTimeMillis = parseTimeString(screenState.morningSummary),
-            onTimeSelected = { callbacks.onMorning(it); onDismissMorning() },
-            onDismiss = onDismissMorning,
+            initialTimeMillis = parseTimeString(state.morningSummary),
+            onTimeSelected = { callbacks.onMorning(it); onDismiss() },
+            onDismiss = callbacks.onDismissMorning,
         )
     }
     if (state.showAfternoonPicker) {
         TimePickerDialog(
-            initialTimeMillis = parseTimeString(screenState.afternoonSummary),
-            onTimeSelected = { callbacks.onAfternoon(it); onDismissAfternoon() },
-            onDismiss = onDismissAfternoon,
+            initialTimeMillis = parseTimeString(state.afternoonSummary),
+            onTimeSelected = { callbacks.onAfternoon(it); onDismiss() },
+            onDismiss = callbacks.onDismissAfternoon,
         )
     }
     if (state.showEveningPicker) {
         TimePickerDialog(
-            initialTimeMillis = parseTimeString(screenState.eveningSummary),
-            onTimeSelected = { callbacks.onEvening(it); onDismissEvening() },
-            onDismiss = onDismissEvening,
+            initialTimeMillis = parseTimeString(state.eveningSummary),
+            onTimeSelected = { callbacks.onEvening(it); onDismiss() },
+            onDismiss = callbacks.onDismissEvening,
         )
     }
     if (state.showNightPicker) {
         TimePickerDialog(
-            initialTimeMillis = parseTimeString(screenState.nightSummary),
-            onTimeSelected = { callbacks.onNight(it); onDismissNight() },
-            onDismiss = onDismissNight,
+            initialTimeMillis = parseTimeString(state.nightSummary),
+            onTimeSelected = { callbacks.onNight(it); onDismiss() },
+            onDismiss = callbacks.onDismissNight,
         )
     }
 }
