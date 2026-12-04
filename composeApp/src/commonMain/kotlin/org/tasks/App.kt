@@ -1311,7 +1311,7 @@ fun App(
                                 portalUrl = { stripePurchases.portalUrl() },
                                 browserCoversApp = configuration.isAndroid,
                             )
-                            BillingProvider.GOOGLE_PLAY ->
+                            BillingProvider.GOOGLE_PLAY, BillingProvider.APP_STORE ->
                                 checkNotNull(storeBillingProvider).storeBilling(suggestedPrice) { onStorePurchase() }
                         }
                         PricingScreen(

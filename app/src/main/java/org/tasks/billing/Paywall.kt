@@ -141,7 +141,7 @@ fun Paywall(
                 portalUrl = { stripePurchases.portalUrl() },
                 browserCoversApp = true,
             )
-            BillingProvider.GOOGLE_PLAY -> checkNotNull(storeBillingProvider).storeBilling(suggestedPrice, finish)
+            BillingProvider.GOOGLE_PLAY, BillingProvider.APP_STORE -> checkNotNull(storeBillingProvider).storeBilling(suggestedPrice, finish)
         },
         analytics = paywallAnalytics,
     )

@@ -156,6 +156,7 @@ data class StoreBilling(
     val sellsCurrentSku: Boolean = false,
     val loadingPlan: Boolean = false,
     val knownSku: String? = null,
+    val scheduledSku: String? = null,
     val suggestedPrice: Int? = null,
     val knownCustomer: Boolean? = false,
     val coveredElsewhere: Boolean = false,
@@ -172,7 +173,12 @@ data class StoreBilling(
         get() = currentSku ?: knownSku.takeIf { loadingPlan }
 
     fun selectable(price: BillingOption?): Boolean =
-        !busy && (price == null || price.sku != ownedSku || sellsCurrentSku)
+        !busy && !schedules(price) && (price == null || price.sku != ownedSku || sellsCurrentSku)
+
+    fun schedules(price: BillingOption?): Boolean = price != null && price.sku == scheduledSku
+
+    fun keepsCurrent(price: BillingOption?): Boolean =
+        price != null && scheduledSku != null && price.sku == currentSku
 
     fun move(price: BillingOption): PlanMove {
         val current = (currentSku ?: knownSku)?.takeIf { it != price.sku } ?: return PlanMove.SUBSCRIBE
@@ -235,8 +241,12 @@ private fun BillingOption.actionLabel(store: StoreBilling): String = stringResou
 )
 
 @Composable
-private fun BillingOption.ownedOr(store: StoreBilling, label: String): String =
-    if (store.owns(this)) stringResource(Res.string.pricing_subscribed) else label
+private fun BillingOption.ownedOr(store: StoreBilling, label: String): String = when {
+    store.owns(this) -> stringResource(Res.string.pricing_subscribed)
+    store.schedules(this) -> stringResource(Res.string.pricing_starts_at_renewal)
+    store.keepsCurrent(this) -> stringResource(Res.string.pricing_keep_plan)
+    else -> label
+}
 
 @Composable
 private fun RestoreFooter(onRestorePurchases: () -> Unit) {

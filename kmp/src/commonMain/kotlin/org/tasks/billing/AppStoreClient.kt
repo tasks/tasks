@@ -45,7 +45,10 @@ data class AppStoreTransaction(
     val signedTransaction: String,
     val willAutoRenew: Boolean = true,
     val familyShared: Boolean = false,
+    val renewsTo: String? = null,
 ) {
+    val changesAtRenewal: Boolean get() = willAutoRenew && renewsTo != null && renewsTo != productId
+
     val isProSubscription: Boolean get() = SubscriptionSkus.isProSubscription(productId)
 
     val isTasksSubscription: Boolean get() = SubscriptionSkus.isTasksSubscription(productId)
@@ -54,7 +57,7 @@ data class AppStoreTransaction(
 
     override fun toString(): String =
         "AppStoreTransaction(productId=$productId, originalTransactionId=$originalTransactionId, " +
-            "expiresAt=$expiresAt, willAutoRenew=$willAutoRenew, familyShared=$familyShared)"
+            "expiresAt=$expiresAt, willAutoRenew=$willAutoRenew, familyShared=$familyShared, renewsTo=$renewsTo)"
 }
 
 sealed interface AppStorePurchaseResult {

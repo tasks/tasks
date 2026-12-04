@@ -1,6 +1,7 @@
 package org.tasks.compose.pricing
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -144,6 +145,23 @@ class CardPricingTest {
         )
 
         onNodeWithText("Subscribed").assertIsNotEnabled()
+    }
+
+    @Test
+    fun aScheduledChangeLabelsBothPlans() = runComposeUiTest {
+        showPaywall(
+            StoreBilling(
+                catalog = BillingCatalog.from(listOf(annual, supporter)),
+                currentSku = annual.sku,
+                sellsCurrentSku = true,
+                scheduledSku = supporter.sku,
+                onSelect = {},
+            ),
+            mode = PricingMode.CLOUD_FIRST,
+        )
+
+        onNodeWithText("Keep this plan").assertIsEnabled()
+        onNodeWithText("Starts at renewal").performScrollTo().assertIsNotEnabled()
     }
 
     @Test

@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.tasks.auth.HeldPurchaseClaim
@@ -121,7 +123,7 @@ class AppStorePurchases(
         State(entitlements, verified = true)
     }
 
-    suspend fun purchase(productId: String): AppStorePurchaseResult {
+    suspend fun purchase(productId: String): AppStorePurchaseResult = withContext(NonCancellable) {
         val result = try {
             client.purchase(productId)
         } catch (e: CancellationException) {
@@ -133,14 +135,20 @@ class AppStorePurchases(
         logger.i { "Purchase of $productId: $result" }
         if (result is AppStorePurchaseResult.Purchased) {
             val bought = result.transaction
-            update(announce = true) { state ->
-                state.copy(
-                    transactions = state.transactions
-                        .filterNot { it.originalTransactionId == bought.originalTransactionId } + bought
-                )
+            update(announce = true) {
+                val entitlements = try {
+                    client.currentEntitlements()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    logger.e(e) { "Failed to read current entitlements after purchasing $productId" }
+                    return@update null
+                }
+                val known = entitlements.any { it.originalTransactionId == bought.originalTransactionId }
+                State(if (known) entitlements else entitlements + bought, verified = true)
             }
         }
-        return result
+        result
     }
 
     fun claimOnSignIn(scope: CoroutineScope) {
@@ -203,7 +211,14 @@ class AppStorePurchases(
             return
         }
         storeRead = true
-        val stored = tasksPreferences.get(TasksPreferences.appStoreTransactions, "")
+        val stored = try {
+            tasksPreferences.get(TasksPreferences.appStoreTransactions, "")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.e(e) { "Failed to read stored transactions" }
+            return
+        }
         if (stored.isBlank()) {
             return
         }

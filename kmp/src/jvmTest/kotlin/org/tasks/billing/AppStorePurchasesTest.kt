@@ -289,6 +289,7 @@ class AppStorePurchasesTest {
         store.entitlements = listOf(transaction("annual_30", id = "100", expiresAt = now - 1))
         purchases().refresh()
         claimed.clear()
+        store.entitlements = emptyList()
         val relaunched = purchases()
         relaunched.load()
         store.purchaseResult = AppStorePurchaseResult.Purchased(
