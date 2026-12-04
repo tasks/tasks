@@ -105,6 +105,7 @@ object AnalyticsEvents {
     }
 
     object Checkout {
+        const val ABANDONED = "abandoned"
         const val ACCOUNT_IN_USE = "account_in_use"
         const val ACCOUNT_LINK_CONFLICT = "account_link_conflict"
         const val BROWSER_CLOSED = "browser_closed"

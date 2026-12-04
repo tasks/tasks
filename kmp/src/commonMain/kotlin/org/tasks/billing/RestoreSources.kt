@@ -8,6 +8,6 @@ fun restoreSources(configuration: PlatformConfiguration): List<UnlockSource> =
             UnlockSource.GOOGLE_PLAY -> configuration.supportsPlayLinkRestore
             UnlockSource.GITHUB -> true
             UnlockSource.STRIPE -> true
-            UnlockSource.APP_STORE -> false
+            UnlockSource.APP_STORE -> configuration.billingProvider == BillingProvider.APP_STORE
         }
     }

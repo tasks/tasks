@@ -3,6 +3,7 @@ package org.tasks.compose.settings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import org.tasks.billing.AppStoreRestoreOutcome
 import org.tasks.billing.UnlockSource
 
 class RestoreStateSaverTest {
@@ -68,5 +69,21 @@ class RestoreStateSaverTest {
     @Test
     fun anUnreadableSponsorCheckComesBackAtItsStart() {
         assertEquals(GitHubProState.Idle, GitHubProStateSaver.restore("{"))
+    }
+
+    @Test
+    fun aFinishedAppStoreRestoreComesBackWithItsOutcome() {
+        listOf(
+            AppStoreRestoreOutcome.Restored,
+            AppStoreRestoreOutcome.NothingToRestore,
+            AppStoreRestoreOutcome.NeedsUpgrade,
+            AppStoreRestoreOutcome.Failed("StoreKit unavailable"),
+            AppStoreRestoreOutcome.Failed(null),
+        ).forEach { assertEquals(it, roundTrip(AppStoreRestoreOutcomeSaver, it)) }
+    }
+
+    @Test
+    fun anUnreadableAppStoreRestoreComesBackUnfinished() {
+        assertNull(AppStoreRestoreOutcomeSaver.restore("{"))
     }
 }

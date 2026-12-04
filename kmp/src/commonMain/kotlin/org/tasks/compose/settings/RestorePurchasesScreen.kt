@@ -2,6 +2,9 @@ package org.tasks.compose.settings
 
 import tasks.kmp.generated.resources.ic_apple
 import tasks.kmp.generated.resources.app_store_subscription
+import org.tasks.billing.AppStoreRestoreOutcome
+import org.tasks.billing.logAppStoreRestore
+import org.tasks.billing.logAppStoreRestoreAbandoned
 import org.tasks.themes.TasksIcons
 import org.tasks.compose.components.SymbolIcon
 import androidx.compose.foundation.Image
@@ -200,6 +203,7 @@ fun RestorePurchasesScreen(
     sources: List<UnlockSource>,
     stripe: StripeRestoreCallbacks,
     desktopLink: DesktopLinkCallbacks? = null,
+    appStore: (suspend () -> AppStoreRestoreOutcome)? = null,
     onGitHubSignIn: suspend () -> GitHubSponsorClient.VerifyResult,
     analytics: Analytics? = null,
     successButtonText: String? = null,
@@ -212,11 +216,11 @@ fun RestorePurchasesScreen(
     var selection by rememberSaveable(stateSaver = UnlockSourceSaver) {
         mutableStateOf<UnlockSource?>(null)
     }
-    val available = remember(sources, desktopLink) {
+    val available = remember(sources, desktopLink, appStore) {
         sources.filter {
             when (it) {
                 UnlockSource.GOOGLE_PLAY -> desktopLink != null
-                UnlockSource.APP_STORE -> false
+                UnlockSource.APP_STORE -> appStore != null
                 else -> true
             }
         }
@@ -348,6 +352,7 @@ fun RestorePurchasesScreen(
         if (selection != null) {
             selection = null
             gitHubState = GitHubProState.Idle
+            tabState.removeState(UnlockSource.APP_STORE.name)
         } else {
             onBack()
         }
@@ -445,7 +450,26 @@ fun RestorePurchasesScreen(
                                 )
                             }
                         }
-                        UnlockSource.APP_STORE -> Unit
+                        UnlockSource.APP_STORE -> {
+                            Column(
+                                modifier = Modifier.widthIn(max = 400.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                AppStoreTab(
+                                    onRestore = { appStore?.invoke() ?: AppStoreRestoreOutcome.Failed(null) },
+                                    onBack = onBack,
+                                    onCancel = { selection = null },
+                                    onResult = { analytics?.logAppStoreRestore(it) },
+                                    onAbandoned = { analytics?.logAppStoreRestoreAbandoned() },
+                                    onUpgrade = {
+                                        tabState.removeState(UnlockSource.APP_STORE.name)
+                                        selection = null
+                                        stripe.onUpgrade()
+                                    },
+                                    successButtonText = successButtonText,
+                                )
+                            }
+                        }
                     }
                 }
             }

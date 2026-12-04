@@ -152,6 +152,7 @@ import org.tasks.billing.EntitlementProvider
 import org.tasks.billing.modifySubscription
 import org.tasks.billing.paywallOpened
 import org.tasks.billing.restoreSources
+import org.tasks.billing.AppStorePurchases
 import org.tasks.billing.StoreBillingProvider
 import org.tasks.billing.StripePurchases
 import org.tasks.billing.SubscriptionProvider
@@ -368,6 +369,7 @@ fun App(
             val stripePurchases = koinInject<StripePurchases>()
             val koin = getKoin()
             val storeBillingProvider = remember(koin) { koin.getOrNull<StoreBillingProvider>() }
+            val appStorePurchases = remember(koin) { koin.getOrNull<AppStorePurchases>() }
             val subscriptionInfo by subscriptionProvider.subscription.collectAsState(initial = null)
             var cloudSignInSource by rememberSaveable { mutableStateOf<String?>(null) }
             val signInProviders = if (configuration.appStore == AppStore.APP_STORE) {
@@ -1171,6 +1173,11 @@ fun App(
                                         client.onLinkSuccess(jwt, refreshToken, sku, formattedPrice)
                                     },
                                 )
+                            },
+                            appStore = remember(appStorePurchases, destination.forCloud) {
+                                appStorePurchases?.let { purchases ->
+                                    { purchases.restore(requireCloud = destination.forCloud) }
+                                }
                             },
                             onGitHubSignIn = { gitHubSponsorClient.signIn(openUrl) },
                             analytics = reporting,

@@ -344,6 +344,7 @@
     <string name="github_sponsorship">GitHub Sponsorship</string>
     <string name="card_subscription">Card subscription</string>
     <string name="app_store_subscription">App Store subscription</string>
+    <string name="error_no_app_store_subscription">We couldn't find an App Store subscription for this Apple Account.</string>
     <string name="restore_email_heading">Enter the email address you paid with</string>
     <string name="restore_send_code">Send code</string>
     <string name="restore_code_sent">If you paid with %1$s, you'll receive a code shortly.</string>

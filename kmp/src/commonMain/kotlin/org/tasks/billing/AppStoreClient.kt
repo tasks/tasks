@@ -53,6 +53,8 @@ data class AppStoreTransaction(
 
     val isTasksSubscription: Boolean get() = SubscriptionSkus.isTasksSubscription(productId)
 
+    val grantsCloud: Boolean get() = isTasksSubscription && !familyShared
+
     fun expired(now: Long): Boolean = expiresAt in 1..now
 
     override fun toString(): String =
@@ -79,7 +81,7 @@ interface AppStoreClient {
 
     suspend fun currentEntitlements(): List<AppStoreTransaction>
 
-    suspend fun sync()
+    suspend fun sync(): Boolean
 
     fun listen(onUpdate: () -> Unit)
 }

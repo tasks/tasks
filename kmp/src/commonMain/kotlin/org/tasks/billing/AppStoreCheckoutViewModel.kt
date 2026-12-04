@@ -48,8 +48,8 @@ class AppStoreCheckoutViewModel(
         viewModelScope.launch { loadCatalog() }
         viewModelScope.launch {
             purchases.refresh()
-            _viewState.update { it.withPlan(purchases.current).copy(loadingPlan = false) }
-            purchases.subscription.collect { subscription ->
+            _viewState.update { it.withPlan(purchases.owned).copy(loadingPlan = false) }
+            purchases.ownedSubscription.collect { subscription ->
                 _viewState.update { it.withPlan(subscription) }
             }
         }
@@ -83,7 +83,7 @@ class AppStoreCheckoutViewModel(
         viewModelScope.launch {
             try {
                 when (val result = purchases.purchase(price.sku)) {
-                    is AppStorePurchaseResult.Purchased -> completed(price, immediate = purchases.current?.productId == price.sku)
+                    is AppStorePurchaseResult.Purchased -> completed(price, immediate = purchases.owned?.productId == price.sku)
                     AppStorePurchaseResult.Pending ->
                         reporting.logBillingFlow(
                             BillingProvider.APP_STORE,

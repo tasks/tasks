@@ -17,7 +17,9 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -239,11 +241,7 @@ internal fun StripeTab(
             },
             buttonText = successButtonText,
         )
-        StripeTabState.Upgrade -> MessageStep(
-            message = stringResource(Res.string.upgrade_subscription_banner),
-            actionLabel = stringResource(Res.string.upgrade),
-            onAction = callbacks.onUpgrade,
-        )
+        StripeTabState.Upgrade -> UpgradeStep(onUpgrade = callbacks.onUpgrade)
         is StripeTabState.Ended -> MessageStep(
             message = stringResource(Res.string.your_subscription_expired),
             note = current.creditNote(),
@@ -407,7 +405,7 @@ private fun ButtonProgress() = CircularProgressIndicator(
 )
 
 @Composable
-private fun MessageStep(
+internal fun MessageStep(
     message: String,
     note: String? = null,
     actionLabel: String? = null,
@@ -437,6 +435,33 @@ private fun MessageStep(
             Button(onClick = onAction) {
                 Text(actionLabel)
             }
+        }
+    }
+}
+
+@Composable
+internal fun UpgradeStep(onUpgrade: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(SettingsContentPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        ElevatedCard(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            ),
+        ) {
+            Text(
+                text = stringResource(Res.string.upgrade_subscription_banner),
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Button(onClick = onUpgrade) {
+            Text(stringResource(Res.string.upgrade))
         }
     }
 }

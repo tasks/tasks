@@ -31,6 +31,7 @@ import org.tasks.analytics.Reporting
 import org.tasks.caldav.CaldavClientFactory
 import org.tasks.data.dao.CaldavDao
 import org.tasks.preferences.TasksPreferences
+import org.tasks.security.Encryption
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -44,10 +45,15 @@ class AppStoreCheckoutViewModelTest {
         override val data: Flow<Preferences>
             get() = if (readFails) flow { throw IOException("corrupt") } else dataStore.data
     })
+    private val encryption = object : Encryption {
+        override suspend fun encrypt(text: String) = text
+        override suspend fun decrypt(text: String?) = text
+    }
     private val subscribed = mutableListOf<String>()
     private val purchases = AppStorePurchases(
         client = store,
         tasksPreferences = purchasesPreferences,
+        encryption = encryption,
         json = Json,
         caldavDao = caldavDao,
         clientFactory = mock<CaldavClientFactory>(),
@@ -131,6 +137,23 @@ class AppStoreCheckoutViewModelTest {
         val state = viewModel.viewState.value
 
         assertFalse(state.toStoreBilling(suggestedPrice = null) {}.selectable(state.catalog.cloudAnnual))
+    }
+
+    @Test
+    fun aFamilySharedPlanCanBeBoughtForYourself() = runTest(dispatcher) {
+        store.entitlements = listOf(transaction("annual_30", familyShared = true))
+        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30", id = "2000"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertNull(viewModel.viewState.value.currentSku)
+
+        viewModel.select(viewModel.viewState.value.catalog.cloudAnnual!!)
+        advanceUntilIdle()
+
+        assertEquals(listOf("annual_30"), store.purchased)
+        assertEquals(0, openedSubscriptions)
+        assertTrue(viewModel.viewState.value.purchased)
     }
 
     @Test
@@ -426,12 +449,14 @@ class AppStoreCheckoutViewModelTest {
         willAutoRenew: Boolean = true,
         renewsTo: String? = null,
         id: String = "1000",
+        familyShared: Boolean = false,
     ) = AppStoreTransaction(
         productId = productId,
         originalTransactionId = id,
         expiresAt = 0,
         signedTransaction = "jws",
         willAutoRenew = willAutoRenew,
+        familyShared = familyShared,
         renewsTo = renewsTo,
     )
 
@@ -465,7 +490,7 @@ class AppStoreCheckoutViewModelTest {
             return entitlements
         }
 
-        override suspend fun sync() {}
+        override suspend fun sync() = true
 
         override fun listen(onUpdate: () -> Unit) {}
     }

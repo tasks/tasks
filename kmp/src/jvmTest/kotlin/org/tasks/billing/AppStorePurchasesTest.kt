@@ -3,6 +3,8 @@ package org.tasks.billing
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -11,7 +13,10 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,7 +34,10 @@ import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.caldav.TasksAccountResponse
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
+import org.tasks.kmp.formatCurrency
 import org.tasks.preferences.TasksPreferences
+import org.tasks.security.Encryption
+import java.io.IOException
 
 class AppStorePurchasesTest {
     private val now = 1_800_000_000_000L
@@ -84,7 +92,18 @@ class AppStorePurchasesTest {
     }
 
     private val store = FakeAppStore()
-    private val tasksPreferences = TasksPreferences(InMemoryDataStore())
+    private val dataStore = InMemoryDataStore()
+    private var readFails = false
+    private val tasksPreferences = TasksPreferences(object : DataStore<Preferences> by dataStore {
+        override val data: Flow<Preferences>
+            get() = if (readFails) flow { throw IOException("corrupt") } else dataStore.data
+    })
+    private var decryptFails = false
+    private val encryption = object : Encryption {
+        override suspend fun encrypt(text: String) = "enc:" + text.reversed()
+        override suspend fun decrypt(text: String?) =
+            if (decryptFails) null else text?.removePrefix("enc:")?.reversed()
+    }
     private val subscribed = mutableListOf<AppStoreTransaction>()
 
     private fun purchases(
@@ -93,6 +112,7 @@ class AppStorePurchasesTest {
     ) = AppStorePurchases(
         client = store,
         tasksPreferences = tasksPreferences,
+        encryption = encryption,
         json = Json,
         caldavDao = caldavDao,
         clientFactory = clientFactory,
@@ -111,6 +131,47 @@ class AppStorePurchasesTest {
         assertTrue(claimed.isEmpty())
         assertEquals("annual_30", purchases.current?.productId)
         assertEquals(listOf("annual_30"), subscribed.map { it.productId })
+    }
+
+    @Test
+    fun aDowngradeKeepsThePlanThatIsPaidFor() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-cloud"))
+        val purchases = purchases()
+        purchases.refresh()
+        store.changesAtRenewal = true
+        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_05", jws = "jws-supporter"))
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-cloud", renewsTo = "annual_05"))
+
+        purchases.purchase("annual_05")
+
+        val current = purchases.current
+        assertEquals("annual_30", current?.productId)
+        assertTrue(current!!.changesAtRenewal)
+        assertTrue(subscribed.isEmpty())
+    }
+
+    @Test
+    fun anUpgradeTakesEffectAtOnce() = runBlocking {
+        store.entitlements = listOf(transaction("annual_05", jws = "jws-supporter"))
+        val purchases = purchases()
+        purchases.refresh()
+        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30", jws = "jws-cloud"))
+
+        purchases.purchase("annual_30")
+
+        assertEquals("annual_30", purchases.current?.productId)
+        assertEquals(listOf("annual_30"), subscribed.map { it.productId })
+    }
+
+    @Test
+    fun aPurchaseTheEntitlementsHaveNotCaughtUpWithIsKept() = runBlocking {
+        val purchases = purchases()
+        store.changesAtRenewal = true
+        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30"))
+
+        purchases.purchase("annual_30")
+
+        assertEquals("annual_30", purchases.current?.productId)
     }
 
     @Test
@@ -263,6 +324,16 @@ class AppStorePurchasesTest {
     }
 
     @Test
+    fun paymentRequiredFallsBackToTheStoredSubscription() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
+        purchases().refresh()
+        store.entitlementsError = IOException("StoreKit unavailable")
+
+        assertEquals(PaymentRequiredOutcome.Claimed, purchases().claimForPaymentRequired())
+        assertEquals(listOf("jws-1"), claimed)
+    }
+
+    @Test
     fun anOwnSubscriptionOutranksAFamilySharedOne() = runBlocking {
         val purchases = purchases()
         store.entitlements = listOf(
@@ -273,6 +344,102 @@ class AppStorePurchasesTest {
         purchases.refresh()
 
         assertEquals("200", purchases.current?.originalTransactionId)
+    }
+
+    @Test
+    fun restoringNothingSaysSo() = runBlocking {
+        assertEquals(AppStoreRestoreOutcome.NothingToRestore, purchases().restore())
+    }
+
+    @Test
+    fun aFailedSyncIsAFailedRestore() = runBlocking {
+        store.syncError = "Cannot connect to iTunes Store"
+
+        assertEquals(
+            AppStoreRestoreOutcome.Failed("Cannot connect to iTunes Store"),
+            purchases().restore(),
+        )
+    }
+
+    @Test
+    fun aRestoreBelowTheCloudFloorAsksForAnUpgrade() = runBlocking {
+        store.entitlements = listOf(transaction("annual_05"))
+
+        assertEquals(AppStoreRestoreOutcome.NeedsUpgrade, purchases().restore())
+        assertTrue(claimed.isEmpty())
+    }
+
+    @Test
+    fun aSupporterTierRestoresWhenCloudIsNotRequired() = runBlocking {
+        store.entitlements = listOf(transaction("annual_05"))
+
+        assertEquals(AppStoreRestoreOutcome.Restored, purchases().restore(requireCloud = false))
+        assertTrue(claimed.isEmpty())
+    }
+
+    @Test
+    fun aFamilySharedSubscriptionRestoresWhenCloudIsNotRequired() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30", familyShared = true))
+
+        assertEquals(AppStoreRestoreOutcome.Restored, purchases().restore(requireCloud = false))
+        assertTrue(claimed.isEmpty())
+    }
+
+    @Test
+    fun aFamilySharedSubscriptionDoesNotReachTheCloud() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30", familyShared = true))
+
+        assertEquals(AppStoreRestoreOutcome.NeedsUpgrade, purchases().restore())
+        assertTrue(claimed.isEmpty())
+    }
+
+    @Test
+    fun anOwnSupporterTierOutranksAFamilySharedCloudTier() = runBlocking {
+        val purchases = purchases()
+        store.entitlements = listOf(
+            transaction("annual_30", id = "100", familyShared = true),
+            transaction("annual_05", id = "200"),
+        )
+
+        purchases.refresh()
+
+        assertEquals("200", purchases.current?.originalTransactionId)
+    }
+
+    @Test
+    fun aFamilySharedSubscriptionIsNotAnnounced() = runBlocking {
+        val purchases = purchases()
+        store.entitlements = listOf(transaction("annual_30", familyShared = true))
+
+        purchases.refresh(announce = true)
+
+        assertTrue(subscribed.isEmpty())
+        assertTrue(claimed.isEmpty())
+    }
+
+    @Test
+    fun restoringDoesNotClaimForTheCloud() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30"))
+
+        assertEquals(AppStoreRestoreOutcome.Restored, purchases().restore())
+        assertTrue(claimed.isEmpty())
+    }
+
+    @Test
+    fun restoringDoesNotStartCloudOnboarding() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30"))
+
+        assertEquals(AppStoreRestoreOutcome.Restored, purchases().restore())
+        assertTrue(subscribed.isEmpty())
+    }
+
+    @Test
+    fun cancellingTheAppleAccountPromptCancelsTheRestore() = runBlocking {
+        store.syncCancelled = true
+        store.entitlements = listOf(transaction("annual_30"))
+
+        assertEquals(AppStoreRestoreOutcome.Cancelled, purchases().restore())
+        assertTrue(claimed.isEmpty())
     }
 
     @Test
@@ -437,18 +604,101 @@ class AppStorePurchasesTest {
         }
     }
 
+    @Test
+    fun theSignedTransactionIsNotStoredInTheClear() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-secret"))
+
+        purchases().refresh()
+
+        val stored = tasksPreferences.get(TasksPreferences.appStoreTransactions, "")
+        assertTrue(stored.isNotBlank())
+        assertFalse(stored.contains("jws-secret"))
+    }
+
+    @Test
+    fun storedTransactionsThatCannotBeDecryptedAreIgnored() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30"))
+        purchases().refresh()
+        decryptFails = true
+
+        val relaunched = purchases()
+        relaunched.load()
+
+        assertNull(relaunched.current)
+    }
+
+    @Test
+    fun aFailedReadDoesNotStopTheStart() = runTest {
+        store.entitlements = listOf(transaction("annual_30"))
+        purchases().refresh()
+        readFails = true
+        val relaunched = purchases()
+
+        relaunched.start(backgroundScope)
+        runCurrent()
+
+        assertEquals("annual_30", relaunched.current?.productId)
+    }
+
+    @Test
+    fun switchingBetweenCloudPlansIsNotANewSubscription() = runBlocking {
+        val purchases = purchases()
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
+        purchases.refresh(announce = true)
+        store.entitlements = listOf(transaction("monthly_03", jws = "jws-2"))
+
+        purchases.refresh(announce = true)
+
+        assertEquals(listOf("annual_30"), subscribed.map { it.productId })
+    }
+
+    @Test
+    fun upgradingIntoCloudIsAnnounced() = runBlocking {
+        val purchases = purchases()
+        store.entitlements = listOf(transaction("annual_05", jws = "jws-1"))
+        purchases.refresh(announce = true)
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-2"))
+
+        purchases.refresh(announce = true)
+
+        assertEquals(listOf("annual_05", "annual_30"), subscribed.map { it.productId })
+        assertTrue(claimed.isEmpty())
+    }
+
+    @Test
+    fun anAnnualPlanShowsItsMonthlyPrice() {
+        val option = AppStoreProduct("annual_30", "$29.99", 2999, "USD").toBillingOption()
+
+        assertEquals(
+            formatCurrency(250, 2, "USD", roundUp = true, languageTag = null),
+            option.formattedMonthlyPrice,
+        )
+    }
+
+    @Test
+    fun aZeroDecimalCurrencyShowsItsMonthlyPrice() {
+        val option = AppStoreProduct("annual_30", "¥3,000", 300_000, "JPY").toBillingOption()
+
+        assertEquals(
+            formatCurrency(250, 0, "JPY", roundUp = true, languageTag = null),
+            option.formattedMonthlyPrice,
+        )
+    }
+
     private fun transaction(
         productId: String,
         id: String = "1000",
         jws: String = "jws",
         expiresAt: Long = now + YEAR,
         familyShared: Boolean = false,
+        renewsTo: String? = null,
     ) = AppStoreTransaction(
         productId = productId,
         originalTransactionId = id,
         expiresAt = expiresAt,
         signedTransaction = jws,
         familyShared = familyShared,
+        renewsTo = renewsTo,
     )
 
     private class FakeAppStore : AppStoreClient {
@@ -456,16 +706,30 @@ class AppStorePurchasesTest {
         var purchaseResult: AppStorePurchaseResult = AppStorePurchaseResult.Cancelled
         var entitlements: List<AppStoreTransaction> = emptyList()
         var syncError: String? = null
+        var syncCancelled = false
         var entitlementsGate: (suspend () -> List<AppStoreTransaction>)? = null
+        var entitlementsError: Exception? = null
+        var changesAtRenewal = false
 
         override suspend fun products(ids: List<String>) = products.filter { it.id in ids }
 
-        override suspend fun purchase(productId: String) = purchaseResult
+        override suspend fun purchase(productId: String): AppStorePurchaseResult {
+            val result = purchaseResult
+            if (result is AppStorePurchaseResult.Purchased && !changesAtRenewal) {
+                val bought = result.transaction
+                entitlements = entitlements.filterNot { it.originalTransactionId == bought.originalTransactionId } + bought
+            }
+            return result
+        }
 
-        override suspend fun currentEntitlements() = entitlementsGate?.invoke() ?: entitlements
+        override suspend fun currentEntitlements(): List<AppStoreTransaction> {
+            entitlementsError?.let { throw it }
+            return entitlementsGate?.invoke() ?: entitlements
+        }
 
-        override suspend fun sync() {
+        override suspend fun sync(): Boolean {
             syncError?.let { throw AppStoreException(it) }
+            return !syncCancelled
         }
 
         override fun listen(onUpdate: () -> Unit) {}

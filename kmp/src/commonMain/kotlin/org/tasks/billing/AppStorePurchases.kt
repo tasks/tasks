@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.tasks.auth.HeldPurchaseClaim
@@ -25,11 +26,13 @@ import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.data.dao.CaldavDao
 import org.tasks.preferences.TasksPreferences
+import org.tasks.security.Encryption
 import org.tasks.time.DateTimeUtils2
 
 class AppStorePurchases(
     private val client: AppStoreClient,
     private val tasksPreferences: TasksPreferences,
+    private val encryption: Encryption,
     private val json: Json,
     private val caldavDao: CaldavDao,
     private val clientFactory: CaldavClientFactory,
@@ -81,11 +84,17 @@ class AppStorePurchases(
 
     val current: AppStoreTransaction? get() = _state.value.subscription(now())
 
+    val owned: AppStoreTransaction? get() = _state.value.claimable(now())
+
+    val subscription: Flow<AppStoreTransaction?> = watch { subscription(it) }
+
+    val ownedSubscription: Flow<AppStoreTransaction?> = watch { claimable(it) }
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    val subscription: Flow<AppStoreTransaction?> = _state
+    private fun watch(select: State.(Long) -> AppStoreTransaction?): Flow<AppStoreTransaction?> = _state
         .transformLatest { state ->
             while (true) {
-                emit(state.subscription(now()))
+                emit(state.select(now()))
                 val next = state.nextExpiry(now()) ?: break
                 delay(next - now())
             }
@@ -148,6 +157,28 @@ class AppStorePurchases(
         result
     }
 
+    suspend fun restore(requireCloud: Boolean = true): AppStoreRestoreOutcome {
+        try {
+            if (!client.sync()) {
+                return AppStoreRestoreOutcome.Cancelled
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.w(e) { "App Store sync failed" }
+            return AppStoreRestoreOutcome.Failed(e.message)
+        }
+        if (!refresh()) {
+            return AppStoreRestoreOutcome.Failed(null)
+        }
+        val subscription = _state.value.subscription(now()) ?: return AppStoreRestoreOutcome.NothingToRestore
+        return if (requireCloud && !subscription.grantsCloud) {
+            AppStoreRestoreOutcome.NeedsUpgrade
+        } else {
+            AppStoreRestoreOutcome.Restored
+        }
+    }
+
     override suspend fun claimForPaymentRequired(): PaymentRequiredOutcome {
         refresh()
         val subscription = _state.value.claimable(now()) ?: return PaymentRequiredOutcome.NotClaimed
@@ -164,19 +195,19 @@ class AppStorePurchases(
         announce: Boolean,
         crossinline next: suspend (State) -> State?,
     ): Boolean {
-        val added = mutations.withLock {
+        val (updated, added) = mutations.withLock {
             readStore()
             val previous = _state.value
             val updated = next(previous) ?: return false
             _state.value = updated
             persist(updated.transactions)
-            updated.transactions.filter { new -> previous.transactions.none { it.sameSubscription(new) } }
+            updated to updated.transactions.filter { it.isNewTo(previous.transactions) }
         }
-        val subscription = _state.value.subscription(now())
-        if (announce && subscription != null && added.any { it.sameSubscription(subscription) }) {
-            logger.i { "Subscribed to ${subscription.productId}" }
+        val target = updated.claimable(now())
+        if (announce && target != null && target in added) {
+            logger.i { "Subscribed to ${target.productId}" }
             try {
-                onSubscribed(subscription)
+                onSubscribed(target)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -203,7 +234,11 @@ class AppStorePurchases(
             return
         }
         try {
-            _state.value = State(json.decodeFromString(SERIALIZER, stored))
+            val decrypted = encryption.decrypt(stored)
+                ?: return logger.e { "Ignoring stored transactions that cannot be decrypted" }
+            _state.value = State(json.decodeFromString(SERIALIZER, decrypted))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             logger.e(e) { "Ignoring unreadable stored transactions" }
         }
@@ -211,10 +246,9 @@ class AppStorePurchases(
 
     private suspend fun persist(transactions: List<AppStoreTransaction>) {
         try {
-            tasksPreferences.set(
-                TasksPreferences.appStoreTransactions,
-                json.encodeToString(SERIALIZER, transactions),
-            )
+            val encrypted = encryption.encrypt(json.encodeToString(SERIALIZER, transactions))
+                ?: return logger.e { "Failed to encrypt transactions, not storing them" }
+            tasksPreferences.set(TasksPreferences.appStoreTransactions, encrypted)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -225,7 +259,7 @@ class AppStorePurchases(
     private fun AppStoreTransaction.receipt() = ClaimReceipt(
         token = signedTransaction,
         covers = true,
-        cloud = isTasksSubscription,
+        cloud = grantsCloud,
     )
 
     companion object {
@@ -234,12 +268,32 @@ class AppStorePurchases(
         private val SERIALIZER = ListSerializer(AppStoreTransaction.serializer())
 
         private val PRECEDENCE =
-            compareByDescending<AppStoreTransaction> { it.isTasksSubscription }
+            compareByDescending<AppStoreTransaction> { it.grantsCloud }
                 .thenByDescending { !it.familyShared }
                 .thenByDescending { SubscriptionSkus.subscriptionPrice(it.productId) ?: 0 }
                 .thenByDescending { it.expiresAt }
 
-        private fun AppStoreTransaction.sameSubscription(other: AppStoreTransaction) =
-            originalTransactionId == other.originalTransactionId && productId == other.productId
+        private fun AppStoreTransaction.isNewTo(previous: List<AppStoreTransaction>): Boolean {
+            val earlier = previous.filter { it.originalTransactionId == originalTransactionId }
+            return earlier.isEmpty() || (isTasksSubscription && earlier.none { it.isTasksSubscription })
+        }
     }
+}
+
+@Serializable
+sealed interface AppStoreRestoreOutcome {
+    @Serializable
+    data object Restored : AppStoreRestoreOutcome
+
+    @Serializable
+    data object NothingToRestore : AppStoreRestoreOutcome
+
+    @Serializable
+    data object NeedsUpgrade : AppStoreRestoreOutcome
+
+    @Serializable
+    data object Cancelled : AppStoreRestoreOutcome
+
+    @Serializable
+    data class Failed(val message: String?) : AppStoreRestoreOutcome
 }
