@@ -120,6 +120,82 @@ class BoardScreenTest {
     private fun many() = (1L..12L).map { card(100 + it, "task $it") }
 
     @Test
+    fun tappingSubtaskLabelToggles() {
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 50, title = "parent", isCollapsed = true), children = 2),
+            color = 0,
+            subtaskCount = 2,
+        )
+        var toggled: BoardCard? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                                loading = false,
+                            ),
+                            onBack = {},
+                            onDismissEditor = {},
+                            onToggleSubtasks = { toggled = it },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            onNodeWithText("2", useUnmergedTree = true).performTouchInput { click(center) }
+            waitForIdle()
+        }
+        assertEquals(parent, toggled)
+    }
+
+    @Test
+    fun shallowerSubtaskBesideDeeperOneOpens() {
+        fun sub(id: Long, title: String, level: Int, parent: Long, children: Int = 0) = BoardCard(
+            TaskContainer(task = Task(id = id, title = title, parent = parent), children = children),
+            color = 0,
+            level = level,
+            subtaskCount = children,
+        )
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 80, title = "root"), children = 2),
+            color = 0,
+            subtasks = listOf(
+                sub(81, "a", level = 1, parent = 80, children = 1),
+                sub(82, "a1", level = 2, parent = 81),
+                sub(83, "b", level = 1, parent = 80),
+            ),
+            subtaskCount = 2,
+        )
+        val clicks = mutableListOf<BoardCard>()
+        runDesktopComposeUiTest(width = 1000, height = 900) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                                loading = false,
+                            ),
+                            onBack = {},
+                            onDismissEditor = {},
+                            onCardClick = { clicks.add(it) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            val text = onNodeWithText("b", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            onRoot().performTouchInput { click(Offset(text.left - 6f, text.bottom - 60f)) }
+            waitForIdle()
+        }
+        assertEquals("b", clicks.single().task.title)
+    }
+
+    @Test
     fun switchingListsResetsScroll() {
         var state by mutableStateOf(
             BoardViewModel.State(title = "Board", key = "one", columns = mapOf(BoardColumn.TODO to many()), loading = false)
@@ -183,6 +259,49 @@ class BoardScreenTest {
             val bounds = onNodeWithText("Board", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             assertTrue("title has no width: $bounds", bounds.width > 0f)
         }
+    }
+
+    @Test
+    fun deeplyNestedSubtaskStaysTappable() {
+        val depth = 8
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 70, title = "root"), children = 1),
+            color = 0,
+            subtasks = (1..depth).map { level ->
+                BoardCard(
+                    TaskContainer(task = Task(id = 70L + level, title = "d$level", parent = 70L + level - 1)),
+                    color = 0,
+                    level = level,
+                    subtaskCount = if (level < depth) 1 else 0,
+                )
+            },
+            subtaskCount = depth,
+        )
+        val clicks = mutableListOf<BoardCard>()
+        runDesktopComposeUiTest(width = 360, height = 900) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                                loading = false,
+                            ),
+                            onBack = {},
+                            onDismissEditor = {},
+                            onCardClick = { clicks.add(it) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            val bounds = onNodeWithText("d$depth", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertTrue("deepest subtask collapsed: $bounds", bounds.width > 0f)
+            onRoot().performTouchInput { click(bounds.center) }
+            waitForIdle()
+        }
+        assertEquals("d$depth", clicks.single().task.title)
     }
 
     @Test
@@ -387,4 +506,48 @@ class BoardScreenTest {
         }
         assertTrue("opened $clicks", clicks.isEmpty())
     }
+
+    @Test
+    fun expandingSubtasksKeepsReadingOrder() {
+        val subtasks = (1L..3L).map {
+            BoardCard(TaskContainer(task = Task(id = 90 + it, title = "sub $it", parent = 80)), 0, level = 1)
+        }
+        val collapsed = BoardCard(
+            TaskContainer(task = Task(id = 80, title = "A", isCollapsed = true), children = 3),
+            color = 0,
+            subtaskCount = 3,
+        )
+        val expanded = BoardCard(
+            TaskContainer(task = Task(id = 80, title = "A"), children = 3),
+            color = 0,
+            subtasks = subtasks,
+            subtaskCount = 3,
+        )
+        val others = listOf("B", "C", "D").mapIndexed { i, title -> card(81L + i, title) }
+        var parent by mutableStateOf(collapsed)
+        runDesktopComposeUiTest(width = 1800, height = 900) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(title = "Board", columns = mapOf(BoardColumn.TODO to listOf(parent) + others), loading = false),
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            fun top(title: String) = onNodeWithText(title, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+            fun left(title: String) = onNodeWithText(title, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.left
+            assertTrue("expected two lanes", left("B") > left("A") + 100f)
+            assertEquals(left("A"), left("C"), 1f)
+            parent = expanded
+            waitForIdle()
+            onNodeWithText("sub 3", useUnmergedTree = true).assertExists()
+            assertEquals(left("B"), left("C"), 1f)
+            assertTrue("B ${top("B")} C ${top("C")} D ${top("D")}", top("B") <= top("C") && top("C") <= top("D"))
+        }
+    }
+
 }

@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.foundation.Canvas
+import org.tasks.kmp.formatNumber
+import androidx.compose.foundation.border
 import org.tasks.themes.contentColor
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Surface
@@ -84,6 +87,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
@@ -116,6 +120,7 @@ fun BoardScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onCardClick: ((BoardCard) -> Unit)? = null,
+    onToggleSubtasks: ((BoardCard) -> Unit)? = null,
     editor: (@Composable () -> Unit)? = null,
     onDismissEditor: () -> Unit,
 ) {
@@ -134,6 +139,7 @@ fun BoardScreen(
         Whiteboard(
             state = state,
             onCardClick = onCardClick,
+            onToggleSubtasks = onToggleSubtasks,
             title = state.title,
             actions = actions,
             modifier = modifier
@@ -192,6 +198,11 @@ private sealed interface Slot {
     data class Card(override val card: BoardCard) : Slot
 }
 
+private data class StackHit(
+    val card: BoardCard,
+    val label: Boolean,
+)
+
 private class BoardGeometry(
     val width: Float,
     val height: Float,
@@ -203,6 +214,8 @@ private class BoardGeometry(
     val stickyHeight = STICKY_HEIGHT.toPx()
     private val minStickyWidth = 200.dp.toPx()
     private val maxStickyWidth = 280.dp.toPx()
+    val subtaskStep = 26.dp.toPx() + STICKY_LINE_HEIGHT.toPx()
+    val subtaskIndent = 16.dp.toPx()
     val columnWidth = (width - 2 * padding) / COLUMNS.size
     val headerTop = padding + if (hasTitle) 16.dp.toPx() + 48.sp.toPx() else 0f
     val areaTop = headerTop + 54.dp.toPx() + 34.sp.toPx()
@@ -214,13 +227,34 @@ private class BoardGeometry(
     val stickyWidth = min((columnWidth - 2 * columnInset - (lanes - 1) * spacing) / lanes, maxStickyWidth)
         .coerceAtLeast(min(96.dp.toPx(), columnWidth))
     val laneStart = ((columnWidth - lanes * stickyWidth - (lanes - 1) * spacing) / 2).coerceAtLeast(0f)
+    val labelWidth = (STICKY_PADDING_X + TOGGLE_RESERVED).toPx()
+    val labelHeight = 44.dp.toPx()
+    private val maxIndent = min(subtaskIndent * MAX_INDENT_LEVELS, stickyWidth / 4)
+    private val pileStep = Offset(PILE_STEP_X.toPx(), PILE_STEP_Y.toPx())
 
     fun columnX(index: Int) = padding + index * columnWidth
 
     fun column(x: Float) =
         COLUMNS[floor((x - padding) / columnWidth).toInt().coerceIn(0, COLUMNS.lastIndex)]
 
-    fun height(slot: Slot) = stickyHeight
+    fun height(card: BoardCard) = stickyHeight + card.subtasks.size * subtaskStep
+
+    fun indent(card: BoardCard) = min(subtaskIndent * card.level, maxIndent)
+
+    fun hit(card: BoardCard, position: Offset): StackHit? {
+        fun label(rect: Rect) = rect.contains(position) &&
+            position.x >= rect.right - labelWidth && position.y >= rect.bottom - labelHeight
+        (listOf(card) + card.subtasks).forEachIndexed { i, note ->
+            val left = if (i == 0) 0f else indent(note)
+            val top = i * subtaskStep
+            val rect = Rect(left, top, stickyWidth, top + stickyHeight)
+            val pile = pileStep * note.pileLayers().toFloat()
+            if (Rect(rect.left, rect.top, rect.right + pile.x, rect.bottom + pile.y).contains(position)) {
+                return StackHit(note, note.subtaskCount > 0 && label(rect))
+            }
+        }
+        return null
+    }
 }
 
 private val COLUMNS = BoardColumn.entries
@@ -231,6 +265,7 @@ private val MIN_TITLE_WIDTH = 160.dp
 private fun Whiteboard(
     state: BoardViewModel.State,
     onCardClick: ((BoardCard) -> Unit)?,
+    onToggleSubtasks: ((BoardCard) -> Unit)?,
     title: String?,
     actions: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
@@ -298,6 +333,7 @@ private fun Whiteboard(
         val latestGeometry by rememberUpdatedState(geometry)
         val latestRtl by rememberUpdatedState(rtl)
         val latestOnCardClick by rememberUpdatedState(onCardClick)
+        val latestOnToggleSubtasks by rememberUpdatedState(onToggleSubtasks)
 
         fun board(position: Offset) =
             if (latestRtl) Offset(latestGeometry.width - position.x, position.y) else position
@@ -346,22 +382,32 @@ private fun Whiteboard(
                     when (slot) {
                         is Slot.Card -> {
                             val card by rememberUpdatedState(slot.card)
-                            StickyNote(
+                            fun local(position: Offset) =
+                                if (latestRtl) Offset(latestGeometry.stickyWidth - position.x, position.y) else position
+                            NoteStack(
                                 card = slot.card,
-                                width = stickyWidth,
-                                height = stickyHeight,
+                                geometry = geometry,
+                                stickyWidth = stickyWidth,
+                                stickyHeight = stickyHeight,
+                                onOpen = { latestOnCardClick?.invoke(it) },
                                 modifier = Modifier
-                                    .openable { latestOnCardClick?.invoke(card) }
                                     .pointerInput(slot.card.id) {
                                         awaitEachGesture {
                                             val down = awaitFirstDown(requireUnconsumed = false)
                                             if (down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) {
                                                 return@awaitEachGesture
                                             }
-                                            val up = waitForUpOrCancellation() ?: return@awaitEachGesture
-                                            if ((up.position - down.position).getDistance() <= viewConfiguration.touchSlop) {
-                                                latestOnCardClick?.invoke(card)
+                                            val origin = local(down.position)
+                                            val hit = latestGeometry.hit(card, origin) ?: return@awaitEachGesture
+                                            fun tap() {
+                                                if (hit.label) {
+                                                    latestOnToggleSubtasks?.invoke(hit.card)
+                                                } else {
+                                                    latestOnCardClick?.invoke(hit.card)
+                                                }
                                             }
+                                            val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                                            if ((up.position - down.position).getDistance() <= viewConfiguration.touchSlop) tap()
                                         }
                                     },
                             )
@@ -397,6 +443,42 @@ private fun NoteColumn(
         items(slots, key = { it.card.id }) { slot ->
             Box(Modifier.animateItem()) { content(slot) }
         }
+    }
+}
+
+@Composable
+private fun NoteStack(
+    card: BoardCard,
+    geometry: BoardGeometry,
+    stickyWidth: Dp,
+    stickyHeight: Dp,
+    onOpen: (BoardCard) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val density = LocalDensity.current
+    val height = with(density) { geometry.height(card).toDp() }
+    Box(modifier.size(stickyWidth, height)) {
+        card.subtasks.indices.reversed().forEach { i ->
+            val subtask = card.subtasks[i]
+            val indent = geometry.indent(subtask)
+            key(subtask.id) {
+                StickyNote(
+                    card = subtask,
+                    width = with(density) { (geometry.stickyWidth - indent).toDp() },
+                    height = stickyHeight,
+                    textAtBottom = true,
+                    modifier = Modifier
+                        .offset { Offset(indent, (i + 1) * geometry.subtaskStep).round() }
+                        .openable { onOpen(subtask) },
+                )
+            }
+        }
+        StickyNote(
+            card = card,
+            width = stickyWidth,
+            height = stickyHeight,
+            modifier = Modifier.openable { onOpen(card) },
+        )
     }
 }
 
@@ -470,10 +552,13 @@ private fun StickyNote(
     width: Dp,
     height: Dp,
     modifier: Modifier = Modifier,
+    textAtBottom: Boolean = false,
 ) {
     val paper = stickyColor(card.color, isDarkBoard())
     val title = card.task.title?.takeIf { it.isNotBlank() }
     val tilt = remember(card.id) { tilt(card.id) }
+    val children = card.subtaskCount
+    val layers = card.pileLayers()
     val padding = 10.dp
     val lineHeight = STICKY_LINE_HEIGHT
     val lines = with(LocalDensity.current) {
@@ -487,6 +572,20 @@ private fun StickyNote(
                 clip = false
             },
     ) {
+        for (depth in layers downTo 1) {
+            Box(
+                Modifier
+                    .size(width, height)
+                    .graphicsLayer {
+                        translationX = PILE_STEP_X.toPx() * depth
+                        translationY = PILE_STEP_Y.toPx() * depth
+                        rotationZ = PILE_TILTS[depth]
+                        shadowElevation = 3.dp.toPx()
+                        shape = RectangleShape
+                    }
+                    .background(paper.paperBrush()),
+            )
+        }
         Box(
             modifier = Modifier
                 .size(width, height)
@@ -496,7 +595,7 @@ private fun StickyNote(
                     clip = false
                 }
                 .background(paper.paperBrush())
-                .padding(horizontal = 12.dp, vertical = padding),
+                .padding(horizontal = STICKY_PADDING_X, vertical = padding),
         ) {
             Text(
                 text = title ?: stringResource(Res.string.no_title),
@@ -504,11 +603,44 @@ private fun StickyNote(
                 fontFamily = FontFamily.Cursive,
                 fontSize = STICKY_TEXT_SIZE,
                 lineHeight = lineHeight,
-                maxLines = lines,
+                maxLines = if (textAtBottom) 1 else lines,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.CenterStart),
+                modifier = Modifier
+                    .align(if (textAtBottom) Alignment.BottomStart else Alignment.CenterStart)
+                    .padding(end = if (children > 0) TOGGLE_RESERVED else 0.dp),
             )
+            if (children > 0) {
+                SubtaskToggle(
+                    count = children,
+                    expanded = card.subtasksExpanded,
+                    ink = paper.ink(),
+                    modifier = Modifier.align(Alignment.BottomEnd),
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun SubtaskToggle(count: Int, expanded: Boolean, ink: Color, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = modifier
+            .border(1.dp, ink.copy(alpha = 0.6f), MaterialTheme.shapes.small)
+            .padding(start = 8.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+    ) {
+        Text(
+            text = formatNumber(count),
+            color = ink,
+            style = MaterialTheme.typography.labelMedium,
+        )
+        SymbolIcon(
+            if (expanded) TasksIcons.KEYBOARD_ARROW_UP else TasksIcons.KEYBOARD_ARROW_DOWN,
+            contentDescription = null,
+            tint = ink,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }
 
@@ -588,6 +720,20 @@ internal fun Color.ink() = Color(contentColor(toArgb()))
 
 private fun tilt(id: Long) = ((id * 37 % 9).toInt() - 4) * 0.55f
 
+private val PILE_TILTS = floatArrayOf(-1.5f, 2.5f, -3.5f)
+
+private val PILE_STEP_X = 5.dp
+private val PILE_STEP_Y = 6.dp
+
+private fun BoardCard.pileLayers() = when {
+    subtasksExpanded || subtaskCount <= 0 -> 0
+    subtaskCount == 1 -> 1
+    else -> 2
+}
+
+private val STICKY_PADDING_X = 12.dp
+private val TOGGLE_RESERVED = 56.dp
+private const val MAX_INDENT_LEVELS = 3
 
 private data class BoardPalette(
     val board: Color,
