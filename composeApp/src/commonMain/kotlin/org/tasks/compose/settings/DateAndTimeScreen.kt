@@ -89,7 +89,6 @@ data class TimePickerDialogsState(
     val showAfternoonPicker: Boolean = false,
     val showEveningPicker: Boolean = false,
     val showNightPicker: Boolean = false,
-    val summaries: TimeShortcutsState = TimeShortcutsState(),
 )
 
 data class TimePickerDialogsCallbacks(
@@ -124,59 +123,35 @@ fun DateAndTimeScreen(
             Spacer(modifier = Modifier.height(16.dp))
             FullDateSection(fullDateEnabled = state.fullDateEnabled, onFullDate = callbacks.onFullDate)
             Spacer(modifier = Modifier.height(16.dp))
-            TimeShortcutsSection(
-                state = TimeShortcutsState(
-                    state.morningSummary,
-                    state.afternoonSummary,
-                    state.eveningSummary,
-                    state.nightSummary,
-                ),
-                callbacks = TimeShortcutsCallbacks(
-                    onMorningClick = { pickerState = pickerState.copy(showMorningPicker = true) },
-                    onAfternoonClick = { pickerState = pickerState.copy(showAfternoonPicker = true) },
-                    onEveningClick = { pickerState = pickerState.copy(showEveningPicker = true) },
-                    onNightClick = { pickerState = pickerState.copy(showNightPicker = true) },
-                ),
-            )
-            AutoDismissSection(
-                state = AutoDismissState(
-                    state.autoDismissListEnabled,
-                    state.autoDismissEditEnabled,
-                    state.autoDismissWidgetEnabled,
-                ),
-                callbacks = AutoDismissCallbacks(
-                    onInfo = callbacks.onAutoDismissInfo,
-                    onList = callbacks.onAutoDismissList,
-                    onEdit = callbacks.onAutoDismissEdit,
-                    onWidget = callbacks.onAutoDismissWidget,
-                ),
-            )
+            TimeShortcutsSection(toTimeShortcutsState(state), { pickerState = pickerState.copy(showMorningPicker = true) }, { pickerState = pickerState.copy(showAfternoonPicker = true) }, { pickerState = pickerState.copy(showEveningPicker = true) }, { pickerState = pickerState.copy(showNightPicker = true) })
+            AutoDismissSection(toAutoDismissState(state), callbacks)
             Spacer(modifier = Modifier.height(16.dp))
             if (state.showAutoDismissInfo) {
                 AutoDismissInfoDialog(onDismiss = callbacks.onDismissAutoDismissInfo)
             }
-            TimePickerDialogs(
-                state = pickerState.copy(
-                    summaries = TimeShortcutsState(
-                        state.morningSummary,
-                        state.afternoonSummary,
-                        state.eveningSummary,
-                        state.nightSummary,
-                    ),
-                ),
-                callbacks = TimePickerDialogsCallbacks(
-                    onMorning = callbacks.onMorning,
-                    onAfternoon = callbacks.onAfternoon,
-                    onEvening = callbacks.onEvening,
-                    onNight = callbacks.onNight,
-                    onDismissMorning = { pickerState = pickerState.copy(showMorningPicker = false) },
-                    onDismissAfternoon = { pickerState = pickerState.copy(showAfternoonPicker = false) },
-                    onDismissEvening = { pickerState = pickerState.copy(showEveningPicker = false) },
-                    onDismissNight = { pickerState = pickerState.copy(showNightPicker = false) },
-                ),
-            )
+            TimePickerDialogs(pickerState, callbacks, state, onDismissMorning = { pickerState = pickerState.copy(showMorningPicker = false) },
+                onDismissAfternoon = { pickerState = pickerState.copy(showAfternoonPicker = false) },
+                onDismissEvening = { pickerState = pickerState.copy(showEveningPicker = false) },
+                onDismissNight = { pickerState = pickerState.copy(showNightPicker = false) })
         }
     }
+}
+
+private fun toTimeShortcutsState(state: DateAndTimeScreenState): TimeShortcutsState {
+    return TimeShortcutsState(
+        morningSummary = state.morningSummary,
+        afternoonSummary = state.afternoonSummary,
+        eveningSummary = state.eveningSummary,
+        nightSummary = state.nightSummary,
+    )
+}
+
+private fun toAutoDismissState(state: DateAndTimeScreenState): AutoDismissState {
+    return AutoDismissState(
+        listEnabled = state.autoDismissListEnabled,
+        editEnabled = state.autoDismissEditEnabled,
+        widgetEnabled = state.autoDismissWidgetEnabled,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -200,27 +175,54 @@ private fun FullDateSection(fullDateEnabled: Boolean, onFullDate: (Boolean) -> U
 }
 
 @Composable
-private fun TimeShortcutsSection(state: TimeShortcutsState, callbacks: TimeShortcutsCallbacks) {
+private fun TimeShortcutsSection(
+    state: TimeShortcutsState,
+    onMorningClick: () -> Unit,
+    onAfternoonClick: () -> Unit,
+    onEveningClick: () -> Unit,
+    onNightClick: () -> Unit,
+) {
     Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        SettingsItemCard(position = CardPosition.First) { PreferenceRow(title = "Morning", summary = state.morningSummary, onClick = callbacks.onMorningClick) }
-        SettingsItemCard(position = CardPosition.Middle) { PreferenceRow(title = "Afternoon", summary = state.afternoonSummary, onClick = callbacks.onAfternoonClick) }
-        SettingsItemCard(position = CardPosition.Middle) { PreferenceRow(title = "Evening", summary = state.eveningSummary, onClick = callbacks.onEveningClick) }
-        SettingsItemCard(position = CardPosition.Last) { PreferenceRow(title = "Night", summary = state.nightSummary, onClick = callbacks.onNightClick) }
+        SettingsItemCard(position = CardPosition.First) {
+            PreferenceRow(title = "Morning", summary = state.morningSummary, onClick = onMorningClick)
+        }
+        SettingsItemCard(position = CardPosition.Middle) {
+            PreferenceRow(title = "Afternoon", summary = state.afternoonSummary, onClick = onAfternoonClick)
+        }
+        SettingsItemCard(position = CardPosition.Middle) {
+            PreferenceRow(title = "Evening", summary = state.eveningSummary, onClick = onEveningClick)
+        }
+        SettingsItemCard(position = CardPosition.Last) {
+            PreferenceRow(title = "Night", summary = state.nightSummary, onClick = onNightClick)
+        }
     }
 }
 
 @Composable
-private fun AutoDismissSection(state: AutoDismissState, callbacks: AutoDismissCallbacks) {
-    SectionHeader("Auto-dismiss date time picker", modifier = Modifier.padding(horizontal = 16.dp), onClick = callbacks.onInfo)
+private fun AutoDismissSection(
+    state: AutoDismissState,
+    callbacks: DateAndTimeScreenCallbacks,
+) {
+    SectionHeader("Auto-dismiss date time picker", modifier = Modifier.padding(horizontal = 16.dp),
+        onClick = callbacks.onAutoDismissInfo)
     Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         SettingsItemCard(position = CardPosition.First) {
-            SwitchPreferenceRow(title = "Task list", summary = "Close date time picker after choosing a time on task list", checked = state.listEnabled, onCheckedChange = callbacks.onList)
+            SwitchPreferenceRow(title = "Task list",
+                summary = "Close date time picker after choosing a time on task list",
+                checked = state.listEnabled,
+                onCheckedChange = callbacks.onAutoDismissList)
         }
         SettingsItemCard(position = CardPosition.Middle) {
-            SwitchPreferenceRow(title = "Task edit", summary = "Close date time picker after choosing a time on task edit", checked = state.editEnabled, onCheckedChange = callbacks.onEdit)
+            SwitchPreferenceRow(title = "Task edit",
+                summary = "Close date time picker after choosing a time on task edit",
+                checked = state.editEnabled,
+                onCheckedChange = callbacks.onAutoDismissEdit)
         }
         SettingsItemCard(position = CardPosition.Last) {
-            SwitchPreferenceRow(title = "Widget", summary = "Close date time picker after choosing a time on widget", checked = state.widgetEnabled, onCheckedChange = callbacks.onWidget)
+            SwitchPreferenceRow(title = "Widget",
+                summary = "Close date time picker after choosing a time on widget",
+                checked = state.widgetEnabled,
+                onCheckedChange = callbacks.onAutoDismissWidget)
         }
     }
 }
@@ -231,8 +233,10 @@ private fun AutoDismissInfoDialog(onDismiss: () -> Unit) {
     BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
             Column(modifier = Modifier.padding(24.dp)) {
-                Text(text = "Auto-dismiss date time picker", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 16.dp))
-                Text(text = "When enabled, the date time picker will automatically close after you select a time. This can be useful for quickly setting times without having to manually close the picker.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 24.dp))
+                Text(text = "Auto-dismiss date time picker", style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(bottom = 16.dp))
+                Text(text = "When enabled, the date time picker will automatically close after you select a time.",
+                    style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 24.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = onDismiss) { Text("OK") }
                 }
@@ -242,17 +246,43 @@ private fun AutoDismissInfoDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun TimePickerDialogs(state: TimePickerDialogsState, callbacks: TimePickerDialogsCallbacks) {
-    val summaries = state.summaries
-    if (state.showMorningPicker) { showPicker(summaries.morningSummary, callbacks.onMorning, callbacks.onDismissMorning) }
-    if (state.showAfternoonPicker) { showPicker(summaries.afternoonSummary, callbacks.onAfternoon, callbacks.onDismissAfternoon) }
-    if (state.showEveningPicker) { showPicker(summaries.eveningSummary, callbacks.onEvening, callbacks.onDismissEvening) }
-    if (state.showNightPicker) { showPicker(summaries.nightSummary, callbacks.onNight, callbacks.onDismissNight) }
-}
-
-@Composable
-private fun showPicker(summary: String, onTimeSelected: (Int) -> Unit, onDismiss: () -> Unit) {
-    TimePickerDialog(initialTimeMillis = parseTimeString(summary), onTimeSelected = { onTimeSelected(it); onDismiss() }, onDismiss = onDismiss)
+private fun TimePickerDialogs(
+    state: TimePickerDialogsState,
+    callbacks: DateAndTimeScreenCallbacks,
+    screenState: DateAndTimeScreenState,
+    onDismissMorning: () -> Unit,
+    onDismissAfternoon: () -> Unit,
+    onDismissEvening: () -> Unit,
+    onDismissNight: () -> Unit,
+) {
+    if (state.showMorningPicker) {
+        TimePickerDialog(
+            initialTimeMillis = parseTimeString(screenState.morningSummary),
+            onTimeSelected = { callbacks.onMorning(it); onDismissMorning() },
+            onDismiss = onDismissMorning,
+        )
+    }
+    if (state.showAfternoonPicker) {
+        TimePickerDialog(
+            initialTimeMillis = parseTimeString(screenState.afternoonSummary),
+            onTimeSelected = { callbacks.onAfternoon(it); onDismissAfternoon() },
+            onDismiss = onDismissAfternoon,
+        )
+    }
+    if (state.showEveningPicker) {
+        TimePickerDialog(
+            initialTimeMillis = parseTimeString(screenState.eveningSummary),
+            onTimeSelected = { callbacks.onEvening(it); onDismissEvening() },
+            onDismiss = onDismissEvening,
+        )
+    }
+    if (state.showNightPicker) {
+        TimePickerDialog(
+            initialTimeMillis = parseTimeString(screenState.nightSummary),
+            onTimeSelected = { callbacks.onNight(it); onDismissNight() },
+            onDismiss = onDismissNight,
+        )
+    }
 }
 
 fun parseTimeString(timeString: String): Int =
