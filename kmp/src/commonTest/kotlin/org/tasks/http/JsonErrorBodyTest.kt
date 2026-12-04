@@ -29,6 +29,11 @@ class JsonErrorBodyTest {
     }
 
     @Test
+    fun aFieldThatIsNullIsNull() {
+        assertNull("""{"error":"purchase_token_in_use","existing_account":null}""".jsonField("existing_account"))
+    }
+
+    @Test
     fun aBodyThatIsNotAnObjectIsNull() {
         assertNull("""["error"]""".errorCode())
         assertNull(""""error"""".errorCode())

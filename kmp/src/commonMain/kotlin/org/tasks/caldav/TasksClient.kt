@@ -21,6 +21,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -144,26 +145,33 @@ class TasksClient(
                 return@withContext StripeSubscriptionResult.TokenInUse(e.existingAccount)
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: IOException) {
+                Logger.w(e, tag = TAG) { "Stripe claim failed" }
+                return@withContext StripeSubscriptionResult.Failed
             } catch (e: Exception) {
                 Logger.e(e, tag = TAG) { "Failed to claim Stripe subscription" }
                 return@withContext StripeSubscriptionResult.Failed
             }
-            val body = response.bodyAsText()
-            when (response.status.value) {
+            val status = response.status.value
+            when (status) {
                 in 200..299 -> StripeSubscriptionResult.Claimed
                 400 -> StripeSubscriptionResult.InvalidPurchaseJwt
-                402 -> when (body.errorCode()) {
-                    "insufficient_subscription" -> StripeSubscriptionResult.InsufficientSubscription
-                    "purchase_token_in_use" -> StripeSubscriptionResult.TokenInUse(
-                        body.jsonField("existing_account").orEmpty()
-                    )
-                    else -> StripeSubscriptionResult.NoSubscription
+                402 -> {
+                    val body = response.bodyOrNull()
+                        ?: return@withContext StripeSubscriptionResult.Failed
+                    when (body.errorCode()) {
+                        "insufficient_subscription" -> StripeSubscriptionResult.InsufficientSubscription
+                        "purchase_token_in_use" -> StripeSubscriptionResult.TokenInUse(
+                            body.jsonField("existing_account").orEmpty()
+                        )
+                        else -> StripeSubscriptionResult.NoSubscription
+                    }
                 }
                 404 -> StripeSubscriptionResult.UnknownPurchase
                 409 -> StripeSubscriptionResult.AlreadyLinked
-                503 -> StripeSubscriptionResult.Unavailable
+                429, 503 -> StripeSubscriptionResult.Unavailable
                 else -> {
-                    Logger.w(tag = TAG) { "Claim failed: HTTP ${response.status.value}" }
+                    Logger.w(tag = TAG) { "Claim failed: HTTP $status" }
                     StripeSubscriptionResult.Failed
                 }
             }
@@ -199,6 +207,15 @@ class TasksClient(
             throw HttpException.fromResponse(this)
         }
         return this
+    }
+
+    private suspend fun HttpResponse.bodyOrNull(): String? = try {
+        bodyAsText()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Logger.w(e, tag = TAG) { "Unreadable HTTP ${status.value} body" }
+        null
     }
 
     private suspend fun HttpResponse.json(): JsonObject =

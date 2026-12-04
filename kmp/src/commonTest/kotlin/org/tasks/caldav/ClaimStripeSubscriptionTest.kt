@@ -4,12 +4,16 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
+import io.ktor.client.statement.HttpResponsePipeline
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
+import io.ktor.utils.io.ByteChannel
+import io.ktor.utils.io.cancel
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -68,6 +72,17 @@ class ClaimStripeSubscriptionTest {
     }
 
     @Test
+    fun anAccountWithANullAddressNamesNobody() = runTest {
+        assertEquals(
+            StripeSubscriptionResult.TokenInUse(""),
+            client(
+                HttpStatusCode.PaymentRequired,
+                """{"error":"purchase_token_in_use","existing_account":null}""",
+            ).claimStripeSubscription(jwt),
+        )
+    }
+
+    @Test
     fun aCancelledSubscriptionIsGone() = runTest {
         assertEquals(
             StripeSubscriptionResult.NoSubscription,
@@ -115,11 +130,46 @@ class ClaimStripeSubscriptionTest {
     }
 
     @Test
+    fun aRateLimitedClaimIsWorthRetrying() = runTest {
+        assertEquals(
+            StripeSubscriptionResult.Unavailable,
+            client(HttpStatusCode.TooManyRequests, """{"error":"rate_limited"}""")
+                .claimStripeSubscription(jwt),
+        )
+    }
+
+    @Test
     fun anythingElseIsAFailure() = runTest {
         assertEquals(
             StripeSubscriptionResult.Failed,
             client(HttpStatusCode.InternalServerError, "").claimStripeSubscription(jwt),
         )
+    }
+
+    @Test
+    fun aConnectionThatDropsMidBodyIsAFailure() = runTest {
+        assertEquals(
+            StripeSubscriptionResult.Failed,
+            droppedBodyClient(HttpStatusCode.OK).claimStripeSubscription(jwt),
+        )
+    }
+
+    @Test
+    fun aConnectionThatDropsMidPaymentRequiredBodyIsAFailure() = runTest {
+        assertEquals(
+            StripeSubscriptionResult.Failed,
+            droppedBodyClient(HttpStatusCode.PaymentRequired).claimStripeSubscription(jwt),
+        )
+    }
+
+    @Test
+    fun anUnreachableServerIsAFailure() = runTest {
+        val client = TasksClient(
+            HttpClient(MockEngine { throw IOException("offline") }),
+            Url("https://caldav.example.com"),
+        )
+
+        assertEquals(StripeSubscriptionResult.Failed, client.claimStripeSubscription(jwt))
     }
 
     @Test
@@ -143,6 +193,59 @@ class ClaimStripeSubscriptionTest {
             client.claimStripeSubscription(jwt),
         )
     }
+
+    @Test
+    fun aPaymentRequiredBodyThatCannotBeReadIsAFailure() = runTest {
+        assertEquals(
+            StripeSubscriptionResult.Failed,
+            unreadableBodyClient(HttpStatusCode.PaymentRequired).claimStripeSubscription(jwt),
+        )
+    }
+
+    @Test
+    fun aNullAddressThroughTheSyncGateNamesNobody() = runTest {
+        assertEquals(
+            StripeSubscriptionResult.TokenInUse(""),
+            gatedClient("""{"error":"purchase_token_in_use","existing_account":null}""")
+                .claimStripeSubscription(jwt),
+        )
+    }
+
+    private fun gatedClient(body: String) = TasksClient(
+        HttpClient(MockEngine { req ->
+            request = req
+            respond(body, HttpStatusCode.PaymentRequired, headersOf("Content-Type", "application/json"))
+        }) {
+            install(TasksBasicAuth(user = "alice", token = "s3cret", tosVersion = 0))
+        },
+        Url("https://caldav.example.com"),
+    )
+
+    private fun droppedBodyClient(status: HttpStatusCode) = TasksClient(
+        HttpClient(MockEngine {
+            respond(
+                ByteChannel().apply { cancel(IOException("connection reset")) },
+                status,
+                headersOf("Content-Type", "application/json"),
+            )
+        }) {
+            install(TasksBasicAuth(user = "alice", token = "s3cret", tosVersion = 0))
+        },
+        Url("https://caldav.example.com"),
+    )
+
+    private fun unreadableBodyClient(status: HttpStatusCode) = TasksClient(
+        HttpClient(MockEngine {
+            respond(
+                """{"error":"purchase_token_in_use"}""",
+                status,
+                headersOf("Content-Type", "application/json"),
+            )
+        }).apply {
+            responsePipeline.intercept(HttpResponsePipeline.Receive) { throw IOException("unreadable body") }
+        },
+        Url("https://caldav.example.com"),
+    )
 
     private fun client(status: HttpStatusCode, body: String) = TasksClient(
         HttpClient(MockEngine { req ->
