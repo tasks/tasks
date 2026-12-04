@@ -3,6 +3,7 @@ package org.tasks.billing
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -18,11 +19,15 @@ import org.junit.Test
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
 import org.tasks.InMemoryDataStore
+import org.tasks.auth.HeldPurchaseClaim
+import org.tasks.auth.PurchaseClaim
+import org.tasks.auth.PurchaseClaims
 import org.tasks.caldav.AppleSubscriptionResult
 import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.StripeSubscriptionResult
 import org.tasks.caldav.TasksAccountClient
 import org.tasks.caldav.TasksAccountDataRepository
+import org.tasks.caldav.TasksAccountResponse
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.preferences.TasksPreferences
@@ -40,11 +45,13 @@ class AppStorePurchasesTest {
     private var accounts = listOf(tasksAccount)
     private var databaseFails = false
     private var errorWriteFails = false
+    private val watchedAccounts = MutableStateFlow(listOf(tasksAccount))
     private val errors = mutableListOf<Pair<Long, String?>>()
     private val caldavDao = mock<CaldavDao> {
         onBlocking { getAccounts() } doAnswer {
             if (databaseFails) throw IllegalStateException("database busy") else accounts
         }
+        on { watchAccounts() } doAnswer { watchedAccounts }
         onBlocking { setError(org.mockito.kotlin.any(), org.mockito.kotlin.anyOrNull()) } doAnswer {
             if (errorWriteFails) throw IllegalStateException("database busy")
             errors.add(it.getArgument<Long>(0) to it.getArgument<String?>(1))
@@ -141,6 +148,31 @@ class AppStorePurchasesTest {
     }
 
     @Test
+    fun aFailedClaimIsRetriedAtTheNextLaunch() = runTest {
+        claimResult = AppleSubscriptionResult.Failed
+        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30", jws = "jws-1"))
+        purchases().purchase("annual_30")
+        claimResult = AppleSubscriptionResult.Claimed
+
+        purchases().claimOnSignIn(backgroundScope)
+        runCurrent()
+
+        assertEquals(listOf("jws-1", "jws-1"), claimed)
+    }
+
+    @Test
+    fun aLaunchDoesNotClaimWhatTheAccountAlreadyHolds() = runTest {
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
+        purchases().refresh()
+        claimed.clear()
+
+        purchases(heldByAccount()).claimOnSignIn(backgroundScope)
+        runCurrent()
+
+        assertTrue(claimed.isEmpty())
+    }
+
+    @Test
     fun aStoredSubscriptionIsNotClaimedAgainByARefresh() = runBlocking {
         store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
         purchases().refresh()
@@ -148,6 +180,44 @@ class AppStorePurchasesTest {
         purchases().refresh()
 
         assertEquals(listOf("jws-1"), claimed)
+    }
+
+    @Test
+    fun signingInToAnotherAccountClaimsForIt() = runTest {
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
+        val purchases = purchases()
+        purchases.refresh()
+        purchases.claimOnSignIn(backgroundScope)
+        runCurrent()
+
+        val other = tasksAccount.copy(uuid = "tasks-2")
+        accounts = listOf(other)
+        watchedAccounts.value = listOf(other)
+        runCurrent()
+
+        assertEquals(listOf("jws-1", "jws-1", "jws-1"), claimed)
+    }
+
+    @Test
+    fun paymentRequiredClaimsTheHeldSubscription() = runTest {
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
+        val purchases = purchases(heldByAccount())
+        purchases.refresh()
+        claimed.clear()
+
+        assertEquals(PaymentRequiredOutcome.Claimed, purchases.claimForPaymentRequired())
+        assertEquals(listOf("jws-1"), claimed)
+    }
+
+    @Test
+    fun paymentRequiredBelowTheCloudFloorIsNotClaimed() = runTest {
+        store.entitlements = listOf(transaction("annual_05", jws = "jws-1"))
+        val purchases = purchases(heldByAccount())
+        purchases.refresh()
+        claimed.clear()
+
+        assertEquals(PaymentRequiredOutcome.NotClaimed, purchases.claimForPaymentRequired())
+        assertTrue(claimed.isEmpty())
     }
 
     @Test
@@ -385,6 +455,90 @@ class AppStorePurchasesTest {
         purchases.refresh()
 
         assertNull(purchases.current)
+    }
+
+    @Test
+    fun signingInClaimsWithTheNewCredentials() = runBlocking {
+        val purchases = purchases()
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
+        accounts = emptyList()
+        purchases.refresh()
+
+        assertEquals(HeldPurchaseClaim.Claimed, purchases.claimHeldPurchase("bob", "token"))
+        assertEquals(listOf("bob" to "token"), credentialClaims)
+        assertEquals(listOf("jws-1"), claimed)
+    }
+
+    @Test
+    fun signingInToAnotherAccountThanTheOneItFundsIsRefused() = runBlocking {
+        val purchases = purchases()
+        store.entitlements = listOf(transaction("annual_30"))
+        accounts = emptyList()
+        purchases.refresh()
+        claimResult = AppleSubscriptionResult.TokenInUse("b**@e**.com")
+
+        assertEquals(
+            HeldPurchaseClaim.CoveringAnotherAccount("b**@e**.com"),
+            purchases.claimHeldPurchase("bob", "token"),
+        )
+    }
+
+    @Test
+    fun signingInWithoutASubscriptionClaimsNothing() = runBlocking {
+        assertEquals(HeldPurchaseClaim.NotClaimed, purchases().claimHeldPurchase("bob", "token"))
+        assertTrue(credentialClaims.isEmpty())
+    }
+
+    @Test
+    fun aClaimThatFundsTheNewAccountWinsOverOneFundingAnother() = runBlocking {
+        val claims = PurchaseClaims(
+            listOf(
+                PurchaseClaim { _, _ -> HeldPurchaseClaim.CoveringAnotherAccount("b**@e**.com") },
+                PurchaseClaim { _, _ -> HeldPurchaseClaim.Claimed },
+            )
+        )
+
+        assertEquals(HeldPurchaseClaim.Claimed, claims.claimHeldPurchase("bob", "token"))
+    }
+
+    @Test
+    fun aSignInFundedByNothingNamesTheAccountItsPurchaseFunds() = runBlocking {
+        val claims = PurchaseClaims(
+            listOf(
+                PurchaseClaim { _, _ -> HeldPurchaseClaim.NotClaimed },
+                PurchaseClaim { _, _ -> HeldPurchaseClaim.CoveringAnotherAccount("b**@e**.com") },
+            )
+        )
+
+        assertEquals(
+            HeldPurchaseClaim.CoveringAnotherAccount("b**@e**.com"),
+            claims.claimHeldPurchase("bob", "token"),
+        )
+    }
+
+    @Test
+    fun aClaimThatThrowsDoesNotStopTheNextOne() = runBlocking {
+        val claims = PurchaseClaims(
+            listOf(
+                PurchaseClaim { _, _ -> throw IllegalStateException("corrupt") },
+                PurchaseClaim { _, _ -> HeldPurchaseClaim.Claimed },
+            )
+        )
+
+        assertEquals(HeldPurchaseClaim.Claimed, claims.claimHeldPurchase("bob", "token"))
+    }
+
+    private fun heldByAccount() = mock<TasksAccountDataRepository> {
+        onBlocking { getAccountResponse() } doAnswer {
+            TasksAccountResponse(
+                subscriptions = listOf(
+                    TasksAccountResponse.SubscriptionSource(
+                        provider = TasksAccountResponse.PROVIDER_APPLE,
+                        product = "annual_30",
+                    )
+                )
+            )
+        }
     }
 
     private fun transaction(

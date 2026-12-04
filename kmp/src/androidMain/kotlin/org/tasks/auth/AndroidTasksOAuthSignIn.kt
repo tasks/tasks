@@ -2,6 +2,7 @@ package org.tasks.auth
 
 import org.tasks.analytics.Analytics
 import org.tasks.caldav.CaldavClientFactory
+import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.data.dao.CaldavDao
 import org.tasks.fcm.PushTokenManager
 import org.tasks.http.OkHttpClientFactory
@@ -16,6 +17,7 @@ fun OkHttpClientFactory.tasksOAuthSignIn(
     pushTokenManager: PushTokenManager,
     analytics: Analytics,
     redirect: SchemeRedirect,
+    accountData: TasksAccountDataRepository,
 ): TasksOAuthSignIn = TasksOAuthSignIn(
     caldavDao = caldavDao,
     encryption = encryption,
@@ -26,4 +28,5 @@ fun OkHttpClientFactory.tasksOAuthSignIn(
     analytics = analytics,
     oauthClient = oauthClient(foreground = true),
     redirect = redirect,
+    accountData = accountData,
 )

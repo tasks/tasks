@@ -16,6 +16,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import org.tasks.auth.HeldPurchaseClaim
+import org.tasks.auth.PurchaseClaim
 import org.tasks.caldav.AppleSubscriptionResult
 import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.TasksAccountDataRepository
@@ -33,7 +35,7 @@ class AppStorePurchases(
     private val accountData: TasksAccountDataRepository? = null,
     private val onSubscribed: suspend (AppStoreTransaction) -> Unit = {},
     private val now: () -> Long = DateTimeUtils2::currentTimeMillis,
-) {
+) : PurchaseClaim, PaymentRequiredClaim {
     private val logger = Logger.withTag(TAG)
 
     data class State(
@@ -139,6 +141,25 @@ class AppStorePurchases(
             }
         }
         return result
+    }
+
+    fun claimOnSignIn(scope: CoroutineScope) {
+        claimer.watch(scope) {
+            load()
+            _state.value.claimable(now())?.receipt()
+        }
+    }
+
+    override suspend fun claimForPaymentRequired(): PaymentRequiredOutcome {
+        load()
+        val subscription = _state.value.claimable(now()) ?: return PaymentRequiredOutcome.NotClaimed
+        return claimer.claimForPaymentRequired(subscription.receipt())
+    }
+
+    override suspend fun claimHeldPurchase(username: String, token: String): HeldPurchaseClaim {
+        load()
+        val subscription = _state.value.claimable(now()) ?: return HeldPurchaseClaim.NotClaimed
+        return claimer.claimHeld(username, token, subscription.receipt())
     }
 
     private suspend inline fun update(

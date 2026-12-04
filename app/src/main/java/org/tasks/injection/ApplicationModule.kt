@@ -557,6 +557,7 @@ class ApplicationModule {
         purchaseClaim: PurchaseClaim,
         pushTokenManager: PushTokenManager,
         firebase: Firebase,
+        accountData: TasksAccountDataRepository,
     ): TasksOAuthSignIn = httpClientFactory.tasksOAuthSignIn(
         caldavDao = caldavDao,
         encryption = encryption,
@@ -566,6 +567,7 @@ class ApplicationModule {
         pushTokenManager = pushTokenManager,
         analytics = firebase,
         redirect = redirect,
+        accountData = accountData,
     )
 
     @Provides
