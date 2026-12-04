@@ -4,8 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,10 +13,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import org.tasks.compose.components.SymbolIcon
+import org.tasks.compose.components.TasksIcon
 import org.tasks.compose.pickers.IconPickerDialog
 import org.tasks.compose.settings.ColorPickerDialog
 import org.tasks.themes.TasksIcons
-import org.tasks.compose.components.TasksIcon
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.settings
@@ -40,24 +39,22 @@ internal fun PlaceSettingsTopAppBar(
                     onBack()
                 }
             }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(Res.string.back)
+                SymbolIcon(
+                    name = TasksIcons.ARROW_BACK,
+                    contentDescription = stringResource(Res.string.back),
                 )
             }
         },
         title = { Text(if (placeId == null) "New Place" else stringResource(Res.string.settings)) },
         actions = {
             TextButton(onClick = onSaveClick) { Text("Save") }
-        }
+        },
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PlaceDialogsContent(
-    params: PlaceDialogParams,
-) {
+internal fun PlaceDialogsContent(params: PlaceDialogParams) {
     if (params.showDiscardDialog) {
         BasicAlertDialog(
             onDismissRequest = params.onDismissDiscard,
@@ -68,17 +65,17 @@ internal fun PlaceDialogsContent(
                 tonalElevation = 6.dp,
             ) {
                 Column(
-                    modifier = Modifier.padding(24.dp)
+                    modifier = Modifier.padding(24.dp),
                 ) {
                     Text(
                         text = "Discard changes?",
                         style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(bottom = 16.dp)
+                        modifier = Modifier.padding(bottom = 16.dp),
                     )
                     Text(
                         text = "You have unsaved changes. Are you sure you want to discard them?",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(bottom = 24.dp)
+                        modifier = Modifier.padding(bottom = 24.dp),
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -125,19 +122,21 @@ private fun PlaceNameField(
         text = "Place Name",
         style = MaterialTheme.typography.labelMedium,
         color = Color.Gray,
-        modifier = Modifier.padding(bottom = 8.dp)
+        modifier = Modifier.padding(bottom = 8.dp),
     )
 
     BasicTextField(
         value = name,
         onValueChange = onNameChange,
-        textStyle = TextStyle(
-            fontSize = 18.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
+        textStyle =
+            TextStyle(
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+            ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
     )
 }
 
@@ -152,19 +151,21 @@ private fun LatLongFields(
         text = "Latitude",
         style = MaterialTheme.typography.labelMedium,
         color = Color.Gray,
-        modifier = Modifier.padding(bottom = 8.dp)
+        modifier = Modifier.padding(bottom = 8.dp),
     )
 
     BasicTextField(
         value = latitude,
         onValueChange = onLatitudeChange,
-        textStyle = TextStyle(
-            fontSize = 18.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
+        textStyle =
+            TextStyle(
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+            ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
     )
 
     HorizontalDivider(modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
@@ -173,19 +174,21 @@ private fun LatLongFields(
         text = "Longitude",
         style = MaterialTheme.typography.labelMedium,
         color = Color.Gray,
-        modifier = Modifier.padding(bottom = 8.dp)
+        modifier = Modifier.padding(bottom = 8.dp),
     )
 
     BasicTextField(
         value = longitude,
         onValueChange = onLongitudeChange,
-        textStyle = TextStyle(
-            fontSize = 18.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
+        textStyle =
+            TextStyle(
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+            ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
     )
 }
 
@@ -195,10 +198,11 @@ private fun ColorPickerRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onClick() }
+                .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
@@ -220,15 +224,16 @@ private fun IconPickerRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onClick() }
+                .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TasksIcon(
             label = icon,
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(32.dp),
         )
         Spacer(modifier = Modifier.width(16.dp))
         Text(
@@ -239,30 +244,28 @@ private fun IconPickerRow(
 }
 
 @Composable
-private fun DeletePlaceButton(
-    onDeleteClick: () -> Unit,
-) {
+private fun DeletePlaceButton(onDeleteClick: () -> Unit) {
     Spacer(modifier = Modifier.height(0.dp))
     Button(
         onClick = onDeleteClick,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.error
-        ),
-        modifier = Modifier.fillMaxWidth()
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+            ),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Text("Delete Place")
     }
 }
 
 @Composable
-internal fun PlaceSettingsContent(
-    params: PlaceContentParams,
-) {
+internal fun PlaceSettingsContent(params: PlaceContentParams) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(params.innerPadding)
-            .padding(16.dp)
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(params.innerPadding)
+                .padding(16.dp),
     ) {
         PlaceNameField(
             name = params.name,
@@ -299,16 +302,23 @@ internal fun PlaceSettingsContent(
 }
 
 @Composable
-private fun PlaceDiscardDialog(show: Boolean, onDismiss: () -> Unit, onDiscard: () -> Unit) {
+private fun PlaceDiscardDialog(
+    show: Boolean,
+    onDismiss: () -> Unit,
+    onDiscard: () -> Unit,
+) {
     @OptIn(ExperimentalMaterial3Api::class)
-    if (show) { BasicAlertDialog(onDismissRequest = onDismiss) { Text("Discard?"); Button(onClick = onDiscard) { Text("Discard") } } }
+    if (show) {
+        BasicAlertDialog(onDismissRequest = onDismiss) {
+            Text("Discard?")
+            Button(onClick = onDiscard) { Text("Discard") }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PlaceSettingsDialogs(
-    params: PlaceDialogParams,
-) {
+internal fun PlaceSettingsDialogs(params: PlaceDialogParams) {
     PlaceDiscardDialog(
         show = params.showDiscardDialog,
         onDismiss = params.onDismissDiscard,

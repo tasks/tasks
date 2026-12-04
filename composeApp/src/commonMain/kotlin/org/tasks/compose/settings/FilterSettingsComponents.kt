@@ -1,7 +1,7 @@
 package org.tasks.compose.settings
 
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
@@ -13,24 +13,18 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import org.tasks.compose.components.SymbolIcon
+import org.tasks.compose.components.TasksIcon
+import org.tasks.compose.pickers.IconPickerDialog
+import org.tasks.compose.settings.ColorPickerDialog
+import org.tasks.themes.TasksIcons
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.settings
-import org.tasks.compose.pickers.Icon
-import org.tasks.compose.pickers.IconPickerDialog
-import org.tasks.compose.settings.ColorPickerDialog
-import org.tasks.compose.settings.PickerColor
-import org.tasks.kmp.org.tasks.themes.ColorProvider
-import org.tasks.themes.TasksIcons
-import org.tasks.compose.components.TasksIcon
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FilterDialogsContent(
-    params: FilterDialogParams,
-) {
+internal fun FilterDialogsContent(params: FilterDialogParams) {
     if (params.showDiscardDialog) {
         BasicAlertDialog(
             onDismissRequest = params.onDismissDiscard,
@@ -41,17 +35,17 @@ internal fun FilterDialogsContent(
                 tonalElevation = 6.dp,
             ) {
                 Column(
-                    modifier = Modifier.padding(24.dp)
+                    modifier = Modifier.padding(24.dp),
                 ) {
                     Text(
                         text = "Discard changes?",
                         style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(bottom = 16.dp)
+                        modifier = Modifier.padding(bottom = 16.dp),
                     )
                     Text(
                         text = "You have unsaved changes. Are you sure you want to discard them?",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(bottom = 24.dp)
+                        modifier = Modifier.padding(bottom = 24.dp),
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -104,16 +98,16 @@ internal fun FilterSettingsTopAppBar(
                     onBack()
                 }
             }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(Res.string.back)
+                SymbolIcon(
+                    name = TasksIcons.ARROW_BACK,
+                    contentDescription = stringResource(Res.string.back),
                 )
             }
         },
         title = { Text(if (filterId == null) "New Filter" else stringResource(Res.string.settings)) },
         actions = {
             TextButton(onClick = onSaveClick) { Text("Save") }
-        }
+        },
     )
 }
 
@@ -126,19 +120,21 @@ private fun FilterNameField(
         text = "Filter Name",
         style = MaterialTheme.typography.labelMedium,
         color = Color.Gray,
-        modifier = Modifier.padding(bottom = 8.dp)
+        modifier = Modifier.padding(bottom = 8.dp),
     )
 
     BasicTextField(
         value = name,
         onValueChange = onNameChange,
-        textStyle = TextStyle(
-            fontSize = 18.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
+        textStyle =
+            TextStyle(
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+            ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
     )
 }
 
@@ -148,10 +144,11 @@ private fun ColorPickerRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onClick() }
+                .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
@@ -173,15 +170,16 @@ private fun IconPickerRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onClick() }
+                .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TasksIcon(
             label = icon,
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(32.dp),
         )
         Spacer(modifier = Modifier.width(16.dp))
         Text(
@@ -200,48 +198,48 @@ private fun SqlQueryField(
         text = "SQL Query",
         style = MaterialTheme.typography.labelMedium,
         color = Color.Gray,
-        modifier = Modifier.padding(bottom = 8.dp)
+        modifier = Modifier.padding(bottom = 8.dp),
     )
 
     BasicTextField(
         value = sql,
         onValueChange = onSqlChange,
-        textStyle = TextStyle(
-            fontSize = 16.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp)
-            .padding(vertical = 8.dp)
+        textStyle =
+            TextStyle(
+                fontSize = 16.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+            ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .padding(vertical = 8.dp),
     )
 }
 
 @Composable
-private fun DeleteFilterButton(
-    onDeleteClick: () -> Unit,
-) {
+private fun DeleteFilterButton(onDeleteClick: () -> Unit) {
     Spacer(modifier = Modifier.height(0.dp))
     Button(
         onClick = onDeleteClick,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.error
-        ),
-        modifier = Modifier.fillMaxWidth()
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+            ),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Text("Delete Filter")
     }
 }
 
 @Composable
-internal fun FilterSettingsContent(
-    params: FilterContentParams,
-) {
+internal fun FilterSettingsContent(params: FilterContentParams) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(params.innerPadding)
-            .padding(16.dp)
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(params.innerPadding)
+                .padding(16.dp),
     ) {
         FilterNameField(
             name = params.name,
@@ -276,15 +274,22 @@ internal fun FilterSettingsContent(
 }
 
 @Composable
-internal fun FilterDiscardDialog(show: Boolean, onDismiss: () -> Unit, onDiscard: () -> Unit) {
+internal fun FilterDiscardDialog(
+    show: Boolean,
+    onDismiss: () -> Unit,
+    onDiscard: () -> Unit,
+) {
     @OptIn(ExperimentalMaterial3Api::class)
-    if (show) { BasicAlertDialog(onDismissRequest = onDismiss) { Text("Discard?"); Button(onClick = onDiscard) { Text("Discard") } } }
+    if (show) {
+        BasicAlertDialog(onDismissRequest = onDismiss) {
+            Text("Discard?")
+            Button(onClick = onDiscard) { Text("Discard") }
+        }
+    }
 }
 
 @Composable
-internal fun FilterSettingsDialogs(
-    params: FilterDialogParams,
-) {
+internal fun FilterSettingsDialogs(params: FilterDialogParams) {
     FilterDiscardDialog(
         show = params.showDiscardDialog,
         onDismiss = params.onDismissDiscard,

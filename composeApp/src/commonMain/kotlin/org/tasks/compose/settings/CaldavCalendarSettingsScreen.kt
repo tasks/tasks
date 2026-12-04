@@ -2,8 +2,6 @@ package org.tasks.compose.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,6 +11,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import org.tasks.compose.components.SymbolIcon
+import org.tasks.themes.TasksIcons
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.settings
@@ -115,8 +115,8 @@ fun CaldavCalendarTopAppBar(
                     onBack()
                 }
             }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                SymbolIcon(
+                    name = TasksIcons.ARROW_BACK,
                     contentDescription = stringResource(Res.string.back),
                 )
             }
