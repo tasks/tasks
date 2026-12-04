@@ -30,6 +30,34 @@ class FilterSettingsScreenTest {
         }
 
     @Test
+    fun iconRow_openIconPickerDialog() =
+        runComposeUiTest {
+            var iconPickerShown = false
+            setContent {
+                FilterDialogsContent(
+                    params =
+                        FilterDialogParams(
+                            showDiscardDialog = false,
+                            onDismissDiscard = {},
+                            onDiscard = {},
+                            showColorPicker = false,
+                            onDismissColorPicker = {},
+                            onColorSelected = {},
+                            showIconPicker = iconPickerShown,
+                            onDismissIconPicker = { iconPickerShown = false },
+                            onIconSelected = { _ -> },
+                            pickerColors = emptyList(),
+                        ),
+                )
+            }
+            // IconPickerDialog is rendered when showIconPicker is true
+            assertTrue(
+                "Icon picker dialog should render when showIconPicker is true",
+                onAllNodes(hasText("Icon Picker")).fetchSemanticsNodes().isNotEmpty(),
+            )
+        }
+
+    @Test
     fun colorPickerDialog_showsWhenShowColorPickerTrue() =
         runComposeUiTest {
             setContent {
