@@ -41,11 +41,13 @@ import org.tasks.auth.TasksServerEnvironment
 import org.tasks.auth.oauthClient
 import org.tasks.auth.tasksOAuthSignIn
 import org.tasks.billing.Inventory
+import org.tasks.billing.PaymentRequiredClaim
 import org.tasks.billing.PlayPurchaseStore
 import org.tasks.billing.PlayPurchaseVerifier
 import org.tasks.billing.PlayPurchases
 import org.tasks.billing.PurchaseState
 import org.tasks.billing.StoreSubscriptionProvider
+import org.tasks.billing.StripePurchases
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.CaldavClientProvider
@@ -655,9 +657,11 @@ class ApplicationModule {
         vtodoCache: VtodoCache,
         accountDataRepository: org.tasks.caldav.TasksAccountDataRepository,
         tagMetadataSync: TagMetadataSync,
+        stripePurchases: dagger.Lazy<StripePurchases>,
     ) = org.tasks.caldav.CaldavSynchronizer(
         caldavDao, dirtyDao, refreshBroadcaster, taskDeleter, reporting,
         provider, iCal, principalDao, vtodoCache, accountDataRepository, tagMetadataSync,
+        PaymentRequiredClaim { stripePurchases.get().claimForPaymentRequired() },
     )
 
     @Provides

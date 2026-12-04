@@ -21,6 +21,7 @@ import org.tasks.DatabaseTest
 import org.tasks.InMemoryDataStore
 import org.tasks.analytics.AnalyticsEvents.SYNC_NOT_FOUND
 import org.tasks.analytics.Reporting
+import org.tasks.billing.PaymentRequiredOutcome
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.preferences.TasksPreferences
 
@@ -30,6 +31,8 @@ class CaldavSyncErrorTest : DatabaseTest() {
     private val preferences = TasksPreferences(InMemoryDataStore())
     private val encryption = testEncryption()
     private val reporting = mock<Reporting>()
+    private var claimOutcome: PaymentRequiredOutcome = PaymentRequiredOutcome.NotClaimed
+    private var claims = 0
     private val synchronizer = CaldavSynchronizer(
         caldavDao = caldavDao,
         dirtyDao = db.dirtyDao(),
@@ -42,6 +45,10 @@ class CaldavSyncErrorTest : DatabaseTest() {
         vtodoCache = mock(),
         accountDataRepository = mock(),
         tagMetadataSync = mock { on { isPrimary(any()) } doReturn false },
+        paymentRequiredClaim = {
+            claims++
+            claimOutcome
+        },
     )
     private lateinit var account: CaldavAccount
 
@@ -138,4 +145,72 @@ class CaldavSyncErrorTest : DatabaseTest() {
 
         assertTrue(caldavDao.getAccountByUuid("account")!!.isTosRequired())
     }
+
+    @Test
+    fun `a 402 on Tasks_org claims the held subscription and syncs again`() = runBlocking {
+        val tasks = tasksAccount()
+        claimOutcome = PaymentRequiredOutcome.Claimed
+        server.enqueue(MockResponse().setResponseCode(402))
+        server.enqueue(MockResponse().setResponseCode(499))
+
+        synchronizer.sync(tasks, hasPro = true)
+
+        assertEquals(1, claims)
+        assertEquals("HTTP 499", caldavDao.getAccountByUuid("tasks")!!.error)
+    }
+
+    @Test
+    fun `a 402 after claiming is not claimed again in the same sync`() = runBlocking {
+        val tasks = tasksAccount()
+        claimOutcome = PaymentRequiredOutcome.Claimed
+        server.enqueue(MockResponse().setResponseCode(402))
+        server.enqueue(MockResponse().setResponseCode(402))
+
+        synchronizer.sync(tasks, hasPro = true)
+
+        assertEquals(1, claims)
+        assertTrue(caldavDao.getAccountByUuid("tasks")!!.isPaymentRequired())
+    }
+
+    @Test
+    fun `a 402 with nothing to claim is still payment required`() = runBlocking {
+        val tasks = tasksAccount()
+        server.enqueue(MockResponse().setResponseCode(402))
+
+        synchronizer.sync(tasks, hasPro = true)
+
+        assertEquals(1, claims)
+        assertTrue(caldavDao.getAccountByUuid("tasks")!!.isPaymentRequired())
+    }
+
+    @Test
+    fun `a 402 whose subscription funds another account names it`() = runBlocking {
+        val tasks = tasksAccount()
+        claimOutcome = PaymentRequiredOutcome.InUse("b**@e**.com")
+        server.enqueue(MockResponse().setResponseCode(402))
+
+        synchronizer.sync(tasks, hasPro = true)
+
+        assertEquals(
+            "${CaldavAccount.ERROR_PURCHASE_TOKEN_IN_USE}b**@e**.com",
+            caldavDao.getAccountByUuid("tasks")!!.error,
+        )
+    }
+
+    @Test
+    fun `a 402 from another caldav server claims nothing`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(402))
+
+        synchronizer.sync(account, hasPro = true)
+
+        assertEquals(0, claims)
+    }
+
+    private suspend fun tasksAccount() = CaldavAccount(
+        uuid = "tasks",
+        username = "user",
+        password = encryption.encrypt("password"),
+        url = server.url("/dav/").toString(),
+        accountType = CaldavAccount.TYPE_TASKS,
+    ).let { it.copy(id = caldavDao.insert(it)) }
 }

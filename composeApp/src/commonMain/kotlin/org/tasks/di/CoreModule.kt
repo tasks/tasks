@@ -17,6 +17,8 @@ import org.tasks.billing.EntitlementProvider
 import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.GitHubSponsorOAuthClient
 import org.tasks.billing.GitHubSponsorVerifier
+import org.tasks.billing.PaymentRequiredClaim
+import org.tasks.billing.PaymentRequiredClaims
 import org.tasks.billing.PurchaseEntitlement
 import org.tasks.billing.StripeCheckouts
 import org.tasks.billing.StripeClient
@@ -618,6 +620,9 @@ val coreModule: Module = module {
             analytics = get<Reporting>(),
         ).also { it.claimOnSignIn(get()) }
     } binds arrayOf(StripeCheckouts::class, PurchaseClaim::class)
+    single<PaymentRequiredClaim> {
+        PaymentRequiredClaims { listOf(get<StripePurchases>()) }
+    }
     viewModel { StripeCheckoutViewModel(purchases = get(), reporting = get(), background = get()) }
     single {
         PushTokenManager(

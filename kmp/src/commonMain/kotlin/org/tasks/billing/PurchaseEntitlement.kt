@@ -83,6 +83,7 @@ class PurchaseEntitlement(
         val jwt: String,
         val provider: EntitlementProvider,
         val covers: Boolean,
+        val sku: String? = null,
     )
 
     @Serializable
@@ -186,6 +187,7 @@ class PurchaseEntitlement(
             covers = stored.jwt != lapsedReceipt &&
                 exp != null &&
                 currentTimeMillis() / 1000 < exp + GRACE_PERIOD_SECONDS,
+            sku = stored.sku,
         )
     }
 
