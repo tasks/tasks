@@ -100,7 +100,9 @@ open class ProCardViewModel(
         }
         viewModelScope.launch {
             subscriptionProvider.subscription.collectLatest { sub ->
-                if (sub != null) {
+                if (sub?.familyShared == true) {
+                    _formattedPrice.value = ""
+                } else if (sub != null) {
                     val cacheKey = stringPreferencesKey("fmt_${sub.sku}")
                     val cached = tasksPreferences.get(cacheKey, "")
                     _formattedPrice.value = cached.ifBlank { null }

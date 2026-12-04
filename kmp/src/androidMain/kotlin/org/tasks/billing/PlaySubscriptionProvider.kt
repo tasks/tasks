@@ -17,7 +17,7 @@ class PlaySubscriptionProvider(
     private val prices = ConcurrentHashMap<String, String>()
 
     override suspend fun getFormattedPrice(sku: String): String? =
-        prices[sku] ?: billing.formattedPrice(sku)?.also { prices[sku] = it }
+        if (purchases.state.value.subscription?.sku != sku) null else prices[sku] ?: billing.formattedPrice(sku)?.also { prices[sku] = it }
 
     override suspend fun awaitVerification(): Boolean {
         purchases.load()

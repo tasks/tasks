@@ -3,6 +3,7 @@ package org.tasks.billing
 import android.app.Activity
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -38,6 +39,7 @@ class PlaySubscriptionProviderTest {
     fun aPriceIsOnlyAskedForOncePerSession() = runTest {
         val billing = PricedBilling()
         val provider = PlaySubscriptionProvider(purchases = purchases, billing = billing)
+        purchases.load()
 
         provider.getFormattedPrice("annual_30")
         assertEquals("$30.00", provider.getFormattedPrice("annual_30"))
@@ -49,11 +51,22 @@ class PlaySubscriptionProviderTest {
     fun aMissingPriceIsAskedForAgain() = runTest {
         val billing = PricedBilling(price = null)
         val provider = PlaySubscriptionProvider(purchases = purchases, billing = billing)
+        purchases.load()
 
         provider.getFormattedPrice("annual_30")
         provider.getFormattedPrice("annual_30")
 
         assertEquals(2, billing.calls)
+    }
+
+    @Test
+    fun aPlanThatIsNotHeldHereIsNotPriced() = runTest {
+        val billing = PricedBilling()
+        val provider = PlaySubscriptionProvider(purchases = purchases, billing = billing)
+        purchases.load()
+
+        assertNull(provider.getFormattedPrice("annual_05"))
+        assertEquals(0, billing.calls)
     }
 
     private class PricedBilling(private val price: String? = "$30.00") : PlayBilling {

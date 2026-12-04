@@ -46,6 +46,22 @@ class CompositeSubscriptionProviderTest {
     }
 
     @Test
+    fun anOwnSupporterSubscriptionBeatsAFamilySharedOne() = runTest {
+        val shared = SubscriptionProvider.SubscriptionInfo(
+            sku = "annual_30",
+            isMonthly = false,
+            isTasksSubscription = false,
+            provider = EntitlementProvider.APP_STORE,
+            familyShared = true,
+        )
+        val own = restored.copy(sku = "annual_05", isTasksSubscription = false)
+        val composite = CompositeSubscriptionProvider(listOf(provider(shared), provider(own)))
+
+        assertEquals(own, composite.subscription.first())
+        assertEquals(own, composite.current)
+    }
+
+    @Test
     fun theTermsOfACloudSubscriptionSurviveASupporterPurchase() = runTest {
         val composite = CompositeSubscriptionProvider(
             listOf(provider(supporter), provider(restored.copy(terms = terms)))

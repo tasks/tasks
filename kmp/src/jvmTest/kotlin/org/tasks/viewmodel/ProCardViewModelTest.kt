@@ -66,6 +66,21 @@ class ProCardViewModelTest {
     }
 
     @Test
+    fun `a family-shared subscription shows the supporter card without a price`() = runBlocking {
+        preferences.set(PRICE_KEY, "$30.00")
+        val viewModel = viewModel(
+            subscriptionInfo = CLOUD_SUBSCRIPTION.copy(isTasksSubscription = false, familyShared = true),
+            price = "$29.99",
+        )
+        val collector = launch(Dispatchers.Unconfined) { viewModel.state.collect { } }
+
+        accounts.value = listOf(CALDAV_ACCOUNT)
+
+        assertEquals(ProCardState.Subscribed(isMonthly = false, formattedPrice = ""), viewModel.state.value!!.proCard)
+        collector.cancel()
+    }
+
+    @Test
     fun `state stays unloaded until the accounts are read`() = runBlocking {
         val viewModel = viewModel()
         val collector = launch(Dispatchers.Unconfined) { viewModel.state.collect { } }

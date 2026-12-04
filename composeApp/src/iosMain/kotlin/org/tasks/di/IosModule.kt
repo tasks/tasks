@@ -3,6 +3,7 @@ package org.tasks.di
 import androidx.room3.Room
 import com.todoroo.astrid.service.CommonUpgrades
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
@@ -11,11 +12,13 @@ import org.koin.dsl.module
 import org.tasks.AppStore
 import org.tasks.PlatformConfiguration
 import org.tasks.TasksBuildConfig
+import org.tasks.TasksUrls
 import org.tasks.analytics.Analytics
 import org.tasks.analytics.IosReporting
 import org.tasks.analytics.Reporting
 import org.tasks.analytics.crashlyticsInstalled
 import org.tasks.analytics.installedAnalytics
+import org.tasks.analytics.logCloudOnboarding
 import org.tasks.api.ApiQueryEngine
 import org.tasks.api.ApiTaskFactory
 import org.tasks.api.ApiWriter
@@ -34,10 +37,19 @@ import org.tasks.auth.TasksOAuthClient
 import org.tasks.auth.TasksOAuthSignIn
 import org.tasks.auth.authenticate
 import org.tasks.auth.oauthDefaults
+import org.tasks.billing.AppStoreBillingProvider
+import org.tasks.billing.AppStoreCheckoutViewModel
 import org.tasks.billing.AppStoreClient
+import org.tasks.billing.AppStorePurchases
+import org.tasks.billing.AppStoreSubscriptionProvider
 import org.tasks.billing.BillingProvider
 import org.tasks.billing.BridgedAppStoreClient
+import org.tasks.billing.CompositeSubscriptionProvider
+import org.tasks.billing.StoreBillingProvider
+import org.tasks.billing.StoreSubscriptionProvider
 import org.tasks.billing.installedAppStore
+import org.tasks.billing.maybeTriggerCloudOnboarding
+import org.tasks.billing.unlockSource
 import org.tasks.billing.EntitlementSubscriptionProvider
 import org.tasks.billing.PurchaseEntitlement
 import org.tasks.billing.SubscriptionProvider
@@ -77,6 +89,7 @@ import org.tasks.service.TaskCleanup
 import org.tasks.service.TaskMigrator
 import org.tasks.service.Upgrader
 import org.tasks.sse.SseClient
+import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncRunner
 import org.tasks.sync.SyncSource
 import org.tasks.viewmodel.GoogleTaskListSettingsViewModel
@@ -84,6 +97,7 @@ import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
+import platform.UIKit.UIApplication
 
 internal val documentsPath: String by lazy {
     val url = NSFileManager.defaultManager.URLsForDirectory(NSDocumentDirectory, NSUserDomainMask).first() as NSURL
@@ -98,7 +112,7 @@ actual fun platformModule(): Module = module {
             supportsGoogleTasks = true,
             supportsNotifications = false,
             supportsLogExport = true,
-            billingProvider = BillingProvider.STRIPE,
+            billingProvider = BillingProvider.APP_STORE,
             appStore = AppStore.APP_STORE,
             supportsPlayLinkRestore = true,
         )
@@ -211,10 +225,51 @@ actual fun platformModule(): Module = module {
     }
     single<OAuthRedirect> { AuthSessionRedirect(authenticate = ::authenticate) }
     single<AppStoreClient> { BridgedAppStoreClient(checkNotNull(installedAppStore)) }
+    single(createdAtStart = true) {
+        AppStorePurchases(
+            client = get(),
+            tasksPreferences = get(),
+            encryption = get(),
+            json = get(),
+            caldavDao = get(),
+            clientFactory = get(),
+            accountData = get(),
+            onSubscribed = { subscription ->
+                maybeTriggerCloudOnboarding(
+                    hasTasksSubscription = subscription.isTasksSubscription,
+                    caldavDao = get(),
+                    tasksPreferences = get(),
+                    logStep = { step -> get<Reporting>().logCloudOnboarding(step) },
+                )
+                get<SyncAdapters>().sync(SyncSource.PURCHASE_COMPLETED)
+            },
+        ).also { it.start(get()) }
+    }
+    single<StoreSubscriptionProvider> {
+        AppStoreSubscriptionProvider(purchases = get(), client = get())
+    }
+    single<StoreBillingProvider> { AppStoreBillingProvider() }
+    viewModel {
+        AppStoreCheckoutViewModel(
+            client = get(),
+            purchases = get(),
+            reporting = get(),
+            coveredBy = get<PurchaseEntitlement>().coveredBy.map { it?.unlockSource },
+            openSubscriptions = {
+                NSURL.URLWithString(TasksUrls.APP_STORE_SUBSCRIPTIONS)
+                    ?.let { UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any>(), completionHandler = null) }
+            },
+        )
+    }
     single<SubscriptionProvider> {
-        EntitlementSubscriptionProvider(
-            entitlement = get(),
-            debugPro = get<TasksPreferences>().debugProFlow,
+        CompositeSubscriptionProvider(
+            listOf(
+                get<StoreSubscriptionProvider>(),
+                EntitlementSubscriptionProvider(
+                    entitlement = get(),
+                    debugPro = get<TasksPreferences>().debugProFlow,
+                ),
+            )
         )
     }
     single {

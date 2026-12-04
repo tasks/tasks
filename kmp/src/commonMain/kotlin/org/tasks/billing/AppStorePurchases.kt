@@ -107,7 +107,7 @@ class AppStorePurchases(
             client.listen {
                 scope.launch {
                     logger.d { "Transaction update" }
-                    refresh(announce = true)
+                    refresh()
                 }
             }
             refresh()
@@ -141,14 +141,17 @@ class AppStorePurchases(
         logger.i { "Purchase of $productId: $result" }
         if (result is AppStorePurchaseResult.Purchased) {
             val bought = result.transaction
-            update(announce = true) {
+            update(announce = true) { previous ->
                 val entitlements = try {
                     client.currentEntitlements()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     logger.e(e) { "Failed to read current entitlements after purchasing $productId" }
-                    return@update null
+                    return@update previous.copy(
+                        transactions = previous.transactions
+                            .filterNot { it.originalTransactionId == bought.originalTransactionId } + bought,
+                    )
                 }
                 val known = entitlements.any { it.originalTransactionId == bought.originalTransactionId }
                 State(if (known) entitlements else entitlements + bought, verified = true)

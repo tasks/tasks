@@ -48,6 +48,7 @@ class CompositeSubscriptionProvider(
     companion object {
         private val PRECEDENCE =
             compareByDescending<SubscriptionProvider.SubscriptionInfo> { it.isTasksSubscription }
+                .thenByDescending { !it.familyShared }
                 .thenByDescending { it.purchaseToken != null }
     }
 }

@@ -1306,7 +1306,8 @@ fun App(
                                 finishPaywall()
                             }
                         }
-                        val suggestedPrice = subscriptionInfo
+                        val ownSubscription = subscriptionInfo?.takeUnless { it.familyShared }
+                        val suggestedPrice = ownSubscription
                             ?.let { SubscriptionSkus.supporterPrice(it.sku) }
                         val store = when (configuration.billingProvider) {
                             BillingProvider.STRIPE -> cardCheckout(
@@ -1327,7 +1328,7 @@ fun App(
                             onSignIn = { showSignInDialog = true },
                             onRestorePurchases = openRestore,
                             supporterFeatures = supporterFeatures,
-                            subscribedSku = subscriptionInfo?.sku,
+                            subscribedSku = ownSubscription?.sku,
                             showSignIn = !hasTasksAccount,
                             store = store,
                             analytics = paywallAnalytics,

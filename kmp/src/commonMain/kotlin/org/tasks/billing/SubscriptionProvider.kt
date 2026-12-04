@@ -10,6 +10,7 @@ interface SubscriptionProvider {
         val purchaseToken: String? = null,
         val provider: EntitlementProvider? = null,
         val terms: PurchaseTerms? = null,
+        val familyShared: Boolean = false,
     ) {
         val isSupporterSubscription: Boolean
             get() = SubscriptionSkus.supporterPrice(sku) != null

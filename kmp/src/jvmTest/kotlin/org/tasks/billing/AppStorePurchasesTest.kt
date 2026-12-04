@@ -3,6 +3,7 @@ package org.tasks.billing
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
@@ -175,6 +176,18 @@ class AppStorePurchasesTest {
     }
 
     @Test
+    fun aPurchaseIsKeptAndAnnouncedWhenStoreKitCannotBeReadAfterIt() = runBlocking {
+        val purchases = purchases()
+        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30"))
+        store.entitlementsError = AppStoreException("unavailable")
+
+        purchases.purchase("annual_30")
+
+        assertEquals("annual_30", purchases.current?.productId)
+        assertEquals(listOf("annual_30"), subscribed.map { it.productId })
+    }
+
+    @Test
     fun aPurchaseWhileSignedOutStillUnlocks() = runBlocking {
         accounts = emptyList()
         val purchases = purchases()
@@ -268,13 +281,17 @@ class AppStorePurchasesTest {
     }
 
     @Test
-    fun aSubscriptionFromAnotherDeviceIsAnnounced() = runBlocking {
+    fun aSubscriptionThatArrivesAsATransactionUpdateIsNotAnnounced() = runTest {
         val purchases = purchases()
+        purchases.start(backgroundScope)
+        runCurrent()
         store.entitlements = listOf(transaction("annual_30"))
 
-        purchases.refresh(announce = true)
+        store.update()
+        runCurrent()
 
-        assertEquals(listOf("annual_30"), subscribed.map { it.productId })
+        assertEquals("annual_30", purchases.current?.productId)
+        assertTrue(subscribed.isEmpty())
     }
 
     @Test
@@ -391,6 +408,58 @@ class AppStorePurchasesTest {
 
         assertEquals(AppStoreRestoreOutcome.NeedsUpgrade, purchases().restore())
         assertTrue(claimed.isEmpty())
+    }
+
+    @Test
+    fun aFamilySharedSubscriptionUnlocksWithoutTheCloudTier() = runBlocking {
+        val purchases = purchases()
+        store.entitlements = listOf(transaction("annual_30", familyShared = true))
+
+        purchases.refresh()
+
+        val info = AppStoreSubscriptionProvider(purchases, store).current
+        assertEquals("annual_30", info?.sku)
+        assertFalse(info!!.isTasksSubscription)
+        assertTrue(info.familyShared)
+    }
+
+    @Test
+    fun theHeldSubscriptionIsPricedByTheAppStore() = runBlocking {
+        val purchases = purchases()
+        store.entitlements = listOf(transaction("annual_30"))
+        store.products = listOf(AppStoreProduct("annual_30", "$29.99", 2999, "USD"))
+        purchases.refresh()
+
+        assertEquals("$29.99", AppStoreSubscriptionProvider(purchases, store).getFormattedPrice("annual_30"))
+    }
+
+    @Test
+    fun aPlanThatIsNotHeldHereIsNotPricedByTheAppStore() = runBlocking {
+        val purchases = purchases()
+        store.products = listOf(AppStoreProduct("annual_30", "$29.99", 2999, "USD"))
+        purchases.refresh()
+
+        assertNull(AppStoreSubscriptionProvider(purchases, store).getFormattedPrice("annual_30"))
+    }
+
+    @Test
+    fun aFamilySharedSubscriptionIsNotPricedByTheAppStore() = runBlocking {
+        val purchases = purchases()
+        store.entitlements = listOf(transaction("annual_30", familyShared = true))
+        store.products = listOf(AppStoreProduct("annual_30", "$29.99", 2999, "USD"))
+        purchases.refresh()
+
+        assertNull(AppStoreSubscriptionProvider(purchases, store).getFormattedPrice("annual_30"))
+    }
+
+    @Test
+    fun anOwnSubscriptionIsNotFamilyShared() = runBlocking {
+        val purchases = purchases()
+        store.entitlements = listOf(transaction("annual_30"))
+
+        purchases.refresh()
+
+        assertFalse(AppStoreSubscriptionProvider(purchases, store).current!!.familyShared)
     }
 
     @Test
@@ -666,6 +735,45 @@ class AppStorePurchasesTest {
     }
 
     @Test
+    fun syncWaitsForStoreKitWhenTheRememberedSubscriptionHasExpired() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30", expiresAt = now - 1))
+        purchases().refresh()
+        val relaunched = purchases()
+        store.entitlements = listOf(transaction("annual_30", expiresAt = now + YEAR))
+
+        val verified = AppStoreSubscriptionProvider(relaunched, store).awaitVerification()
+
+        assertTrue(verified)
+        assertEquals("annual_30", relaunched.current?.productId)
+    }
+
+    @Test
+    fun syncDoesNotWaitForStoreKitWhenTheRememberedSubscriptionIsCurrent() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30"))
+        purchases().refresh()
+        val relaunched = purchases()
+        store.entitlementsError = AppStoreException("unavailable")
+
+        assertTrue(AppStoreSubscriptionProvider(relaunched, store).awaitVerification())
+        assertEquals("annual_30", relaunched.current?.productId)
+    }
+
+    @Test
+    fun syncIsUnverifiedWhenStoreKitFails() = runBlocking {
+        store.entitlementsError = AppStoreException("unavailable")
+
+        assertFalse(AppStoreSubscriptionProvider(purchases(), store).awaitVerification())
+    }
+
+    @Test
+    fun syncStopsWaitingForStoreKitAfterTheTimeout() = runTest {
+        store.entitlementsGate = { awaitCancellation() }
+        val provider = AppStoreSubscriptionProvider(purchases(), store, verifyTimeoutMillis = 1_000)
+
+        assertFalse(provider.awaitVerification())
+    }
+
+    @Test
     fun anAnnualPlanShowsItsMonthlyPrice() {
         val option = AppStoreProduct("annual_30", "$29.99", 2999, "USD").toBillingOption()
 
@@ -732,7 +840,13 @@ class AppStorePurchasesTest {
             return !syncCancelled
         }
 
-        override fun listen(onUpdate: () -> Unit) {}
+        private var onUpdate: () -> Unit = {}
+
+        fun update() = onUpdate()
+
+        override fun listen(onUpdate: () -> Unit) {
+            this.onUpdate = onUpdate
+        }
     }
 
     companion object {
