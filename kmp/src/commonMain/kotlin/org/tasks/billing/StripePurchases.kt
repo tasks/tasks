@@ -18,6 +18,7 @@ import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.caldav.TasksAccountResponse
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.tasksAccount
+import org.tasks.data.entity.CaldavAccount
 import org.tasks.http.basicCredentials
 import org.tasks.preferences.TasksPreferences
 import org.tasks.security.Encryption
@@ -304,7 +305,7 @@ class StripePurchases(
     private suspend fun claim(purchaseJwt: String): StripeSubscriptionResult? {
         val factory = clientFactory ?: return null
         val account = caldavDao.tasksAccount() ?: return null
-        return try {
+        val result = try {
             factory.forTasksAccount(account).use { it.claimStripeSubscription(purchaseJwt) }
         } catch (e: CancellationException) {
             throw e
@@ -312,6 +313,10 @@ class StripePurchases(
             logger.e(e) { "Failed to claim the purchase" }
             StripeSubscriptionResult.Failed
         }
+        if (result == StripeSubscriptionResult.Unauthorized) {
+            caldavDao.setError(account.id, CaldavAccount.ERROR_UNAUTHORIZED)
+        }
+        return result
     }
 
     companion object {

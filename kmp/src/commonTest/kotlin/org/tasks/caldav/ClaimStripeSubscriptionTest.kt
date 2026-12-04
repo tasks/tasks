@@ -103,6 +103,14 @@ class ClaimStripeSubscriptionTest {
     }
 
     @Test
+    fun aRejectedPasswordIsUnauthorized() = runTest {
+        assertEquals(
+            StripeSubscriptionResult.Unauthorized,
+            client(HttpStatusCode.Unauthorized, "").claimStripeSubscription(jwt),
+        )
+    }
+
+    @Test
     fun anEvictedDeviceSlotNeedsARestore() = runTest {
         assertEquals(
             StripeSubscriptionResult.UnknownPurchase,

@@ -26,6 +26,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
@@ -33,6 +34,7 @@ import org.tasks.InMemoryDataStore
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.auth.HeldPurchaseClaim
 import org.tasks.auth.TasksServerEnvironment
+import org.tasks.caldav.AppleSubscriptionResult
 import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.StripeSubscriptionResult
 import org.tasks.caldav.TasksAccountClient
@@ -116,6 +118,7 @@ class StripePurchasesTest {
     private var watchThrows = false
     private var signInAttempts = 0
     private var failAccountLookup = false
+    private val errors = mutableListOf<Pair<Long, String?>>()
 
     private val caldavDao = mock<CaldavDao> {
         on { watchAccounts() } doAnswer {
@@ -129,6 +132,10 @@ class StripePurchasesTest {
             @Suppress("UNCHECKED_CAST")
             val types = invocation.getArgument<List<Int>>(0)
             accounts.filter { it.accountType in types }
+        }
+        onBlocking { setError(any(), anyOrNull()) } doAnswer {
+            errors.add(it.getArgument<Long>(0) to it.getArgument<String?>(1))
+            Unit
         }
     }
 
@@ -145,6 +152,8 @@ class StripePurchasesTest {
             return claimResult
         }
         override suspend fun deleteAccount(confirm: String) = false
+        override suspend fun claimAppleSubscription(signedTransaction: String) =
+            AppleSubscriptionResult.Failed
         override fun close() = Unit
     }
 
@@ -538,6 +547,15 @@ class StripePurchasesTest {
         claimResult = StripeSubscriptionResult.InsufficientSubscription
 
         assertEquals(StripeRestoreOutcome.NeedsUpgrade, purchases().keep(purchase()))
+    }
+
+    @Test
+    fun aRejectedPasswordAsksTheAccountToSignInAgain() = runBlocking {
+        claimResult = StripeSubscriptionResult.Unauthorized
+
+        purchases().keep(purchase())
+
+        assertEquals(listOf(tasksAccount.id to CaldavAccount.ERROR_UNAUTHORIZED), errors)
     }
 
     @Test
