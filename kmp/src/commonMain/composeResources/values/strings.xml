@@ -343,6 +343,7 @@
     <string name="google_play_subscription">Google Play subscription</string>
     <string name="github_sponsorship">GitHub Sponsorship</string>
     <string name="card_subscription">Card subscription</string>
+    <string name="app_store_subscription">App Store subscription</string>
     <string name="restore_email_heading">Enter the email address you paid with</string>
     <string name="restore_send_code">Send code</string>
     <string name="restore_code_sent">If you paid with %1$s, you'll receive a code shortly.</string>
@@ -356,6 +357,7 @@
     <string name="subscription_active_google_play">You already have an active Google Play subscription.</string>
     <string name="subscription_active_github">You already have an active GitHub sponsorship.</string>
     <string name="subscription_active_card">You already have an active subscription paid by card.</string>
+    <string name="subscription_active_app_store">You already have an active App Store subscription.</string>
     <string name="subscription_active_elsewhere">You already have an active subscription somewhere else.</string>
     <string name="error_billing_unavailable">Billing isn't available right now. Please try again later.</string>
     <string name="error_github_verification_failed">Verification failed. Please try again.</string>

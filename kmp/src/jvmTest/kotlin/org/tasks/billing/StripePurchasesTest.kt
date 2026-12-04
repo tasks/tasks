@@ -784,6 +784,19 @@ class StripePurchasesTest {
     }
 
     @Test
+    fun coverageNamesTheAppStore() = runBlocking {
+        tasksPreferences.set(
+            TasksPreferences.cachedAccountData,
+            """{"subscriptions":[{"provider":"apple","isActive":true,"product":"annual_30"}]}""",
+        )
+
+        val coverage = purchases().coveredElsewhere()
+
+        assertTrue(coverage.covered)
+        assertEquals(UnlockSource.APP_STORE, coverage.source)
+    }
+
+    @Test
     fun coverageLeavesAProviderItCannotNameUnnamed() = runBlocking {
         tasksPreferences.set(
             TasksPreferences.cachedAccountData,

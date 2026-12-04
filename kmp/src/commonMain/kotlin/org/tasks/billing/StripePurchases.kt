@@ -83,6 +83,7 @@ class StripePurchases(
             source = when (val provider = account.foreignCloudProvider) {
                 TasksAccountResponse.PROVIDER_PLAY -> UnlockSource.GOOGLE_PLAY
                 TasksAccountResponse.PROVIDER_GITHUB_SPONSOR -> UnlockSource.GITHUB
+                TasksAccountResponse.PROVIDER_APPLE -> UnlockSource.APP_STORE
                 else -> {
                     logger.w { "Unknown coverage provider: $provider" }
                     null

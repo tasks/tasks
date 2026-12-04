@@ -1,5 +1,7 @@
 package org.tasks.compose.settings
 
+import tasks.kmp.generated.resources.ic_apple
+import tasks.kmp.generated.resources.app_store_subscription
 import org.tasks.themes.TasksIcons
 import org.tasks.compose.components.SymbolIcon
 import androidx.compose.foundation.Image
@@ -211,7 +213,13 @@ fun RestorePurchasesScreen(
         mutableStateOf<UnlockSource?>(null)
     }
     val available = remember(sources, desktopLink) {
-        sources.filter { it != UnlockSource.GOOGLE_PLAY || desktopLink != null }
+        sources.filter {
+            when (it) {
+                UnlockSource.GOOGLE_PLAY -> desktopLink != null
+                UnlockSource.APP_STORE -> false
+                else -> true
+            }
+        }
     }
     var qrState by rememberSaveable(stateSaver = DesktopProStateSaver) {
         mutableStateOf<DesktopProState>(DesktopProState.Loading)
@@ -396,6 +404,8 @@ fun RestorePurchasesScreen(
                                 }
                                 UnlockSource.STRIPE ->
                                     log(AnalyticsEvents.RESTORE_SELECTION, AnalyticsEvents.SELECTION_STRIPE)
+                                UnlockSource.APP_STORE ->
+                                    log(AnalyticsEvents.RESTORE_SELECTION, AnalyticsEvents.SELECTION_APP_STORE)
                             }
                         },
                     )
@@ -435,6 +445,7 @@ fun RestorePurchasesScreen(
                                 )
                             }
                         }
+                        UnlockSource.APP_STORE -> Unit
                     }
                 }
             }
@@ -499,6 +510,13 @@ private fun UnlockSourceCard(
             title = stringResource(Res.string.github_sponsorship),
             icon = Res.drawable.ic_octocat,
             iconTint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            onClick = onClick,
+            modifier = modifier,
+        )
+        UnlockSource.APP_STORE -> SelectionCard(
+            title = stringResource(Res.string.app_store_subscription),
+            icon = Res.drawable.ic_apple,
+            iconTint = MaterialTheme.colorScheme.onSurface,
             onClick = onClick,
             modifier = modifier,
         )

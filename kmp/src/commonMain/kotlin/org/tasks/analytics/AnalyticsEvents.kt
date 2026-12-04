@@ -67,6 +67,7 @@ object AnalyticsEvents {
 
     const val PERIOD_ANNUAL = "annual"
     const val PERIOD_MONTHLY = "monthly"
+    const val SELECTION_APP_STORE = "app_store"
     const val SELECTION_CUSTOM = "custom"
     const val SELECTION_GITHUB = "github"
     const val SELECTION_GOOGLE_PLAY = "google_play"
