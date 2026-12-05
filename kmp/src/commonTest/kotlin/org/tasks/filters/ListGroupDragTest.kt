@@ -48,8 +48,9 @@ class ListGroupDragTest {
         val dragged = rows.row(source)
         targets.forEach { rows = ListGroupDrag.move(rows, dragged, rows.row(it)) }
         // what the screen stores on drop
-        store.setBlockOrder("acc", ListGroupDrag.blockOrder(rows, "acc"))
-        calendars = ListGroupDrag.lists(rows, "acc").map { it.calendar.uuid!! }
+        val layout = ListGroupDrag.layout(rows, "acc", dragged as? CaldavFilter)
+        store.setLayout("acc", layout)
+        calendars = layout.lists
         return rows
     }
 
@@ -107,11 +108,11 @@ class ListGroupDragTest {
     @Test
     fun dragAnUngroupedListAboveTheFirstGroupAndBetweenGroups() = runTest {
         setup()
-        // e up over c, then over d (last list of G2): between G1 and G2
-        drag("e", "c", "d")
+        // e up over c, d and the G2 row: between G1 and G2 (b of G1 above it, not G1 below it)
+        drag("e", "c", "d", "G2")
         assertEquals(listOf("[G1]", "  a", "  b", "e", "[G2]", "  d", "c"), drawer())
-        // further up over b: above the first group
-        drag("e", "b")
+        // further up over b, a and the G1 row: above the first group
+        drag("e", "b", "a", "G1")
         assertEquals(listOf("e", "[G1]", "  a", "  b", "[G2]", "  d", "c"), drawer())
         // the same as the list settings buttons see it
         assertEquals(false to true, store.get("acc").canMoveList("e"))
@@ -127,16 +128,76 @@ class ListGroupDragTest {
     }
 
     @Test
-    fun aListInAGroupStaysInItsGroup() = runTest {
+    fun aListCanBeDroppedOverAnyRowOfItsAccount() = runTest {
         setup()
         val rows = rows()
         val a = rows.row("a")
-        assertFalse(ListGroupDrag.canDrop(rows, a, rows.row("G1")))
-        assertFalse(ListGroupDrag.canDrop(rows, a, rows.row("G2")))
-        assertFalse(ListGroupDrag.canDrop(rows, a, rows.row("d")))
-        assertFalse(ListGroupDrag.canDrop(rows, a, rows.row("c")))
-        assertTrue(ListGroupDrag.canDrop(rows, a, rows.row("b")))
-        assertSame(rows, ListGroupDrag.move(rows, a, rows.row("c")))
+        assertTrue(ListGroupDrag.canDrop(rows, a, rows.row("G1")))
+        assertTrue(ListGroupDrag.canDrop(rows, a, rows.row("G2")))
+        assertTrue(ListGroupDrag.canDrop(rows, a, rows.row("d")))
+        assertTrue(ListGroupDrag.canDrop(rows, a, rows.row("c")))
+        assertFalse(ListGroupDrag.canDrop(rows, a, rows.row("x")))
+        assertFalse(ListGroupDrag.canDrop(rows, a, a))
+        assertSame(rows, ListGroupDrag.move(rows, a, rows.row("x")))
+    }
+
+    @Test
+    fun dragAnUngroupedListIntoAGroup() = runTest {
+        setup()
+        // c up over d: between the G2 row and d, so in G2, first
+        drag("c", "d")
+        assertEquals(listOf("[G1]", "  a", "  b", "[G2]", "  c", "  d", "e"), drawer())
+        assertEquals("G2", store.get("acc").groupOf("c")?.name)
+        // e up over d and c: right under the G2 row
+        drag("e", "d", "c")
+        assertEquals(listOf("[G1]", "  a", "  b", "[G2]", "  e", "  c", "  d"), drawer())
+    }
+
+    @Test
+    fun dragAListBetweenTwoListsOfAGroup() = runTest {
+        setup()
+        // e up between a and b
+        drag("e", "d", "G2", "b")
+        assertEquals(listOf("[G1]", "  a", "  e", "  b", "[G2]", "  d", "c"), drawer())
+    }
+
+    @Test
+    fun dragAListOutOfAGroup() = runTest {
+        setup()
+        // a down over b, G2, d, c: between c and e, outside any group
+        drag("a", "b", "G2", "d", "c")
+        assertEquals(listOf("[G1]", "  b", "[G2]", "  d", "c", "a", "e"), drawer())
+        assertEquals(null, store.get("acc").groupOf("a"))
+        // b up above its own group row: out of G1, the first block
+        drag("b", "G1")
+        assertEquals(listOf("b", "[G1]", "[G2]", "  d", "c", "a", "e"), drawer())
+    }
+
+    @Test
+    fun dragTheFirstListOfAGroupAboveItsGroupRowBelowAnotherGroup() = runTest {
+        setup()
+        // d up over the G2 row: b (G1) above it, the G2 row below it: out of any group, between the groups
+        drag("d", "G2")
+        assertEquals(listOf("[G1]", "  a", "  b", "d", "[G2]", "c", "e"), drawer())
+    }
+
+    @Test
+    fun dragAListFromOneGroupToAnother() = runTest {
+        setup()
+        // a down over b and the G2 row: right under G2, so in G2
+        drag("a", "b", "G2")
+        assertEquals(listOf("[G1]", "  b", "[G2]", "  a", "  d", "c", "e"), drawer())
+    }
+
+    @Test
+    fun theLastListOfAGroupStaysInItWhenDroppedAtItsEnd() = runTest {
+        setup()
+        // b over a and back over a: still the end of G1, still in G1
+        drag("b", "a", "a")
+        assertEquals(listOf("[G1]", "  a", "  b", "[G2]", "  d", "c", "e"), drawer())
+        // e up over c: d (G2) above it, c (no group) below it; e had no group, so it still has none
+        drag("e", "c")
+        assertEquals(listOf("[G1]", "  a", "  b", "[G2]", "  d", "e", "c"), drawer())
     }
 
     @Test

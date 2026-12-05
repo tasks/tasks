@@ -4,10 +4,10 @@ package org.tasks.filters
  * Drag and drop in "Customize drawer" for accounts that have list groups. [rows] are the screen's
  * rows: a [ListGroupHeader] followed by its lists, and lists without a group, per account.
  *
- * A group (with its lists) and a list without a group are each one "block": they move among the
- * account's blocks, which is the shared order ([AccountListGroups.order]). A list in a group
- * moves only among the lists of that group (the usual list order); it cannot be dragged into or
- * out of a group, the "Group" choice in the list settings does that.
+ * A group (with its lists) is one "block": it moves among the account's blocks, which is the
+ * shared order ([AccountListGroups.order]). A list moves row by row anywhere in its account; where
+ * it is dropped decides its group ([layout]): right under a group row, or between two lists of a
+ * group, it is in that group; elsewhere it has no group. The same [DrawerLayout] as the drawer.
  *
  * Rows of accounts without groups, and all other rows, are not handled here (stock behaviour).
  */
@@ -21,9 +21,8 @@ object ListGroupDrag {
         if (source === target) return false
         val account = groupedAccount(rows, source) ?: return false
         if (groupedAccount(rows, target) != account) return false
-        val sourceGroup = (source as? CaldavFilter)?.let { groupOf(rows, it) }
-        if (sourceGroup != null) {
-            return target is CaldavFilter && groupOf(rows, target)?.group?.id == sourceGroup.group.id
+        if (source is CaldavFilter) {
+            return target is ListGroupHeader || (target is CaldavFilter && target.calendar.uuid != null)
         }
         val sourceKey = blockKey(rows, source) ?: return false
         val targetKey = blockKey(rows, target) ?: return false
@@ -31,8 +30,7 @@ object ListGroupDrag {
     }
 
     /**
-     * The rows after dropping [source] over [target]: a list in a group takes the target's place;
-     * a block goes before the target's block when moving up, after it when moving down. Unchanged
+     * The rows after dropping [source] over [target]: a list takes the target's place; a group goes before the target's block when moving up, after it when moving down. Unchanged
      * if that drop is not allowed.
      */
     fun move(rows: List<FilterListItem>, source: FilterListItem, target: FilterListItem): List<FilterListItem> {
@@ -40,7 +38,7 @@ object ListGroupDrag {
         val from = rows.indexOfFirst { it === source }
         val to = rows.indexOfFirst { it === target }
         if (from < 0 || to < 0) return rows
-        if (source is CaldavFilter && groupOf(rows, source) != null) {
+        if (source is CaldavFilter) {
             return rows.toMutableList().apply { add(to, removeAt(from)) }
         }
         val block = span(rows, from)
@@ -61,6 +59,51 @@ object ListGroupDrag {
             .filter { groupedAccount(rows, it) == accountUuid }
             .mapNotNull { blockKey(rows, it) }
             .distinct()
+
+    /**
+     * The account's blocks as shown in [rows], after list [moved] (if any) was dragged there. The
+     * other lists keep their group. [moved] is in a group when the row above it is that group's
+     * row, or when the rows above and below it are lists of that group; at the end of a group
+     * (a list of it above, something else below) it stays in the group only if it was in it.
+     */
+    fun layout(rows: List<FilterListItem>, accountUuid: String, moved: CaldavFilter? = null): DrawerLayout {
+        val own = rows.filter { groupedAccount(rows, it) == accountUuid }
+        val movedGroup = moved?.let { movedGroup(rows, own, it) }
+        fun groupIdOf(row: CaldavFilter): String? =
+            if (row === moved) movedGroup else groupOf(rows, row)?.group?.id
+        return DrawerLayout(
+            own.mapNotNull { row ->
+                when (row) {
+                    is ListGroupHeader -> DrawerLayout.GroupBlock(
+                        row.group.id,
+                        own.filterIsInstance<CaldavFilter>()
+                            .filter { groupIdOf(it) == row.group.id }
+                            .mapNotNull { it.calendar.uuid },
+                    )
+                    is CaldavFilter -> row.calendar.uuid
+                        ?.takeIf { groupIdOf(row) == null }
+                        ?.let { DrawerLayout.ListBlock(it) }
+                    else -> null
+                }
+            }
+        )
+    }
+
+    private fun movedGroup(rows: List<FilterListItem>, own: List<FilterListItem>, moved: CaldavFilter): String? {
+        val index = own.indexOfFirst { it === moved }
+        if (index < 0) return groupOf(rows, moved)?.group?.id
+        val above = own.getOrNull(index - 1)
+        val below = own.getOrNull(index + 1)
+        val original = groupOf(rows, moved)?.group?.id
+        return when (above) {
+            is ListGroupHeader -> above.group.id
+            is CaldavFilter -> groupOf(rows, above)?.group?.id?.takeIf { group ->
+                (below is CaldavFilter && below !== moved && groupOf(rows, below)?.group?.id == group) ||
+                    original == group
+            }
+            else -> null
+        }
+    }
 
     /** The account's lists in the order of [rows]. */
     fun lists(rows: List<FilterListItem>, accountUuid: String): List<CaldavFilter> =

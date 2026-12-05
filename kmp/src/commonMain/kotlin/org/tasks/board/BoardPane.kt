@@ -16,6 +16,7 @@ import org.tasks.compose.board.BoardScreen
 import org.tasks.compose.board.rememberBoardSettings
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.drawer.TaskListDrawer
+import org.tasks.filters.DrawerLayout
 import org.tasks.filters.Filter
 import org.tasks.filters.NavigationDrawerSubheader
 import org.tasks.filters.key
@@ -44,6 +45,7 @@ fun BoardPane(
     onRenameGroup: (DrawerItem.Group, String) -> Unit = { _, _ -> },
     onDeleteGroup: (DrawerItem.Group) -> Unit = {},
     onMoveGroup: (DrawerItem.Group, Int) -> Unit = { _, _ -> },
+    onMoveLists: (String, DrawerLayout) -> Unit = { _, _ -> },
 ) {
     val boardStores = viewModel { BoardViewModelStores() }
     val boardOwner = remember(filter) { boardStores.owner(filter) }
@@ -101,6 +103,7 @@ fun BoardPane(
                 onRenameGroup = onRenameGroup,
                 onDeleteGroup = onDeleteGroup,
                 onMoveGroup = onMoveGroup,
+                onMoveLists = onMoveLists,
                 listState = drawerListState,
             )
         },

@@ -184,6 +184,7 @@ fun BoardRoute(
             onRenameGroup = drawerViewModel::renameGroup,
             onDeleteGroup = drawerViewModel::deleteGroup,
             onMoveGroup = drawerViewModel::moveGroup,
+            onMoveLists = drawerViewModel::moveInDrawer,
             onFilterChange = onFilterChange,
             onBack = onBack,
             onAddClick = onAddClick,
