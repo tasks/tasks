@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import co.touchlab.kermit.Logger
 import com.todoroo.astrid.adapter.FilterViewHolder
+import com.todoroo.astrid.adapter.ListGroupViewHolder
 import com.todoroo.astrid.adapter.NavigationDrawerAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -40,6 +41,9 @@ import org.tasks.filters.CustomFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterListItem
 import org.tasks.filters.FilterProvider
+import org.tasks.filters.ListGroupDrag
+import org.tasks.filters.ListGroupHeader
+import org.tasks.filters.ListGroupStore
 import org.tasks.filters.PlaceFilter
 import org.tasks.filters.TagFilter
 import org.tasks.caldav.metadata.TagMetadataSync
@@ -47,6 +51,7 @@ import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncSource
 import org.tasks.injection.ThemedInjectingAppCompatActivity
 import org.tasks.preferences.Preferences
+import org.tasks.preferences.TasksPreferences
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -63,6 +68,7 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var tagMetadataSync: TagMetadataSync
     @Inject lateinit var syncAdapters: SyncAdapters
+    @Inject lateinit var tasksPreferences: TasksPreferences
 
     private lateinit var binding: ActivityTagOrganizerBinding
     private lateinit var toolbar: Toolbar
@@ -184,19 +190,88 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
     private inner class ItemTouchHelperCallback : Callback() {
         private var from = -1
         private var to = -1
+        /** Account uuid while a group row or a list of an account with groups is dragged. */
+        private var groupedAccount: String? = null
+        private var groupedMoved = false
+
+        private fun RecyclerView.ViewHolder.item(): FilterListItem? = when (this) {
+            is FilterViewHolder -> filter
+            is ListGroupViewHolder -> group
+            else -> null
+        }
+
+        /**
+         * The row at this holder's position. Not the holder's own item: after a refresh the rows
+         * are new (equal) objects, and unchanged rows are not bound again.
+         */
+        private fun RecyclerView.ViewHolder.row(): FilterListItem? =
+            bindingAdapterPosition.takeIf { it in adapter.items.indices }?.let { adapter.items[it] }
 
         override fun getMovementFlags(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) =
-                if (viewHolder.itemViewType == 0) ALLOW_DRAGGING else NO_MOVEMENT
+                when (viewHolder.itemViewType) {
+                    0 -> {
+                        val item = viewHolder.item()
+                        // A list without a uuid has no place in an account's shared order.
+                        if (item is CaldavFilter && item.calendar.uuid == null && ListGroupDrag.handles(adapter.items, item)) {
+                            NO_MOVEMENT
+                        } else {
+                            ALLOW_DRAGGING
+                        }
+                    }
+                    NavigationDrawerAdapter.GROUP_VIEW_TYPE -> ALLOW_DRAGGING
+                    else -> NO_MOVEMENT
+                }
 
         override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
             super.onSelectedChanged(viewHolder, actionState)
             if (actionState == ACTION_STATE_DRAG) {
                 adapter.dragging = true
-                (viewHolder as FilterViewHolder).setMoving(true)
+                when (viewHolder) {
+                    is FilterViewHolder -> viewHolder.setMoving(true)
+                    is ListGroupViewHolder -> viewHolder.setMoving(true)
+                }
+                groupedAccount = viewHolder?.item()?.let { ListGroupDrag.groupedAccount(adapter.items, it) }
+                groupedMoved = false
             }
         }
 
+        override fun canDropOver(
+            recyclerView: RecyclerView,
+            current: RecyclerView.ViewHolder,
+            target: RecyclerView.ViewHolder,
+        ): Boolean {
+            if (groupedAccount == null) return true
+            val source = current.row() ?: return false
+            val over = target.row() ?: return false
+            return ListGroupDrag.canDrop(adapter.items, source, over)
+        }
+
+        /**
+         * Groups and lists of an account with groups: the rows themselves move (a group with its
+         * lists), see [ListGroupDrag.move]; the result is stored when the row is dropped.
+         */
+        private fun moveGrouped(viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
+            val source = viewHolder.row() ?: return false
+            val over = target.row() ?: return false
+            val rows = adapter.items
+            val next = ListGroupDrag.move(rows, source, over)
+            if (next === rows) return false
+            // Turn the new row order into single moves, so the dragged row keeps its view.
+            for (index in next.indices) {
+                val at = rows.indexOfFirst { it === next[index] }
+                if (at != index) {
+                    rows.add(index, rows.removeAt(at))
+                    adapter.notifyItemMoved(at, index)
+                }
+            }
+            groupedMoved = true
+            return true
+        }
+
         override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
+            if (groupedAccount != null) {
+                return moveGrouped(viewHolder, target)
+            }
             if (target !is FilterViewHolder) {
                 return false
             }
@@ -223,9 +298,35 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
         override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
             super.clearView(recyclerView, viewHolder)
 
-            (viewHolder as FilterViewHolder).setMoving(false)
+            when (viewHolder) {
+                is FilterViewHolder -> viewHolder.setMoving(false)
+                is ListGroupViewHolder -> viewHolder.setMoving(false)
+            }
 
-            if (from != to) {
+            val account = groupedAccount
+            if (account != null) {
+                groupedAccount = null
+                if (groupedMoved) {
+                    firebase.logEvent(R.string.event_settings_click, R.string.param_type to "drawer_reorder")
+                    val rows = ArrayList(adapter.items)
+                    lifecycleScope.launch {
+                        // One source of truth with the drawer: the shared order for the blocks,
+                        // the usual list order (as the screen showed it) inside the groups.
+                        ListGroupStore(tasksPreferences).setBlockOrder(account, ListGroupDrag.blockOrder(rows, account))
+                        ListGroupDrag.lists(rows, account).forEachIndexed { order, filter ->
+                            caldavDao.setOrder(filter.calendar.id, order)
+                        }
+                        updateFilters()
+                    }
+                }
+                groupedMoved = false
+                adapter.dragging = false
+                from = -1
+                to = -1
+                return
+            }
+
+            if (from != to && viewHolder is FilterViewHolder) {
                 firebase.logEvent(R.string.event_settings_click, R.string.param_type to "drawer_reorder")
                 lifecycleScope.launch {
                     adapter.items

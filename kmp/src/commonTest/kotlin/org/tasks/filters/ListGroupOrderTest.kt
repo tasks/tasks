@@ -63,7 +63,8 @@ class ListGroupOrderTest {
         val headers = items.filterIsInstance<ListGroupHeader>()
         assertEquals(listOf(z.id, m.id, y.id), headers.map { it.group.id })
         assertEquals(listOf(true, false, false), headers.map { it.isFirst })
-        assertEquals(listOf(false, false, true), headers.map { it.isLast })
+        // the ungrouped list c is the last block
+        assertEquals(listOf(false, false, false), headers.map { it.isLast })
         // groups first, then the ungrouped list
         assertEquals("c", (items.last() as CaldavFilter).calendar.uuid)
     }

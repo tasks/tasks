@@ -756,4 +756,5 @@
     <string name="list_group_this_device">Groups are kept on this device only</string>
     <string name="list_group_move_up">Move up</string>
     <string name="list_group_move_down">Move down</string>
+    <string name="list_group_place">Place in the drawer, among the groups</string>
 </resources>

@@ -173,7 +173,7 @@ open class DrawerViewModel(
 
     fun deleteGroup(group: DrawerItem.Group) {
         viewModelScope.launch(Dispatchers.IO) {
-            listGroups.deleteGroup(group.accountUuid, group.groupId)
+            listGroups.deleteGroup(group.accountUuid, group.groupId, group.lists)
         }
     }
 
@@ -241,6 +241,7 @@ internal suspend fun List<FilterListItem>.withGroupRows(
                     groupId = item.group.id,
                     canMoveUp = !item.isFirst,
                     canMoveDown = !item.isLast,
+                    lists = item.children.mapNotNull { (it as? CaldavFilter)?.calendar?.uuid },
                 )
             }
             else -> {

@@ -62,7 +62,7 @@ class DrawerGroupRowsTest {
             listOf("Account", "Home", "a", "b", "c"),
             rows.map { it.title() },
         )
-        assertEquals(DrawerItem.Group("Home", collapsed = false, count = 0, accountUuid = "acc", groupId = "g"), rows[1])
+        assertEquals(DrawerItem.Group("Home", collapsed = false, count = 0, accountUuid = "acc", groupId = "g", canMoveDown = true, lists = listOf("a", "b")), rows[1])
         assertEquals(listOf(true, true, false), rows.drop(2).map { (it as DrawerItem.Filter).indented })
     }
 

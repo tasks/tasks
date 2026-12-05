@@ -87,8 +87,12 @@ class FilterProvider(
     suspend fun wearableFilters(): List<FilterListItem> =
             getAllFilters(showCreate = false, forceExpand = true, hideUnused = true)
 
+    /**
+     * With the list groups, always unfolded, so they can be sorted by drag and drop
+     * ([ListGroupDrag]). Accounts without groups: as before.
+     */
     suspend fun drawerCustomizationItems(forceExpand: Boolean = false): List<FilterListItem> =
-            getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand)
+            getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand, grouped = true, unfoldGroups = true)
 
     private suspend fun getDebugFilters(): List<FilterListItem> =
             if (TasksBuildConfig.DEBUG && tasksPreferences.get(showDebugFilters, false)) {
@@ -219,6 +223,7 @@ class FilterProvider(
         showCreateList: Boolean = showCreate,
         showSignIn: Boolean = false,
         grouped: Boolean = false,
+        unfoldGroups: Boolean = false,
     ): List<FilterListItem> =
             if (showBuiltIn) {
                 arrayListOf(MyTasksFilter.create())
@@ -229,7 +234,7 @@ class FilterProvider(
                     .plus(addFilters(showCreate, showBuiltIn, forceExpand))
                     .plus(addTags(showCreate, hideUnused, forceExpand))
                     .plus(addPlaces(showCreate, hideUnused, forceExpand))
-                    .plus(caldavFilters(showCreateList, forceExpand, showSignIn, grouped))
+                    .plus(caldavFilters(showCreateList, forceExpand, showSignIn, grouped, unfoldGroups))
                     .toList()
                     .plusAllIf(TasksBuildConfig.DEBUG) { getDebugFilters() }
 
@@ -238,6 +243,7 @@ class FilterProvider(
         forceExpand: Boolean,
         showSignIn: Boolean = false,
         grouped: Boolean = false,
+        unfoldGroups: Boolean = false,
     ): List<FilterListItem> {
         val accounts = caldavDao.getAccounts()
         val signIn = if (showSignIn) signInAccount(accounts) else emptyList()
@@ -250,12 +256,14 @@ class FilterProvider(
                 forceExpand = forceExpand,
                 subtitle = account.drawerSubtitle(multipleTypes),
                 grouped = grouped,
+                unfoldGroups = unfoldGroups,
                 calendarsByAccount = calendarsByAccount,
             )
         }).also {
             if (grouped) {
                 listGroups.applyPending(calendarsByAccount)
-                listGroups.prune(calendarsByAccount.mapValues { it.value.keys })
+                // The maps keep the drawer order of the lists (see caldavFilter).
+                listGroups.prune(calendarsByAccount.mapValues { it.value.keys.toList() })
             }
         }
     }
@@ -279,6 +287,7 @@ class FilterProvider(
         hideCollapse: Boolean = false,
         subtitle: StringResource? = null,
         grouped: Boolean = false,
+        unfoldGroups: Boolean = false,
         calendarsByAccount: MutableMap<String, Map<String, String?>>? = null,
     ): List<FilterListItem> {
         val collapsed = !forceExpand && account.isCollapsed
@@ -332,7 +341,15 @@ class FilterProvider(
             .apply { if (collapsed) return this }
             .plus(
                 if (grouped) {
-                    children.withListGroups(account.uuid!!, listGroups.get(account.uuid!!))
+                    val groups = listGroups.get(account.uuid!!)
+                    children.withListGroups(
+                        account.uuid!!,
+                        if (unfoldGroups) {
+                            groups.copy(groups = groups.groups.map { it.copy(collapsed = false) })
+                        } else {
+                            groups
+                        },
+                    )
                 } else {
                     children
                 }

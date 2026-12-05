@@ -40,6 +40,8 @@ sealed class DrawerItem {
         val groupId: String,
         val canMoveUp: Boolean = false,
         val canMoveDown: Boolean = false,
+        /** Calendar uuids of its lists, in drawer order. */
+        val lists: List<String> = emptyList(),
     ) : DrawerItem() {
         override fun key() = "group_${accountUuid}_$groupId"
     }

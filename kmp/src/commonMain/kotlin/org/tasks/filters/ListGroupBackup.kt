@@ -18,6 +18,19 @@ data class ListGroupsBackup(
     val account: String,
     val groups: List<ListGroup> = emptyList(),
     val lists: List<ListGroupBackupList> = emptyList(),
+    /**
+     * The shared drawer order of groups and lists without a group. Empty in older backups (groups
+     * first, then the other lists, as those versions showed them).
+     */
+    val order: List<ListGroupBackupBlock> = emptyList(),
+)
+
+/** One block of the shared order: a [group] (backup group id), or a list without a group. */
+@Serializable
+data class ListGroupBackupBlock(
+    val group: String? = null,
+    val calendar: String? = null,
+    val url: String? = null,
 )
 
 @Serializable
@@ -50,6 +63,12 @@ suspend fun ListGroupStore.exportBackup(calendars: List<CaldavCalendar>): List<L
                         ListGroupBackupList(calendar = calendar, url = byUuid[calendar]?.url, group = group)
                     }
                     .sortedBy { it.calendar },
+                order = if (value.order == null) emptyList() else value.blocks().mapNotNull { key ->
+                    AccountListGroups.groupOfKey(key)?.let { return@mapNotNull ListGroupBackupBlock(group = it) }
+                    AccountListGroups.listOfKey(key)
+                        ?.takeIf { byUuid[it]?.account == account }
+                        ?.let { ListGroupBackupBlock(calendar = it, url = byUuid[it]?.url) }
+                },
             )
         }
         .filter { it.groups.isNotEmpty() }
@@ -62,6 +81,9 @@ suspend fun ListGroupStore.exportBackup(calendars: List<CaldavCalendar>): List<L
  * state, lists). A group from the backup with the same name (ignoring case) as one on the device is
  * the same group; other groups from the backup are added after the device's groups, in the backup's
  * order. A list from the backup goes into its group unless it is already in a group on this device.
+ * Shared order: the device's order stays as it is; blocks from the backup that are not in it yet
+ * (new groups, lists without a group) are added after it, in the backup's order. On a device that
+ * has no groups yet, that is simply the backup's order.
  *
  * [resolveAccount] maps a backup account uuid to a local account uuid (null: not on this device).
  * [resolveCalendar] maps (local account uuid, backup calendar uuid, url) to a local calendar uuid in
@@ -131,14 +153,29 @@ private suspend fun ListGroupStore.importAccount(
             else -> result.dropped++
         }
     }
+    val order = entry.order.mapNotNull { block ->
+        when {
+            block.group != null -> groupIds[block.group]?.let { AccountListGroups.groupKey(it) }
+            block.calendar != null ->
+                resolveCalendar(account, block.calendar, block.url)?.let { AccountListGroups.listKey(it) }
+            else -> null
+        }
+    }
     update(account) { now ->
         val known = now.groups.mapTo(HashSet()) { it.id }
         val newGroups = added.filter { it.id !in known }
         val allIds = known + newGroups.map { it.id }
-        now.copy(
+        val merged = now.copy(
             groups = now.groups + newGroups,
             lists = now.lists + lists.filter { (calendar, group) -> calendar !in now.lists && group in allIds },
         )
+        if (now.order == null && order.isEmpty()) {
+            merged
+        } else {
+            // The device's order first (as shown now), then what only the backup has.
+            val device = if (now.groups.isEmpty()) emptyList() else now.blocks()
+            merged.copy(order = (device + order).distinct()).let { it.copy(order = it.blocks()) }
+        }
     }
     result.lists += lists.keys.count { it !in current.lists }
     if (pending.isNotEmpty()) {
