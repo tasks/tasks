@@ -126,6 +126,10 @@ fun HomeScreen(
                                         drawerViewModel.toggleCollapsed(it.header)
                                     }
 
+                                    is DrawerItem.Group -> {
+                                        drawerViewModel.toggleGroup(it)
+                                    }
+
                                     is DrawerItem.SignIn -> {}
                                 }
                             },
@@ -142,6 +146,9 @@ fun HomeScreen(
                                     )
                                 }
                             },
+                            onRenameGroup = { group, name -> drawerViewModel.renameGroup(group, name) },
+                            onDeleteGroup = { drawerViewModel.deleteGroup(it) },
+                            onMoveGroup = { group, offset -> drawerViewModel.moveGroup(group, offset) },
                             searchButtonInset = searchButtonInset,
                         )
 

@@ -787,4 +787,12 @@
     <string name="collapse_group">Collapse group</string>
     <string name="lists">Lists</string>
     <string name="guest_create_list_message">You currently have guest access to shared lists. To create and sync your own private lists to the cloud, you'll need a Tasks.org subscription. Or, you can create a free local list that stays on this device.</string>
+    <string name="list_group">Group</string>
+    <string name="list_group_new">New group…</string>
+    <string name="list_group_name">Group name</string>
+    <string name="list_group_edit">Edit group</string>
+    <string name="list_group_delete_summary">Deleting a group keeps its lists, they just leave the group</string>
+    <string name="list_group_this_device">Groups are kept on this device only</string>
+    <string name="list_group_move_up">Move up</string>
+    <string name="list_group_move_down">Move down</string>
 </resources>
