@@ -1,6 +1,7 @@
 package com.todoroo.astrid.activity
 
 import android.os.Bundle
+import android.widget.Toast
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.compose.runtime.LaunchedEffect
@@ -19,7 +20,9 @@ import org.tasks.calendars.CalendarPicker
 import org.tasks.compose.edit.TaskEditScreen
 import org.tasks.repeats.BasicRecurrenceDialog
 import org.tasks.repeats.RepeatRuleToString
+import org.tasks.R
 import org.tasks.data.dao.UserActivityDao
+import org.tasks.data.entity.Task
 import org.tasks.dialogs.Linkify
 import org.tasks.extensions.hideKeyboard
 import org.tasks.markdown.MarkdownProvider
@@ -127,6 +130,11 @@ class TaskEditFragment : Fragment() {
                 locale = remember { locale },
                 backHandlerEnabled = mainViewModel.editorBackEnabled
                     .collectAsStateWithLifecycle().value,
+                suggestions = editViewModel.suggestions.collectAsStateWithLifecycle().value,
+                onSuggestion = { suggestion ->
+                    keyboard?.hide()
+                    lifecycleScope.launch { restoreSuggestion(suggestion) }
+                },
             )
         }
     }
@@ -145,6 +153,26 @@ class TaskEditFragment : Fragment() {
             clearTask()
         }
         activity?.let { playServices.requestReview(it) }
+    }
+
+    /** Put a completed task back on its list instead of saving this new one. */
+    private suspend fun restoreSuggestion(suggestion: Task) {
+        val restored = editViewModel.restoreSuggestion(suggestion)
+        val context = context ?: return
+        if (restored == null) {
+            Toast.makeText(
+                context,
+                getString(R.string.completed_suggestion_failed, suggestion.title),
+                Toast.LENGTH_SHORT,
+            ).show()
+            return
+        }
+        Toast.makeText(
+            context,
+            getString(R.string.completed_suggestion_restored, restored.title),
+            Toast.LENGTH_SHORT,
+        ).show()
+        clearTask()
     }
 
     private fun discard() = lifecycleScope.launch {

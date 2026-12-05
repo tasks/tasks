@@ -31,6 +31,7 @@ import org.tasks.location.LocationService
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.PermissivePermissionChecker
 import org.tasks.preferences.Preferences
+import org.tasks.preferences.TasksPreferences
 import org.tasks.ui.TaskEditViewModel
 import javax.inject.Inject
 
@@ -54,6 +55,7 @@ open class BaseTaskEditViewModelTest : InjectingTestCase() {
     @Inject lateinit var userActivityDao: UserActivityDao
     @Inject lateinit var caldavDao: CaldavDao
     @Inject @ApplicationScope lateinit var appScope: CoroutineScope
+    @Inject lateinit var tasksPreferences: TasksPreferences
 
     protected lateinit var viewModel: TaskEditViewModel
 
@@ -95,6 +97,7 @@ open class BaseTaskEditViewModelTest : InjectingTestCase() {
             alarmDao = db.alarmDao(),
             defaultFilterProvider = defaultFilterProvider,
             appScope = appScope,
+            tasksPreferences = tasksPreferences,
         )
     }
 

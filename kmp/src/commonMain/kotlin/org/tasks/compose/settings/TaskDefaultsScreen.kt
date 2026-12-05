@@ -58,6 +58,8 @@ import tasks.kmp.generated.resources.default_tags
 import tasks.kmp.generated.resources.due_date
 import tasks.kmp.generated.resources.due_time
 import tasks.kmp.generated.resources.google_tasks_add_to_top
+import tasks.kmp.generated.resources.suggest_completed_tasks
+import tasks.kmp.generated.resources.suggest_completed_tasks_summary
 import tasks.kmp.generated.resources.location_update_interval_15_minutes
 import tasks.kmp.generated.resources.location_update_interval_1_hour
 import tasks.kmp.generated.resources.location_update_interval_2_hours
@@ -160,6 +162,9 @@ fun TaskDefaultsScreen(
     onLocationReminder: () -> Unit,
     onLocationUpdateInterval: () -> Unit,
     bottomInsets: @Composable () -> Unit = {},
+    suggestCompleted: Boolean = true,
+    /** Null: the switch is not shown. */
+    onSuggestCompleted: ((Boolean) -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -176,6 +181,19 @@ fun TaskDefaultsScreen(
                 checked = settings.addTasksToTop,
                 onCheckedChange = onAddToTop,
             )
+        }
+
+        if (onSuggestCompleted != null) {
+            Spacer(modifier = Modifier.height(SettingsContentPadding))
+            SettingsItemCard(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
+                SwitchPreferenceRow(
+                    title = stringResource(Res.string.suggest_completed_tasks),
+                    summary = stringResource(Res.string.suggest_completed_tasks_summary),
+                    icon = TasksIcons.HISTORY,
+                    checked = suggestCompleted,
+                    onCheckedChange = onSuggestCompleted,
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(SettingsContentPadding))
