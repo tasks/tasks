@@ -275,6 +275,7 @@ import org.tasks.xr.LocalSpatialControls
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.MyTasksFilter
 import org.tasks.filters.SearchFilter
+import org.tasks.filters.ListGroupStore
 import org.tasks.preferences.TasksPreferences
 import org.tasks.filters.TagFilter
 import org.tasks.kmp.org.tasks.themes.ColorProvider
@@ -965,6 +966,7 @@ fun App(
                         closeSearch()
                     }
                     is DrawerItem.Header -> drawerViewModel?.toggleCollapsed(item.header)
+                    is DrawerItem.Group -> drawerViewModel?.toggleGroup(item)
                     is DrawerItem.SignIn -> {}
                 }
             }
@@ -1353,6 +1355,10 @@ fun App(
                                 drawerState = currentDrawerState,
                                 onQueryChange = { drawerViewModel?.setMenuQuery(it) },
                                 onToggleCollapsed = { drawerViewModel?.toggleCollapsed(it) },
+                                onToggleGroup = { drawerViewModel?.toggleGroup(it) },
+                                onRenameGroup = { group, name -> drawerViewModel?.renameGroup(group, name) },
+                                onDeleteGroup = { drawerViewModel?.deleteGroup(it) },
+                                onMoveGroup = { group, offset -> drawerViewModel?.moveGroup(group, offset) },
                                 onFilterChange = {
                                     closeEditorsUnderBoard()
                                     taskListViewModel?.setFilter(it)
@@ -1885,6 +1891,9 @@ private fun TaskListChrome(
                     onAddClick = onAddClick,
                     onErrorClick = onSyncErrorClick,
                     onSignIn = onCloudSignIn,
+                    onRenameGroup = { group, name -> drawerViewModel?.renameGroup(group, name) },
+                    onDeleteGroup = { drawerViewModel?.deleteGroup(it) },
+                    onMoveGroup = { group, offset -> drawerViewModel?.moveGroup(group, offset) },
                     // Hoisted for the same reason as the sidebar's: this sheet is disposed every
                     // time the drawer closes, and it is not inside a nav entry whose saveable
                     // state the decorator would preserve.
@@ -1943,6 +1952,9 @@ private fun TaskListChrome(
                         onAddClick = onAddClick,
                         onErrorClick = onSyncErrorClick,
                         onSignIn = onCloudSignIn,
+                        onRenameGroup = { group, name -> drawerViewModel?.renameGroup(group, name) },
+                        onDeleteGroup = { drawerViewModel?.deleteGroup(it) },
+                        onMoveGroup = { group, offset -> drawerViewModel?.moveGroup(group, offset) },
                         expanded = sidebarExpanded,
                         onExpandDrawer = {
                             // Expanding is impossible in this window, so the rail's own
@@ -2773,6 +2785,7 @@ private fun CaldavListSettingsDialog(
     ) {
         ListSettingsScreen(
             viewModel = viewModel,
+            listGroups = koinInject<TasksPreferences>().let { remember(it) { ListGroupStore(it) } },
             onSave = { viewModel.save { calendar -> onDismiss(calendar) } },
             onDelete = { viewModel.delete { onDeleted() } },
             onNavigateBack = dismiss,
@@ -2821,6 +2834,7 @@ private fun LocalListSettingsDialog(
     ) {
         ListSettingsScreen(
             viewModel = viewModel,
+            listGroups = koinInject<TasksPreferences>().let { remember(it) { ListGroupStore(it) } },
             onSave = {
                 viewModel.save(
                     onDismiss = { onDismiss(null) },
@@ -2915,6 +2929,7 @@ private fun CaldavListSettingsDialog(
     ) {
         ListSettingsScreen(
             viewModel = viewModel,
+            listGroups = koinInject<TasksPreferences>().let { remember(it) { ListGroupStore(it) } },
             onSave = {
                 viewModel.save(
                     onDismiss = { onDismiss(null) },
@@ -2966,6 +2981,7 @@ private fun EtebaseListSettingsDialog(
     ) {
         ListSettingsScreen(
             viewModel = viewModel,
+            listGroups = koinInject<TasksPreferences>().let { remember(it) { ListGroupStore(it) } },
             onSave = { viewModel.save { calendar -> onDismiss(calendar) } },
             onDelete = { viewModel.delete { onDeleted() } },
             onNavigateBack = dismiss,
