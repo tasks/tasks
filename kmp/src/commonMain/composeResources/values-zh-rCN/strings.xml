@@ -723,4 +723,15 @@
     <string name="upgrading_description">这可能需要一会儿</string>
     <string name="dialog_pane_title">对话框</string>
     <string name="above_average">高于平均</string>
+    <string name="delete_account">删除账号</string>
+    <string name="delete_account_warning">您的 Tasks.org 账号将被永久删除。此操作无法撤销！</string>
+    <string name="delete_account_confirmation">输入 %1$s 进行确认</string>
+    <string name="delete_account_confirmation_word">删除</string>
+    <string name="delete_account_failed">您的账号未被删除。请重试。</string>
+    <string name="delete_account_subscription_card">您的卡片订阅将被取消。</string>
+    <string name="delete_account_subscription_app_store">这不会取消您的 App Store 订阅。请在 App Store 中取消订阅，否则您将继续被扣款。</string>
+    <string name="delete_account_subscription_google_play">这不会取消您的 Google Play 订阅。请在 Google Play 中取消订阅，否则您将继续被扣款。</string>
+    <string name="delete_account_subscription_github">这不会终止您的 GitHub 赞助。请在 GitHub 上进行管理。</string>
+    <string name="delete_account_cancel_subscription">取消订阅</string>
+    <string name="delete_account_deleted">您的 Tasks.org 账号已被删除。</string>
 </resources>
