@@ -24,7 +24,9 @@ import org.tasks.compose.settings.ListSettingsScreen
 import org.tasks.compose.settings.addShortcutCallback
 import org.tasks.compose.settings.addWidgetCallback
 import org.tasks.compose.settings.setReloadResult
+import org.tasks.filters.ListGroupStore
 import org.tasks.preferences.DefaultFilterProvider
+import org.tasks.preferences.TasksPreferences
 import org.tasks.preferences.fragments.CaldavCalendarSettingsHiltViewModel
 import org.tasks.themes.TasksTheme
 import javax.inject.Inject
@@ -35,6 +37,7 @@ class CaldavCalendarSettingsActivity : AppCompatActivity() {
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var shortcutManager: ShortcutManager
+    @Inject lateinit var tasksPreferences: TasksPreferences
 
     private val viewModel: CaldavCalendarSettingsHiltViewModel by viewModels()
 
@@ -81,6 +84,7 @@ class CaldavCalendarSettingsActivity : AppCompatActivity() {
                     },
                     onAddShortcut = remember { addShortcutCallback(viewModel.state::value, primaryColor, defaultFilterProvider, firebase, shortcutManager) { onSaved -> viewModel.save(onComplete = onSaved) } },
                     onAddWidget = remember { addWidgetCallback(viewModel.state::value, defaultFilterProvider, firebase) { onSaved -> viewModel.save(onComplete = onSaved) } },
+                    listGroups = remember { ListGroupStore(tasksPreferences) },
                 )
 
                 if (showColorWheel) {

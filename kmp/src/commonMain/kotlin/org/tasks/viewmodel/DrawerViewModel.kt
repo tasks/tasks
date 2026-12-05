@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -26,7 +27,10 @@ import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.Filter
+import org.tasks.filters.FilterListItem
 import org.tasks.filters.FilterProvider
+import org.tasks.filters.ListGroupHeader
+import org.tasks.filters.ListGroupStore
 import org.tasks.filters.NavigationDrawerSubheader
 import org.tasks.filters.SignInPrompt
 import org.tasks.preferences.TasksPreferences
@@ -53,11 +57,20 @@ open class DrawerViewModel(
     private val _state = MutableStateFlow(State())
     val state = _state.asStateFlow()
 
+    private val listGroups = ListGroupStore(tasksPreferences)
+
     init {
         updateFilters()
 
         refreshFlow
             .throttleLatest(1000)
+            .onEach { updateFilters() }
+            .launchIn(viewModelScope)
+
+        // Groups live in the preferences, which the refresh flow does not see: folding a group or
+        // picking one in the list settings shows up through here.
+        listGroups.changes()
+            .drop(1)
             .onEach { updateFilters() }
             .launchIn(viewModelScope)
     }
@@ -76,7 +89,7 @@ open class DrawerViewModel(
                 val selectedFilter = _state.value.selectedFilter
                 filterProvider
                     .drawerItems()
-                    .map { item -> item.toDrawerItem(selectedFilter) }
+                    .toDrawerItems(selectedFilter)
                     .let { filters ->
                         _state.update { it.copy(drawerItems = filters.toPersistentList()) }
                     }
@@ -138,6 +151,48 @@ open class DrawerViewModel(
         }
     }
 
+    fun toggleGroup(group: DrawerItem.Group) {
+        viewModelScope.launch(Dispatchers.IO) {
+            listGroups.toggleCollapsed(group.accountUuid, group.groupId)
+        }
+    }
+
+    fun renameGroup(group: DrawerItem.Group, name: String) {
+        if (name.isBlank()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            listGroups.renameGroup(group.accountUuid, group.groupId, name)
+        }
+    }
+
+    /** [offset] -1 moves the group up, +1 down. */
+    fun moveGroup(group: DrawerItem.Group, offset: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            listGroups.moveGroup(group.accountUuid, group.groupId, offset)
+        }
+    }
+
+    fun deleteGroup(group: DrawerItem.Group) {
+        viewModelScope.launch(Dispatchers.IO) {
+            listGroups.deleteGroup(group.accountUuid, group.groupId)
+        }
+    }
+
+    private suspend fun List<FilterListItem>.toDrawerItems(selectedFilter: Filter?): List<DrawerItem> =
+        withGroupRows(
+            toDrawerItem = { it.toDrawerItem(selectedFilter) },
+            count = { it.drawerCount() },
+        )
+
+    private suspend fun Filter.drawerCount(): Int =
+        count.takeIf { it != NO_COUNT } ?: try {
+            taskDao.count(this)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e(e, tag = TAG) { "Failed to count tasks" }
+            0
+        }
+
     private suspend fun org.tasks.filters.FilterListItem.toDrawerItem(
         selectedFilter: Filter?,
     ): DrawerItem = when (this) {
@@ -146,12 +201,7 @@ open class DrawerViewModel(
             icon = resolveIcon(purchaseState),
             color = if (purchaseState.purchasedThemes() || ColorProvider.isFreeColor(tint)) tint else 0,
             adjustColor = tint != 0,
-            count = count.takeIf { it != NO_COUNT } ?: try {
-                taskDao.count(this)
-            } catch (e: Exception) {
-                Logger.e(e, tag = TAG) { "Failed to count tasks" }
-                0
-            },
+            count = drawerCount(),
             selected = selectedFilter?.let { areItemsTheSame(it) } ?: false,
             shareCount = if (this is CaldavFilter) principals else 0,
             filter = this,
@@ -167,5 +217,41 @@ open class DrawerViewModel(
         )
         is SignInPrompt -> DrawerItem.SignIn
         else -> throw IllegalArgumentException()
+    }
+}
+
+/**
+ * Drawer rows for [items], with a group row for each [ListGroupHeader]. Lists in that group that
+ * follow it are indented; a collapsed group shows the summed count of its lists.
+ */
+internal suspend fun List<FilterListItem>.withGroupRows(
+    toDrawerItem: suspend (FilterListItem) -> DrawerItem,
+    count: suspend (Filter) -> Int,
+): List<DrawerItem> {
+    var groupChildren: Set<Filter> = emptySet()
+    return map { item ->
+        when (item) {
+            is ListGroupHeader -> {
+                groupChildren = item.children.toSet()
+                DrawerItem.Group(
+                    title = item.group.name,
+                    collapsed = item.group.collapsed,
+                    count = if (item.group.collapsed) item.children.sumOf { count(it) } else 0,
+                    accountUuid = item.accountUuid,
+                    groupId = item.group.id,
+                    canMoveUp = !item.isFirst,
+                    canMoveDown = !item.isLast,
+                )
+            }
+            else -> {
+                val drawerItem = toDrawerItem(item)
+                if (item in groupChildren && drawerItem is DrawerItem.Filter) {
+                    drawerItem.copy(indented = true)
+                } else {
+                    groupChildren = emptySet()
+                    drawerItem
+                }
+            }
+        }
     }
 }
