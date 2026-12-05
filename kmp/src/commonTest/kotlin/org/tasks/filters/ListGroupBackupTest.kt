@@ -111,7 +111,7 @@ class ListGroupBackupTest {
 
         store.importInto(exported())
         assertEquals(1, store.pending("new-acc").size)
-        store.prune(mapOf("local-acc" to setOf("local-1")))
+        store.prune(mapOf("local-acc" to listOf("local-1")))
         assertTrue(store.pending("new-acc").isEmpty())
     }
 

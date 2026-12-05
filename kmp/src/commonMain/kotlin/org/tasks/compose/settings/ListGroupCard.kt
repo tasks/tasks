@@ -1,6 +1,7 @@
 package org.tasks.compose.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.pickers.RadioRow
@@ -28,8 +30,11 @@ import org.tasks.themes.TasksIcons
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.cancel
 import tasks.kmp.generated.resources.list_group
+import tasks.kmp.generated.resources.list_group_move_down
+import tasks.kmp.generated.resources.list_group_move_up
 import tasks.kmp.generated.resources.list_group_name
 import tasks.kmp.generated.resources.list_group_new
+import tasks.kmp.generated.resources.list_group_place
 import tasks.kmp.generated.resources.list_group_this_device
 import tasks.kmp.generated.resources.none
 import tasks.kmp.generated.resources.ok
@@ -59,6 +64,27 @@ fun ListGroupCard(
                 summary = current?.name ?: stringResource(Res.string.none),
                 onClick = { showPicker = true },
             )
+            // Without a group the list is a block of its own among the account's groups; with no
+            // groups at all the usual drawer order applies and there is nothing to move here.
+            if (current == null && groups.groups.isNotEmpty()) {
+                val (canMoveUp, canMoveDown) = groups.canMoveList(calendarUuid)
+                Text(
+                    text = stringResource(Res.string.list_group_place),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = SettingsContentPadding, end = SettingsContentPadding, top = 4.dp),
+                )
+                Row(modifier = Modifier.padding(horizontal = 8.dp)) {
+                    TextButton(
+                        enabled = canMoveUp,
+                        onClick = { scope.launch { store.moveList(accountUuid, calendarUuid, -1) } },
+                    ) { Text(stringResource(Res.string.list_group_move_up)) }
+                    TextButton(
+                        enabled = canMoveDown,
+                        onClick = { scope.launch { store.moveList(accountUuid, calendarUuid, 1) } },
+                    ) { Text(stringResource(Res.string.list_group_move_down)) }
+                }
+            }
         }
     }
 
