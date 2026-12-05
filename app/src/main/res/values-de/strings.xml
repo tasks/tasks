@@ -352,7 +352,7 @@
     <string name="snackbar_tasks_completed">%d Aufgaben erledigt</string>
     <string name="custom_filter_has_reminder">Hat Erinnerung</string>
     <string name="customize_edit_screen_summary">Felder neu anordnen oder entfernen</string>
-    <string name="dismiss">Schließen</string>
+    <string name="dismiss">Vewerfen</string>
     <string name="hint_customize_edit_title">Zu viele Informationen\?</string>
     <string name="hint_customize_edit_body">Du kannst diese Ansicht anpassen, indem du Felder neu anordnest oder verschiebst</string>
     <string name="sort_completion_group">Vervollständigung %s</string>
@@ -402,4 +402,6 @@
     <string name="sort_options">Sortieroptionen</string>
     <string name="write_permission_label">Aufgaben bearbeiten</string>
     <string name="permission_write_tasks">Hinzufügen, Ändern und Löschen deiner Aufgaben, Listen, Tags und Orte</string>
+    <string name="syncing_tasks">Aufgaben Synchronisierung</string>
+    <string name="shortcut_creation_failed">Shortcut konnte nicht hinzugefügt werden</string>
 </resources>
