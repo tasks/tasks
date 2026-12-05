@@ -6,6 +6,7 @@ import androidx.annotation.MainThread
 import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.todoroo.astrid.activity.BeastModePreferences
 import com.todoroo.astrid.activity.TaskEditFragment
 import com.todoroo.astrid.alarms.AlarmService
@@ -36,7 +37,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -84,7 +91,10 @@ import org.tasks.location.LocationService
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.PermissionChecker
 import org.tasks.preferences.Preferences
+import org.tasks.preferences.TasksPreferences
 import org.tasks.repeats.anchoredToDueDate
+import org.tasks.suggest.CompletedSuggestions
+import org.tasks.suggest.CompletedTaskSuggester
 import org.tasks.time.DateTime
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.startOfDay
@@ -119,6 +129,7 @@ class TaskEditViewModel @Inject constructor(
     private val taskAttachmentDao: TaskAttachmentDao,
     private val defaultFilterProvider: DefaultFilterProvider,
     @ApplicationScope private val appScope: CoroutineScope,
+    tasksPreferences: TasksPreferences,
 ) : ViewModel() {
     private val resources = context.resources
     private var cleared = false
@@ -189,6 +200,33 @@ class TaskEditViewModel @Inject constructor(
 
     private val _viewState = MutableStateFlow(originalState.value)
     val viewState: StateFlow<TaskEditViewState> = _viewState
+
+    private val suggester = CompletedTaskSuggester(taskDao, taskCompleter, tasksPreferences)
+
+    /**
+     * For a new task: completed tasks of its list (the default list if none was picked) whose
+     * title matches what is typed. Empty for an existing task or when switched off.
+     */
+    val suggestions: StateFlow<List<Task>> = if (!task.isNew) {
+        MutableStateFlow(emptyList())
+    } else {
+        combine(
+            _viewState.map { it.list.uuid }.distinctUntilChanged().map { suggester.candidates(it) },
+            _viewState.map { it.task.title }.distinctUntilChanged(),
+        ) { candidates, title -> CompletedSuggestions.suggest(title, candidates) }
+            .flowOn(Dispatchers.IO)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    }
+
+    /**
+     * Put [suggestion] back on its list (not completed) instead of creating a new task, and drop
+     * this draft. Null if it could not be restored; the draft is then kept.
+     */
+    suspend fun restoreSuggestion(suggestion: Task): Task? {
+        val restored = withContext(Dispatchers.IO) { suggester.restore(suggestion.id) } ?: return null
+        discard()
+        return restored
+    }
 
     init {
         if (!preferences.shownBeastModeHint) {

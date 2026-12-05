@@ -60,6 +60,7 @@ import org.tasks.compose.pickers.DueDatePickerSheet
 import org.tasks.compose.pickers.dueDateFromSelection
 import org.tasks.compose.pickers.dueDateToSelection
 import org.tasks.data.entity.Alarm
+import org.tasks.data.entity.Task
 import org.tasks.data.entity.UserActivity
 import org.tasks.dialogs.Linkify
 import org.tasks.extensions.Context.findActivity
@@ -108,6 +109,8 @@ fun TaskEditScreen(
     locale: Locale,
     preferences: Preferences,
     colorProvider: (Int) -> Int,
+    suggestions: List<Task> = emptyList(),
+    onSuggestion: (Task) -> Unit = {},
 ) {
     val context = LocalContext.current
     val is24Hour = remember(context) { context.is24HourFormat }
@@ -252,6 +255,12 @@ fun TaskEditScreen(
                                 }
                             },
                         )
+                        if (viewState.isNew && suggestions.isNotEmpty()) {
+                            CompletedSuggestionsRow(
+                                suggestions = suggestions,
+                                onClick = onSuggestion,
+                            )
+                        }
                     }
 
                     TAG_DUE_DATE -> DueDateRow(

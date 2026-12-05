@@ -748,4 +748,6 @@
     <string name="board_column_todo">To do</string>
     <string name="board_column_in_progress">In progress</string>
     <string name="close">Close</string>
+    <string name="suggest_completed_tasks">Suggest completed tasks</string>
+    <string name="suggest_completed_tasks_summary">While typing a new task, show completed tasks from the same list to put back instead</string>
 </resources>

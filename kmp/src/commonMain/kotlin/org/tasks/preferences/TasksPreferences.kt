@@ -105,6 +105,8 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
 
     companion object {
         val collapseFilters = booleanPreferencesKey("drawer_collapse_filters")
+        /** Suggest completed tasks of the list while a new task's title is typed (default on). */
+        val suggestCompletedTasks = booleanPreferencesKey("suggest_completed_tasks")
         val collapseTags = booleanPreferencesKey("drawer_collapse_tags")
         val showDebugFilters = booleanPreferencesKey("show_debug_filters")
         val debugPro = booleanPreferencesKey("debug_pro")
