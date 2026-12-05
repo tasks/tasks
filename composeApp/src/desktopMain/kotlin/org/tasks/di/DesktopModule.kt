@@ -287,7 +287,7 @@ private fun authModule(): Module =
                 authHeader = { platform ->
                     if (platform == AccountPlatform.GOOGLE_TASKS) {
                         proxyAuthProvider.getAuthHeader()
-                            ?: throw Exception("Sign in to tasks.org or link your desktop to use Google Tasks")
+                            ?: throw IllegalStateException("Sign in to tasks.org or link your desktop to use Google Tasks")
                     } else {
                         null
                     }
