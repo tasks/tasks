@@ -87,7 +87,6 @@ import org.tasks.preferences.Preferences
 import org.tasks.repeats.anchoredToDueDate
 import org.tasks.time.DateTime
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
-import org.tasks.time.startOfDay
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -240,12 +239,7 @@ class TaskEditViewModel @Inject constructor(
     fun setStartDate(value: Long) {
         val hadStartDate = startDate.value > 0
         val hadStartTime = hasDueTime(startDate.value)
-        startDate.value = when {
-            value == 0L -> 0
-            hasDueTime(value) ->
-                value.toDateTime().withSecondOfMinute(1).withMillisOfSecond(0).millis
-            else -> value.startOfDay()
-        }
+        startDate.value = normalizeStartDate(value)
         val hasStartTimeNow = hasDueTime(startDate.value)
         val addedStartDate = !hadStartDate && startDate.value > 0
         val addedStartTime = hadStartDate && !hadStartTime && hasStartTimeNow
@@ -687,6 +681,15 @@ class TaskEditViewModel @Inject constructor(
 
         // one spark tasks for windows adds these
         fun String?.stripCarriageReturns(): String? = this?.replace("\\r\\n?".toRegex(), "\n")
+
+        internal fun normalizeStartDate(value: Long): Long = when {
+            value == 0L -> 0
+            hasDueTime(value) ->
+                value.toDateTime().withSecondOfMinute(1).withMillisOfSecond(0).millis
+            // the shared resolver already floors unmarked values; "Due time" on an
+            // all-day due date is the (unmarked) due date itself and must survive
+            else -> value
+        }
 
         private fun ImmutableSet<Alarm>.plusAlarm(alarm: Alarm): ImmutableSet<Alarm> =
             if (any { it.same(alarm) }) this else this.plus(alarm).toPersistentSet()

@@ -26,7 +26,8 @@ val Task.isHidden
 fun Task.createHideUntil(setting: Int, customDate: Long): Long {
     val date: Long = when (setting) {
         Task.HIDE_UNTIL_NONE -> return 0
-        Task.HIDE_UNTIL_DUE, Task.HIDE_UNTIL_DUE_TIME -> dueDate
+        Task.HIDE_UNTIL_DUE_TIME -> return dueDate
+        Task.HIDE_UNTIL_DUE -> dueDate
         Task.HIDE_UNTIL_DAY_BEFORE -> dueDate.minusDays(1)
         Task.HIDE_UNTIL_WEEK_BEFORE -> dueDate.minusDays(7)
         Task.HIDE_UNTIL_SPECIFIC_DAY, Task.HIDE_UNTIL_SPECIFIC_DAY_TIME -> customDate
@@ -35,9 +36,7 @@ fun Task.createHideUntil(setting: Int, customDate: Long): Long {
     if (date <= 0) {
         return date
     }
-    return if (setting == Task.HIDE_UNTIL_SPECIFIC_DAY_TIME ||
-        setting == Task.HIDE_UNTIL_DUE_TIME && Task.hasDueTime(dueDate)
-    ) {
+    return if (setting == Task.HIDE_UNTIL_SPECIFIC_DAY_TIME) {
         date.toDateTime().withSecondOfMinute(1).withMillisOfSecond(0).millis
     } else {
         date.startOfDay()
