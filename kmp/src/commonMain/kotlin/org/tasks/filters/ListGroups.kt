@@ -276,6 +276,10 @@ class ListGroupStore(private val preferences: TasksPreferences) {
     suspend fun setBlockOrder(accountUuid: String, order: List<String>) =
         update(accountUuid) { it.withBlockOrder(order) }
 
+    /** Store a drag and drop result: membership and shared order of [layout] ([withLayout]). */
+    suspend fun setLayout(accountUuid: String, layout: DrawerLayout) =
+        update(accountUuid) { it.withLayout(layout) }
+
     suspend fun toggleCollapsed(accountUuid: String, groupId: String) =
         update(accountUuid) { groups ->
             groups.copy(groups = groups.groups.map { if (it.id == groupId) it.copy(collapsed = !it.collapsed) else it })

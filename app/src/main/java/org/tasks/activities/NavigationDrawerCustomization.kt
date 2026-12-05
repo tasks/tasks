@@ -193,6 +193,8 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
         /** Account uuid while a group row or a list of an account with groups is dragged. */
         private var groupedAccount: String? = null
         private var groupedMoved = false
+        /** The row being dragged, while [groupedAccount] is set. */
+        private var groupedSource: FilterListItem? = null
 
         private fun RecyclerView.ViewHolder.item(): FilterListItem? = when (this) {
             is FilterViewHolder -> filter
@@ -231,6 +233,7 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
                     is ListGroupViewHolder -> viewHolder.setMoving(true)
                 }
                 groupedAccount = viewHolder?.item()?.let { ListGroupDrag.groupedAccount(adapter.items, it) }
+                groupedSource = viewHolder?.row()
                 groupedMoved = false
             }
         }
@@ -309,17 +312,20 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
                 if (groupedMoved) {
                     firebase.logEvent(R.string.event_settings_click, R.string.param_type to "drawer_reorder")
                     val rows = ArrayList(adapter.items)
+                    val layout = ListGroupDrag.layout(rows, account, groupedSource as? CaldavFilter)
                     lifecycleScope.launch {
-                        // One source of truth with the drawer: the shared order for the blocks,
-                        // the usual list order (as the screen showed it) inside the groups.
-                        ListGroupStore(tasksPreferences).setBlockOrder(account, ListGroupDrag.blockOrder(rows, account))
-                        ListGroupDrag.lists(rows, account).forEachIndexed { order, filter ->
-                            caldavDao.setOrder(filter.calendar.id, order)
+                        // One source of truth with the drawer: the shared order for the blocks and
+                        // the groups' lists, the usual list order (as shown) inside the groups.
+                        ListGroupStore(tasksPreferences).setLayout(account, layout)
+                        val ids = ListGroupDrag.lists(rows, account).associate { it.calendar.uuid to it.calendar.id }
+                        layout.lists.forEachIndexed { order, uuid ->
+                            ids[uuid]?.let { caldavDao.setOrder(it, order) }
                         }
                         updateFilters()
                     }
                 }
                 groupedMoved = false
+                groupedSource = null
                 adapter.dragging = false
                 from = -1
                 to = -1

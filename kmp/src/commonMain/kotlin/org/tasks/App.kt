@@ -1359,6 +1359,7 @@ fun App(
                                 onRenameGroup = { group, name -> drawerViewModel?.renameGroup(group, name) },
                                 onDeleteGroup = { drawerViewModel?.deleteGroup(it) },
                                 onMoveGroup = { group, offset -> drawerViewModel?.moveGroup(group, offset) },
+                                onMoveLists = { account, layout -> drawerViewModel?.moveInDrawer(account, layout) },
                                 onFilterChange = {
                                     closeEditorsUnderBoard()
                                     taskListViewModel?.setFilter(it)
@@ -1894,6 +1895,7 @@ private fun TaskListChrome(
                     onRenameGroup = { group, name -> drawerViewModel?.renameGroup(group, name) },
                     onDeleteGroup = { drawerViewModel?.deleteGroup(it) },
                     onMoveGroup = { group, offset -> drawerViewModel?.moveGroup(group, offset) },
+                    onMoveLists = { account, layout -> drawerViewModel?.moveInDrawer(account, layout) },
                     // Hoisted for the same reason as the sidebar's: this sheet is disposed every
                     // time the drawer closes, and it is not inside a nav entry whose saveable
                     // state the decorator would preserve.
@@ -1955,6 +1957,7 @@ private fun TaskListChrome(
                         onRenameGroup = { group, name -> drawerViewModel?.renameGroup(group, name) },
                         onDeleteGroup = { drawerViewModel?.deleteGroup(it) },
                         onMoveGroup = { group, offset -> drawerViewModel?.moveGroup(group, offset) },
+                        onMoveLists = { account, layout -> drawerViewModel?.moveInDrawer(account, layout) },
                         expanded = sidebarExpanded,
                         onExpandDrawer = {
                             // Expanding is impossible in this window, so the rail's own
