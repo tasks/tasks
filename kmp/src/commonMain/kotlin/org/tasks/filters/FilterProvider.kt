@@ -52,6 +52,8 @@ class FilterProvider(
     private val tasksPreferences: TasksPreferences,
     private val purchaseState: PurchaseState,
 ) {
+    private val listGroups = ListGroupStore(tasksPreferences)
+
     suspend fun listPickerItems(): List<FilterListItem> {
         val accounts = caldavDao.getAccounts()
         val singleAccount = accounts.size == 1
@@ -69,7 +71,7 @@ class FilterProvider(
     }
 
     suspend fun drawerItems(): List<FilterListItem> =
-        getAllFilters(showCreate = true, hideUnused = true, showSignIn = true)
+        getAllFilters(showCreate = true, hideUnused = true, showSignIn = true, grouped = true)
 
     suspend fun allLists(): List<Filter> =
         caldavFilters(showCreate = false, forceExpand = true)
@@ -85,8 +87,12 @@ class FilterProvider(
     suspend fun wearableFilters(): List<FilterListItem> =
             getAllFilters(showCreate = false, forceExpand = true, hideUnused = true)
 
+    /**
+     * With the list groups, always unfolded, so they can be sorted by drag and drop
+     * ([ListGroupDrag]). Accounts without groups: as before.
+     */
     suspend fun drawerCustomizationItems(forceExpand: Boolean = false): List<FilterListItem> =
-            getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand)
+            getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand, grouped = true, unfoldGroups = true)
 
     private suspend fun getDebugFilters(): List<FilterListItem> =
             if (TasksBuildConfig.DEBUG && tasksPreferences.get(showDebugFilters, false)) {
@@ -216,6 +222,8 @@ class FilterProvider(
         forceExpand: Boolean = false,
         showCreateList: Boolean = showCreate,
         showSignIn: Boolean = false,
+        grouped: Boolean = false,
+        unfoldGroups: Boolean = false,
     ): List<FilterListItem> =
             if (showBuiltIn) {
                 arrayListOf(MyTasksFilter.create())
@@ -226,7 +234,7 @@ class FilterProvider(
                     .plus(addFilters(showCreate, showBuiltIn, forceExpand))
                     .plus(addTags(showCreate, hideUnused, forceExpand))
                     .plus(addPlaces(showCreate, hideUnused, forceExpand))
-                    .plus(caldavFilters(showCreateList, forceExpand, showSignIn))
+                    .plus(caldavFilters(showCreateList, forceExpand, showSignIn, grouped, unfoldGroups))
                     .toList()
                     .plusAllIf(TasksBuildConfig.DEBUG) { getDebugFilters() }
 
@@ -234,17 +242,29 @@ class FilterProvider(
         showCreate: Boolean,
         forceExpand: Boolean,
         showSignIn: Boolean = false,
+        grouped: Boolean = false,
+        unfoldGroups: Boolean = false,
     ): List<FilterListItem> {
         val accounts = caldavDao.getAccounts()
         val signIn = if (showSignIn) signInAccount(accounts) else emptyList()
         val multipleTypes = multipleTypes(accounts, signIn)
-        return signIn + accounts.flatMap { account ->
+        val calendarsByAccount = HashMap<String, Map<String, String?>>()
+        return (signIn + accounts.flatMap { account ->
             caldavFilter(
                 account = account,
                 showCreate = showCreate,
                 forceExpand = forceExpand,
                 subtitle = account.drawerSubtitle(multipleTypes),
+                grouped = grouped,
+                unfoldGroups = unfoldGroups,
+                calendarsByAccount = calendarsByAccount,
             )
+        }).also {
+            if (grouped) {
+                listGroups.applyPending(calendarsByAccount)
+                // The maps keep the drawer order of the lists (see caldavFilter).
+                listGroups.prune(calendarsByAccount.mapValues { it.value.keys.toList() })
+            }
         }
     }
 
@@ -266,6 +286,9 @@ class FilterProvider(
         forceExpand: Boolean,
         hideCollapse: Boolean = false,
         subtitle: StringResource? = null,
+        grouped: Boolean = false,
+        unfoldGroups: Boolean = false,
+        calendarsByAccount: MutableMap<String, Map<String, String?>>? = null,
     ): List<FilterListItem> {
         val collapsed = !forceExpand && account.isCollapsed
         val children = caldavDao
@@ -279,6 +302,13 @@ class FilterProvider(
                 )
             }
             .sort()
+        calendarsByAccount?.put(
+            account.uuid!!,
+            children
+                .mapNotNull { (it as? CaldavFilter)?.calendar }
+                .filter { it.uuid != null }
+                .associate { it.uuid!! to it.url }
+        )
         val openTaskApp = if (account.accountType == TYPE_OPENTASKS) {
             account.openTaskApp
         } else {
@@ -309,7 +339,21 @@ class FilterProvider(
             )
         )
             .apply { if (collapsed) return this }
-            .plus(children)
+            .plus(
+                if (grouped) {
+                    val groups = listGroups.get(account.uuid!!)
+                    children.withListGroups(
+                        account.uuid!!,
+                        if (unfoldGroups) {
+                            groups.copy(groups = groups.groups.map { it.copy(collapsed = false) })
+                        } else {
+                            groups
+                        },
+                    )
+                } else {
+                    children
+                }
+            )
     }
 
     private suspend fun builtInFilters(): List<Filter> {

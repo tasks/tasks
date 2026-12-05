@@ -62,6 +62,7 @@ import org.tasks.data.entity.CaldavAccount.Companion.SERVER_TASKS
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavCalendar.Companion.ACCESS_OWNER
 import org.tasks.data.entity.Task
+import org.tasks.filters.ListGroupStore
 import org.tasks.themes.TasksIcons
 import org.tasks.viewmodel.ListSettingsCallbacks
 import tasks.kmp.generated.resources.Res
@@ -154,6 +155,7 @@ fun ListSettingsScreen(
     onAddShortcut: (() -> Unit)? = null,
     onAddWidget: (() -> Unit)? = null,
     headerContent: @Composable () -> Unit = {},
+    listGroups: ListGroupStore? = null,
 ) {
     val state by viewModel.state.collectAsState()
     LaunchedEffect(Unit) { viewModel.refreshPro() }
@@ -184,6 +186,7 @@ fun ListSettingsScreen(
         onAddShortcut = onAddShortcut,
         onAddWidget = onAddWidget,
         headerContent = headerContent,
+        listGroups = listGroups,
     )
 }
 
@@ -213,6 +216,7 @@ fun ListSettingsScreen(
     onAddShortcut: (() -> Unit)? = null,
     onAddWidget: (() -> Unit)? = null,
     headerContent: @Composable () -> Unit = {},
+    listGroups: ListGroupStore? = null,
 ) {
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -310,6 +314,19 @@ fun ListSettingsScreen(
             )
 
             Spacer(modifier = Modifier.height(SettingsContentPadding))
+
+            // Drawer group, on this device only
+            val accountUuid = state.account?.uuid
+            val calendarUuid = state.calendar?.uuid
+            if (listGroups != null && !state.isNew && accountUuid != null && calendarUuid != null) {
+                ListGroupCard(
+                    store = listGroups,
+                    accountUuid = accountUuid,
+                    calendarUuid = calendarUuid,
+                )
+
+                Spacer(modifier = Modifier.height(SettingsContentPadding))
+            }
 
             // Share button
             if (state.canShare) {
