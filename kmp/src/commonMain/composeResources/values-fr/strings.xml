@@ -750,4 +750,15 @@
     <string name="upgrading_title">Mise à jour de Tasks.org</string>
     <string name="upgrading_description">Cela peut prendre un moment</string>
     <string name="above_average">Au dessus de la moyenne</string>
+    <string name="delete_account_deleted">Votre compte Tasks.org a été supprimé.</string>
+    <string name="delete_account">Supprimer le compte</string>
+    <string name="delete_account_warning">Votre compte Tasks.org sera définitivement supprimé. Cette action est irréversible !</string>
+    <string name="delete_account_confirmation">Tapez %1$s pour confirmer</string>
+    <string name="delete_account_confirmation_word">SUPPRIMER</string>
+    <string name="delete_account_failed">Votre compte n\'a pas été supprimé. Veuillez réessayer.</string>
+    <string name="delete_account_subscription_card">Votre abonnement sera annulé.</string>
+    <string name="delete_account_subscription_app_store">Cela n\'annule pas votre abonnement à l\'App Store. Vous devez l\'annuler dans l\'App Store, sinon vous continuerez à être facturé.</string>
+    <string name="delete_account_subscription_google_play">Cela n\'annule pas votre abonnement Google Play. Vous devez l\'annuler dans Google Play, sinon vous continuerez à être facturé.</string>
+    <string name="delete_account_subscription_github">Cela ne met pas fin à votre parrainage GitHub. Vous devrez le gérer vous-même sur GitHub.</string>
+    <string name="delete_account_cancel_subscription">Se désabonner</string>
 </resources>
