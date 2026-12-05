@@ -224,12 +224,15 @@ private fun syncModule(): Module =
             val scope = get<CoroutineScope>()
             val runner = get<SyncRunner>()
             object : BackgroundWork {
+                // Not implemented on iOS.
                 override fun updateCalendar(task: Task) {}
 
+                // Not implemented on iOS.
                 override suspend fun scheduleRefresh(timestamp: Long) {}
 
                 override suspend fun sync(source: SyncSource) = runner.sync(source)
 
+                // Not implemented on iOS.
                 override suspend fun scheduleBlogFeedCheck() {}
 
                 override fun migrateLocalTasks(
