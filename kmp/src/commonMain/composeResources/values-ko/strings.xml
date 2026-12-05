@@ -737,4 +737,9 @@
     <string name="delete_account_subscription_github">GitHub 후원은 종료되지 않습니다. GitHub에서 관리해주세요.</string>
     <string name="delete_account_cancel_subscription">구독 취소</string>
     <string name="delete_account_deleted">Tasks.org 계정을 삭제했습니다.</string>
+    <string name="app_store_subscription">App Store 구독</string>
+    <string name="subscription_active_app_store">이미 App Store에 활성 구독이 있습니다.</string>
+    <string name="board_column_todo">할일</string>
+    <string name="close">닫기</string>
+    <string name="board_column_in_progress">진행중</string>
 </resources>
