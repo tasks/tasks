@@ -38,7 +38,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -96,16 +98,26 @@ import org.tasks.themes.isDarkTheme
 import org.tasks.themes.ColorTone
 import org.tasks.themes.tonalColor
 import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.cancel
 import tasks.kmp.generated.resources.create_a_list
+import tasks.kmp.generated.resources.delete
+import tasks.kmp.generated.resources.list_group_delete_summary
+import tasks.kmp.generated.resources.list_group_move_down
+import tasks.kmp.generated.resources.list_group_move_up
+import tasks.kmp.generated.resources.list_group_edit
+import tasks.kmp.generated.resources.list_group_name
 import tasks.kmp.generated.resources.new_filter
 import tasks.kmp.generated.resources.new_list
 import tasks.kmp.generated.resources.new_place
 import tasks.kmp.generated.resources.new_tag
 import tasks.kmp.generated.resources.not_signed_in
+import tasks.kmp.generated.resources.save
 import tasks.kmp.generated.resources.search
 import tasks.kmp.generated.resources.sign_in
 
 val DrawerItemInset = 8.dp
+
+private val GroupIndent = 24.dp
 
 val SearchButtonSize = 56.dp
 
@@ -120,6 +132,9 @@ fun TaskListDrawer(
     onAddClick: (DrawerItem.Header) -> Unit,
     onErrorClick: () -> Unit,
     onSignIn: () -> Unit = {},
+    onRenameGroup: (DrawerItem.Group, String) -> Unit = { _, _ -> },
+    onDeleteGroup: (DrawerItem.Group) -> Unit = {},
+    onMoveGroup: (DrawerItem.Group, Int) -> Unit = { _, _ -> },
     expanded: Boolean = true,
     onExpandDrawer: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
@@ -132,6 +147,7 @@ fun TaskListDrawer(
     // refreshed again, because a blank query is not searched for. Reading it from the one place it
     // is written means clearing it clears every copy at once.
     val query = drawerState.menuQuery
+    var editGroup by remember { mutableStateOf<DrawerItem.Group?>(null) }
 
     // Open because this copy was asked to open it, or because there is a query to show. Both copies
     // filter by the same query, so a copy that mounts into a search already in progress has to show
@@ -216,6 +232,12 @@ fun TaskListDrawer(
                             onClick = onSignIn,
                             onExpandDrawer = onExpandDrawer,
                         )
+                        is DrawerItem.Group -> GroupItem(
+                            item = item,
+                            expanded = expanded,
+                            toggleCollapsed = { onClick(item) },
+                            onEdit = { editGroup = item },
+                        )
                     }
                 }
             }
@@ -237,6 +259,26 @@ fun TaskListDrawer(
                 .padding(bottom = searchButtonInset + bottomNavPadding),
         )
         }
+    }
+    editGroup?.let { group ->
+        EditGroupDialog(
+            name = group.title,
+            onDismiss = { editGroup = null },
+            onRename = {
+                onRenameGroup(group, it)
+                editGroup = null
+            },
+            onDelete = {
+                onDeleteGroup(group)
+                editGroup = null
+            },
+            canMoveUp = group.canMoveUp,
+            canMoveDown = group.canMoveDown,
+            onMove = { offset ->
+                onMoveGroup(group, offset)
+                editGroup = null
+            },
+        )
     }
 }
 
@@ -345,6 +387,11 @@ fun FilterItem(
         enableUserInput = false,
     ) {
     MenuRow(
+        padding = if (item.indented && expanded) {
+            PaddingValues(start = 16.dp + GroupIndent, end = 16.dp)
+        } else {
+            PaddingValues(horizontal = 16.dp)
+        },
         modifier = modifier
             .pointerInput(expanded) {
                 if (expanded) return@pointerInput
@@ -494,6 +541,124 @@ fun HeaderItem(
             }
         }
     }
+}
+
+@Composable
+fun GroupItem(
+    modifier: Modifier = Modifier,
+    item: DrawerItem.Group,
+    expanded: Boolean = true,
+    toggleCollapsed: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    MenuRow(
+        modifier = modifier,
+        padding = PaddingValues(start = 16.dp),
+        onClick = toggleCollapsed,
+    ) {
+        SymbolIcon(
+            name = TasksIcons.FOLDER,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(
+                    text = item.title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1,
+                )
+                if (item.collapsed && item.count > 0) {
+                    Text(
+                        text = formatNumber(item.count),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                IconButton(onClick = onEdit) {
+                    SymbolIcon(
+                        name = TasksIcons.EDIT,
+                        contentDescription = stringResource(Res.string.list_group_edit),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = toggleCollapsed) {
+                    Chevron(item.collapsed)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditGroupDialog(
+    name: String,
+    onDismiss: () -> Unit,
+    onRename: (String) -> Unit,
+    onDelete: () -> Unit,
+    canMoveUp: Boolean = false,
+    canMoveDown: Boolean = false,
+    onMove: (Int) -> Unit = {},
+) {
+    var text by remember { mutableStateOf(name) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.list_group_edit)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    label = { Text(stringResource(Res.string.list_group_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = { onMove(-1) }, enabled = canMoveUp) {
+                        Text(stringResource(Res.string.list_group_move_up))
+                    }
+                    TextButton(onClick = { onMove(1) }, enabled = canMoveDown) {
+                        Text(stringResource(Res.string.list_group_move_down))
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(Res.string.list_group_delete_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onRename(text.trim()) },
+                enabled = text.isNotBlank(),
+            ) {
+                Text(stringResource(Res.string.save))
+            }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onDelete) {
+                    Text(
+                        text = stringResource(Res.string.delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            }
+        },
+    )
 }
 
 @Composable
