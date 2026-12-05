@@ -22,6 +22,7 @@ import org.tasks.data.entity.TagData
 import org.tasks.data.getOrCreateDefaultListFilter
 import org.tasks.filters.CaldavFilter
 import org.tasks.preferences.AppPreferences
+import org.tasks.preferences.TasksPreferences
 import org.tasks.preferences.TaskDefaultSettings
 import org.tasks.preferences.alarmOrder
 import org.tasks.repeats.RepeatRuleToString
@@ -45,6 +46,8 @@ open class TaskDefaultsViewModel(
     private val calendarNamer: suspend (String?) -> String = {
         getString(Res.string.dont_add_to_calendar)
     },
+    /** Where "suggest completed tasks" is kept; null where new tasks get no suggestions (switch hidden). */
+    private val tasksPreferences: TasksPreferences? = null,
 ) : ViewModel() {
 
     enum class ListPickerTarget {
@@ -62,6 +65,11 @@ open class TaskDefaultsViewModel(
     val showLocation: Boolean = platformConfiguration.supportsGeofences
 
     var settings by mutableStateOf(TaskDefaultSettings())
+        private set
+
+    val showSuggestCompleted: Boolean = tasksPreferences != null
+
+    var suggestCompleted by mutableStateOf(true)
         private set
 
     var loaded by mutableStateOf(false)
@@ -114,6 +122,7 @@ open class TaskDefaultsViewModel(
         val generation = mutationSequence
         val reloadGeneration = ++reloadSequence
         val loadedSettings = appPreferences.taskDefaults()
+        tasksPreferences?.let { suggestCompleted = it.get(TasksPreferences.suggestCompletedTasks, true) }
         coroutineScope {
             val list = async { resolve("default list") { listResolver(loadedSettings.defaultList) } }
             val tags = async { resolve("default tags") { describeTags(loadedSettings.defaultTags) } }
@@ -186,6 +195,12 @@ open class TaskDefaultsViewModel(
     protected open suspend fun onLocationUpdateIntervalChanged() {}
 
     suspend fun defaultTags(): List<TagData> = tagsFor(settings.defaultTags)
+
+    fun updateSuggestCompleted(enabled: Boolean) {
+        val preferences = tasksPreferences ?: return
+        suggestCompleted = enabled
+        persist { preferences.set(TasksPreferences.suggestCompletedTasks, enabled) }
+    }
 
     fun updateAddToTop(enabled: Boolean) {
         settings = settings.copy(addTasksToTop = enabled)

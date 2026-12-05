@@ -51,6 +51,21 @@ FROM (
     @Query("SELECT * FROM tasks WHERE _id = :id LIMIT 1")
     abstract fun watch(id: Long): Flow<Task?>
 
+    /**
+     * Completed top level tasks in list [calendar] (any list type) that are not recurring, deleted
+     * or read-only, the most recently completed first: what a new task's title is matched against.
+     */
+    @Query("""
+SELECT tasks.* FROM tasks
+INNER JOIN caldav_tasks ON cd_task = tasks._id
+WHERE cd_calendar = :calendar AND cd_deleted = 0
+  AND tasks.completed > 0 AND tasks.deleted = 0 AND tasks.parent = 0 AND tasks.read_only = 0
+  AND (tasks.recurrence IS NULL OR tasks.recurrence = '')
+ORDER BY tasks.completed DESC
+LIMIT :limit
+    """)
+    abstract suspend fun completedInList(calendar: String, limit: Int): List<Task>
+
     suspend fun fetch(ids: List<Long>): List<Task> = ids.chunkedMap(this::fetchInternal)
 
     @Query("SELECT * FROM tasks WHERE _id IN (:ids)")
