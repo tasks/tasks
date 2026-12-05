@@ -734,4 +734,9 @@
     <string name="delete_account_subscription_github">这不会终止您的 GitHub 赞助。请在 GitHub 上进行管理。</string>
     <string name="delete_account_cancel_subscription">取消订阅</string>
     <string name="delete_account_deleted">您的 Tasks.org 账号已被删除。</string>
+    <string name="app_store_subscription">App Store 订阅</string>
+    <string name="subscription_active_app_store">您已经有活跃的 App Store 订阅。</string>
+    <string name="board_column_todo">待办</string>
+    <string name="board_column_in_progress">进行中</string>
+    <string name="close">关闭</string>
 </resources>
