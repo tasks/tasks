@@ -15,6 +15,22 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import org.tasks.filters.DrawerLayout
+import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -135,6 +151,8 @@ fun TaskListDrawer(
     onRenameGroup: (DrawerItem.Group, String) -> Unit = { _, _ -> },
     onDeleteGroup: (DrawerItem.Group) -> Unit = {},
     onMoveGroup: (DrawerItem.Group, Int) -> Unit = { _, _ -> },
+    /** A drag and drop of a list or group ended in a new [DrawerLayout] for the account. */
+    onMoveLists: (String, DrawerLayout) -> Unit = { _, _ -> },
     expanded: Boolean = true,
     onExpandDrawer: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
@@ -173,6 +191,112 @@ fun TaskListDrawer(
     val bottomNavPadding = systemBarPadding.calculateBottomPadding()
     val topGutter = systemBarPadding.calculateTopPadding() + searchButtonInset
     val bottomGutter = searchButtonInset + SearchButtonSize + SearchButtonGap + bottomNavPadding
+
+    // Drag and drop of lists and groups after a long press, only for accounts that have groups
+    // (DrawerDrag); other rows keep the stock behaviour. Not in the rail or in search results.
+    val dragEnabled = expanded && query.isBlank()
+    val currentItems by rememberUpdatedState(displayedFilters)
+    val currentOnMove by rememberUpdatedState(onMoveLists)
+    var dragKey by remember { mutableStateOf<String?>(null) }
+    var dragY by remember { mutableFloatStateOf(0f) }
+    var grabOffset by remember { mutableFloatStateOf(0f) }
+    var drop by remember { mutableStateOf<DrawerDrag.Drop?>(null) }
+    val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    fun rowAt(y: Float): Pair<Int, Float>? {
+        val info = listState.layoutInfo
+        val contentY = y - info.beforeContentPadding
+        val visible = info.visibleItemsInfo
+        visible.firstOrNull { contentY >= it.offset && contentY < it.offset + it.size }?.let {
+            return it.index to (contentY - it.offset) / it.size
+        }
+        val last = visible.lastOrNull() ?: return null
+        return if (contentY >= last.offset + last.size && last.index == currentItems.lastIndex) {
+            currentItems.size to 0f
+        } else {
+            null
+        }
+    }
+    fun updateDrop() {
+        val items = currentItems
+        val dragged = items.indexOfFirst { it.key() == dragKey }
+        drop = if (dragged < 0) {
+            null
+        } else {
+            rowAt(dragY)?.let { (over, fraction) -> DrawerDrag.target(items, dragged, over, fraction) }
+        }
+    }
+    val dragGesture = if (!dragEnabled) Modifier else Modifier.pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val press = awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
+            val (index, _) = rowAt(press.position.y) ?: return@awaitEachGesture
+            val items = currentItems
+            if (!DrawerDrag.canDrag(items, index)) return@awaitEachGesture
+            val row = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+                ?: return@awaitEachGesture
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            dragKey = items[index].key()
+            dragY = press.position.y
+            grabOffset = press.position.y - (row.offset + listState.layoutInfo.beforeContentPadding)
+            drop = null
+            press.consume()
+            var dropped = false
+            try {
+                while (true) {
+                    // The Initial pass, so the row's click and the list's scrolling never see it.
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == press.id } ?: break
+                    change.consume()
+                    if (!change.pressed) {
+                        dropped = true
+                        break
+                    }
+                    dragY = change.position.y
+                    updateDrop()
+                }
+            } finally {
+                val target = drop
+                val now = currentItems
+                val source = now.firstOrNull { it.key() == dragKey }
+                val account = source?.let { DrawerDrag.groupedAccount(now, it) }
+                if (dropped && target != null && account != null) {
+                    val after = DrawerDrag.apply(now, account, target.move)
+                    if (after != DrawerDrag.layout(now, account)) {
+                        currentOnMove(account, after)
+                    }
+                }
+                dragKey = null
+                drop = null
+            }
+        }
+    }
+    // Scroll while the finger is near the top or the bottom of the list.
+    LaunchedEffect(dragKey != null) {
+        if (dragKey == null) return@LaunchedEffect
+        val top = with(density) { (topGutter + 48.dp).toPx() }
+        val bottomEdge = with(density) { (bottomGutter + 48.dp).toPx() }
+        while (dragKey != null) {
+            val height = listState.layoutInfo.viewportSize.height
+            val delta = when {
+                dragY < top -> -(top - dragY) / 6f
+                dragY > height - bottomEdge -> (dragY - (height - bottomEdge)) / 6f
+                else -> 0f
+            }
+            if (delta != 0f) {
+                listState.scrollBy(delta)
+                updateDrop()
+            }
+            delay(16)
+        }
+    }
+    val draggedIndex = dragKey?.let { key -> displayedFilters.indexOfFirst { it.key() == key } } ?: -1
+    val lifted = when {
+        draggedIndex < 0 -> IntRange.EMPTY
+        displayedFilters[draggedIndex] is DrawerItem.Group -> DrawerDrag.blockRange(displayedFilters, draggedIndex)
+        else -> draggedIndex..draggedIndex
+    }
+    val lineColor = MaterialTheme.colorScheme.primary
     Box(
         modifier = Modifier
             .testTag(TestTags.NAVIGATION_DRAWER)
@@ -181,8 +305,9 @@ fun TaskListDrawer(
             .imePadding(),
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().then(dragGesture),
             state = listState,
+            userScrollEnabled = dragKey == null,
             contentPadding = PaddingValues(
                 top = topGutter,
                 bottom = bottomGutter,
@@ -203,15 +328,39 @@ fun TaskListDrawer(
                     isLast -> RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius)
                     else -> RoundedCornerShape(0.dp)
                 }
+                val highlighted = drop?.highlightGroup?.let { highlight ->
+                    (item is DrawerItem.Group && item.groupId == highlight) ||
+                        DrawerDrag.groupAt(displayedFilters, index)?.groupId == highlight
+                } ?: false
+                val line = drop?.line?.takeIf { it.index == index }
                 Surface(
                     modifier = Modifier
                         .padding(
                             start = DrawerItemInset,
                             end = DrawerItemInset,
                             top = if (isFirst && index > 0) 8.dp else 0.dp,
+                        )
+                        .alpha(if (index in lifted) 0.35f else 1f)
+                        .then(
+                            if (line == null) {
+                                Modifier
+                            } else {
+                                Modifier.drawWithContent {
+                                    drawContent()
+                                    val stroke = 3.dp.toPx()
+                                    val y = if (line.below) size.height - stroke / 2 else stroke / 2
+                                    val dot = 5.dp.toPx()
+                                    drawLine(lineColor, Offset(dot * 2, y), Offset(size.width, y), stroke)
+                                    drawCircle(lineColor, dot, Offset(dot * 2, y))
+                                }
+                            }
                         ),
                     shape = shape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    color = if (highlighted) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerLowest
+                    },
                 ) {
                     when (item) {
                         is DrawerItem.Filter -> FilterItem(
@@ -239,6 +388,25 @@ fun TaskListDrawer(
                             onEdit = { editGroup = item },
                         )
                     }
+                }
+            }
+        }
+        // The lifted row follows the finger.
+        displayedFilters.getOrNull(draggedIndex)?.let { item ->
+            Surface(
+                modifier = Modifier
+                    .offset { IntOffset(0, (dragY - grabOffset).roundToInt()) }
+                    // Moved right, so the start of the insert line stays visible under it.
+                    .padding(start = DrawerItemInset + 48.dp, end = DrawerItemInset)
+                    .fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shadowElevation = 8.dp,
+            ) {
+                when (item) {
+                    is DrawerItem.Filter -> FilterItem(item = item.copy(selected = false, indented = false), onClick = {})
+                    is DrawerItem.Group -> GroupItem(item = item, toggleCollapsed = {}, onEdit = {})
+                    else -> {}
                 }
             }
         }

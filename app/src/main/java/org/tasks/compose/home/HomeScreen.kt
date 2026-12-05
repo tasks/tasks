@@ -317,6 +317,7 @@ fun HomeScreen(
                             onRenameGroup = { group, name -> drawerViewModel.renameGroup(group, name) },
                             onDeleteGroup = { drawerViewModel.deleteGroup(it) },
                             onMoveGroup = { group, offset -> drawerViewModel.moveGroup(group, offset) },
+                            onMoveLists = { account, layout -> drawerViewModel.moveInDrawer(account, layout) },
                             searchButtonInset = searchButtonInset,
                         )
 

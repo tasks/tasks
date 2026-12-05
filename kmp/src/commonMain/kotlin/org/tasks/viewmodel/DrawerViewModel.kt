@@ -26,6 +26,7 @@ import org.tasks.data.count
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.filters.CaldavFilter
+import org.tasks.filters.DrawerLayout
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterListItem
 import org.tasks.filters.FilterProvider
@@ -168,6 +169,27 @@ open class DrawerViewModel(
     fun moveGroup(group: DrawerItem.Group, offset: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             listGroups.moveGroup(group.accountUuid, group.groupId, offset)
+        }
+    }
+
+    /**
+     * Store a drag and drop in the drawer: the shared order and group membership of [layout], and
+     * the usual list order field for the account's lists in the order shown (as Customize drawer).
+     */
+    fun moveInDrawer(accountUuid: String, layout: DrawerLayout) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                listGroups.setLayout(accountUuid, layout)
+                val calendars = caldavDao.getCalendarsByAccount(accountUuid).associateBy { it.uuid }
+                layout.lists.forEachIndexed { order, uuid ->
+                    calendars[uuid]?.takeIf { it.order != order }?.let { caldavDao.setOrder(it.id, order) }
+                }
+                updateFilters()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e(e, tag = TAG) { "Failed to store drawer move" }
+            }
         }
     }
 

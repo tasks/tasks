@@ -116,7 +116,11 @@ class NavigationDrawerAdapter @Inject constructor(
             old[oldPosition].areItemsTheSame(new[newPosition])
 
         override fun areContentsTheSame(oldPosition: Int, newPosition: Int) =
-            old[oldPosition] == new[newPosition]
+            old[oldPosition] == new[newPosition] && groupOf(old, oldPosition) == groupOf(new, newPosition)
+
+        /** A list dragged into or out of a group is the same item, but needs its indent bound again. */
+        private fun groupOf(items: List<FilterListItem>, position: Int): String? =
+            (items[position] as? CaldavFilter)?.let { ListGroupDrag.groupOf(items, it)?.group?.id }
     }
 
     override fun onChanged(position: Int, count: Int, payload: Any?) =
