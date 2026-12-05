@@ -37,7 +37,8 @@ class ListGroupsTest {
             listOf(
                 ListGroupHeader("acc", ListGroup("g1", "Home"), listOf(a, d), isFirst = true),
                 a, d,
-                ListGroupHeader("acc", ListGroup("g2", "Work"), listOf(c), isLast = true),
+                // not last: the ungrouped list b is a block after it
+                ListGroupHeader("acc", ListGroup("g2", "Work"), listOf(c)),
                 c,
                 b,
             ),
@@ -52,7 +53,7 @@ class ListGroupsTest {
             lists = mapOf("a" to "g1"),
         )
         assertEquals(
-            listOf(ListGroupHeader("acc", ListGroup("g1", "Home", true), listOf(a), true, true), b),
+            listOf(ListGroupHeader("acc", ListGroup("g1", "Home", true), listOf(a), true, false), b),
             listOf(a, b).withListGroups("acc", groups),
         )
     }
@@ -61,7 +62,7 @@ class ListGroupsTest {
     fun anEmptyGroupStillShows() {
         val groups = AccountListGroups(groups = listOf(ListGroup("g1", "Empty")))
         assertEquals(
-            listOf(ListGroupHeader("acc", ListGroup("g1", "Empty"), emptyList(), true, true), a),
+            listOf(ListGroupHeader("acc", ListGroup("g1", "Empty"), emptyList(), true, false), a),
             listOf(a).withListGroups("acc", groups),
         )
     }
@@ -73,7 +74,7 @@ class ListGroupsTest {
             lists = mapOf("gone" to "g1", "a" to "no-such-group"),
         )
         assertEquals(
-            listOf(ListGroupHeader("acc", ListGroup("g1", "Home"), emptyList(), true, true), a),
+            listOf(ListGroupHeader("acc", ListGroup("g1", "Home"), emptyList(), true, false), a),
             listOf(a).withListGroups("acc", groups),
         )
         assertEquals(
@@ -136,7 +137,7 @@ class ListGroupsTest {
         store.setGroup("acc", "gone", home.id)
         store.createGroup("old-account", "Old", "x")
 
-        store.prune(mapOf("acc" to setOf("a", "b")))
+        store.prune(mapOf("acc" to listOf("a", "b")))
 
         assertEquals(mapOf("a" to home.id), store.get("acc").lists)
         assertEquals(listOf(home), store.get("acc").groups)

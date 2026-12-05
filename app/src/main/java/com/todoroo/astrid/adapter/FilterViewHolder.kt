@@ -67,6 +67,13 @@ class FilterViewHolder internal constructor(
         itemView.isSelected = moving
     }
 
+    /** Indented under a list group row (Customize drawer). */
+    fun setIndented(indented: Boolean) {
+        val start = context.resources.getDimensionPixelSize(R.dimen.keyline_first) +
+            if (indented) context.resources.getDimensionPixelSize(R.dimen.keyline_second) - context.resources.getDimensionPixelSize(R.dimen.half_keyline_first) else 0
+        row.setPaddingRelative(start, row.paddingTop, row.paddingEnd, row.paddingBottom)
+    }
+
     fun bind(filter: Filter, selected: Boolean, count: Int?) {
         this.filter = filter
         if (navigationDrawer) {
