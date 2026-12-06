@@ -761,4 +761,9 @@
     <string name="delete_account_subscription_google_play">Cela n\'annule pas votre abonnement Google Play. Vous devez l\'annuler dans Google Play, sinon vous continuerez à être facturé.</string>
     <string name="delete_account_subscription_github">Cela ne met pas fin à votre parrainage GitHub. Vous devrez le gérer vous-même sur GitHub.</string>
     <string name="delete_account_cancel_subscription">Se désabonner</string>
+    <string name="close">Fermer</string>
+    <string name="subscription_active_app_store">Vous disposez déjà d\'un abonnement actif à l\'App Store.</string>
+    <string name="board_column_todo">À faire</string>
+    <string name="board_column_in_progress">En cours</string>
+    <string name="app_store_subscription">Abonnement à l\'App Store</string>
 </resources>
