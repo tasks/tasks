@@ -31,7 +31,10 @@ import org.tasks.date.DateTimeUtils.newDateTime
 import org.tasks.extensions.Context.toast
 import org.tasks.files.FileHelper
 import org.tasks.jobs.WorkManager
+import org.tasks.filters.ListGroupStore
+import org.tasks.filters.exportBackup
 import org.tasks.preferences.Preferences
+import org.tasks.preferences.TasksPreferences
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import timber.log.Timber
 import java.io.File
@@ -56,6 +59,7 @@ class TasksJsonExporter @Inject constructor(
     private val workManager: WorkManager,
     private val taskListMetadataDao: TaskListMetadataDao,
     private val vtodoCache: VtodoCache,
+    private val tasksPreferences: TasksPreferences,
 ) {
     private var context: Context? = null
     private var exportCount = 0
@@ -164,7 +168,10 @@ class TasksJsonExporter @Inject constructor(
             write("tags", tagDataDao.getAll())
             write("filters", filterDao.getFilters())
             write("caldavAccounts", caldavDao.getAccounts())
-            write("caldavCalendars", caldavDao.getCalendars())
+            val calendars = caldavDao.getCalendars()
+            write("caldavCalendars", calendars)
+            // Drawer list groups (kept in the DataStore preferences, which writePreferences does not cover)
+            write("listGroups", ListGroupStore(tasksPreferences).exportBackup(calendars))
             write("taskListMetadata", taskListMetadataDao.getAll())
             write("taskAttachments", taskAttachmentDao.getAttachments())
             writePreferences()
