@@ -136,18 +136,145 @@ import org.tasks.viewmodel.TaskEditViewModel
 import org.tasks.viewmodel.TaskListViewModel
 import org.tasks.viewmodel.TasksAccountViewModel
 
+// Sub-interfaces for delegation
+internal interface InstallPrefs {
+    suspend fun getInstallVersion(): Int
+    suspend fun setInstallVersion(value: Int)
+    suspend fun getInstallDate(): Long
+    suspend fun setInstallDate(value: Long)
+    suspend fun getDeviceInstallVersion(): Int
+    suspend fun setDeviceInstallVersion(value: Int)
+}
+
+internal interface NotificationReadPrefs {
+    suspend fun isDefaultDueTimeEnabled(): Boolean
+    suspend fun defaultDueTime(): Int
+    suspend fun isCurrentlyQuietHours(): Boolean
+    suspend fun adjustForQuietHours(time: Long): Long
+    suspend fun notificationSettings(): NotificationSettings
+}
+
+internal interface NotificationWritePrefs {
+    suspend fun setNotificationsEnabled(value: Boolean)
+    suspend fun setPersistentNotifications(value: Boolean)
+    suspend fun setWearableNotifications(value: Boolean)
+    suspend fun setBundleNotifications(value: Boolean)
+    suspend fun setVoiceReminders(value: Boolean)
+    suspend fun setSwipeToSnoozeEnabled(value: Boolean)
+    suspend fun setSwipeToSnoozeMinutes(value: Int)
+    suspend fun setDefaultRemindersEnabled(value: Boolean)
+    suspend fun setDefaultReminderTime(value: Int)
+}
+
+internal interface NotificationQuietHoursWritePrefs {
+    suspend fun setQuietHoursEnabled(value: Boolean)
+    suspend fun setQuietHoursStart(value: Int)
+    suspend fun setQuietHoursEnd(value: Int)
+}
+
+internal interface TaskDefaultsReadPrefs {
+    suspend fun defaultLocationReminder(): Int
+    suspend fun defaultAlarms(): List<Alarm>
+    suspend fun defaultRingMode(): Int
+    suspend fun defaultPriority(): Int
+    suspend fun locationUpdateIntervalMinutes(): Int
+    suspend fun addTasksToTop(): Boolean
+    suspend fun taskDefaults(): TaskDefaultSettings
+}
+
+internal interface TaskDefaultsWritePrefs {
+    suspend fun setAddTasksToTop(value: Boolean)
+    suspend fun setDefaultList(value: String?)
+    suspend fun setDefaultTags(value: List<String>)
+    suspend fun setDefaultPriority(value: Int)
+    suspend fun setDefaultHideUntil(value: Int)
+    suspend fun setDefaultDueDate(value: Int)
+    suspend fun setDefaultCalendar(value: String?)
+    suspend fun setDefaultLocation(value: String?)
+    suspend fun setDefaultLocationReminder(value: Int)
+    suspend fun setLocationUpdateIntervalMinutes(value: Int)
+}
+
+internal interface TaskAlarmsWritePrefs {
+    suspend fun setDefaultAlarms(value: List<Alarm>)
+    suspend fun setDefaultRingMode(value: Int)
+}
+
+internal interface TaskRecurrenceWritePrefs {
+    suspend fun setDefaultRecurrence(value: String?)
+    suspend fun setDefaultRecurrenceFrom(value: Int)
+}
+
+internal interface LookAndFeelPrefs {
+    suspend fun lookAndFeelSettings(): LookAndFeelSettings
+    suspend fun setTheme(value: Int)
+    suspend fun setThemeColor(value: Int)
+    suspend fun setDynamicColor(value: Boolean)
+    suspend fun setMarkdown(value: Boolean)
+    suspend fun setOpenLastViewedList(value: Boolean)
+    suspend fun setDefaultOpenFilter(value: String?)
+    suspend fun setLanguageTag(value: String?)
+}
+
+internal interface DrawerPrefs {
+    suspend fun drawerSettings(): DrawerSettings
+    suspend fun setFiltersEnabled(value: Boolean)
+    suspend fun setTodayFilter(value: Boolean)
+    suspend fun setRecentlyModifiedFilter(value: Boolean)
+    suspend fun setTagsEnabled(value: Boolean)
+    suspend fun setHideUnusedTags(value: Boolean)
+    suspend fun setPlacesEnabled(value: Boolean)
+    suspend fun setHideUnusedPlaces(value: Boolean)
+}
+
+internal interface DatePickerPrefs {
+    suspend fun datePickerPreferences(): DatePickerPreferences
+    suspend fun setDatePickerInputMode(value: Boolean)
+    suspend fun setTimePickerInputMode(value: Boolean)
+}
+
 internal class DefaultAppPreferences(
     private val tasksPreferences: TasksPreferences,
-) : AppPreferences {
-    private val notificationRead = NotificationReadDelegate(tasksPreferences)
-    private val notificationWrite = NotificationWriteDelegate(tasksPreferences)
-    private val taskDefaultsRead = TaskDefaultsReadDelegate(tasksPreferences)
-    private val taskDefaultsWrite = TaskDefaultsWriteDelegate(tasksPreferences)
-    private val taskRecurrenceWrite = TaskRecurrenceWriteDelegate(tasksPreferences)
-    private val lookAndFeelPrefs = LookAndFeelPreferencesDelegate(tasksPreferences)
-    private val drawerPrefs = DrawerPreferencesDelegate(tasksPreferences)
-    private val datePickerPrefs = DatePickerPreferencesDelegate(tasksPreferences)
+) : AppPreferences,
+    InstallPrefs by InstallPrefsDelegate(tasksPreferences),
+    NotificationReadPrefs by NotificationReadDelegate(tasksPreferences),
+    NotificationWritePrefs by NotificationWriteDelegate(tasksPreferences),
+    NotificationQuietHoursWritePrefs by NotificationQuietHoursWriteDelegate(tasksPreferences),
+    TaskDefaultsReadPrefs by TaskDefaultsReadDelegate(tasksPreferences),
+    TaskDefaultsWritePrefs by TaskDefaultsWriteDelegate(tasksPreferences),
+    TaskAlarmsWritePrefs by TaskAlarmsWriteDelegate(tasksPreferences),
+    TaskRecurrenceWritePrefs by TaskRecurrenceWriteDelegate(tasksPreferences),
+    LookAndFeelPrefs by LookAndFeelPreferencesDelegate(tasksPreferences),
+    DrawerPrefs by DrawerPreferencesDelegate(tasksPreferences),
+    DatePickerPrefs by DatePickerPreferencesDelegate(tasksPreferences)
+{
+}
 
+internal class NotificationReadDelegate(
+    private val tasksPreferences: TasksPreferences,
+) : NotificationReadPrefs {
+    override suspend fun isDefaultDueTimeEnabled() =
+        tasksPreferences.get(
+            TasksPreferences.defaultRemindersEnabled,
+            notificationDefaults.defaultRemindersEnabled,
+        )
+
+    override suspend fun defaultDueTime() =
+        tasksPreferences.get(
+            TasksPreferences.defaultReminderTime,
+            notificationDefaults.defaultReminderTime,
+        )
+
+    override suspend fun isCurrentlyQuietHours() = tasksPreferences.snapshot().notificationSettings().isCurrentlyQuietHours()
+
+    override suspend fun adjustForQuietHours(time: Long) = tasksPreferences.snapshot().notificationSettings().adjustForQuietHours(time)
+
+    override suspend fun notificationSettings() = tasksPreferences.snapshot().notificationSettings()
+}
+
+internal class InstallPrefsDelegate(
+    private val tasksPreferences: TasksPreferences,
+) : InstallPrefs {
     override suspend fun getInstallVersion() = tasksPreferences.get(TasksPreferences.installVersion, 0)
 
     override suspend fun setInstallVersion(value: Int) = tasksPreferences.set(TasksPreferences.installVersion, value)
@@ -158,215 +285,72 @@ internal class DefaultAppPreferences(
 
     override suspend fun getDeviceInstallVersion() = tasksPreferences.get(TasksPreferences.deviceInstallVersion, 0)
 
-    override suspend fun setDeviceInstallVersion(value: Int) =
-        tasksPreferences.set(TasksPreferences.deviceInstallVersion, value)
-
-    override suspend fun isDefaultDueTimeEnabled() = notificationRead.isDefaultDueTimeEnabled()
-
-    override suspend fun defaultLocationReminder() = taskDefaultsRead.defaultLocationReminder()
-
-    override suspend fun defaultAlarms() = taskDefaultsRead.defaultAlarms()
-
-    override suspend fun defaultRingMode() = taskDefaultsRead.defaultRingMode()
-
-    override suspend fun defaultDueTime() = notificationRead.defaultDueTime()
-
-    override suspend fun defaultPriority() = taskDefaultsRead.defaultPriority()
-
-    override suspend fun locationUpdateIntervalMinutes() = taskDefaultsRead.locationUpdateIntervalMinutes()
-
-    override suspend fun addTasksToTop() = taskDefaultsRead.addTasksToTop()
-
-    override suspend fun taskDefaults() = taskDefaultsRead.taskDefaults()
-
-    override suspend fun setAddTasksToTop(value: Boolean) = taskDefaultsWrite.setAddTasksToTop(value)
-
-    override suspend fun setDefaultList(value: String?) = taskDefaultsWrite.setDefaultList(value)
-
-    override suspend fun setDefaultTags(value: List<String>) = taskDefaultsWrite.setDefaultTags(value)
-
-    override suspend fun setDefaultPriority(value: Int) = taskDefaultsWrite.setDefaultPriority(value)
-
-    override suspend fun setDefaultHideUntil(value: Int) = taskDefaultsWrite.setDefaultHideUntil(value)
-
-    override suspend fun setDefaultDueDate(value: Int) = taskDefaultsWrite.setDefaultDueDate(value)
-
-    override suspend fun setDefaultCalendar(value: String?) = taskDefaultsWrite.setDefaultCalendar(value)
-
-    override suspend fun setDefaultRecurrence(value: String?) = taskRecurrenceWrite.setDefaultRecurrence(value)
-
-    override suspend fun setDefaultRecurrenceFrom(value: Int) = taskRecurrenceWrite.setDefaultRecurrenceFrom(value)
-
-    override suspend fun setDefaultAlarms(value: List<Alarm>) = taskDefaultsWrite.setDefaultAlarms(value)
-
-    override suspend fun setDefaultRingMode(value: Int) = taskDefaultsWrite.setDefaultRingMode(value)
-
-    override suspend fun setDefaultLocation(value: String?) = taskDefaultsWrite.setDefaultLocation(value)
-
-    override suspend fun setDefaultLocationReminder(value: Int) = taskDefaultsWrite.setDefaultLocationReminder(value)
-
-    override suspend fun setLocationUpdateIntervalMinutes(value: Int) = taskDefaultsWrite.setLocationUpdateIntervalMinutes(value)
-
-    override suspend fun isCurrentlyQuietHours() = notificationRead.isCurrentlyQuietHours()
-
-    override suspend fun adjustForQuietHours(time: Long) = notificationRead.adjustForQuietHours(time)
-
-    override suspend fun drawerSettings() = drawerPrefs.drawerSettings()
-
-    override suspend fun setFiltersEnabled(value: Boolean) = drawerPrefs.setFiltersEnabled(value)
-
-    override suspend fun setTodayFilter(value: Boolean) = drawerPrefs.setTodayFilter(value)
-
-    override suspend fun setRecentlyModifiedFilter(value: Boolean) = drawerPrefs.setRecentlyModifiedFilter(value)
-
-    override suspend fun setTagsEnabled(value: Boolean) = drawerPrefs.setTagsEnabled(value)
-
-    override suspend fun setHideUnusedTags(value: Boolean) = drawerPrefs.setHideUnusedTags(value)
-
-    override suspend fun setPlacesEnabled(value: Boolean) = drawerPrefs.setPlacesEnabled(value)
-
-    override suspend fun setHideUnusedPlaces(value: Boolean) = drawerPrefs.setHideUnusedPlaces(value)
-
-    override suspend fun lookAndFeelSettings() = lookAndFeelPrefs.lookAndFeelSettings()
-
-    override suspend fun setTheme(value: Int) = lookAndFeelPrefs.setTheme(value)
-
-    override suspend fun setThemeColor(value: Int) = lookAndFeelPrefs.setThemeColor(value)
-
-    override suspend fun setDynamicColor(value: Boolean) = lookAndFeelPrefs.setDynamicColor(value)
-
-    override suspend fun setMarkdown(value: Boolean) = lookAndFeelPrefs.setMarkdown(value)
-
-    override suspend fun setOpenLastViewedList(value: Boolean) = lookAndFeelPrefs.setOpenLastViewedList(value)
-
-    override suspend fun setDefaultOpenFilter(value: String?) = lookAndFeelPrefs.setDefaultOpenFilter(value)
-
-    override suspend fun setLanguageTag(value: String?) = lookAndFeelPrefs.setLanguageTag(value)
-
-    override suspend fun notificationSettings() = notificationRead.notificationSettings()
-
-    override suspend fun setNotificationsEnabled(value: Boolean) = notificationWrite.setNotificationsEnabled(value)
-
-    override suspend fun setPersistentNotifications(value: Boolean) = notificationWrite.setPersistentNotifications(value)
-
-    override suspend fun setWearableNotifications(value: Boolean) = notificationWrite.setWearableNotifications(value)
-
-    override suspend fun setBundleNotifications(value: Boolean) = notificationWrite.setBundleNotifications(value)
-
-    override suspend fun setVoiceReminders(value: Boolean) = notificationWrite.setVoiceReminders(value)
-
-    override suspend fun setSwipeToSnoozeEnabled(value: Boolean) = notificationWrite.setSwipeToSnoozeEnabled(value)
-
-    override suspend fun setSwipeToSnoozeMinutes(value: Int) = notificationWrite.setSwipeToSnoozeMinutes(value)
-
-    override suspend fun setDefaultRemindersEnabled(value: Boolean) = notificationWrite.setDefaultRemindersEnabled(value)
-
-    override suspend fun setDefaultReminderTime(value: Int) = notificationWrite.setDefaultReminderTime(value)
-
-    override suspend fun setQuietHoursEnabled(value: Boolean) = notificationWrite.setQuietHoursEnabled(value)
-
-    override suspend fun setQuietHoursStart(value: Int) = notificationWrite.setQuietHoursStart(value)
-
-    override suspend fun setQuietHoursEnd(value: Int) = notificationWrite.setQuietHoursEnd(value)
-
-    override suspend fun datePickerPreferences() = datePickerPrefs.datePickerPreferences()
-
-    override suspend fun setDatePickerInputMode(value: Boolean) = datePickerPrefs.setDatePickerInputMode(value)
-
-    override suspend fun setTimePickerInputMode(value: Boolean) = datePickerPrefs.setTimePickerInputMode(value)
-}
-
-internal class NotificationReadDelegate(
-    private val tasksPreferences: TasksPreferences,
-) {
-    suspend fun isDefaultDueTimeEnabled() =
-        tasksPreferences.get(
-            TasksPreferences.defaultRemindersEnabled,
-            notificationDefaults.defaultRemindersEnabled,
-        )
-
-    suspend fun defaultDueTime() =
-        tasksPreferences.get(
-            TasksPreferences.defaultReminderTime,
-            notificationDefaults.defaultReminderTime,
-        )
-
-    suspend fun isCurrentlyQuietHours() = tasksPreferences.snapshot().notificationSettings().isCurrentlyQuietHours()
-
-    suspend fun adjustForQuietHours(time: Long) =
-        tasksPreferences.snapshot().notificationSettings().adjustForQuietHours(time)
-
-    suspend fun notificationSettings() = tasksPreferences.snapshot().notificationSettings()
+    override suspend fun setDeviceInstallVersion(value: Int) = tasksPreferences.set(TasksPreferences.deviceInstallVersion, value)
 }
 
 internal class NotificationWriteDelegate(
     private val tasksPreferences: TasksPreferences,
-) {
-    suspend fun setNotificationsEnabled(value: Boolean) =
-        tasksPreferences.set(TasksPreferences.notificationsEnabled, value)
+) : NotificationWritePrefs {
+    override suspend fun setNotificationsEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.notificationsEnabled, value)
 
-    suspend fun setPersistentNotifications(value: Boolean) =
-        tasksPreferences.set(TasksPreferences.persistentNotifications, value)
+    override suspend fun setPersistentNotifications(value: Boolean) = tasksPreferences.set(TasksPreferences.persistentNotifications, value)
 
-    suspend fun setWearableNotifications(value: Boolean) =
-        tasksPreferences.set(TasksPreferences.wearableNotifications, value)
+    override suspend fun setWearableNotifications(value: Boolean) = tasksPreferences.set(TasksPreferences.wearableNotifications, value)
 
-    suspend fun setBundleNotifications(value: Boolean) =
-        tasksPreferences.set(TasksPreferences.bundleNotifications, value)
+    override suspend fun setBundleNotifications(value: Boolean) = tasksPreferences.set(TasksPreferences.bundleNotifications, value)
 
-    suspend fun setVoiceReminders(value: Boolean) = tasksPreferences.set(TasksPreferences.voiceReminders, value)
+    override suspend fun setVoiceReminders(value: Boolean) = tasksPreferences.set(TasksPreferences.voiceReminders, value)
 
-    suspend fun setSwipeToSnoozeEnabled(value: Boolean) =
-        tasksPreferences.set(TasksPreferences.swipeToSnoozeEnabled, value)
+    override suspend fun setSwipeToSnoozeEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.swipeToSnoozeEnabled, value)
 
-    suspend fun setSwipeToSnoozeMinutes(value: Int) =
-        tasksPreferences.set(TasksPreferences.swipeToSnoozeMinutes, value)
+    override suspend fun setSwipeToSnoozeMinutes(value: Int) = tasksPreferences.set(TasksPreferences.swipeToSnoozeMinutes, value)
 
-    suspend fun setDefaultRemindersEnabled(value: Boolean) =
-        tasksPreferences.set(TasksPreferences.defaultRemindersEnabled, value)
+    override suspend fun setDefaultRemindersEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.defaultRemindersEnabled, value)
 
-    suspend fun setDefaultReminderTime(value: Int) = tasksPreferences.set(TasksPreferences.defaultReminderTime, value)
+    override suspend fun setDefaultReminderTime(value: Int) = tasksPreferences.set(TasksPreferences.defaultReminderTime, value)
+}
 
-    suspend fun setQuietHoursEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.quietHoursEnabled, value)
+internal class NotificationQuietHoursWriteDelegate(
+    private val tasksPreferences: TasksPreferences,
+) : NotificationQuietHoursWritePrefs {
+    override suspend fun setQuietHoursEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.quietHoursEnabled, value)
 
-    suspend fun setQuietHoursStart(value: Int) = tasksPreferences.set(TasksPreferences.quietHoursStart, value)
+    override suspend fun setQuietHoursStart(value: Int) = tasksPreferences.set(TasksPreferences.quietHoursStart, value)
 
-    suspend fun setQuietHoursEnd(value: Int) = tasksPreferences.set(TasksPreferences.quietHoursEnd, value)
+    override suspend fun setQuietHoursEnd(value: Int) = tasksPreferences.set(TasksPreferences.quietHoursEnd, value)
 }
 
 internal class TaskDefaultsReadDelegate(
     private val tasksPreferences: TasksPreferences,
-) {
-    suspend fun defaultLocationReminder() =
+) : TaskDefaultsReadPrefs {
+    override suspend fun defaultLocationReminder() =
         tasksPreferences.get(
             TasksPreferences.defaultLocationReminder,
             taskSettingDefaults.defaultLocationReminder,
         )
 
-    suspend fun defaultAlarms() =
+    override suspend fun defaultAlarms() =
         tasksPreferences
             .get(TasksPreferences.defaultAlarms, DEFAULT_ALARMS_JSON)
             .toAlarms()
 
-    suspend fun defaultRingMode() =
-        tasksPreferences.get(TasksPreferences.defaultRingMode, taskSettingDefaults.defaultRingMode)
+    override suspend fun defaultRingMode() = tasksPreferences.get(TasksPreferences.defaultRingMode, taskSettingDefaults.defaultRingMode)
 
-    suspend fun defaultPriority() =
+    override suspend fun defaultPriority() =
         tasksPreferences.get(
             TasksPreferences.defaultPriority,
             taskSettingDefaults.defaultPriority,
         )
 
-    suspend fun locationUpdateIntervalMinutes() =
+    override suspend fun locationUpdateIntervalMinutes() =
         tasksPreferences.get(
             TasksPreferences.locationUpdateInterval,
             taskSettingDefaults.locationUpdateIntervalMinutes,
         )
 
-    suspend fun addTasksToTop() =
-        tasksPreferences.get(TasksPreferences.addTasksToTop, taskSettingDefaults.addTasksToTop)
+    override suspend fun addTasksToTop() = tasksPreferences.get(TasksPreferences.addTasksToTop, taskSettingDefaults.addTasksToTop)
 
-    suspend fun taskDefaults(): TaskDefaultSettings {
+    override suspend fun taskDefaults(): TaskDefaultSettings {
         val prefs = tasksPreferences.snapshot()
         return TaskDefaultSettings(
             addTasksToTop =
@@ -428,95 +412,96 @@ internal class TaskDefaultsReadDelegate(
 
 internal class TaskDefaultsWriteDelegate(
     private val tasksPreferences: TasksPreferences,
-) {
-    suspend fun setAddTasksToTop(value: Boolean) = tasksPreferences.set(TasksPreferences.addTasksToTop, value)
+) : TaskDefaultsWritePrefs {
+    override suspend fun setAddTasksToTop(value: Boolean) = tasksPreferences.set(TasksPreferences.addTasksToTop, value)
 
-    suspend fun setDefaultList(value: String?) = tasksPreferences.set(TasksPreferences.defaultList, value.orEmpty())
+    override suspend fun setDefaultList(value: String?) = tasksPreferences.set(TasksPreferences.defaultList, value.orEmpty())
 
-    suspend fun setDefaultTags(value: List<String>) = tasksPreferences.set(TasksPreferences.defaultTags, value.joinToString(","))
+    override suspend fun setDefaultTags(value: List<String>) = tasksPreferences.set(TasksPreferences.defaultTags, value.joinToString(","))
 
-    suspend fun setDefaultPriority(value: Int) = tasksPreferences.set(TasksPreferences.defaultPriority, value)
+    override suspend fun setDefaultPriority(value: Int) = tasksPreferences.set(TasksPreferences.defaultPriority, value)
 
-    suspend fun setDefaultHideUntil(value: Int) = tasksPreferences.set(TasksPreferences.defaultHideUntil, value)
+    override suspend fun setDefaultHideUntil(value: Int) = tasksPreferences.set(TasksPreferences.defaultHideUntil, value)
 
-    suspend fun setDefaultDueDate(value: Int) = tasksPreferences.set(TasksPreferences.defaultDueDate, value)
+    override suspend fun setDefaultDueDate(value: Int) = tasksPreferences.set(TasksPreferences.defaultDueDate, value)
 
-    suspend fun setDefaultCalendar(value: String?) = tasksPreferences.set(TasksPreferences.defaultCalendar, value.orEmpty())
+    override suspend fun setDefaultCalendar(value: String?) = tasksPreferences.set(TasksPreferences.defaultCalendar, value.orEmpty())
 
-    suspend fun setDefaultAlarms(value: List<Alarm>) = tasksPreferences.set(TasksPreferences.defaultAlarms, value.toAlarmJson())
+    override suspend fun setDefaultLocation(value: String?) = tasksPreferences.set(TasksPreferences.defaultLocation, value.orEmpty())
 
-    suspend fun setDefaultRingMode(value: Int) = tasksPreferences.set(TasksPreferences.defaultRingMode, value)
+    override suspend fun setDefaultLocationReminder(value: Int) = tasksPreferences.set(TasksPreferences.defaultLocationReminder, value)
 
-    suspend fun setDefaultLocation(value: String?) = tasksPreferences.set(TasksPreferences.defaultLocation, value.orEmpty())
+    override suspend fun setLocationUpdateIntervalMinutes(value: Int) = tasksPreferences.set(TasksPreferences.locationUpdateInterval, value)
+}
 
-    suspend fun setDefaultLocationReminder(value: Int) = tasksPreferences.set(TasksPreferences.defaultLocationReminder, value)
+internal class TaskAlarmsWriteDelegate(
+    private val tasksPreferences: TasksPreferences,
+) : TaskAlarmsWritePrefs {
+    override suspend fun setDefaultAlarms(value: List<Alarm>) = tasksPreferences.set(TasksPreferences.defaultAlarms, value.toAlarmJson())
 
-    suspend fun setLocationUpdateIntervalMinutes(value: Int) = tasksPreferences.set(TasksPreferences.locationUpdateInterval, value)
+    override suspend fun setDefaultRingMode(value: Int) = tasksPreferences.set(TasksPreferences.defaultRingMode, value)
 }
 
 internal class TaskRecurrenceWriteDelegate(
     private val tasksPreferences: TasksPreferences,
-) {
-    suspend fun setDefaultRecurrence(value: String?) = tasksPreferences.set(TasksPreferences.defaultRecurrence, value.orEmpty())
+) : TaskRecurrenceWritePrefs {
+    override suspend fun setDefaultRecurrence(value: String?) = tasksPreferences.set(TasksPreferences.defaultRecurrence, value.orEmpty())
 
-    suspend fun setDefaultRecurrenceFrom(value: Int) = tasksPreferences.set(TasksPreferences.defaultRecurrenceFrom, value)
+    override suspend fun setDefaultRecurrenceFrom(value: Int) = tasksPreferences.set(TasksPreferences.defaultRecurrenceFrom, value)
 }
 
 internal class LookAndFeelPreferencesDelegate(
     private val tasksPreferences: TasksPreferences,
-) {
-    suspend fun lookAndFeelSettings() = tasksPreferences.snapshot().lookAndFeelSettings()
+) : LookAndFeelPrefs {
+    override suspend fun lookAndFeelSettings() = tasksPreferences.snapshot().lookAndFeelSettings()
 
-    suspend fun setTheme(value: Int) = tasksPreferences.set(TasksPreferences.theme, value)
+    override suspend fun setTheme(value: Int) = tasksPreferences.set(TasksPreferences.theme, value)
 
-    suspend fun setThemeColor(value: Int) = tasksPreferences.set(TasksPreferences.themeColor, value)
+    override suspend fun setThemeColor(value: Int) = tasksPreferences.set(TasksPreferences.themeColor, value)
 
-    suspend fun setDynamicColor(value: Boolean) = tasksPreferences.set(TasksPreferences.dynamicColor, value)
+    override suspend fun setDynamicColor(value: Boolean) = tasksPreferences.set(TasksPreferences.dynamicColor, value)
 
-    suspend fun setMarkdown(value: Boolean) = tasksPreferences.set(TasksPreferences.markdown, value)
+    override suspend fun setMarkdown(value: Boolean) = tasksPreferences.set(TasksPreferences.markdown, value)
 
-    suspend fun setOpenLastViewedList(value: Boolean) = tasksPreferences.set(TasksPreferences.openLastViewedList, value)
+    override suspend fun setOpenLastViewedList(value: Boolean) = tasksPreferences.set(TasksPreferences.openLastViewedList, value)
 
-    suspend fun setDefaultOpenFilter(value: String?) = tasksPreferences.set(TasksPreferences.defaultOpenFilter, value.orEmpty())
+    override suspend fun setDefaultOpenFilter(value: String?) = tasksPreferences.set(TasksPreferences.defaultOpenFilter, value.orEmpty())
 
-    suspend fun setLanguageTag(value: String?) = tasksPreferences.set(TasksPreferences.languageTag, value.orEmpty())
+    override suspend fun setLanguageTag(value: String?) = tasksPreferences.set(TasksPreferences.languageTag, value.orEmpty())
 }
 
 internal class DrawerPreferencesDelegate(
     private val tasksPreferences: TasksPreferences,
-) {
-    suspend fun drawerSettings() = tasksPreferences.snapshot().drawerSettings()
+) : DrawerPrefs {
+    override suspend fun drawerSettings() = tasksPreferences.snapshot().drawerSettings()
 
-    suspend fun setFiltersEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.filtersEnabled, value)
+    override suspend fun setFiltersEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.filtersEnabled, value)
 
-    suspend fun setTodayFilter(value: Boolean) = tasksPreferences.set(TasksPreferences.showTodayFilter, value)
+    override suspend fun setTodayFilter(value: Boolean) = tasksPreferences.set(TasksPreferences.showTodayFilter, value)
 
-    suspend fun setRecentlyModifiedFilter(value: Boolean) =
-        tasksPreferences.set(TasksPreferences.showRecentlyModifiedFilter, value)
+    override suspend fun setRecentlyModifiedFilter(value: Boolean) = tasksPreferences.set(TasksPreferences.showRecentlyModifiedFilter, value)
 
-    suspend fun setTagsEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.tagsEnabled, value)
+    override suspend fun setTagsEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.tagsEnabled, value)
 
-    suspend fun setHideUnusedTags(value: Boolean) = tasksPreferences.set(TasksPreferences.tagsHideUnused, value)
+    override suspend fun setHideUnusedTags(value: Boolean) = tasksPreferences.set(TasksPreferences.tagsHideUnused, value)
 
-    suspend fun setPlacesEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.placesEnabled, value)
+    override suspend fun setPlacesEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.placesEnabled, value)
 
-    suspend fun setHideUnusedPlaces(value: Boolean) = tasksPreferences.set(TasksPreferences.placesHideUnused, value)
+    override suspend fun setHideUnusedPlaces(value: Boolean) = tasksPreferences.set(TasksPreferences.placesHideUnused, value)
 }
 
 internal class DatePickerPreferencesDelegate(
     private val tasksPreferences: TasksPreferences,
-) {
-    suspend fun datePickerPreferences() =
+) : DatePickerPrefs {
+    override suspend fun datePickerPreferences() =
         DatePickerPreferences(
             datePickerInputMode = tasksPreferences.get(TasksPreferences.datePickerInputMode, false),
             timePickerInputMode = tasksPreferences.get(TasksPreferences.timePickerInputMode, false),
         )
 
-    suspend fun setDatePickerInputMode(value: Boolean) =
-        tasksPreferences.set(TasksPreferences.datePickerInputMode, value)
+    override suspend fun setDatePickerInputMode(value: Boolean) = tasksPreferences.set(TasksPreferences.datePickerInputMode, value)
 
-    suspend fun setTimePickerInputMode(value: Boolean) =
-        tasksPreferences.set(TasksPreferences.timePickerInputMode, value)
+    override suspend fun setTimePickerInputMode(value: Boolean) = tasksPreferences.set(TasksPreferences.timePickerInputMode, value)
 }
 
 val coreModule: Module =
