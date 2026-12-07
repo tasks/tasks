@@ -146,7 +146,6 @@ import org.tasks.viewmodel.TasksAccountViewModel
 // Sub-interfaces for delegation
 internal interface InstallPrefs {
     suspend fun getInstallVersion(): Int
-<<<<<<< HEAD
 
     suspend fun setInstallVersion(value: Int)
 
@@ -156,18 +155,11 @@ internal interface InstallPrefs {
 
     suspend fun getDeviceInstallVersion(): Int
 
-=======
-    suspend fun setInstallVersion(value: Int)
-    suspend fun getInstallDate(): Long
-    suspend fun setInstallDate(value: Long)
-    suspend fun getDeviceInstallVersion(): Int
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun setDeviceInstallVersion(value: Int)
 }
 
 internal interface NotificationReadPrefs {
     suspend fun isDefaultDueTimeEnabled(): Boolean
-<<<<<<< HEAD
 
     suspend fun defaultDueTime(): Int
 
@@ -175,17 +167,11 @@ internal interface NotificationReadPrefs {
 
     suspend fun adjustForQuietHours(time: Long): Long
 
-=======
-    suspend fun defaultDueTime(): Int
-    suspend fun isCurrentlyQuietHours(): Boolean
-    suspend fun adjustForQuietHours(time: Long): Long
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun notificationSettings(): NotificationSettings
 }
 
 internal interface NotificationWritePrefs {
     suspend fun setNotificationsEnabled(value: Boolean)
-<<<<<<< HEAD
 
     suspend fun setPersistentNotifications(value: Boolean)
 
@@ -201,33 +187,19 @@ internal interface NotificationWritePrefs {
 
     suspend fun setDefaultRemindersEnabled(value: Boolean)
 
-=======
-    suspend fun setPersistentNotifications(value: Boolean)
-    suspend fun setWearableNotifications(value: Boolean)
-    suspend fun setBundleNotifications(value: Boolean)
-    suspend fun setVoiceReminders(value: Boolean)
-    suspend fun setSwipeToSnoozeEnabled(value: Boolean)
-    suspend fun setSwipeToSnoozeMinutes(value: Int)
-    suspend fun setDefaultRemindersEnabled(value: Boolean)
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun setDefaultReminderTime(value: Int)
 }
 
 internal interface NotificationQuietHoursWritePrefs {
     suspend fun setQuietHoursEnabled(value: Boolean)
-<<<<<<< HEAD
 
     suspend fun setQuietHoursStart(value: Int)
 
-=======
-    suspend fun setQuietHoursStart(value: Int)
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun setQuietHoursEnd(value: Int)
 }
 
 internal interface TaskDefaultsReadPrefs {
     suspend fun defaultLocationReminder(): Int
-<<<<<<< HEAD
 
     suspend fun defaultAlarms(): List<Alarm>
 
@@ -239,19 +211,11 @@ internal interface TaskDefaultsReadPrefs {
 
     suspend fun addTasksToTop(): Boolean
 
-=======
-    suspend fun defaultAlarms(): List<Alarm>
-    suspend fun defaultRingMode(): Int
-    suspend fun defaultPriority(): Int
-    suspend fun locationUpdateIntervalMinutes(): Int
-    suspend fun addTasksToTop(): Boolean
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun taskDefaults(): TaskDefaultSettings
 }
 
 internal interface TaskDefaultsWritePrefs {
     suspend fun setAddTasksToTop(value: Boolean)
-<<<<<<< HEAD
 
     suspend fun setDefaultList(value: String?)
 
@@ -269,40 +233,23 @@ internal interface TaskDefaultsWritePrefs {
 
     suspend fun setDefaultLocationReminder(value: Int)
 
-=======
-    suspend fun setDefaultList(value: String?)
-    suspend fun setDefaultTags(value: List<String>)
-    suspend fun setDefaultPriority(value: Int)
-    suspend fun setDefaultHideUntil(value: Int)
-    suspend fun setDefaultDueDate(value: Int)
-    suspend fun setDefaultCalendar(value: String?)
-    suspend fun setDefaultLocation(value: String?)
-    suspend fun setDefaultLocationReminder(value: Int)
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun setLocationUpdateIntervalMinutes(value: Int)
 }
 
 internal interface TaskAlarmsWritePrefs {
     suspend fun setDefaultAlarms(value: List<Alarm>)
-<<<<<<< HEAD
 
-=======
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun setDefaultRingMode(value: Int)
 }
 
 internal interface TaskRecurrenceWritePrefs {
     suspend fun setDefaultRecurrence(value: String?)
-<<<<<<< HEAD
 
-=======
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun setDefaultRecurrenceFrom(value: Int)
 }
 
 internal interface LookAndFeelPrefs {
     suspend fun lookAndFeelSettings(): LookAndFeelSettings
-<<<<<<< HEAD
 
     suspend fun setTheme(value: Int)
 
@@ -316,20 +263,11 @@ internal interface LookAndFeelPrefs {
 
     suspend fun setDefaultOpenFilter(value: String?)
 
-=======
-    suspend fun setTheme(value: Int)
-    suspend fun setThemeColor(value: Int)
-    suspend fun setDynamicColor(value: Boolean)
-    suspend fun setMarkdown(value: Boolean)
-    suspend fun setOpenLastViewedList(value: Boolean)
-    suspend fun setDefaultOpenFilter(value: String?)
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun setLanguageTag(value: String?)
 }
 
 internal interface DrawerPrefs {
     suspend fun drawerSettings(): DrawerSettings
-<<<<<<< HEAD
 
     suspend fun setFiltersEnabled(value: Boolean)
 
@@ -343,26 +281,14 @@ internal interface DrawerPrefs {
 
     suspend fun setPlacesEnabled(value: Boolean)
 
-=======
-    suspend fun setFiltersEnabled(value: Boolean)
-    suspend fun setTodayFilter(value: Boolean)
-    suspend fun setRecentlyModifiedFilter(value: Boolean)
-    suspend fun setTagsEnabled(value: Boolean)
-    suspend fun setHideUnusedTags(value: Boolean)
-    suspend fun setPlacesEnabled(value: Boolean)
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun setHideUnusedPlaces(value: Boolean)
 }
 
 internal interface DatePickerPrefs {
     suspend fun datePickerPreferences(): DatePickerPreferences
-<<<<<<< HEAD
 
     suspend fun setDatePickerInputMode(value: Boolean)
 
-=======
-    suspend fun setDatePickerInputMode(value: Boolean)
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
     suspend fun setTimePickerInputMode(value: Boolean)
 }
 
@@ -380,11 +306,6 @@ internal class DefaultAppPreferences(
     LookAndFeelPrefs by LookAndFeelPreferencesDelegate(tasksPreferences),
     DrawerPrefs by DrawerPreferencesDelegate(tasksPreferences),
     DatePickerPrefs by DatePickerPreferencesDelegate(tasksPreferences)
-<<<<<<< HEAD
-=======
-{
-}
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
 
 internal class NotificationReadDelegate(
     private val tasksPreferences: TasksPreferences,
@@ -615,12 +536,8 @@ internal class DrawerPreferencesDelegate(
 
     override suspend fun setTodayFilter(value: Boolean) = tasksPreferences.set(TasksPreferences.showTodayFilter, value)
 
-<<<<<<< HEAD
     override suspend fun setRecentlyModifiedFilter(value: Boolean) =
         tasksPreferences.set(TasksPreferences.showRecentlyModifiedFilter, value)
-=======
-    override suspend fun setRecentlyModifiedFilter(value: Boolean) = tasksPreferences.set(TasksPreferences.showRecentlyModifiedFilter, value)
->>>>>>> 69b9d62092 (fix(di): restructure DefaultAppPreferences with interface delegation to reduce function counts)
 
     override suspend fun setTagsEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.tagsEnabled, value)
 
