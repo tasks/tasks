@@ -3,10 +3,12 @@
 
 package org.tasks.backup.shared
 
+import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.cstr
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
+import okio.IOException
 import platform.posix.FILE
 import platform.posix.fclose
 import platform.posix.fflush
@@ -14,7 +16,6 @@ import platform.posix.fopen
 import platform.posix.free
 import platform.posix.fwrite
 import platform.posix.malloc
-import kotlin.io.IOException
 
 actual interface Writer {
     actual fun write(text: String)
@@ -28,17 +29,20 @@ class IosWriterAdapter(
     override fun write(text: String) {
         memScoped {
             val cString = text.cstr()
-            fwrite(cString.ptr, 1UL, text.length.toULong(), file)
+            val cStringPtr = cString.ptr as CPointer<ByteVar>
+            fwrite(cStringPtr, 1UL, text.length.toULong(), file)
+            Unit
         }
     }
 
     override fun flush() {
         fflush(file)
+        Unit
     }
 }
 
 actual fun createWriter(filePath: String): Writer {
-    val cPath = filePath.cstr()
-    val file = fopen(cPath, "w".cstr()) ?: throw IOException("Cannot open file: $filePath")
+    val cPath: CPointer<ByteVar> = filePath.cstr() as CPointer<ByteVar>
+    val file: CPointer<FILE> = fopen(cPath, "w".cstr()) ?: throw IOException("Cannot open file: $filePath")
     return IosWriterAdapter(file)
 }
