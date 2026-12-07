@@ -142,97 +142,149 @@ import org.tasks.viewmodel.TasksAccountViewModel
 // Sub-interfaces for delegation
 internal interface InstallPrefs {
     suspend fun getInstallVersion(): Int
+
     suspend fun setInstallVersion(value: Int)
+
     suspend fun getInstallDate(): Long
+
     suspend fun setInstallDate(value: Long)
+
     suspend fun getDeviceInstallVersion(): Int
+
     suspend fun setDeviceInstallVersion(value: Int)
 }
 
 internal interface NotificationReadPrefs {
     suspend fun isDefaultDueTimeEnabled(): Boolean
+
     suspend fun defaultDueTime(): Int
+
     suspend fun isCurrentlyQuietHours(): Boolean
+
     suspend fun adjustForQuietHours(time: Long): Long
+
     suspend fun notificationSettings(): NotificationSettings
 }
 
 internal interface NotificationWritePrefs {
     suspend fun setNotificationsEnabled(value: Boolean)
+
     suspend fun setPersistentNotifications(value: Boolean)
+
     suspend fun setWearableNotifications(value: Boolean)
+
     suspend fun setBundleNotifications(value: Boolean)
+
     suspend fun setVoiceReminders(value: Boolean)
+
     suspend fun setSwipeToSnoozeEnabled(value: Boolean)
+
     suspend fun setSwipeToSnoozeMinutes(value: Int)
+
     suspend fun setDefaultRemindersEnabled(value: Boolean)
+
     suspend fun setDefaultReminderTime(value: Int)
 }
 
 internal interface NotificationQuietHoursWritePrefs {
     suspend fun setQuietHoursEnabled(value: Boolean)
+
     suspend fun setQuietHoursStart(value: Int)
+
     suspend fun setQuietHoursEnd(value: Int)
 }
 
 internal interface TaskDefaultsReadPrefs {
     suspend fun defaultLocationReminder(): Int
+
     suspend fun defaultAlarms(): List<Alarm>
+
     suspend fun defaultRingMode(): Int
+
     suspend fun defaultPriority(): Int
+
     suspend fun locationUpdateIntervalMinutes(): Int
+
     suspend fun addTasksToTop(): Boolean
+
     suspend fun taskDefaults(): TaskDefaultSettings
 }
 
 internal interface TaskDefaultsWritePrefs {
     suspend fun setAddTasksToTop(value: Boolean)
+
     suspend fun setDefaultList(value: String?)
+
     suspend fun setDefaultTags(value: List<String>)
+
     suspend fun setDefaultPriority(value: Int)
+
     suspend fun setDefaultHideUntil(value: Int)
+
     suspend fun setDefaultDueDate(value: Int)
+
     suspend fun setDefaultCalendar(value: String?)
+
     suspend fun setDefaultLocation(value: String?)
+
     suspend fun setDefaultLocationReminder(value: Int)
+
     suspend fun setLocationUpdateIntervalMinutes(value: Int)
 }
 
 internal interface TaskAlarmsWritePrefs {
     suspend fun setDefaultAlarms(value: List<Alarm>)
+
     suspend fun setDefaultRingMode(value: Int)
 }
 
 internal interface TaskRecurrenceWritePrefs {
     suspend fun setDefaultRecurrence(value: String?)
+
     suspend fun setDefaultRecurrenceFrom(value: Int)
 }
 
 internal interface LookAndFeelPrefs {
     suspend fun lookAndFeelSettings(): LookAndFeelSettings
+
     suspend fun setTheme(value: Int)
+
     suspend fun setThemeColor(value: Int)
+
     suspend fun setDynamicColor(value: Boolean)
+
     suspend fun setMarkdown(value: Boolean)
+
     suspend fun setOpenLastViewedList(value: Boolean)
+
     suspend fun setDefaultOpenFilter(value: String?)
+
     suspend fun setLanguageTag(value: String?)
 }
 
 internal interface DrawerPrefs {
     suspend fun drawerSettings(): DrawerSettings
+
     suspend fun setFiltersEnabled(value: Boolean)
+
     suspend fun setTodayFilter(value: Boolean)
+
     suspend fun setRecentlyModifiedFilter(value: Boolean)
+
     suspend fun setTagsEnabled(value: Boolean)
+
     suspend fun setHideUnusedTags(value: Boolean)
+
     suspend fun setPlacesEnabled(value: Boolean)
+
     suspend fun setHideUnusedPlaces(value: Boolean)
 }
 
 internal interface DatePickerPrefs {
     suspend fun datePickerPreferences(): DatePickerPreferences
+
     suspend fun setDatePickerInputMode(value: Boolean)
+
     suspend fun setTimePickerInputMode(value: Boolean)
 }
 
@@ -250,8 +302,6 @@ internal class DefaultAppPreferences(
     LookAndFeelPrefs by LookAndFeelPreferencesDelegate(tasksPreferences),
     DrawerPrefs by DrawerPreferencesDelegate(tasksPreferences),
     DatePickerPrefs by DatePickerPreferencesDelegate(tasksPreferences)
-{
-}
 
 internal class NotificationReadDelegate(
     private val tasksPreferences: TasksPreferences,
@@ -482,7 +532,8 @@ internal class DrawerPreferencesDelegate(
 
     override suspend fun setTodayFilter(value: Boolean) = tasksPreferences.set(TasksPreferences.showTodayFilter, value)
 
-    override suspend fun setRecentlyModifiedFilter(value: Boolean) = tasksPreferences.set(TasksPreferences.showRecentlyModifiedFilter, value)
+    override suspend fun setRecentlyModifiedFilter(value: Boolean) =
+        tasksPreferences.set(TasksPreferences.showRecentlyModifiedFilter, value)
 
     override suspend fun setTagsEnabled(value: Boolean) = tasksPreferences.set(TasksPreferences.tagsEnabled, value)
 
