@@ -206,7 +206,7 @@
     <string name="gtasks_GLA_errorIOAuth">Sorry, er zijn problemen opgetreden bij de communicatie met de servers van Google. Probeer het later nog een keer.</string>
     <string name="local_list_title">Dit is een lokale lijst</string>
     <string name="local_list_description">Taken in deze lijst worden uitsluitend op dit apparaat opgeslagen. Maak verbinding met een account om uw data veilig te stellen en het overal te kunnen benaderen.</string>
-    <string name="dismiss">Sluiten</string>
+    <string name="dismiss">Afwijzen</string>
     <string name="add_shortcut_to_home_screen">Snelkoppeling aan startscherm toevoegen</string>
     <string name="add_widget_to_home_screen">Widget aan startscherm toevoegen</string>
     <string name="new_tag">Nieuw label aanmaken</string>
@@ -731,4 +731,20 @@
     <string name="tasks_org_signed_in_as_another_account">Je bent aangemeld met een ander account. Meld je aan met het eerder gebruikte account om met Tasks.org te verbinden.</string>
     <string name="works_with_xandikos_description">Git-ondersteunde CalDAV-server</string>
     <string name="microsoft_tasks_permission_not_granted">Er is geen toestemming verleend voor Microsoft To Do. Meld u opnieuw aan en verleen toegang tot Microsoft To Do in het toestemmingsscherm.</string>
+    <string name="delete_account">Account verwijderen</string>
+    <string name="delete_account_warning">Uw Tasks.org account wordt permanent gewist. Dit kan niet ongedaan gemaakt worden!</string>
+    <string name="delete_account_confirmation">Type %1$s om te bevestigen</string>
+    <string name="delete_account_confirmation_word">VERWIJDEREN</string>
+    <string name="delete_account_failed">Uw account is niet verwijderd. Probeer het opnieuw.</string>
+    <string name="delete_account_subscription_card">Uw kaartabonnement wordt geannuleerd.</string>
+    <string name="delete_account_subscription_app_store">Hiermee wordt uw App Store-abonnement niet opgezegd. Zeg het op in de App Store, anders blijven er kosten in rekening worden gebracht.</string>
+    <string name="delete_account_subscription_google_play">Hiermee wordt uw Google Play-abonnement niet opgezegd. Zeg het op via Google Play, anders blijven er kosten in rekening worden gebracht.</string>
+    <string name="delete_account_subscription_github">Dit beëindigt uw GitHub-sponsoring niet. Beheer deze op GitHub.</string>
+    <string name="delete_account_cancel_subscription">Abonnement annuleren</string>
+    <string name="delete_account_deleted">Uw Tasks.org-account is verwijderd.</string>
+    <string name="app_store_subscription">App Store-abonnement</string>
+    <string name="subscription_active_app_store">U hebt al een actief App Store-abonnement.</string>
+    <string name="board_column_todo">Te doen</string>
+    <string name="board_column_in_progress">In uitvoering</string>
+    <string name="close">Sluiten</string>
 </resources>
