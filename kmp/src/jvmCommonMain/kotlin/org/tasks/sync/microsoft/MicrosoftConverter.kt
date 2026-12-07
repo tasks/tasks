@@ -16,6 +16,7 @@ import org.tasks.repeats.Recur
 import org.tasks.repeats.Weekday
 import org.tasks.time.DateTime
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
+import org.tasks.time.noon
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -84,9 +85,16 @@ object MicrosoftConverter {
                 )
             } else {
                 val startDatePinnedToDueDate = dueDate > 0 && hideUntil == dueDate
+                // A "Due time" start on an all-day due date is stored as an unmarked local-noon
+                // dueDate with hideUntil == dueDate; keep that equality on the new due date
+                val startDatePinnedToNoon = startDatePinnedToDueDate && dueDate == dueDate.noon()
                 setDueDateAdjustingHideUntil(createDueDate(Task.URGENCY_SPECIFIC_DAY, it))
                 if (startDatePinnedToDueDate) {
-                    hideUntil = createHideUntil(Task.HIDE_UNTIL_DUE, 0)
+                    hideUntil = if (startDatePinnedToNoon) {
+                        dueDate
+                    } else {
+                        createHideUntil(Task.HIDE_UNTIL_DUE, 0)
+                    }
                 }
             }
         }

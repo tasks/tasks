@@ -662,7 +662,7 @@ class ConvertFromMicrosoftTests {
     }
 
     @Test
-    fun repinAStartDateThatWasAlreadyDraggedToNoon() {
+    fun keepStartDateAtNoonWhenPinnedToACanonicalNoonDueDate() {
         withTZ("America/Chicago") {
             val local = Task(dueDate = DateTime(2023, 7, 19, 12, 0).millis)
             local.hideUntil = local.dueDate
@@ -670,7 +670,26 @@ class ConvertFromMicrosoftTests {
             local.applyDueDate("2023-07-19T05:00:00.0000000")
 
             assertEquals(DateTime(2023, 7, 19, 12, 0).millis, local.dueDate)
-            assertEquals(DateTime(2023, 7, 19).millis, local.hideUntil)
+            assertEquals(DateTime(2023, 7, 19, 12, 0).millis, local.hideUntil)
+        }
+    }
+
+    @Test
+    fun startDatePinnedToACanonicalNoonDueDateFollowsARemoteDayChange() {
+        withTZ("America/Chicago") {
+            val local = Task(dueDate = DateTime(2023, 7, 19, 12, 0).millis)
+            local.hideUntil = local.dueDate
+
+            local.applyDueDate("2023-07-25T05:00:00.0000000")
+
+            assertEquals(DateTime(2023, 7, 25, 12, 0).millis, local.dueDate)
+            assertEquals(DateTime(2023, 7, 25, 12, 0).millis, local.hideUntil)
+
+            // repeated identical pull changes nothing
+            local.applyDueDate("2023-07-25T05:00:00.0000000")
+
+            assertEquals(DateTime(2023, 7, 25, 12, 0).millis, local.dueDate)
+            assertEquals(DateTime(2023, 7, 25, 12, 0).millis, local.hideUntil)
         }
     }
 
