@@ -407,4 +407,8 @@
     <string name="per_list_sort_summary">Zapamatovat si nastavení řazení a skupin zvlášť pro každý seznam</string>
     <string name="read_more">Více informací</string>
     <string name="sort_options">Předvolby řazení</string>
+    <string name="write_permission_label">Upravit úkoly</string>
+    <string name="syncing_tasks">Synchronizovaní úkolů</string>
+    <string name="shortcut_creation_failed">Nebylo možné přidat zkratku</string>
+    <string name="permission_write_tasks">Přidejte, změňte a odstraňte vaše úkoly, seznamy, štítky a místa</string>
 </resources>
