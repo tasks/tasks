@@ -604,4 +604,8 @@
     <string name="upgrade_blurb_2">Strávil jsem tisíce hodin prací na Tasks.org a bezplatně zveřejňuji veškerý zdrojový kód online. Za účelem podpory mé práce některé funkce vyžadují předplatné</string>
     <string name="dialog_pane_title">Dialogové okno</string>
     <string name="above_average">Nadprůměrné</string>
+    <string name="failed_to_load_task">Nepodařilo se načíst úlohu</string>
+    <string name="sign_in_with_apple">Přihlášení přes Apple</string>
+    <string name="supporter">Podporovatel Tasks.org</string>
+    <string name="delete_account">Odstranit účet</string>
 </resources>
