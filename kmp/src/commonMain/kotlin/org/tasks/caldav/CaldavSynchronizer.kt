@@ -39,6 +39,8 @@ import org.tasks.analytics.AnalyticsEvents.SYNC_UNKNOWN_ACCESS
 import org.tasks.analytics.Constants
 import org.tasks.analytics.Reporting
 import org.tasks.analytics.serverTypeName
+import org.tasks.billing.PaymentRequiredClaim
+import org.tasks.billing.PaymentRequiredOutcome
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.iCalendar.Companion.fromVtodo
@@ -84,6 +86,7 @@ import org.tasks.data.entity.Task
 import org.tasks.http.NetworkException
 import org.tasks.http.httpStatusMessage
 import co.touchlab.kermit.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.io.IOException
 
 private const val TAG = "CaldavSync"
@@ -102,6 +105,8 @@ class CaldavSynchronizer(
     private val vtodoCache: VtodoCache,
     private val accountDataRepository: TasksAccountDataRepository,
     private val tagMetadataSync: TagMetadataSync,
+    private val paymentRequiredClaim: PaymentRequiredClaim =
+        PaymentRequiredClaim { PaymentRequiredOutcome.NotClaimed },
 ) {
     suspend fun sync(account: CaldavAccount, hasPro: Boolean) {
         Logger.d(TAG) { "Synchronizing $account" }
@@ -118,7 +123,7 @@ class CaldavSynchronizer(
             return
         }
         try {
-            synchronize(account)
+            synchronizeOrClaim(account)
             if (account.lastSync == 0L) {
                 val taskCount = caldavDao.getTaskCountForAccount(account.uuid!!)
                 val syncType = if (account.isTasksOrg) Constants.SYNC_TYPE_TASKS_ORG else Constants.SYNC_TYPE_CALDAV
@@ -160,6 +165,32 @@ class CaldavSynchronizer(
             setError(account, e)
             if (!e.isTlsSetupFailure()) {
                 reporting.reportException(e)
+            }
+        }
+    }
+
+    private suspend fun synchronizeOrClaim(account: CaldavAccount) {
+        try {
+            synchronize(account)
+        } catch (e: HttpException) {
+            if (e.statusCode != 402 || !account.isTasksOrg) {
+                throw e
+            }
+            val claim = try {
+                paymentRequiredClaim.claimForPaymentRequired()
+            } catch (c: CancellationException) {
+                throw c
+            } catch (c: Exception) {
+                Logger.e(TAG, c) { "Failed to claim after a 402" }
+                PaymentRequiredOutcome.NotClaimed
+            }
+            when (claim) {
+                PaymentRequiredOutcome.Claimed -> {
+                    Logger.i(TAG) { "Claimed the held subscription after a 402, syncing again" }
+                    synchronize(account)
+                }
+                is PaymentRequiredOutcome.InUse -> throw PurchaseTokenInUseException(claim.existingAccount)
+                PaymentRequiredOutcome.NotClaimed -> throw e
             }
         }
     }

@@ -1,0 +1,564 @@
+package org.tasks.compose.board
+
+import androidx.compose.foundation.Canvas
+import org.tasks.themes.contentColor
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Surface
+import tasks.kmp.generated.resources.close
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.zIndex
+import org.jetbrains.compose.resources.stringResource
+import org.tasks.board.BoardCard
+import org.tasks.board.BoardColumn
+import org.tasks.board.BoardViewModel
+import org.tasks.compose.TasksDialog
+import org.tasks.compose.components.SymbolIcon
+import org.tasks.themes.ColorTone
+import org.tasks.themes.tonalColor
+import org.tasks.themes.TasksIcons
+import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.board_column_in_progress
+import tasks.kmp.generated.resources.board_column_todo
+import tasks.kmp.generated.resources.done
+import tasks.kmp.generated.resources.no_title
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.random.Random
+
+@Composable
+fun BoardScreen(
+    state: BoardViewModel.State,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onCardClick: ((BoardCard) -> Unit)? = null,
+    editor: (@Composable () -> Unit)? = null,
+    onDismissEditor: () -> Unit,
+) {
+    val actions: @Composable () -> Unit = {
+        BoardActions(onClose = onBack)
+    }
+    val windowSize = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.toSize().toDpSize() }
+    val dialogHeight = min(windowSize.height * 0.9f, 880.dp)
+    fun dialogWidth(preferred: Dp) = min(preferred, windowSize.width - 32.dp).coerceAtLeast(0.dp)
+    if (editor != null) {
+        BoardDialog(onDismiss = onDismissEditor) {
+            DialogSurface(width = dialogWidth(600.dp), height = dialogHeight) { editor() }
+        }
+    }
+    key(state.key) {
+        Whiteboard(
+            state = state,
+            onCardClick = onCardClick,
+            title = state.title,
+            actions = actions,
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+        )
+    }
+}
+
+@Composable
+private fun BoardDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    TasksDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        content = content,
+    )
+}
+
+@Composable
+private fun DialogSurface(width: Dp, height: Dp, content: @Composable () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.size(width, height),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun BoardActions(onClose: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OrbiterButton(
+            icon = TasksIcons.CLEAR,
+            contentDescription = stringResource(Res.string.close),
+            onClick = onClose,
+        )
+    }
+}
+
+@Composable
+private fun OrbiterButton(icon: String, contentDescription: String, onClick: () -> Unit) {
+    FilledTonalIconButton(
+        onClick = onClick,
+        shape = CircleShape,
+        modifier = Modifier.size(52.dp),
+    ) {
+        SymbolIcon(icon, contentDescription = contentDescription)
+    }
+}
+
+private sealed interface Slot {
+    val card: BoardCard
+
+    data class Card(override val card: BoardCard) : Slot
+}
+
+private sealed interface Hit {
+    val rect: Rect
+
+    data class Sticky(override val rect: Rect, val card: BoardCard) : Hit
+}
+
+private class ColumnLayout(
+    val positions: List<Offset>,
+)
+
+private class BoardGeometry(
+    val width: Float,
+    val height: Float,
+    hasTitle: Boolean,
+    density: Density,
+) : Density by density {
+    val padding = 24.dp.toPx()
+    val spacing = 14.dp.toPx()
+    val stickyHeight = STICKY_HEIGHT.toPx()
+    private val minStickyWidth = 200.dp.toPx()
+    private val maxStickyWidth = 280.dp.toPx()
+    val columnWidth = (width - 2 * padding) / COLUMNS.size
+    val headerTop = padding + if (hasTitle) 16.dp.toPx() + 48.sp.toPx() else 0f
+    val areaTop = headerTop + 54.dp.toPx() + 34.sp.toPx()
+    val underline = areaTop - 22.dp.toPx()
+    val clipTop = underline + 6.dp.toPx()
+    private val columnInset = min(40.dp.toPx(), columnWidth / 10)
+    val lanes = max(1, floor((columnWidth - 2 * columnInset + spacing) / (minStickyWidth + spacing)).toInt())
+    val stickyWidth = min((columnWidth - 2 * columnInset - (lanes - 1) * spacing) / lanes, maxStickyWidth)
+        .coerceAtLeast(min(96.dp.toPx(), columnWidth))
+    private val laneStart = (columnWidth - lanes * stickyWidth - (lanes - 1) * spacing) / 2
+
+    fun columnX(index: Int) = padding + index * columnWidth
+
+    fun height(slot: Slot) = stickyHeight
+
+    fun layout(column: BoardColumn, slots: List<Slot>): ColumnLayout {
+        val x0 = columnX(column.ordinal) + laneStart
+        val rows = slots.chunked(lanes).map { row -> row.maxOf { height(it) } }
+        val rowTops = rows.runningFold(areaTop) { y, h -> y + h + spacing }
+        val positions = slots.indices.map { i ->
+            Offset(x0 + (i % lanes) * (stickyWidth + spacing), rowTops[i / lanes])
+        }
+        return ColumnLayout(positions = positions)
+    }
+
+}
+
+private val COLUMNS = BoardColumn.entries
+
+private val MIN_TITLE_WIDTH = 160.dp
+
+@Composable
+private fun Whiteboard(
+    state: BoardViewModel.State,
+    onCardClick: ((BoardCard) -> Unit)?,
+    title: String?,
+    actions: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    var actionsWidth by remember { mutableIntStateOf(0) }
+    val palette = boardPalette()
+    BoxWithConstraints(
+        modifier = modifier
+            .background(palette.board)
+    ) {
+        if (actions != null) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .zIndex(3f)
+                    .padding(top = 12.dp, end = 12.dp)
+                    .onSizeChanged { actionsWidth = it.width }
+            ) {
+                actions()
+            }
+        }
+        if (title != null) {
+            val actionsInset = with(LocalDensity.current) { actionsWidth.toDp() } + 8.dp
+            val centered = maxWidth - actionsInset * 2 >= MIN_TITLE_WIDTH
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .align(if (centered) Alignment.TopCenter else Alignment.TopStart)
+                    .zIndex(3f)
+                    .padding(
+                        top = 12.dp,
+                        start = if (centered) actionsInset else 12.dp,
+                        end = actionsInset,
+                    )
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = title,
+                    color = palette.marker,
+                    fontFamily = FontFamily.Cursive,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 40.sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+            }
+        }
+        if (state.loading) {
+            CircularProgressIndicator(Modifier.align(Alignment.Center))
+            return@BoxWithConstraints
+        }
+        val density = LocalDensity.current
+        val geometry = BoardGeometry(
+            width = constraints.maxWidth.toFloat(),
+            height = constraints.maxHeight.toFloat(),
+            hasTitle = title != null,
+            density = density,
+        )
+        val stickyWidth = with(density) { geometry.stickyWidth.toDp() }
+        val stickyHeight = with(density) { geometry.stickyHeight.toDp() }
+        val slots = COLUMNS.associateWith { column ->
+            state.cards(column).map { Slot.Card(it) }
+        }
+        val layouts = COLUMNS.associateWith { column -> geometry.layout(column, slots.getValue(column)) }
+
+        Canvas(Modifier.fillMaxSize()) {
+            drawMarkerLines(geometry, palette.marker)
+        }
+        COLUMNS.forEach { column ->
+            ColumnHeader(column, geometry, density, palette)
+        }
+
+        val hits = mutableListOf<Hit>()
+        fun onScreen(y: Float, height: Float) =
+            y + height >= geometry.clipTop - geometry.stickyHeight && y <= geometry.height + geometry.stickyHeight
+
+        fun stickyRect(position: Offset) =
+            Rect(position.x, position.y, position.x + geometry.stickyWidth, position.y + geometry.stickyHeight)
+
+        Box(
+            Modifier
+                .fillMaxSize()
+                .drawWithContent {
+                    clipRect(top = geometry.clipTop) {
+                        this@drawWithContent.drawContent()
+                    }
+                }
+        ) {
+            COLUMNS.forEach { column ->
+                val columnSlots = slots.getValue(column)
+                val layout = layouts.getValue(column)
+                columnSlots.forEachIndexed { index, slot ->
+                    val position = layout.positions[index]
+                    if (!onScreen(position.y, geometry.height(slot))) return@forEachIndexed
+                    val card = slot.card
+                    key(card.id) {
+                        StickyNote(
+                            card = card,
+                            width = stickyWidth,
+                            height = stickyHeight,
+                            modifier = Modifier.offset { position.round() },
+                        )
+                    }
+                    val rect = stickyRect(position)
+                    hits.add(Hit.Sticky(rect, card))
+                }
+            }
+        }
+        val latestHits by rememberUpdatedState(hits.toList())
+        val latestGeometry by rememberUpdatedState(geometry)
+        val latestOnCardClick by rememberUpdatedState(onCardClick)
+
+        fun hit(offset: Offset): Hit? {
+            if (offset.y < latestGeometry.clipTop) return null
+            return latestHits.lastOrNull { it.rect.contains(offset) }
+        }
+
+        Box(
+            Modifier
+                .fillMaxSize()
+                .zIndex(2f)
+                .pointerInput(Unit) {
+                    detectTapGestures { offset ->
+                        when (val target = hit(offset)) {
+                            is Hit.Sticky -> latestOnCardClick?.invoke(target.card)
+                            null -> {}
+                        }
+                    }
+                },
+        )
+    }
+}
+
+private fun Offset.round() = IntOffset(x.roundToInt(), y.roundToInt())
+
+@Composable
+private fun ColumnHeader(
+    column: BoardColumn,
+    geometry: BoardGeometry,
+    density: Density,
+    palette: BoardPalette,
+) {
+    val title = when (column) {
+        BoardColumn.TODO -> stringResource(Res.string.board_column_todo)
+        BoardColumn.IN_PROGRESS -> stringResource(Res.string.board_column_in_progress)
+        BoardColumn.DONE -> stringResource(Res.string.done)
+    }
+    val x = geometry.columnX(column.ordinal)
+    val fontFamily = FontFamily.Cursive
+    val maxFontSize = 34.sp
+    val band = with(density) { (maxFontSize * HEADER_LINE_HEIGHT.value).toPx() }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .offset { IntOffset(x.roundToInt(), geometry.headerTop.roundToInt()) }
+            .width(with(density) { geometry.columnWidth.toDp() })
+            .height(with(density) { band.toDp() })
+            .padding(horizontal = 12.dp),
+    ) {
+        Text(
+            text = title,
+            color = palette.ink(column),
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            lineHeight = HEADER_LINE_HEIGHT,
+            autoSize = TextAutoSize.StepBased(minFontSize = MIN_HEADER_SIZE, maxFontSize = maxFontSize),
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
+    }
+}
+
+private val HEADER_LINE_HEIGHT = 1.15.em
+
+private val MIN_HEADER_SIZE = 10.sp
+
+@Composable
+private fun StickyNote(
+    card: BoardCard,
+    width: Dp,
+    height: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val paper = stickyColor(card.color, isDarkBoard())
+    val title = card.task.title?.takeIf { it.isNotBlank() }
+    val tilt = remember(card.id) { tilt(card.id) }
+    val padding = 10.dp
+    val lineHeight = STICKY_LINE_HEIGHT
+    val lines = with(LocalDensity.current) {
+        ((height - padding * 2).toPx() / lineHeight.toPx()).toInt().coerceIn(1, 3)
+    }
+    Box(
+        modifier = modifier
+            .size(width, height)
+            .graphicsLayer {
+                rotationZ = tilt
+                clip = false
+            },
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width, height)
+                .graphicsLayer {
+                    shadowElevation = 3.dp.toPx()
+                    shape = RectangleShape
+                    clip = false
+                }
+                .background(paper.paperBrush())
+                .padding(horizontal = 12.dp, vertical = padding),
+        ) {
+            Text(
+                text = title ?: stringResource(Res.string.no_title),
+                color = if (title != null) paper.ink() else paper.ink().copy(alpha = 0.6f),
+                fontFamily = FontFamily.Cursive,
+                fontSize = STICKY_TEXT_SIZE,
+                lineHeight = lineHeight,
+                maxLines = lines,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.CenterStart),
+            )
+        }
+    }
+}
+
+private fun DrawScope.drawMarkerLines(geometry: BoardGeometry, marker: Color) {
+    val width = 5.dp.toPx()
+    val inset = 8.dp.toPx()
+    val underline = geometry.underline
+    drawMarkerStroke(
+        start = Offset(geometry.padding - inset, underline),
+        end = Offset(geometry.width - geometry.padding + inset, underline + 3.dp.toPx()),
+        color = marker,
+        width = width,
+        seed = 11,
+    )
+    for (i in 1 until COLUMNS.size) {
+        val x = geometry.columnX(i)
+        drawMarkerStroke(
+            start = Offset(x + (i - 2) * 2.dp.toPx(), geometry.headerTop - inset),
+            end = Offset(x + i * 3.dp.toPx(), geometry.height - geometry.padding + inset),
+            color = marker,
+            width = width,
+            seed = 17 * i,
+        )
+    }
+}
+
+private fun DrawScope.drawMarkerStroke(
+    start: Offset,
+    end: Offset,
+    color: Color,
+    width: Float,
+    seed: Int,
+) {
+    val random = Random(seed)
+    val delta = end - start
+    val length = delta.getDistance()
+    if (length <= 0f) return
+    val direction = delta / length
+    val normal = Offset(-direction.y, direction.x)
+    val count = max(2, (length / 32.dp.toPx()).toInt())
+    val wobble = 1.3.dp.toPx()
+    var drift = 0f
+    val points = (0..count).map { i ->
+        if (i > 0) {
+            drift = drift * 0.55f + (random.nextFloat() * 2 - 1) * wobble
+        }
+        start + direction * (length * i / count) + normal * drift
+    }
+    val path = Path().apply {
+        moveTo(points[0].x, points[0].y)
+        for (i in 1 until points.size) {
+            val mid = (points[i - 1] + points[i]) / 2f
+            quadraticTo(points[i - 1].x, points[i - 1].y, mid.x, mid.y)
+        }
+        lineTo(points.last().x, points.last().y)
+    }
+    drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+internal fun stickyColor(color: Int, dark: Boolean): Color = when {
+    dark -> Color(tonalColor(if (color == 0) StickyYellow.toArgb() else color, ColorTone.DARK_CHIP))
+    color == 0 -> StickyYellow
+    else -> lerp(Color(color).copy(alpha = 1f), Color.White, 0.35f)
+}
+
+@Composable
+internal fun isDarkBoard() = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+
+internal fun Color.paperBrush() = Brush.verticalGradient(
+    0f to lerp(this, Color.Black, 0.07f),
+    0.18f to this,
+    0.85f to this,
+    1f to lerp(this, Color.Black, 0.04f),
+)
+
+internal fun Color.ink() = Color(contentColor(toArgb()))
+
+private fun tilt(id: Long) = ((id * 37 % 9).toInt() - 4) * 0.55f
+
+private data class BoardPalette(
+    val board: Color,
+    val marker: Color,
+    val todo: Color,
+    val inProgress: Color,
+    val done: Color,
+) {
+    fun ink(column: BoardColumn) = when (column) {
+        BoardColumn.TODO -> todo
+        BoardColumn.IN_PROGRESS -> inProgress
+        BoardColumn.DONE -> done
+    }
+}
+
+@Composable
+private fun boardPalette(): BoardPalette {
+    val colors = MaterialTheme.colorScheme
+    val dark = isDarkBoard()
+    return BoardPalette(
+        board = colors.surfaceContainerLow,
+        marker = colors.onSurface.copy(alpha = 0.85f),
+        todo = if (dark) Color(0xFF8AB4F8) else Color(0xFF1F4FB8),
+        inProgress = if (dark) Color(0xFFF28B82) else Color(0xFFC0392B),
+        done = if (dark) Color(0xFF81C995) else Color(0xFF2E7D32),
+    )
+}
+
+private val StickyYellow = Color(0xFFFFF27A)
+
+internal val STICKY_HEIGHT = 104.dp
+internal val STICKY_TEXT_SIZE = 20.sp
+internal val STICKY_LINE_HEIGHT = 22.sp

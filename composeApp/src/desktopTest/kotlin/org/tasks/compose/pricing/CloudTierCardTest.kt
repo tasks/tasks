@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
@@ -291,5 +292,33 @@ class CloudTierCardTest {
     private fun ComposeUiTest.top(text: String): Float =
         onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
 
+    @Test
+    fun anUncertainMonthlyBreakdownIsNotShown() = runComposeUiTest {
+        showPaywall(
+            StoreBilling(catalog = catalog(annual.copy(formatted = "${'$'}29.99"), monthly, supporter.copy(formatted = "${'$'}4.99")), onSelect = {}),
+            mode = PricingMode.CLOUD_FIRST,
+        )
+
+        assertNotShowing("billed annually")
+    }
+
+    @Test
+    fun aMissingMonthlyBreakdownKeepsTheCardTheSameHeight() = runComposeUiTest {
+        showPaywall(
+            StoreBilling(catalog = catalog(annual.copy(formatted = "${'$'}29.99"), monthly), onSelect = {}),
+            mode = PricingMode.CLOUD_FIRST,
+        )
+        val annualTop = top(CLOUD_DESCRIPTION)
+
+        onNodeWithText("Monthly").performClick()
+        waitForIdle()
+
+        assertEquals(annualTop, top(CLOUD_DESCRIPTION))
+    }
+
     private fun catalog(vararg prices: BillingOption) = BillingCatalog.from(prices.toList())
+
+    private companion object {
+        const val CLOUD_DESCRIPTION = "Unlock all in-app features and connect to Tasks.org Cloud sync."
+    }
 }

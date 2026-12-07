@@ -38,6 +38,8 @@ fun EntitlementProvider?.modifySubscription(
     unattributed: ModifySubscription = ModifySubscription.NONE,
 ): ModifySubscription = when (this) {
     EntitlementProvider.GITHUB_SPONSOR -> ModifySubscription.OPEN_SPONSOR_PAGE
-    EntitlementProvider.PLAY, EntitlementProvider.STRIPE -> ModifySubscription.CHANGE_PLAN
+    EntitlementProvider.PLAY,
+    EntitlementProvider.STRIPE,
+    EntitlementProvider.APP_STORE -> ModifySubscription.CHANGE_PLAN
     null -> unattributed
 }

@@ -45,7 +45,7 @@ class TasksAccountDataRepository(
         return fetchAndCache(account)
     }
 
-    suspend fun clear() {
+    suspend fun clear(): Unit = mutex.withLock {
         tasksPreferences.set(cachedAccountData, "")
     }
 

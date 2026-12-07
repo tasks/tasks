@@ -26,4 +26,5 @@ object TasksUrls {
     const val SUPPORT_EMAIL = "support@tasks.org"
     const val GOOGLE_PLAY_LISTING = "https://play.google.com/store/apps/details?id=org.tasks"
     const val GOOGLE_PLAY_SUBSCRIPTIONS = "https://play.google.com/store/account/subscriptions"
+    const val APP_STORE_SUBSCRIPTIONS = "https://apps.apple.com/account/subscriptions"
 }

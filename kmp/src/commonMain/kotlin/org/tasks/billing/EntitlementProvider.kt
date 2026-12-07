@@ -8,4 +8,5 @@ enum class EntitlementProvider {
     @SerialName("play") PLAY,
     @SerialName("github_sponsor") GITHUB_SPONSOR,
     @SerialName("stripe") STRIPE,
+    @SerialName("apple") APP_STORE,
 }

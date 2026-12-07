@@ -14,6 +14,7 @@ import org.tasks.analytics.Constants
 import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.CaldavDiscoveryClient
 import org.tasks.caldav.PurchaseTokenInUseException
+import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.data.UUIDHelper
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.tasksOrgAccount
@@ -52,6 +53,29 @@ sealed interface HeldPurchaseClaim {
     data class CoveringAnotherAccount(val existingAccount: String) : HeldPurchaseClaim
 }
 
+class PurchaseClaims(private val claims: List<PurchaseClaim>) : PurchaseClaim {
+    override suspend fun claimHeldPurchase(username: String, token: String): HeldPurchaseClaim {
+        var outcome: HeldPurchaseClaim = HeldPurchaseClaim.NotClaimed
+        for (claim in claims) {
+            val result = try {
+                claim.claimHeldPurchase(username, token)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e(TAG, e) { "Failed to claim at sign-in" }
+                HeldPurchaseClaim.NotClaimed
+            }
+            when (result) {
+                HeldPurchaseClaim.Claimed -> return result
+                is HeldPurchaseClaim.CoveringAnotherAccount ->
+                    if (outcome == HeldPurchaseClaim.NotClaimed) outcome = result
+                HeldPurchaseClaim.NotClaimed -> {}
+            }
+        }
+        return outcome
+    }
+}
+
 suspend fun setupTasksAccount(
     oauthResult: OAuthResult,
     issuer: String,
@@ -62,6 +86,7 @@ suspend fun setupTasksAccount(
     purchaseClaim: PurchaseClaim?,
     pushTokenManager: PushTokenManager,
     analytics: Analytics,
+    accountData: TasksAccountDataRepository? = null,
 ): CaldavAccount {
     val idToken = oauthResult.idToken
         ?: throw IllegalStateException("id_token required for tasks.org account setup")
@@ -110,6 +135,7 @@ suspend fun setupTasksAccount(
                 serverType = CaldavAccount.SERVER_TASKS,
             )
             added = true
+            accountData?.clear()
             return@withLockNonCancellable account.copy(id = caldavDao.insert(account))
         }
         signInAgain(existing, password, caldavDao) {

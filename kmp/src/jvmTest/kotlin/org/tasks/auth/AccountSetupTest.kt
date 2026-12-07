@@ -18,6 +18,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.tasks.InMemoryDataStore
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argThat
@@ -37,6 +38,7 @@ import org.tasks.analytics.Constants
 import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.CaldavDiscoveryClient
 import org.tasks.caldav.PurchaseTokenInUseException
+import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.fcm.PushTokenManager
@@ -619,6 +621,63 @@ class AccountSetupTest {
         analytics = analytics,
     )
 
+    private val accountPreferences = TasksPreferences(InMemoryDataStore())
+
+    private val accountData = TasksAccountDataRepository(null, mock(), accountPreferences)
+
+    private suspend fun signInWithAccountData(caldavDao: CaldavDao) = setupTasksAccount(
+        oauthResult = oauthResult(),
+        issuer = "google",
+        caldavUrl = "https://caldav.example.com",
+        caldavDao = caldavDao,
+        encryption = encryption,
+        provider = clientFactory,
+        purchaseClaim = purchaseClaim,
+        pushTokenManager = pushTokenManager,
+        analytics = analytics,
+        accountData = accountData,
+    )
+
+    @Test
+    fun addingAnAccountClearsAnotherAccountsCachedData() = runBlocking {
+        accountPreferences.set(TasksPreferences.cachedAccountData, CACHED_ACCOUNT_JSON)
+        val caldavDao = mock<CaldavDao> {
+            onBlocking { getAccount(any<Int>(), any()) } doReturn null
+            onBlocking { getAccounts(any<List<Int>>()) } doReturn emptyList()
+            onBlocking { insert(any<CaldavAccount>()) } doSuspendableAnswer {
+                assertEquals("", accountPreferences.get(TasksPreferences.cachedAccountData, ""))
+                1L
+            }
+        }
+
+        signInWithAccountData(caldavDao)
+
+        verifyBlocking(caldavDao) { insert(any<CaldavAccount>()) }
+    }
+
+    @Test
+    fun aReturningAccountKeepsItsCachedData() = runBlocking {
+        accountPreferences.set(TasksPreferences.cachedAccountData, CACHED_ACCOUNT_JSON)
+
+        signInWithAccountData(returningAccount())
+
+        assertEquals(CACHED_ACCOUNT_JSON, accountPreferences.get(TasksPreferences.cachedAccountData, ""))
+    }
+
+    @Test
+    fun aSignInThatFailsBeforeAddingTheAccountKeepsTheCachedData() = runBlocking {
+        accountPreferences.set(TasksPreferences.cachedAccountData, CACHED_ACCOUNT_JSON)
+        probeFailure = IOException("offline")
+        val caldavDao = mock<CaldavDao> {
+            onBlocking { getAccount(any<Int>(), any()) } doReturn null
+            onBlocking { getAccounts(any<List<Int>>()) } doReturn emptyList()
+        }
+
+        runCatching { signInWithAccountData(caldavDao) }
+
+        assertEquals(CACHED_ACCOUNT_JSON, accountPreferences.get(TasksPreferences.cachedAccountData, ""))
+    }
+
     private fun returningAccount(url: String? = STORED_URL) = mock<CaldavDao> {
         onBlocking { getAccount(any<Int>(), any()) } doReturn CaldavAccount(
             id = 1,
@@ -1176,3 +1235,5 @@ class AccountSetupTest {
 private const val HOME_SET = "https://caldav.example.com/caldav/google_1234/"
 
 private const val STORED_URL = "https://caldav.example.com/caldav/stored_google_1234/"
+
+private const val CACHED_ACCOUNT_JSON = """{"createdAt":1}"""

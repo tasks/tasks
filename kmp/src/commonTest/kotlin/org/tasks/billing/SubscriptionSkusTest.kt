@@ -8,6 +8,15 @@ import kotlin.test.assertTrue
 
 class SubscriptionSkusTest {
     @Test
+    fun storeCatalogCoversTheCloudTiersAndTheSupporterLadder() {
+        val catalog = SubscriptionSkus.STORE_CATALOG
+        assertTrue(catalog.contains(SubscriptionSkus.CLOUD_ANNUAL))
+        assertTrue(catalog.contains(SubscriptionSkus.CLOUD_MONTHLY))
+        assertTrue(catalog.containsAll((1..25).map { "annual_" + it.toString().padStart(2, '0') }))
+        assertEquals(catalog.size, catalog.distinct().size)
+    }
+
+    @Test
     fun readsThePriceOutOfANumberedSku() {
         assertEquals(30, SubscriptionSkus.subscriptionPrice("annual_30"))
         assertEquals(3, SubscriptionSkus.subscriptionPrice("monthly_03"))

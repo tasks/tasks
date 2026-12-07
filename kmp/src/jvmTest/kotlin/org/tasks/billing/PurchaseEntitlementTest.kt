@@ -778,7 +778,7 @@ class PurchaseEntitlementTest {
             checkResponse(
                 sku = "annual_30",
                 formattedPrice = "USD 29.99",
-                provider = "apple",
+                provider = "amazon",
             )
         )
 
@@ -788,6 +788,26 @@ class PurchaseEntitlementTest {
         entitlement.checkTier()
 
         assertEquals(EntitlementProvider.PLAY, entitlement.provider.first())
+        assertNull(entitlement.terms.first())
+    }
+
+    @Test
+    fun aDesktopUnlockedFromTheAppStoreIsAttributedToIt() = runBlocking {
+        storeOnDisk(jwt(exp = now() + 30 * DAY_SECONDS), EntitlementProvider.PLAY)
+        server.enqueue(
+            checkResponse(
+                sku = "annual_30",
+                formattedPrice = "USD 29.99",
+                provider = "apple",
+            )
+        )
+
+        val entitlement = entitlement()
+        entitlement.initialize()
+        entitlement.awaitReady()
+        entitlement.checkTier()
+
+        assertEquals(EntitlementProvider.APP_STORE, entitlement.provider.first())
         assertNull(entitlement.terms.first())
     }
 

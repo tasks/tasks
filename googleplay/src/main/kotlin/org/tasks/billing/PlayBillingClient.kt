@@ -13,6 +13,7 @@ import com.android.billingclient.api.BillingFlowParams.ProductDetailsParams
 import com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ConsumeParams
+import com.android.billingclient.api.GetBillingConfigParams
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
@@ -27,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -81,6 +83,19 @@ class PlayBillingClient(
     override suspend fun products(skus: List<String>): List<PlayProductInfo> =
         executeServiceRequest {
             queryProductDetails(skus, ProductType.SUBS).map { it.toProductInfo() }
+        }
+
+    override suspend fun billingCountry(): String? =
+        executeServiceRequest {
+            val (billingResult, config) = suspendCancellableCoroutine { cont ->
+                billingClient.getBillingConfigAsync(GetBillingConfigParams.newBuilder().build()) { billingResult, config ->
+                    cont.resume(billingResult to config)
+                }
+            }
+            if (!billingResult.success) {
+                throw billingResult.asException
+            }
+            config?.countryCode?.takeIf { it.isNotBlank() }
         }
 
     override suspend fun queryPurchases() {

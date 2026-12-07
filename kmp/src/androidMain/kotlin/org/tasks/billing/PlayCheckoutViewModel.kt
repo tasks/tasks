@@ -2,11 +2,15 @@ package org.tasks.billing
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Resources
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,10 +19,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.TasksUrls
 import org.tasks.analytics.Reporting
 import org.tasks.analytics.logBillingFlow
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 private const val TAG = "PlayCheckout"
 
@@ -154,16 +161,63 @@ open class PlayCheckoutViewModel(
         }
     }
 
-    private suspend fun loadCatalog() {
+    private suspend fun billingCountry(): Pair<String?, String> = try {
+        val result = withTimeoutOrNull(BILLING_COUNTRY_TIMEOUT_MILLIS) { Result.success(billing.billingCountry()) }
+        if (result == null) {
+            Logger.w(TAG) { "Billing country timed out after ${BILLING_COUNTRY_TIMEOUT_MILLIS}ms" }
+            null to "timed out"
+        } else {
+            val country = result.getOrNull()
+            country to (country ?: "none")
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Logger.w(e, TAG) { "Failed to get billing country" }
+        null to "failed"
+    }
+
+    private fun playsLocale(country: String?): Locale {
+        val system = Resources.getSystem()?.configuration?.locales?.get(0) ?: Locale.getDefault()
+        return country
+            ?.let { runCatching { Locale.Builder().setLocale(system).setRegion(it).build() }.getOrNull() }
+            ?: system
+    }
+
+    private suspend fun loadCatalog() = coroutineScope {
+        val country = async { billingCountry() }
+        try {
+            loadCatalog(country)
+        } finally {
+            country.cancel()
+        }
+    }
+
+    private suspend fun loadCatalog(country: Deferred<Pair<String?, String>>) {
         _viewState.update { it.copy(loadingPrices = true) }
         var attempts = 0
         while (true) {
             attempts++
             try {
-                val catalog = PlayCatalog.toCatalog(billing.products(PlayCatalog.ALL_SKUS))
-                if (catalog.isEmpty && attempts < CATALOG_ATTEMPTS) {
+                val products = billing.products(SubscriptionSkus.STORE_CATALOG)
+                if (products.isEmpty() && attempts < CATALOG_ATTEMPTS) {
                     delay(CATALOG_RETRY_MILLIS)
                     continue
+                }
+                val catalog = if (products.isEmpty()) {
+                    BillingCatalog()
+                } else {
+                    val (countryCode, countryStatus) = country.await()
+                    PlayCatalog.toCatalog(
+                        products = products,
+                        locale = playsLocale(countryCode),
+                        billingCountry = countryStatus,
+                        reportMismatch = {
+                            if (mismatchReported.compareAndSet(false, true)) {
+                                reporting.reportException(it)
+                            }
+                        },
+                    )
                 }
                 Logger.d(TAG) { "Loaded catalog after $attempts attempt(s)" }
                 if (catalog.isEmpty) {
@@ -203,6 +257,9 @@ open class PlayCheckoutViewModel(
     companion object {
         const val CATALOG_ATTEMPTS = 2
         const val CATALOG_RETRY_MILLIS = 1_000L
+        const val BILLING_COUNTRY_TIMEOUT_MILLIS = 5_000L
+
+        private val mismatchReported = AtomicBoolean()
     }
 }
 

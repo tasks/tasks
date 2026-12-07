@@ -184,6 +184,16 @@ class TasksAccount : Fragment() {
                         activity?.onBackPressedDispatcher?.onBackPressed()
                     }
                 },
+                onDeleteAccount = {
+                    lifecycleScope.launch {
+                        withContext(NonCancellable) {
+                            viewModel.deleteAccount()
+                            inventory.updateTasksAccount()
+                        }
+                    }
+                },
+                onDismissDeleteAccount = { viewModel.dismissDeleteAccount() },
+                onAccountDeleted = { activity?.onBackPressedDispatcher?.onBackPressed() },
                 onAcceptTos = {
                     viewModel.acceptTos(firebase.getTosVersion())
                 },

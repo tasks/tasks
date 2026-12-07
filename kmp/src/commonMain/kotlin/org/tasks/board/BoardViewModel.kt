@@ -312,6 +312,19 @@ class BoardViewModel(
     }
 }
 
+internal fun BoardCard.without(moved: BoardCard, movedIds: Set<Long>): BoardCard {
+    fun removedFrom(cards: List<BoardCard>) =
+        if (cards.any { it.id == moved.id }) 1 + moved.subtaskCount else 0
+    val remaining = subtasks.mapIndexedNotNull { i, subtask ->
+        if (subtask.id in movedIds) {
+            null
+        } else {
+            subtask.copy(subtaskCount = subtask.subtaskCount - removedFrom(subtasks.carriedBy(i)))
+        }
+    }
+    return copy(subtasks = remaining, subtaskCount = subtaskCount - removedFrom(subtasks))
+}
+
 internal fun Map<BoardColumn, List<BoardCard>>.withDrop(drop: BoardDrop): Map<BoardColumn, List<BoardCard>> {
     fun BoardCard.moved(): BoardCard {
         val task = task.task
@@ -334,18 +347,7 @@ internal fun Map<BoardColumn, List<BoardCard>>.withDrop(drop: BoardDrop): Map<Bo
     val result = BoardColumn.entries.associateWith { column ->
         get(column).orEmpty()
             .filterNot { it.id in movedIds }
-            .map { card ->
-                fun removedFrom(cards: List<BoardCard>) =
-                    if (cards.any { it.id == drop.card.id }) 1 + drop.card.subtaskCount else 0
-                val subtasks = card.subtasks.mapIndexedNotNull { i, subtask ->
-                    if (subtask.id in movedIds) {
-                        null
-                    } else {
-                        subtask.copy(subtaskCount = subtask.subtaskCount - removedFrom(card.subtasks.carriedBy(i)))
-                    }
-                }
-                card.copy(subtasks = subtasks, subtaskCount = card.subtaskCount - removedFrom(card.subtasks))
-            }
+            .map { it.without(drop.card, movedIds) }
     }.toMutableMap()
     val target = result.getValue(drop.column).toMutableList()
     val index = if (drop.column == BoardColumn.DONE) 0 else drop.previous?.let { previous -> target.indexOfFirst { it.id == previous.id }.takeIf { it >= 0 }?.plus(1) }

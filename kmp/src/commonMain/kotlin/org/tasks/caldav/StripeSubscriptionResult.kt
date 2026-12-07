@@ -15,6 +15,8 @@ sealed interface StripeSubscriptionResult {
 
     data object AlreadyLinked : StripeSubscriptionResult
 
+    data object Unauthorized : StripeSubscriptionResult
+
     data object Unavailable : StripeSubscriptionResult
 
     data object Failed : StripeSubscriptionResult

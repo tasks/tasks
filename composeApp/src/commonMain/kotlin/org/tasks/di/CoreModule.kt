@@ -7,6 +7,8 @@ import org.tasks.viewmodel.GoogleTasksAccountViewModel
 import org.tasks.auth.NativeAuthorizer
 import org.tasks.auth.OAuthProvider
 import org.tasks.auth.PurchaseClaim
+import org.tasks.auth.PurchaseClaims
+import org.tasks.billing.AppStorePurchases
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksOAuthSignIn
 import org.tasks.auth.TasksOrgAccountSignInHandler
@@ -17,6 +19,8 @@ import org.tasks.billing.EntitlementProvider
 import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.GitHubSponsorOAuthClient
 import org.tasks.billing.GitHubSponsorVerifier
+import org.tasks.billing.PaymentRequiredClaim
+import org.tasks.billing.PaymentRequiredClaims
 import org.tasks.billing.PurchaseEntitlement
 import org.tasks.billing.StripeCheckouts
 import org.tasks.billing.StripeClient
@@ -589,12 +593,15 @@ val coreModule: Module = module {
             encryption = get(),
             serverEnvironment = get(),
             clientFactory = get(),
-            purchaseClaim = get(),
+            purchaseClaim = PurchaseClaims(
+                listOfNotNull(get<PurchaseClaim>(), getOrNull<AppStorePurchases>())
+            ),
             pushTokenManager = get(),
             analytics = get<Reporting>(),
             oauthClient = get(SignInOAuthClient),
             redirect = get(),
             nativeAuthorizers = getOrNull<Map<OAuthProvider, NativeAuthorizer>>(NativeAuthorizers).orEmpty(),
+            accountData = get(),
         )
     }
     single<StripeClient> {
@@ -618,6 +625,9 @@ val coreModule: Module = module {
             analytics = get<Reporting>(),
         ).also { it.claimOnSignIn(get()) }
     } binds arrayOf(StripeCheckouts::class, PurchaseClaim::class)
+    single<PaymentRequiredClaim> {
+        PaymentRequiredClaims { listOfNotNull(get<StripePurchases>(), getOrNull<AppStorePurchases>()) }
+    }
     viewModel { StripeCheckoutViewModel(purchases = get(), reporting = get(), background = get()) }
     single {
         PushTokenManager(

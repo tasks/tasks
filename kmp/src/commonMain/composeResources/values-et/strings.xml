@@ -701,4 +701,16 @@
     <string name="upgrading_description">Selleks võib kuluda mõni hetk</string>
     <string name="dialog_pane_title">Dialoog</string>
     <string name="above_average">Üle keskmise</string>
+    <string name="tasks_org_signed_in_as">Sa logisid sisse erineva kasutajakontoga. Tasks.org-iga uuesti ühendamiseks logi sisse %1$s kontoga.</string>
+    <string name="tasks_org_signed_in_as_another_account">Sa logisid sisse erineva kasutajakontoga. Tasks.org-iga uuesti ühendamiseks logi sisse sama kontoga, mida sa algselt kasutasid.</string>
+    <string name="works_with_xandikos_description">CalDAV-i server gitipõhise taustateenusega</string>
+    <string name="subscription_active_google_play">Sul juba on Google Play põhine aktiivne tellimus olemas.</string>
+    <string name="subscription_active_github">Sul juba on GitHubi sponsorluse põhine aktiivne tellimus olemas.</string>
+    <string name="subscription_active_card">Sul juba on kaardiga makstud aktiivne tellimus olemas.</string>
+    <string name="subscription_active_elsewhere">Sul juba on muul viisil vormistatud aktiivne tellimus olemas.</string>
+    <string name="pricing_current_subscription">Praegune tellimus</string>
+    <string name="pricing_subscribed">Tellitud</string>
+    <string name="pricing_cloud_feature_1_v2">Kohene sünkroonimine Androidi, iOS-i ja töölauaversioonide vahel</string>
+    <string name="pricing_feature_trial">7-päevane prooviperiood uutele tellijatele</string>
+    <string name="change_plan">Muuda teenusepaketti</string>
 </resources>

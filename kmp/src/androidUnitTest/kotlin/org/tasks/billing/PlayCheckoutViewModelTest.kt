@@ -22,6 +22,10 @@ import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Reporting
 import org.tasks.InMemoryDataStore
 import org.tasks.preferences.TasksPreferences
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.util.Currency
+import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayCheckoutViewModelTest {
@@ -57,6 +61,61 @@ class PlayCheckoutViewModelTest {
         assertEquals(listOf("annual_05", "annual_10"), state.catalog.supporterRungs.map { it.sku })
         assertNull(state.error)
     }
+
+    @Test
+    fun withoutABillingCountryAPriceInAnotherLocaleHidesTheMonthlyPrice() = runTest(dispatcher) {
+        val englishInGermany = Locale.forLanguageTag("en-DE")
+        val viewModel = withDefaultLocale(Locale.US) {
+            viewModel(FakePlayBilling(products = listOf(euros("annual_30", englishInGermany))))
+                .also { advanceUntilIdle() }
+        }
+
+        val annual = viewModel.viewState.value.catalog.cloudAnnual!!
+        assertEquals(euroFormat(englishInGermany).format(BigDecimal("27.99")), annual.formattedPrice)
+        assertNull(annual.formattedMonthlyPrice)
+    }
+
+    @Test
+    fun aBillingCountryThatNeverArrivesStillLoadsThePrices() = runTest(dispatcher) {
+        val viewModel = withDefaultLocale(Locale.US) {
+            viewModel(FakePlayBilling(products = listOf(euros("annual_30", Locale.US)), countryGate = CompletableDeferred()))
+                .also { advanceUntilIdle() }
+        }
+
+        val state = viewModel.viewState.value
+        assertFalse(state.loadingPrices)
+        assertEquals(euroFormat(Locale.US).format(BigDecimal("2.34")), state.catalog.cloudAnnual?.formattedMonthlyPrice)
+    }
+
+    @Test
+    fun theBillingCountryIsAskedForWhileTheProductsLoad() = runTest(dispatcher) {
+        val billing = FakePlayBilling(products = CATALOG, productsGate = CompletableDeferred(), country = "US")
+        viewModel(billing)
+        advanceUntilIdle()
+
+        assertEquals(1, billing.countryCalls)
+    }
+
+    private inline fun <T> withDefaultLocale(locale: Locale, block: () -> T): T {
+        val previous = Locale.getDefault()
+        Locale.setDefault(locale)
+        return try {
+            block()
+        } finally {
+            Locale.setDefault(previous)
+        }
+    }
+
+    private fun euroFormat(locale: Locale) = NumberFormat.getCurrencyInstance(locale).apply {
+        currency = Currency.getInstance("EUR")
+    }
+
+    private fun euros(sku: String, locale: Locale) = PlayProductInfo(
+        productId = sku,
+        formattedPrice = euroFormat(locale).format(BigDecimal("27.99")),
+        priceAmountMicros = 27_990_000,
+        priceCurrencyCode = "EUR",
+    )
 
     @Test
     fun purchasesAreRefreshedWhenThePaywallOpens() = runTest(dispatcher) {
@@ -450,7 +509,18 @@ class PlayCheckoutViewModelTest {
         var launchError: Exception? = null,
         private val queryError: Exception? = null,
         val queryGate: CompletableDeferred<Unit>? = null,
+        private val country: String? = null,
+        private val countryGate: CompletableDeferred<Unit>? = null,
+        private val productsGate: CompletableDeferred<Unit>? = null,
     ) : PlayBilling {
+        var countryCalls = 0
+
+        override suspend fun billingCountry(): String? {
+            countryCalls++
+            countryGate?.await()
+            return country
+        }
+
         var queries = 0
         val launches = mutableListOf<Pair<String, String?>>()
 
@@ -464,6 +534,7 @@ class PlayCheckoutViewModelTest {
 
         override suspend fun products(skus: List<String>): List<PlayProductInfo> {
             productsCalls++
+            productsGate?.await()
             productsError?.let { throw it }
             if (productsFailures > 0) {
                 productsFailures--

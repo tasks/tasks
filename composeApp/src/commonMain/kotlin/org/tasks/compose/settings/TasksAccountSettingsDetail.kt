@@ -161,6 +161,8 @@ fun TasksAccountSettingsDetail(
                     when (state.subscriptionProvider) {
                         EntitlementProvider.STRIPE -> openCardPortal()
                         EntitlementProvider.GITHUB_SPONSOR -> uriHandler.openUri(sponsorUrl)
+                        EntitlementProvider.APP_STORE ->
+                            uriHandler.openUri(TasksUrls.APP_STORE_SUBSCRIPTIONS)
                         EntitlementProvider.PLAY, null ->
                             uriHandler.openUri(TasksUrls.GOOGLE_PLAY_SUBSCRIPTIONS)
                     }
@@ -173,6 +175,15 @@ fun TasksAccountSettingsDetail(
                         onNavigateBack()
                     }
                 },
+                onDeleteAccount = {
+                    scope.launch {
+                        withContext(NonCancellable) {
+                            viewModel.deleteAccount()
+                        }
+                    }
+                },
+                onDismissDeleteAccount = { viewModel.dismissDeleteAccount() },
+                onAccountDeleted = onNavigateBack,
                 onAcceptTos = { viewModel.acceptTos(DEFAULT_TOS_VERSION) },
                 onViewTos = {
                     uriHandler.openUri(TasksUrls.TOS)

@@ -157,6 +157,17 @@
     <string name="logout_confirmation">Log out of %1$s?</string>
     <string name="logout_warning">All data for this account will be removed from your device</string>
     <string name="remove">Remove</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_account_warning">Your Tasks.org account will be permanently deleted. This cannot be undone!</string>
+    <string name="delete_account_confirmation">Type %1$s to confirm</string>
+    <string name="delete_account_confirmation_word">DELETE</string>
+    <string name="delete_account_failed">Your account was not deleted. Please try again.</string>
+    <string name="delete_account_subscription_card">Your card subscription will be cancelled.</string>
+    <string name="delete_account_subscription_app_store">This does not cancel your App Store subscription. Cancel it in the App Store or you will keep being charged.</string>
+    <string name="delete_account_subscription_google_play">This does not cancel your Google Play subscription. Cancel it in Google Play or you will keep being charged.</string>
+    <string name="delete_account_subscription_github">This does not end your GitHub sponsorship. Manage it on GitHub.</string>
+    <string name="delete_account_cancel_subscription">Cancel subscription</string>
+    <string name="delete_account_deleted">Your Tasks.org account has been deleted.</string>
     <string name="delete_tag_confirmation">Delete %1$s?</string>
     <string name="delete_tag_warning">Tasks with this tag will not be deleted</string>
     <string name="delete_list_warning">All tasks in this list will be deleted. This cannot be undone!</string>
@@ -332,6 +343,7 @@
     <string name="google_play_subscription">Google Play subscription</string>
     <string name="github_sponsorship">GitHub Sponsorship</string>
     <string name="card_subscription">Card subscription</string>
+    <string name="app_store_subscription">App Store subscription</string>
     <string name="restore_email_heading">Enter the email address you paid with</string>
     <string name="restore_send_code">Send code</string>
     <string name="restore_code_sent">If you paid with %1$s, you'll receive a code shortly.</string>
@@ -345,6 +357,7 @@
     <string name="subscription_active_google_play">You already have an active Google Play subscription.</string>
     <string name="subscription_active_github">You already have an active GitHub sponsorship.</string>
     <string name="subscription_active_card">You already have an active subscription paid by card.</string>
+    <string name="subscription_active_app_store">You already have an active App Store subscription.</string>
     <string name="subscription_active_elsewhere">You already have an active subscription somewhere else.</string>
     <string name="error_billing_unavailable">Billing isn't available right now. Please try again later.</string>
     <string name="error_github_verification_failed">Verification failed. Please try again.</string>
@@ -732,4 +745,7 @@
     <string name="trusted_certificates_reset">Trusted certificates reset</string>
     <string name="upgrade_blurb_1">Hi! My name is Alex. I am the independent developer behind Tasks.org</string>
     <string name="upgrade_blurb_2">I have spent thousands of hours working on Tasks.org, and I publish all of the source code online for free. In order to support my work some features require a subscription</string>
+    <string name="board_column_todo">To do</string>
+    <string name="board_column_in_progress">In progress</string>
+    <string name="close">Close</string>
 </resources>

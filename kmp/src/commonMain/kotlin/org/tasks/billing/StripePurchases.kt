@@ -1,13 +1,8 @@
 package org.tasks.billing
 
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import org.tasks.analytics.Analytics
 import org.tasks.auth.HeldPurchaseClaim
 import org.tasks.auth.PurchaseClaim
@@ -31,8 +26,26 @@ class StripePurchases(
     private val tasksPreferences: TasksPreferences,
     private val logOnboarding: (String) -> Unit = {},
     private val analytics: Analytics? = null,
-) : StripeCheckouts, PurchaseClaim {
+) : StripeCheckouts, PurchaseClaim, PaymentRequiredClaim {
     private val logger = Logger.withTag(TAG)
+    private val claimer = TasksAccountClaimer(
+        tag = TAG,
+        provider = TasksAccountResponse.PROVIDER_STRIPE,
+        caldavDao = caldavDao,
+        clientFactory = clientFactory,
+        accountData = accountData,
+        alreadyHeld = { it.hasStripeSubscription },
+        send = { client, purchaseJwt -> client.claimStripeSubscription(purchaseJwt) },
+        failed = StripeSubscriptionResult.Failed,
+        outcome = { result ->
+            when (result) {
+                StripeSubscriptionResult.Claimed -> ClaimOutcome.Claimed
+                is StripeSubscriptionResult.TokenInUse -> ClaimOutcome.InUse(result.existingAccount)
+                StripeSubscriptionResult.Unauthorized -> ClaimOutcome.Unauthorized
+                else -> ClaimOutcome.Other
+            }
+        },
+    )
 
     override suspend fun prices(): List<BillingOption>? = client.prices()
 
@@ -56,10 +69,12 @@ class StripePurchases(
     }
 
     override suspend fun changePlan(price: BillingOption): StripeChange {
-        claimStoredPurchase()
         val result = client.changePlan(price.priceId, purchaseJwt = entitlement.getJwt())
         if (result is StripeChange.Changed) {
             entitlement.checkTier()
+            if (result.entitles) {
+                heldReceipt()?.let { claimer.claim(it.copy(cloud = true)) }
+            }
             accountData.fetchAndCache()
             maybeCelebrate(hasTasksSubscription = result.entitles)
         }
@@ -83,6 +98,7 @@ class StripePurchases(
             source = when (val provider = account.foreignCloudProvider) {
                 TasksAccountResponse.PROVIDER_PLAY -> UnlockSource.GOOGLE_PLAY
                 TasksAccountResponse.PROVIDER_GITHUB_SPONSOR -> UnlockSource.GITHUB
+                TasksAccountResponse.PROVIDER_APPLE -> UnlockSource.APP_STORE
                 else -> {
                     logger.w { "Unknown coverage provider: $provider" }
                     null
@@ -209,7 +225,13 @@ class StripePurchases(
                 encryptionFailed = stored == StoreResult.ENCRYPT_FAILED,
             )
         }
-        val claim = claim(jwt)
+        val claim = claimer.claim(
+            ClaimReceipt(
+                token = jwt,
+                covers = covered,
+                cloud = SubscriptionSkus.supporterPrice(sku) == null,
+            )
+        )
         if (claim is StripeSubscriptionResult.TokenInUse) {
             return StripeRestoreOutcome.AccountInUse(claim.existingAccount)
         }
@@ -226,91 +248,34 @@ class StripePurchases(
         }
     }
 
-    suspend fun claimStoredPurchase(): StripeSubscriptionResult? {
-        val jwt = entitlement.getJwt() ?: return null
-        val account = accountData.fetchAndCache() ?: accountData.getAccountResponse()
-        if (account?.hasStripeSubscription == true) {
-            return null
-        }
-        return claim(jwt)
-    }
+    suspend fun claimStoredPurchase(): StripeSubscriptionResult? =
+        heldReceipt()?.let { claimer.claimIfMissing(it) }
 
     override suspend fun claimHeldPurchase(username: String, token: String): HeldPurchaseClaim {
-        val receipt = entitlement.heldReceipt() ?: return HeldPurchaseClaim.NotClaimed
-        val factory = clientFactory ?: return HeldPurchaseClaim.NotClaimed
-        if (receipt.provider != EntitlementProvider.STRIPE) {
-            logger.i { "Holding a ${receipt.provider} receipt, Stripe has nothing to claim" }
-            return HeldPurchaseClaim.NotClaimed
+        val receipt = heldReceipt() ?: return HeldPurchaseClaim.NotClaimed
+        return claimer.claimHeld(username, token, receipt)
+    }
+
+    override suspend fun claimForPaymentRequired(): PaymentRequiredOutcome =
+        heldReceipt()?.let { claimer.claimForPaymentRequired(it) } ?: PaymentRequiredOutcome.NotClaimed
+
+    private suspend fun heldReceipt(): ClaimReceipt? {
+        val held = entitlement.heldReceipt() ?: return null
+        if (held.provider != EntitlementProvider.STRIPE) {
+            logger.d { "Holding a ${held.provider} receipt, Stripe has nothing to claim" }
+            return null
         }
-        val result = try {
-            factory.forTasksCredentials(username, token).use {
-                it.claimStripeSubscription(receipt.jwt)
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            logger.e(e) { "Failed to claim the purchase at sign-in" }
-            return HeldPurchaseClaim.NotClaimed
-        }
-        return when (result) {
-            StripeSubscriptionResult.Claimed -> {
-                logger.i { "Claimed at sign-in" }
-                HeldPurchaseClaim.Claimed
-            }
-            is StripeSubscriptionResult.TokenInUse -> if (receipt.covers) {
-                logger.i { "The subscription held here funds ${result.existingAccount}" }
-                HeldPurchaseClaim.CoveringAnotherAccount(result.existingAccount)
-            } else {
-                logger.i {
-                    "A receipt that covers nothing funds ${result.existingAccount}, " +
-                        "signing in without it"
-                }
-                HeldPurchaseClaim.NotClaimed
-            }
-            else -> {
-                logger.w { "Not claimed at sign-in: $result" }
-                HeldPurchaseClaim.NotClaimed
-            }
-        }
+        return ClaimReceipt(
+            token = held.jwt,
+            covers = held.covers,
+            cloud = SubscriptionSkus.supporterPrice(held.sku) == null,
+        )
     }
 
     suspend fun portalUrl(): String? = client.portalUrl(entitlement.getJwt())
 
     fun claimOnSignIn(scope: CoroutineScope) {
-        scope.launch {
-            try {
-                caldavDao.watchAccounts()
-                    .map { accounts -> accounts.firstOrNull { it.isTasksOrg }?.uuid }
-                    .distinctUntilChanged()
-                    .filterNotNull()
-                    .collect {
-                        try {
-                            claimStoredPurchase()
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            logger.e(e) { "Failed to claim on sign-in" }
-                        }
-                    }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.e(e) { "Stopped watching for sign-ins" }
-            }
-        }
-    }
-
-    private suspend fun claim(purchaseJwt: String): StripeSubscriptionResult? {
-        val factory = clientFactory ?: return null
-        val account = caldavDao.tasksAccount() ?: return null
-        return try {
-            factory.forTasksAccount(account).use { it.claimStripeSubscription(purchaseJwt) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            logger.e(e) { "Failed to claim the purchase" }
-            StripeSubscriptionResult.Failed
-        }
+        claimer.watch(scope) { heldReceipt() }
     }
 
     companion object {

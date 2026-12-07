@@ -1,6 +1,5 @@
 package org.tasks.caldav
 
-import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.HttpClientCall
 import io.ktor.client.call.save
@@ -11,10 +10,9 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.HttpRequestPipeline
 import io.ktor.client.statement.bodyAsText
 import io.ktor.util.AttributeKey
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.tasks.http.basicCredentials
+import org.tasks.http.errorCode
+import org.tasks.http.jsonField
 
 class TasksBasicAuth(
     val user: String,
@@ -51,22 +49,14 @@ class TasksBasicAuth(
         return saved
     }
 
-    private fun parsePurchaseTokenInUse(body: String): PurchaseTokenInUseException? = try {
-        val json = Json.parseToJsonElement(body).jsonObject
-        if (json["error"]?.jsonPrimitive?.content == "purchase_token_in_use") {
-            PurchaseTokenInUseException(
-                json["existing_account"]?.jsonPrimitive?.content.orEmpty()
-            )
+    private fun parsePurchaseTokenInUse(body: String): PurchaseTokenInUseException? =
+        if (body.errorCode() == "purchase_token_in_use") {
+            PurchaseTokenInUseException(body.jsonField("existing_account").orEmpty())
         } else null
-    } catch (e: Exception) {
-        Logger.d(TAG) { "Failed to parse 402 body: ${e.message}" }
-        null
-    }
 
     data class SubscriptionInfo(val sku: String, val purchaseToken: String)
 
     companion object {
-        private const val TAG = "TasksBasicAuth"
         private const val AUTHORIZATION = "Authorization"
         private const val SKU = "tasks-sku"
         private const val TOKEN = "tasks-token"
