@@ -21,6 +21,7 @@ import org.tasks.time.DateTimeUtils2
 
 expect interface Writer {
     fun write(text: String)
+
     fun flush()
 }
 
@@ -43,38 +44,39 @@ class TasksJsonExporter(
     var exportCount: Int = 0
         private set
 
-    suspend fun exportTasks(filePath: String) = withContext(Dispatchers.Default) {
-        val writer = createWriter(filePath)
-        val taskIds = taskDao.getAllTaskIds()
-        writer.write("""{"version":${TasksBuildConfig.VERSION_CODE},"timestamp":${DateTimeUtils2.currentTimeMillis()},"data":{""")
-        writer.write(""""tasks":[""")
-        taskIds.forEachIndexed { index, id ->
-            val task = taskDao.fetch(id)!!
-            writer.write("{")
-            writer.write("\"task\":${json.encodeToString(task)}")
-            writer.write(",\"alarms\":${json.encodeToString(alarmDao.getAlarms(id))}")
-            writer.write(",\"geofences\":${json.encodeToString(locationDao.getGeofencesForTask(id))}")
-            writer.write(",\"tags\":${json.encodeToString(tagDao.getTagsForTask(id))}")
-            writer.write(",\"comments\":${json.encodeToString(userActivityDao.getComments(id))}")
-            writer.write(",\"attachments\":${json.encodeToString(taskAttachmentDao.getAttachmentsForTask(id))}")
-            val caldavTasks = caldavDao.getTasks(id)
-            writer.write(",\"caldavTasks\":${json.encodeToString(caldavTasks)}")
-            vtodoCache
-                .getVtodo(caldavTasks.firstOrNull { !it.isDeleted() })
-                ?.let { writer.write(",\"vtodo\":${json.encodeToString(it)}") }
-            writer.write("}")
-            if (index < taskIds.size - 1) writer.write(",")
+    suspend fun exportTasks(filePath: String) =
+        withContext(Dispatchers.Default) {
+            val writer = createWriter(filePath)
+            val taskIds = taskDao.getAllTaskIds()
+            writer.write("""{"version":${TasksBuildConfig.VERSION_CODE},"timestamp":${DateTimeUtils2.currentTimeMillis()},"data":{""")
+            writer.write(""""tasks":[""")
+            taskIds.forEachIndexed { index, id ->
+                val task = taskDao.fetch(id)!!
+                writer.write("{")
+                writer.write("\"task\":${json.encodeToString(task)}")
+                writer.write(",\"alarms\":${json.encodeToString(alarmDao.getAlarms(id))}")
+                writer.write(",\"geofences\":${json.encodeToString(locationDao.getGeofencesForTask(id))}")
+                writer.write(",\"tags\":${json.encodeToString(tagDao.getTagsForTask(id))}")
+                writer.write(",\"comments\":${json.encodeToString(userActivityDao.getComments(id))}")
+                writer.write(",\"attachments\":${json.encodeToString(taskAttachmentDao.getAttachmentsForTask(id))}")
+                val caldavTasks = caldavDao.getTasks(id)
+                writer.write(",\"caldavTasks\":${json.encodeToString(caldavTasks)}")
+                vtodoCache
+                    .getVtodo(caldavTasks.firstOrNull { !it.isDeleted() })
+                    ?.let { writer.write(",\"vtodo\":${json.encodeToString(it)}") }
+                writer.write("}")
+                if (index < taskIds.size - 1) writer.write(",")
+            }
+            writer.write("],")
+            writer.write("\"places\":${json.encodeToString(locationDao.getPlaces())}")
+            writer.write(",\"tags\":${json.encodeToString(tagDataDao.getAll())}")
+            writer.write(",\"filters\":${json.encodeToString(filterDao.getFilters())}")
+            writer.write(",\"caldavAccounts\":${json.encodeToString(caldavDao.getAccounts())}")
+            writer.write(",\"caldavCalendars\":${json.encodeToString(caldavDao.getCalendars())}")
+            writer.write(",\"taskListMetadata\":${json.encodeToString(taskListMetadataDao.getAll())}")
+            writer.write(",\"taskAttachments\":${json.encodeToString(taskAttachmentDao.getAttachments())}")
+            writer.write("}}")
+            writer.flush()
+            exportCount = taskIds.size
         }
-        writer.write("],")
-        writer.write("\"places\":${json.encodeToString(locationDao.getPlaces())}")
-        writer.write(",\"tags\":${json.encodeToString(tagDataDao.getAll())}")
-        writer.write(",\"filters\":${json.encodeToString(filterDao.getFilters())}")
-        writer.write(",\"caldavAccounts\":${json.encodeToString(caldavDao.getAccounts())}")
-        writer.write(",\"caldavCalendars\":${json.encodeToString(caldavDao.getCalendars())}")
-        writer.write(",\"taskListMetadata\":${json.encodeToString(taskListMetadataDao.getAll())}")
-        writer.write(",\"taskAttachments\":${json.encodeToString(taskAttachmentDao.getAttachments())}")
-        writer.write("}}")
-        writer.flush()
-        exportCount = taskIds.size
-    }
 }
