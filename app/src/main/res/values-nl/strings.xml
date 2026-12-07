@@ -206,7 +206,7 @@
     <string name="location_remind_arrival">Herinnering bij aankomst</string>
     <string name="location_remind_departure">Herinnering bij vertrek</string>
     <string name="visit_website">Website bezoeken</string>
-    <string name="location_arrived">Aangekomen op %s</string>
+    <string name="location_arrived">Aangekomen %s</string>
     <string name="location_departed">Vertrokken van %s</string>
     <string name="building_notifications">Meldingen aanmaken</string>
     <string name="choose_a_location">Kies een locatie</string>
@@ -351,7 +351,7 @@
     <string name="snackbar_tasks_completed">%d taken voltooid</string>
     <string name="custom_filter_has_reminder">Heeft herinnering</string>
     <string name="customize_edit_screen_summary">Velden herschikken of verwijderen</string>
-    <string name="dismiss">Sluiten</string>
+    <string name="dismiss">Afwijzen</string>
     <string name="hint_customize_edit_title">Teveel informatie\?</string>
     <string name="hint_customize_edit_body">Taakscherm aanpassen door velden te verschuiven of onderaan te verbergen</string>
     <string name="TEA_creation_date">Aanmaakdatum</string>
