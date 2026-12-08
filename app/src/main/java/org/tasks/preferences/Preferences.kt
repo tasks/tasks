@@ -444,6 +444,15 @@ class Preferences @JvmOverloads constructor(
     override suspend fun setLocationUpdateIntervalMinutes(value: Int) =
         setStringFromInteger(R.string.p_location_update_interval, value)
 
+    override suspend fun taskListChipAppearance(): Int =
+        getStringValue("chip_appearance")?.toIntOrNull() ?: 0
+
+    override suspend fun setTaskListChipAppearance(value: Int) {
+        val editor = prefs.edit()
+        editor.putString("chip_appearance", value.toString())
+        editor.apply()
+    }
+
     val fontSize: Int
         get() = getInt(R.string.p_fontSize, 16)
 

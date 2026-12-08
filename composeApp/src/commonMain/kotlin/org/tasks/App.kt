@@ -207,6 +207,7 @@ import org.tasks.compose.settings.HelpAndFeedbackDetail
 import org.tasks.compose.settings.NavigationDrawerDetail
 import org.tasks.compose.settings.NotificationsDetail
 import org.tasks.compose.settings.TaskDefaultsDetail
+import org.tasks.compose.settings.TaskListOptionsScreen
 import org.tasks.compose.settings.LinkDesktopScreen
 import org.tasks.compose.settings.ListSettingsScreen
 import org.tasks.compose.settings.TagSettingsScreen
@@ -1879,7 +1880,11 @@ private fun TaskListScreen(
     val chipDataProvider = koinInject<ChipDataProvider>()
     val reporting = koinInject<Reporting>()
     val spatial = LocalSpatialControls.current
-    val sortViewModel = sortSettingsViewModel(source = null, filter = state.filter)
+    val tasksPreferences = koinInject<TasksPreferences>()
+    val chipAppearance by tasksPreferences.flow(TasksPreferences.taskListChipAppearance, "0")
+        .map { it.toInt() }
+        .collectAsState(initial = 0)
+    val sortViewModel = koinViewModel<SortSettingsViewModel>()
     val sortState by sortViewModel.state.collectAsState()
     var showSortSheet by remember { mutableStateOf(false) }
     var editListCalendarId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -1915,6 +1920,7 @@ private fun TaskListScreen(
             reporting.boardOpened(state.filter, AnalyticsEvents.SOURCE_TOOLBAR, xr = spatial != null)
             onBoardClick()
         },
+        chipAppearance = chipAppearance,
         onSearchClick = onSearchClick,
         modifier = Modifier.fillMaxSize(),
     )
@@ -2303,6 +2309,7 @@ private fun TaskListPane(
     onCreateTask: () -> Unit,
     onBoardClick: () -> Unit,
     onSearchClick: () -> Unit,
+    chipAppearance: Int = 0,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -2389,6 +2396,7 @@ private fun TaskListPane(
                     viewModel.setFilter(filter)
                 },
                 is24Hour = org.tasks.time.is24HourFormat(),
+                chipAppearance = chipAppearance,
             )
         }
 
@@ -3003,6 +3011,13 @@ private fun SettingsScreen(
                             onSignIn = onAddAccountClick,
                             onSubscribe = onUpgradeClick,
                             onAddAccount = onAddAccountClick,
+                        )
+                    }
+                    is org.tasks.compose.settings.SettingsDestination.TaskList -> {
+                        TaskListOptionsScreen(
+                            onNavigateBack = {
+                                scope.launch { navigator.navigateBack() }
+                            },
                         )
                     }
                     is org.tasks.compose.settings.SettingsDestination.LookAndFeel -> {
