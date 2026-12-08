@@ -137,6 +137,7 @@ import org.tasks.viewmodel.ReminderChange
 import org.tasks.viewmodel.SortSettingsViewModel
 import org.tasks.viewmodel.TaskDefaultsViewModel
 import org.tasks.viewmodel.TaskEditViewModel
+import org.tasks.viewmodel.TaskListOptionsViewModel
 import org.tasks.viewmodel.TaskListViewModel
 import org.tasks.board.BoardViewModel
 import org.tasks.filters.Filter
@@ -307,6 +308,10 @@ val coreModule: Module = module {
                 tasksPreferences.set(TasksPreferences.defaultLocationReminder, value)
             override suspend fun setLocationUpdateIntervalMinutes(value: Int) =
                 tasksPreferences.set(TasksPreferences.locationUpdateInterval, value)
+            override suspend fun taskListChipAppearance(): Int =
+                tasksPreferences.get(TasksPreferences.taskListChipAppearance, "0").toInt()
+            override suspend fun setTaskListChipAppearance(value: Int) =
+                tasksPreferences.set(TasksPreferences.taskListChipAppearance, value.toString())
             override suspend fun isCurrentlyQuietHours() =
                 tasksPreferences.snapshot().notificationSettings().isCurrentlyQuietHours()
             override suspend fun adjustForQuietHours(time: Long) =
@@ -696,6 +701,11 @@ val coreModule: Module = module {
             tasksPreferences = get(),
             subscriptionProvider = get(),
             caldavUrl = get<org.tasks.auth.TasksServerEnvironment>().caldavUrl,
+        )
+    }
+    viewModel {
+        TaskListOptionsViewModel(
+            appPreferences = get(),
         )
     }
     viewModel {
