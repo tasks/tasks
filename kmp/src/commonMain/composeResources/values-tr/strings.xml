@@ -731,4 +731,20 @@
     <string name="above_average">Ortalamanın üstü</string>
     <string name="upgrading_title">Tasks.org güncelleniyor</string>
     <string name="upgrading_description">Bu biraz zaman alabilir</string>
+    <string name="delete_account">Hesabı sil</string>
+    <string name="delete_account_warning">Tasks.org hesabınız kalıcı olarak silinecek. Bu geri alınamaz!</string>
+    <string name="delete_account_confirmation">Onaylamak için %1$s yazın</string>
+    <string name="delete_account_confirmation_word">SİL</string>
+    <string name="delete_account_failed">Hesabınız silinmedi. Lütfen yeniden deneyin.</string>
+    <string name="delete_account_subscription_card">Kart aboneliğiniz iptal edilecektir.</string>
+    <string name="delete_account_subscription_app_store">Bu, App Store aboneliğinizi iptal etmez. App Store\'da iptal edin ya da ücretlendirileceksiniz.</string>
+    <string name="delete_account_subscription_google_play">Bu, Google Play aboneliğinizi iptal etmez. Google Play\'de iptal edin ya da ücretlendirileceksiniz.</string>
+    <string name="delete_account_subscription_github">Bu, GitHub sponsorluğunuzu bitirmez. GitHub üzerinde yönetin.</string>
+    <string name="delete_account_cancel_subscription">Aboneliği iptal et</string>
+    <string name="delete_account_deleted">Tasks.org hesabınız silindi.</string>
+    <string name="app_store_subscription">App Store aboneliği</string>
+    <string name="subscription_active_app_store">Halihazırda etkin App Store aboneliğiniz var.</string>
+    <string name="board_column_todo">Yapılacaklar</string>
+    <string name="board_column_in_progress">Sürüyor</string>
+    <string name="close">Kapat</string>
 </resources>
