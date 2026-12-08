@@ -1,17 +1,11 @@
 package org.tasks.billing
 
-import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.job
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
@@ -99,6 +93,7 @@ class StripePurchasesTest {
     private var accounts = listOf(tasksAccount)
     private var claimResult: StripeSubscriptionResult = StripeSubscriptionResult.Claimed
     private var claims = 0
+    private var paid = 0
     private var accountJson: String? = null
     private val credentialClaims = mutableListOf<Pair<String, String>>()
     private var failCredentialClaims = false
@@ -115,20 +110,10 @@ class StripePurchasesTest {
     private var change: StripeChange = StripeChange.Failed
     private val onboardingSteps = mutableListOf<String>()
 
-    private val accountFlow = MutableSharedFlow<List<CaldavAccount>>(replay = 1)
-    private var watchThrows = false
-    private var signInAttempts = 0
-    private var failAccountLookup = false
     private val errors = mutableListOf<Pair<Long, String?>>()
 
     private val caldavDao = mock<CaldavDao> {
-        on { watchAccounts() } doAnswer {
-            if (watchThrows) throw IllegalStateException("database closed") else accountFlow
-        }
-        onBlocking { getAccounts() } doAnswer {
-            signInAttempts++
-            if (failAccountLookup) throw IllegalStateException("database busy") else accounts
-        }
+        onBlocking { getAccounts() } doAnswer { accounts }
         onBlocking { getAccounts(any<List<Int>>()) } doAnswer { invocation ->
             @Suppress("UNCHECKED_CAST")
             val types = invocation.getArgument<List<Int>>(0)
@@ -288,6 +273,7 @@ class StripePurchasesTest {
         accountData = TasksAccountDataRepository(clientFactory, caldavDao, tasksPreferences),
         tasksPreferences = tasksPreferences,
         logOnboarding = { onboardingSteps.add(it) },
+        onPaid = { paid++ },
     )
 
     private fun purchase(
@@ -460,15 +446,6 @@ class StripePurchasesTest {
     }
 
     @Test
-    fun anEndedSubscriptionOnAnotherAccountStillNamesThatAccount() = runBlocking {
-        claimResult = StripeSubscriptionResult.TokenInUse("a***@example.com")
-
-        val outcome = purchases().keep(purchase(), covered = false)
-
-        assertEquals(StripeRestoreOutcome.AccountInUse("a***@example.com"), outcome)
-    }
-
-    @Test
     fun aLapsedCardReceiptStillNamesTheCustomerToBuyOn() = runBlocking {
         val entitlement = entitlement()
         val purchases = purchases(entitlement)
@@ -516,21 +493,14 @@ class StripePurchasesTest {
     }
 
     @Test
-    fun aKeptPurchaseFundsTheSignedInAccount() = runBlocking {
-        purchases().keep(purchase())
-
-        assertEquals(1, claims)
-    }
-
-    @Test
-    fun aPurchaseThatCannotBeStoredIsNeverClaimed() = runBlocking {
+    fun aPurchaseThatCannotBeStoredDoesNotUnlock() = runBlocking {
         val entitlement = entitlement()
 
         val outcome = purchases(entitlement).keep(purchase(key = imposterKey))
 
         assertEquals(StripeRestoreOutcome.StorageFailed(encryptionFailed = false), outcome)
-        assertEquals(0, claims)
         assertFalse(entitlement.hasPro.first())
+        assertEquals(0, paid)
     }
 
     @Test
@@ -540,21 +510,14 @@ class StripePurchasesTest {
         val outcome = purchases().keep(purchase())
 
         assertEquals(StripeRestoreOutcome.StorageFailed(encryptionFailed = true), outcome)
-        assertEquals(0, claims)
-    }
-
-    @Test
-    fun aSubscriptionBelowTheCloudFloorAsksForAnUpgrade() = runBlocking {
-        claimResult = StripeSubscriptionResult.InsufficientSubscription
-
-        assertEquals(StripeRestoreOutcome.NeedsUpgrade, purchases().keep(purchase()))
     }
 
     @Test
     fun aRejectedPasswordAsksTheAccountToSignInAgain() = runBlocking {
+        val entitlement = storedPurchase(sku = "annual_30")
         claimResult = StripeSubscriptionResult.Unauthorized
 
-        purchases().keep(purchase())
+        purchases(entitlement).claimForPaymentRequired()
 
         assertEquals(listOf(tasksAccount.id to CaldavAccount.ERROR_UNAUTHORIZED), errors)
     }
@@ -610,67 +573,63 @@ class StripePurchasesTest {
     }
 
     @Test
-    fun aSubscriptionFundingAnotherAccountNamesIt() = runBlocking {
-        claimResult = StripeSubscriptionResult.TokenInUse("b**@e**.com")
+    fun aCollectedCheckoutStartsASync() = runBlocking {
+        checkoutStatus = StripeCheckoutStatus.Complete(purchase(sku = "annual_01"))
 
-        assertEquals(
-            StripeRestoreOutcome.AccountInUse("b**@e**.com"),
-            purchases().keep(purchase()),
-        )
+        purchases().collectCheckout("c0de")
+
+        assertEquals(1, paid)
     }
 
     @Test
-    fun aClaimThatFailsStillLeavesTheAppUnlocked() = runBlocking {
-        claimResult = StripeSubscriptionResult.Unavailable
-        val entitlement = entitlement()
+    fun aRestoredSubscriptionStartsASync() = runBlocking {
+        purchases().restore(purchase())
 
-        assertEquals(StripeRestoreOutcome.Restored, purchases(entitlement).keep(purchase()))
-        assertTrue(entitlement.hasPro.first())
+        assertEquals(1, paid)
     }
 
     @Test
-    fun withNoAccountThereIsNothingToClaimOnto() = runBlocking {
+    fun aReceiptForAnEndedSubscriptionStartsNoSync() = runBlocking {
+        purchases().restore(purchase(), covered = false)
+
+        assertEquals(0, paid)
+    }
+
+    @Test
+    fun aPlanChangeStartsASync() = runBlocking {
+        val purchases = purchases()
+        purchases.keep(purchase(sku = "annual_04"))
+        paid = 0
+        change = StripeChange.Changed(entitles = false)
+
+        purchases.changePlan(cloudAnnual)
+
+        assertEquals(1, paid)
+    }
+
+    @Test
+    fun aRefusedPlanChangeStartsNoSync() = runBlocking {
+        change = StripeChange.CardDeclined
+
+        purchases().changePlan(cloudAnnual)
+
+        assertEquals(0, paid)
+    }
+
+    @Test
+    fun anUpgradeToCloudIsClaimedWhenTheyThenSignIn() = runBlocking {
         accounts = emptyList()
-        val entitlement = entitlement()
-
-        assertEquals(StripeRestoreOutcome.Restored, purchases(entitlement).keep(purchase()))
-        assertEquals(0, claims)
-        assertTrue(entitlement.hasPro.first())
-    }
-
-    @Test
-    fun aPlanChangeClaimsTheUpgradedPurchase() = runBlocking {
         val purchases = purchases()
         purchases.keep(purchase(sku = "annual_04"))
         change = StripeChange.Changed(entitles = true)
         checkedSku = "annual_30"
-
         purchases.changePlan(cloudAnnual)
 
+        assertEquals(
+            HeldPurchaseClaim.Claimed,
+            purchases.claimHeldPurchase("google_1234", "access-token"),
+        )
         assertEquals(1, claims)
-    }
-
-    @Test
-    fun aPlanChangeToCloudClaimsEvenWhenTheTierCheckFails() = runBlocking {
-        val purchases = purchases()
-        purchases.keep(purchase(sku = "annual_04"))
-        change = StripeChange.Changed(entitles = true)
-
-        purchases.changePlan(cloudAnnual)
-
-        assertEquals(1, claims)
-    }
-
-    @Test
-    fun aPlanChangeWithoutCloudClaimsNothing() = runBlocking {
-        val purchases = purchases()
-        purchases.keep(purchase(sku = "annual_04"))
-        change = StripeChange.Changed(entitles = false)
-        checkedSku = "annual_06"
-
-        purchases.changePlan(cloudAnnual)
-
-        assertEquals(0, claims)
     }
 
     @Test
@@ -978,58 +937,6 @@ class StripePurchasesTest {
     }
 
     @Test
-    fun withNothingStoredThereIsNothingToClaimAtSignIn() = runBlocking {
-        assertNull(purchases().claimStoredPurchase())
-        assertEquals(0, claims)
-    }
-
-    @Test
-    fun aHeldPurchaseIsClaimedAtSignIn() = runBlocking {
-        val entitlement = entitlement()
-        entitlement.storeEntitlement(
-            jwt = jwt(),
-            refreshToken = "refresh-1",
-            provider = EntitlementProvider.STRIPE,
-        )
-        claims = 0
-
-        assertEquals(StripeSubscriptionResult.Claimed, purchases(entitlement).claimStoredPurchase())
-    }
-
-    @Test
-    fun aSignInWhoseEmailDidNotMatchStillGetsTheJwt() = runBlocking {
-        tasksPreferences.set(TasksPreferences.cachedAccountData, """{"subscriptions":[]}""")
-        val entitlement = entitlement()
-        entitlement.storeEntitlement(
-            jwt = jwt(),
-            refreshToken = "refresh-1",
-            provider = EntitlementProvider.STRIPE,
-        )
-        claims = 0
-
-        assertEquals(StripeSubscriptionResult.Claimed, purchases(entitlement).claimStoredPurchase())
-        assertEquals(1, claims)
-    }
-
-    @Test
-    fun anAccountThatAlreadyHasOneIsLeftAlone() = runBlocking {
-        tasksPreferences.set(
-            TasksPreferences.cachedAccountData,
-            """{"subscriptions":[{"provider":"stripe","isActive":true}]}""",
-        )
-        val entitlement = entitlement()
-        entitlement.storeEntitlement(
-            jwt = jwt(),
-            refreshToken = "refresh-1",
-            provider = EntitlementProvider.STRIPE,
-        )
-        claims = 0
-
-        assertNull(purchases(entitlement).claimStoredPurchase())
-        assertEquals(0, claims)
-    }
-
-    @Test
     fun aHeldPurchaseIsClaimedBeforeTheSignInAsksForAHomeSet() = runBlocking {
         accounts = emptyList()
         val entitlement = entitlement()
@@ -1124,55 +1031,6 @@ class StripePurchasesTest {
     }
 
     @Test
-    fun aSignedInAccountIsClaimedOntoAsSoonAsItAppears() = runBlocking {
-        purchases(storedPurchase()).claimOnSignIn(scope)
-
-        accountFlow.emit(listOf(tasksAccount))
-
-        assertEquals(1, await { claims >= 1 }.let { claims })
-    }
-
-    @Test
-    fun aFailedClaimDoesNotStopUsWatchingForTheNextSignIn() = runBlocking {
-        failAccountLookup = true
-        purchases(storedPurchase()).claimOnSignIn(scope)
-
-        accountFlow.emit(listOf(tasksAccount))
-        await { signInAttempts >= 1 }
-        failAccountLookup = false
-        accountFlow.emit(listOf(tasksAccount.copy(uuid = "tasks-2")))
-
-        await { claims >= 1 }
-        assertEquals(1, claims)
-    }
-
-    @Test
-    fun aDatabaseThatIsGoneTakesTheWatcherDownQuietly() = runBlocking {
-        watchThrows = true
-        val uncaught = mutableListOf<Throwable>()
-        val handler = CoroutineExceptionHandler { _, e -> uncaught.add(e) }
-        val watched = CoroutineScope(Dispatchers.Default + SupervisorJob() + handler)
-
-        purchases().claimOnSignIn(watched)
-        withTimeout(5_000) { watched.coroutineContext.job.children.toList().joinAll() }
-
-        assertTrue(uncaught.isEmpty())
-        watched.cancel()
-    }
-
-    @Test
-    fun aReceiptFundingAnotherAccountMarksThisOne() = runBlocking {
-        claimResult = StripeSubscriptionResult.TokenInUse("b**@e**.com")
-
-        purchases().keep(purchase())
-
-        assertEquals(
-            listOf(tasksAccount.id to "${CaldavAccount.ERROR_PURCHASE_TOKEN_IN_USE}b**@e**.com"),
-            errors,
-        )
-    }
-
-    @Test
     fun aReceiptFromAnotherStoreIsNotClaimedAsACardSubscription() = runBlocking {
         tasksPreferences.set(TasksPreferences.cachedAccountData, """{"subscriptions":[]}""")
         val entitlement = entitlement()
@@ -1182,26 +1040,13 @@ class StripePurchasesTest {
             provider = EntitlementProvider.GITHUB_SPONSOR,
         )
 
-        assertNull(purchases(entitlement).claimStoredPurchase())
+        assertEquals(PaymentRequiredOutcome.NotClaimed, purchases(entitlement).claimForPaymentRequired())
         assertEquals(0, claims)
-    }
-
-    @Test
-    fun aPurchaseKeptOnAnAccountCoveredElsewhereIsNotClaimed() = runBlocking {
-        tasksPreferences.set(
-            TasksPreferences.cachedAccountData,
-            """{"subscriptions":[{"provider":"play","isActive":true}]}""",
-        )
-        claimResult = StripeSubscriptionResult.TokenInUse("b**@e**.com")
-
-        assertEquals(StripeRestoreOutcome.Restored, purchases().keep(purchase(sku = "annual_30")))
-        assertEquals(0, claims)
-        assertTrue(errors.isEmpty())
     }
 
     @Test
     fun aHeldPurchaseWithoutASkuIsStillClaimed() = runBlocking {
-        assertEquals(StripeSubscriptionResult.Claimed, purchases(storedPurchase()).claimStoredPurchase())
+        assertEquals(PaymentRequiredOutcome.Claimed, purchases(storedPurchase()).claimForPaymentRequired())
     }
 
     @Test
@@ -1209,31 +1054,7 @@ class StripePurchasesTest {
         val purchases = purchases(storedPurchase(sku = "annual_04"))
 
         assertEquals(StripeRestoreOutcome.Restored, purchases.keep(purchase(sku = "annual_04")))
-        assertNull(purchases.claimStoredPurchase())
         assertEquals(HeldPurchaseClaim.NotClaimed, purchases.claimHeldPurchase("user", "token"))
-        assertEquals(0, claims)
-    }
-
-    @Test
-    fun aSignInClaimOnAReceiptFundingAnotherAccountLeavesTheErrorToSync() = runBlocking {
-        val entitlement = storedPurchase(sku = "annual_30")
-        claimResult = StripeSubscriptionResult.TokenInUse("b**@e**.com")
-
-        purchases(entitlement).claimStoredPurchase()
-
-        assertEquals(1, claims)
-        assertTrue(errors.isEmpty())
-    }
-
-    @Test
-    fun aSignInClaimSkipsAnAccountCoveredElsewhere() = runBlocking {
-        val entitlement = storedPurchase(sku = "annual_30")
-        tasksPreferences.set(
-            TasksPreferences.cachedAccountData,
-            """{"subscriptions":[{"provider":"play","isActive":true}]}""",
-        )
-
-        assertNull(purchases(entitlement).claimStoredPurchase())
         assertEquals(0, claims)
     }
 
@@ -1313,13 +1134,6 @@ class StripePurchasesTest {
         }
     }
 
-    private suspend fun await(done: () -> Boolean) {
-        withTimeout(5_000) {
-            while (!done()) {
-                delay(10)
-            }
-        }
-    }
 
     private fun jwt(
         key: PrivateKey = keyPair.private,

@@ -314,21 +314,6 @@ class StripeCheckoutViewModelTest {
     }
 
     @Test
-    fun aPurchaseFundingAnotherAccountNamesIt() = runTest(dispatcher) {
-        collections.add(
-            StripeCollection.Collected(StripeRestoreOutcome.AccountInUse("b**@e**.com"))
-        )
-        val viewModel = viewModel()
-        runCurrent()
-        viewModel.select(offer)
-        runCurrent()
-
-        advanceTimeBy(POLL_INTERVAL_MILLIS + 1)
-
-        assertEquals(Notice.AccountInUse("b**@e**.com"), viewModel.viewState.value.notice)
-    }
-
-    @Test
     fun stopsPollingWhenTheCodeExpires() = runTest(dispatcher) {
         checkout = StripeCheckout.Started(
             "c0de",

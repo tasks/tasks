@@ -675,7 +675,6 @@ open class StripeCheckoutViewModel(
             StripeRestoreOutcome.Restored -> null
             StripeRestoreOutcome.Ended -> Notice.SubscriptionCancelled
             StripeRestoreOutcome.NeedsUpgrade -> Notice.NeedsUpgrade
-            is StripeRestoreOutcome.AccountInUse -> Notice.AccountInUse(existingAccount)
             is StripeRestoreOutcome.StorageFailed ->
                 if (encryptionFailed) Notice.EncryptionFailed else Notice.Failed
         }

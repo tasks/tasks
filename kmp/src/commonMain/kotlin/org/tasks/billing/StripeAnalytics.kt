@@ -8,7 +8,6 @@ val StripeRestoreOutcome.analyticsResult: String
         StripeRestoreOutcome.Restored -> AnalyticsEvents.Checkout.RESTORED
         StripeRestoreOutcome.Ended -> AnalyticsEvents.Checkout.ENDED
         StripeRestoreOutcome.NeedsUpgrade -> AnalyticsEvents.Checkout.NEEDS_UPGRADE
-        is StripeRestoreOutcome.AccountInUse -> AnalyticsEvents.Checkout.ACCOUNT_IN_USE
         is StripeRestoreOutcome.StorageFailed ->
             if (encryptionFailed) {
                 AnalyticsEvents.Checkout.ENCRYPTION_FAILED

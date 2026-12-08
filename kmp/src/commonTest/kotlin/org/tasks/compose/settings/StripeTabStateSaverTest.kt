@@ -54,7 +54,6 @@ class StripeTabStateSaverTest {
             StripeTabState.Restored(),
             StripeTabState.Restored(settling = true),
             StripeTabState.Upgrade,
-            StripeTabState.AccountInUse("b**@e**.com"),
             StripeTabState.Ended(),
             StripeTabState.Failed(Refusal.TOO_MANY_REQUESTS, startOver = true),
             StripeTabState.Failed(Refusal.SERVER_FAILED, startOver = false),

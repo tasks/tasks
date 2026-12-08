@@ -37,6 +37,7 @@ import org.tasks.preferences.InstallId
 import org.tasks.preferences.TasksPreferences
 import org.tasks.security.KeyStoreEncryption
 import org.tasks.sync.SyncAdapters
+import org.tasks.sync.SyncSource
 import javax.inject.Singleton
 
 @Module
@@ -110,7 +111,7 @@ class StripeModule {
         accountData: TasksAccountDataRepository,
         tasksPreferences: TasksPreferences,
         firebase: Firebase,
-        @ApplicationScope scope: CoroutineScope,
+        syncAdapters: Lazy<SyncAdapters>,
     ): StripePurchases = StripePurchases(
         client = client,
         entitlement = entitlement,
@@ -120,7 +121,8 @@ class StripeModule {
         tasksPreferences = tasksPreferences,
         logOnboarding = { step -> firebase.logCloudOnboarding(step) },
         analytics = firebase,
-    ).also { it.claimOnSignIn(scope) }
+        onPaid = { syncAdapters.get().sync(SyncSource.PURCHASE_COMPLETED) },
+    )
 
     @Provides
     @Singleton

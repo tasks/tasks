@@ -116,6 +116,7 @@ import org.tasks.service.TaskCompleter
 import org.tasks.service.TaskDeleter
 import org.tasks.service.UpgradeState
 import org.tasks.sync.SyncAdapters
+import org.tasks.sync.SyncSource
 import org.tasks.tags.TagPickerViewModel
 import org.tasks.tasklist.HeaderFormatter
 import org.tasks.viewmodel.AppViewModel
@@ -623,7 +624,8 @@ val coreModule: Module = module {
             tasksPreferences = get(),
             logOnboarding = { step -> get<Reporting>().logCloudOnboarding(step) },
             analytics = get<Reporting>(),
-        ).also { it.claimOnSignIn(get()) }
+            onPaid = { get<SyncAdapters>().sync(SyncSource.PURCHASE_COMPLETED) },
+        )
     } binds arrayOf(StripeCheckouts::class, PurchaseClaim::class)
     single<PaymentRequiredClaim> {
         PaymentRequiredClaims { listOfNotNull(get<StripePurchases>(), getOrNull<AppStorePurchases>()) }

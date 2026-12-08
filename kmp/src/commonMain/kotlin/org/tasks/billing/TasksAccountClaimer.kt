@@ -2,11 +2,6 @@ package org.tasks.billing
 
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.tasks.auth.HeldPurchaseClaim
@@ -47,40 +42,6 @@ class TasksAccountClaimer<R : Any>(
 ) {
     private val logger = Logger.withTag(tag)
     private val claims = Mutex()
-
-    suspend fun claim(receipt: ClaimReceipt): R? {
-        val account = tasksAccount() ?: return null
-        if (currentAccount()?.let { coveredElsewhere(it) } == true) {
-            logger.i { "The account is covered by another subscription, not claiming" }
-            return null
-        }
-        val result = post(receipt) ?: return null
-        val outcome = outcome(result)
-        if (outcome is ClaimOutcome.InUse && receipt.covers) {
-            try {
-                caldavDao.setError(
-                    account.id,
-                    "${CaldavAccount.ERROR_PURCHASE_TOKEN_IN_USE}${outcome.existingAccount}",
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.e(e) { "Failed to record the claim on the account" }
-            }
-        }
-        return result
-    }
-
-    suspend fun claimIfMissing(receipt: ClaimReceipt): R? {
-        if (tasksAccount() == null) {
-            return null
-        }
-        val account = currentAccount()
-        if (account != null && (alreadyHeld(account) || coveredElsewhere(account))) {
-            return null
-        }
-        return post(receipt)
-    }
 
     suspend fun claimHeld(username: String, token: String, receipt: ClaimReceipt): HeldPurchaseClaim {
         val factory = clientFactory ?: return HeldPurchaseClaim.NotClaimed
@@ -130,39 +91,6 @@ class TasksAccountClaimer<R : Any>(
             is ClaimOutcome.InUse -> PaymentRequiredOutcome.InUse(outcome.existingAccount)
             ClaimOutcome.Unauthorized, ClaimOutcome.Other -> PaymentRequiredOutcome.NotClaimed
         }
-    }
-
-    fun watch(scope: CoroutineScope, receipt: suspend () -> ClaimReceipt?) {
-        scope.launch {
-            try {
-                caldavDao.watchAccounts()
-                    .map { accounts -> accounts.firstOrNull { it.isTasksOrg }?.uuid }
-                    .distinctUntilChanged()
-                    .filterNotNull()
-                    .collect {
-                        try {
-                            receipt()?.let { claimIfMissing(it) }
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            logger.e(e) { "Failed to claim for the Tasks.org account" }
-                        }
-                    }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.e(e) { "Stopped watching the Tasks.org account" }
-            }
-        }
-    }
-
-    private suspend fun currentAccount(): TasksAccountResponse? = try {
-        accountData?.getAccountResponse()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        logger.e(e) { "Failed to read the account" }
-        null
     }
 
     private fun coveredElsewhere(account: TasksAccountResponse) =

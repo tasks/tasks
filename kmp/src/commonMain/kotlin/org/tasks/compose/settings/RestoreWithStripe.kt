@@ -118,9 +118,6 @@ internal sealed interface StripeTabState {
     data object Upgrade : StripeTabState
 
     @Serializable
-    data class AccountInUse(val existingAccount: String) : StripeTabState
-
-    @Serializable
     data class Ended(val terms: PurchaseTerms? = null) : StripeTabState
 
     @Serializable
@@ -247,9 +244,6 @@ internal fun StripeTab(
             actionLabel = stringResource(Res.string.upgrade),
             onAction = callbacks.onUpgrade,
         )
-        is StripeTabState.AccountInUse -> MessageStep(
-            message = conflictingAccountMessage(current.existingAccount),
-        )
         is StripeTabState.Ended -> MessageStep(
             message = stringResource(Res.string.your_subscription_expired),
             note = current.creditNote(),
@@ -278,7 +272,6 @@ private suspend fun StripeRestoreCallbacks.verifyAndKeep(
         StripeRestoreOutcome.Restored -> StripeTabState.Restored(settling = !result.isActive)
         StripeRestoreOutcome.Ended -> StripeTabState.Ended(result.terms)
         StripeRestoreOutcome.NeedsUpgrade -> StripeTabState.Upgrade
-        is StripeRestoreOutcome.AccountInUse -> StripeTabState.AccountInUse(stored.existingAccount)
         is StripeRestoreOutcome.StorageFailed -> StripeTabState.Failed(
             refusal = if (stored.encryptionFailed) {
                 Refusal.ENCRYPTION_FAILED

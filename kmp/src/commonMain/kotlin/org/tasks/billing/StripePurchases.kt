@@ -1,7 +1,6 @@
 package org.tasks.billing
 
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import org.tasks.analytics.Analytics
 import org.tasks.auth.HeldPurchaseClaim
@@ -26,6 +25,7 @@ class StripePurchases(
     private val tasksPreferences: TasksPreferences,
     private val logOnboarding: (String) -> Unit = {},
     private val analytics: Analytics? = null,
+    private val onPaid: () -> Unit = {},
 ) : StripeCheckouts, PurchaseClaim, PaymentRequiredClaim {
     private val logger = Logger.withTag(TAG)
     private val claimer = TasksAccountClaimer(
@@ -72,10 +72,8 @@ class StripePurchases(
         val result = client.changePlan(price.priceId, purchaseJwt = entitlement.getJwt())
         if (result is StripeChange.Changed) {
             entitlement.checkTier()
-            if (result.entitles) {
-                heldReceipt()?.let { claimer.claim(it.copy(cloud = true)) }
-            }
             accountData.fetchAndCache()
+            onPaid()
             maybeCelebrate(hasTasksSubscription = result.entitles)
         }
         return result
@@ -225,31 +223,12 @@ class StripePurchases(
                 encryptionFailed = stored == StoreResult.ENCRYPT_FAILED,
             )
         }
-        val claim = claimer.claim(
-            ClaimReceipt(
-                token = jwt,
-                covers = covered,
-                cloud = SubscriptionSkus.supporterPrice(sku) == null,
-            )
-        )
-        if (claim is StripeSubscriptionResult.TokenInUse) {
-            return StripeRestoreOutcome.AccountInUse(claim.existingAccount)
-        }
         if (!covered) {
             return StripeRestoreOutcome.Ended
         }
-        return when (claim) {
-            null, StripeSubscriptionResult.Claimed -> StripeRestoreOutcome.Restored
-            StripeSubscriptionResult.InsufficientSubscription -> StripeRestoreOutcome.NeedsUpgrade
-            else -> {
-                logger.w { "Stored the purchase but could not claim it: $claim" }
-                StripeRestoreOutcome.Restored
-            }
-        }
+        onPaid()
+        return StripeRestoreOutcome.Restored
     }
-
-    suspend fun claimStoredPurchase(): StripeSubscriptionResult? =
-        heldReceipt()?.let { claimer.claimIfMissing(it) }
 
     override suspend fun claimHeldPurchase(username: String, token: String): HeldPurchaseClaim {
         val receipt = heldReceipt() ?: return HeldPurchaseClaim.NotClaimed
@@ -274,10 +253,6 @@ class StripePurchases(
 
     suspend fun portalUrl(): String? = client.portalUrl(entitlement.getJwt())
 
-    fun claimOnSignIn(scope: CoroutineScope) {
-        claimer.watch(scope) { heldReceipt() }
-    }
-
     companion object {
         private const val TAG = "StripePurchases"
     }
@@ -289,8 +264,6 @@ sealed interface StripeRestoreOutcome {
     data object Ended : StripeRestoreOutcome
 
     data object NeedsUpgrade : StripeRestoreOutcome
-
-    data class AccountInUse(val existingAccount: String) : StripeRestoreOutcome
 
     data class StorageFailed(val encryptionFailed: Boolean) : StripeRestoreOutcome
 }
