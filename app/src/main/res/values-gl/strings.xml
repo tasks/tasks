@@ -283,8 +283,6 @@
     <string name="location_permission_required_location">Non se precisa de permisos de posición para facer a busca da posición actual</string>
     <string name="whats_new">Que hai novo</string>
     <string name="invalid_backup_file">Copia de seguranza non válida</string>
-    <string name="expand_subtasks">Desencoller as subtarefas</string>
-    <string name="collapse_subtasks">Encoller as subtarefas</string>
     <string name="etesync_selection_description">Sincronización con cifrado par a par</string>
     <string name="decsync_selection_description">Sincronización baseada en ficheiros</string>
     <string name="davx5_selection_description">Sincronizar tarefas co aplicativo DAVx⁵</string>

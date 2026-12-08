@@ -272,8 +272,6 @@
     <string name="backup_BAc_export">උපස්ථ කරන්න</string>
     <string name="cancel">අවලංගු කරන්න</string>
     <string name="ok">හරි</string>
-    <string name="collapse_subtasks">උප කාර්යයන් හකුළුවන්න</string>
-    <string name="expand_subtasks">උප කාර්යයන් පුළුල් කරන්න</string>
     <string name="invalid_backup_file">වලංගු නොවන උපස්ථ ගොනුවකි</string>
     <string name="whats_new">නව විශේෂාංග</string>
     <string name="choose_new_location">නව ස්ථානයක් තෝරන්න</string>

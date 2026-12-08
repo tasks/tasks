@@ -224,8 +224,6 @@
     <string name="icon">图标</string>
     <string name="list_separator_with_space">"， "</string>
     <string name="SSD_sort_my_order">我的顺序</string>
-    <string name="expand_subtasks">展开子任务</string>
-    <string name="collapse_subtasks">收起子任务</string>
     <string name="subtasks">子任务</string>
     <string name="display_name">显示名称</string>
     <string name="caldav_selection_description">基于开放的互联网标准的同步</string>

@@ -604,4 +604,6 @@
     <string name="upgrade_blurb_2">Jag har ägnat tusentals timmar åt Tasks.org och publicerar all källkod fritt på nätet. Vissa funktioner kräver en prenumeration för att stödja mitt arbete.</string>
     <string name="dialog_pane_title">Dialogruta</string>
     <string name="above_average">Över genomsnittet</string>
+    <string name="expand_subtasks">Fäll ut deluppgifter</string>
+    <string name="collapse_subtasks">Fäll in deluppgifter</string>
 </resources>

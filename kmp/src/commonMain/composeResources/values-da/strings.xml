@@ -731,4 +731,6 @@
     <string name="upgrading_title">Opdaterer Tasks.org</string>
     <string name="upgrading_description">Det kan tage et øjeblik</string>
     <string name="above_average">Over gennemsnit</string>
+    <string name="expand_subtasks">Udvid underopgaver</string>
+    <string name="collapse_subtasks">Skjul underopgaver</string>
 </resources>

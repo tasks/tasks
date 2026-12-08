@@ -141,4 +141,6 @@
     <string name="upgrade_blurb_2">Ես ծախսել եմ հսկայական ժամանակ Tasks.org-ը ստեղծելու համար, և ես ամբողջ կոդը հրապարակում եմ անվճար։ Որպեսզի աջակցեք իմ աշխատանքը, որոշ ֆունկցիաներ պահանջում են պրեմիւմ բաժանորդագրություն։</string>
     <string name="dialog_pane_title">Երկխոսության պատուհան</string>
     <string name="above_average">Միջինից բարձր</string>
+    <string name="expand_subtasks">Ընդլայնել ենթաանելիքները</string>
+    <string name="collapse_subtasks">Ծալել ենթաանելիքները</string>
 </resources>

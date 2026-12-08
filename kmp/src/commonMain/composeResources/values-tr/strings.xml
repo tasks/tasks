@@ -747,4 +747,6 @@
     <string name="board_column_todo">Yapılacaklar</string>
     <string name="board_column_in_progress">Sürüyor</string>
     <string name="close">Kapat</string>
+    <string name="expand_subtasks">Alt görevleri genişlet</string>
+    <string name="collapse_subtasks">Alt görevleri gizle</string>
 </resources>

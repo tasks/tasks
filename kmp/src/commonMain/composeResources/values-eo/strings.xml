@@ -736,4 +736,6 @@
     <string name="delete_account_confirmation">Entajpu %1$s por konfirmi</string>
     <string name="delete_account_confirmation_word">FORIGU</string>
     <string name="delete_account_failed">Forigi vian konton malsukcesis. Bonvolu reprovi.</string>
+    <string name="expand_subtasks">Etendi subtaskojn</string>
+    <string name="collapse_subtasks">Maletendi subtaskojn</string>
 </resources>

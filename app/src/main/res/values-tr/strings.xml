@@ -227,8 +227,6 @@
     <string name="list_separator_with_space">", "</string>
     <string name="icon">Simge</string>
     <string name="SSD_sort_my_order">Düzenim</string>
-    <string name="expand_subtasks">Alt görevleri genişlet</string>
-    <string name="collapse_subtasks">Alt görevleri gizle</string>
     <string name="subtasks">Alt görevler</string>
     <string name="display_name">Gösterim adı</string>
     <string name="caldav_selection_description">Açık internet standartlarında eşzamanlama</string>

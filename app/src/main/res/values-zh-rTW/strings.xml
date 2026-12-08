@@ -223,8 +223,6 @@
     <string name="color_wheel">色輪</string>
     <string name="documentation">檔案</string>
     <string name="preferences_advanced">進階</string>
-    <string name="collapse_subtasks">收起次工作</string>
-    <string name="expand_subtasks">展開副工作</string>
     <string name="invalid_backup_file">無效的備份檔</string>
     <string name="whats_new">有什麼新鮮事</string>
     <string name="choose_new_location">選擇心地點</string>

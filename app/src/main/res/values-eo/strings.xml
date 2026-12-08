@@ -227,7 +227,6 @@
     <string name="local_lists">Lokaj listoj</string>
     <string name="filter_no_tags">Neniu etikedoj</string>
     <string name="support">Helpo</string>
-    <string name="collapse_subtasks">Maletendi subtaskojn</string>
     <string name="logout">Elsaluti</string>
     <string name="back">Reen</string>
     <string name="filter_no_priority">Neniu prioritato</string>
@@ -266,7 +265,6 @@
     <string name="filter_settings">Agordoj de filtrilo</string>
     <string name="filter_any_start_date">Ajna komencodato</string>
     <string name="attachment_directory">Dosierujo de Aldonaĵoj</string>
-    <string name="expand_subtasks">Etendi subtaskojn</string>
     <string name="list_separator_with_space">", "</string>
     <string name="tasker_create_task">Krei taskon</string>
     <string name="reinitialize_account">Repravalorizi</string>

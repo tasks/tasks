@@ -234,4 +234,6 @@
     <string name="upgrade_blurb_2">Tasks.org ustida minglab soat mehnat qildim va uning barcha manba kodini internetda bepul e’lon qilaman. Mehnatimni qo‘llab-quvvatlash uchun ayrim funksiyalardan foydalanish uchun obuna kerak</string>
     <string name="dialog_pane_title">Muloqot oynasi</string>
     <string name="above_average">O'rtachadan yuqori</string>
+    <string name="expand_subtasks">Ichki vazifalarni yoyish</string>
+    <string name="collapse_subtasks">Ichki vazifalarni yig‘ish</string>
 </resources>

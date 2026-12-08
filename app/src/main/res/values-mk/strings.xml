@@ -279,8 +279,6 @@
     <string name="banner_app_updated_description">Tasks штотуку е ажуриран на %s. Дали сакате да ги видите белешките за изданието?</string>
     <string name="whats_new">Што е ново</string>
     <string name="invalid_backup_file">Неважечка датотека со резервна копија</string>
-    <string name="expand_subtasks">Прошири подзадачи</string>
-    <string name="collapse_subtasks">Собери подзадачи</string>
     <string name="caldav_selection_description">Синхронизација врз основа на отворени интернет-стандарди</string>
     <string name="etesync_selection_description">Синхронизација шифрирана од крај до крај</string>
     <string name="decsync_selection_description">Синхронизација преку датотеки</string>

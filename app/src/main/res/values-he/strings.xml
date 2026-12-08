@@ -239,8 +239,6 @@
     <string name="chip_appearance_text_only">טקסט בלבד</string>
     <string name="preferences_advanced">מתקדם</string>
     <string name="whats_new">מה חדש</string>
-    <string name="collapse_subtasks">כיווץ תתי־משימות</string>
-    <string name="expand_subtasks">הרחבת תתי־משימות</string>
     <string name="action_new_task">משימה חדשה</string>
     <string name="help_and_feedback">עזרה &amp; משוב</string>
     <string name="widget_due_date_hidden">מוסתר</string>

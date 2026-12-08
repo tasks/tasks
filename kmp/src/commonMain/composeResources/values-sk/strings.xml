@@ -470,4 +470,6 @@
     <string name="upgrade_blurb_2">Prácou na Tasks.org som strávil tisíce hodín a bez nároku na odmenu zverejňujem všetok zdrojový kód online. Za účelom podpory mojej práce niektoré funkcie aplikácie vyžadujú predplatné</string>
     <string name="dialog_pane_title">Dialógové okno</string>
     <string name="above_average">Nadpriemerné</string>
+    <string name="expand_subtasks">Rozbaliť podúlohy</string>
+    <string name="collapse_subtasks">Zbaliť podúlohy</string>
 </resources>

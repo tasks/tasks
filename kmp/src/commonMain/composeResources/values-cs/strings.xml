@@ -608,4 +608,6 @@
     <string name="sign_in_with_apple">Přihlášení přes Apple</string>
     <string name="supporter">Podporovatel Tasks.org</string>
     <string name="delete_account">Odstranit účet</string>
+    <string name="expand_subtasks">Rozbalit podúkoly</string>
+    <string name="collapse_subtasks">Sbalit podúkoly</string>
 </resources>

@@ -393,4 +393,6 @@
     <string name="upgrade_blurb_2">මම Tasks.org සඳහා පැය දහස් ගණනක් වැඩ කර ඇති අතර, මම සියලු ප්‍රභව කේත නොමිලේ මාර්ගගතව ප්‍රකාශයට පත් කරමි. මගේ කාර්යයට සහාය වීම සඳහා සමහර විශේෂාංග සඳහා දායකත්වයක් අවශ්‍ය වේ</string>
     <string name="dialog_pane_title">සංවාදය</string>
     <string name="above_average">සාමාන්‍යයට වඩා ඉහළින්</string>
+    <string name="expand_subtasks">උප කාර්යයන් පුළුල් කරන්න</string>
+    <string name="collapse_subtasks">උප කාර්යයන් හකුළුවන්න</string>
 </resources>

@@ -472,4 +472,6 @@
     <string name="upgrade_blurb_2">Olen käyttänyt tuhansia tunteja työskennellen Tasks.org-ohjelman parissa, ja julkaisen koko lähdekoodin netissä ilmaiseksi. Työni tueksi joidenkin ohjelman ominaisuuksien käyttö vaatii tilauksen</string>
     <string name="dialog_pane_title">Valintaikkuna</string>
     <string name="above_average">Keskimääräistä parempi</string>
+    <string name="expand_subtasks">Laajenna alitehtävät</string>
+    <string name="collapse_subtasks">Pienennä alitehtävät</string>
 </resources>

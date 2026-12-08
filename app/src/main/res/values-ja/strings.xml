@@ -247,8 +247,6 @@
     <string name="preferences_advanced">上級者向け</string>
     <string name="custom_filter_is_subtask">サブタスクである</string>
     <string name="custom_filter_has_subtask">サブタスクの有無</string>
-    <string name="collapse_subtasks">サブタスクを折りたたむ</string>
-    <string name="expand_subtasks">サブタスクを展開する</string>
     <string name="subtasks">サブタスク</string>
     <string name="sort_created">作成日時</string>
     <string name="display_name">表示名</string>

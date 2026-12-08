@@ -195,11 +195,9 @@
     <string name="building_notifications">Generant notificacions</string>
     <string name="choose_a_location">Escolleix una ubicació</string>
     <string name="pick_this_location">Selecciona aquesta ubicació</string>
-    <string name="collapse_subtasks">Contraure subtasques</string>
     <string name="invalid_backup_file">Archiu de còpia de seguretat no vàlid</string>
     <string name="action_create_new_task">Crear una tasca nova</string>
     <string name="action_new_task">Tasca nova</string>
-    <string name="expand_subtasks">Expandir subtasques</string>
     <string name="tags">Etiquetes</string>
     <string name="password">Contrasenya</string>
     <string name="help_and_feedback">Ajuda i comentaris</string>

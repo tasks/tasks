@@ -766,4 +766,6 @@
     <string name="board_column_todo">À faire</string>
     <string name="board_column_in_progress">En cours</string>
     <string name="app_store_subscription">Abonnement à l\'App Store</string>
+    <string name="expand_subtasks">Développer les sous-tâches</string>
+    <string name="collapse_subtasks">Réduire les sous-tâches</string>
 </resources>

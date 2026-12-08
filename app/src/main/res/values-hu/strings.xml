@@ -227,8 +227,6 @@
     <string name="list_separator_with_space">", "</string>
     <string name="icon">Ikon</string>
     <string name="SSD_sort_my_order">Egyéni sorrend</string>
-    <string name="expand_subtasks">Részfeladatok kibontása</string>
-    <string name="collapse_subtasks">Részfeladatok összecsukása</string>
     <string name="subtasks">Részfeladatok</string>
     <string name="display_name">Megjelenített név</string>
     <string name="caldav_selection_description">Nyílt Internetes szabványon alapuló szinkronizáció</string>

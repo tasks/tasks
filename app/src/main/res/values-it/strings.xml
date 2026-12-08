@@ -246,13 +246,11 @@
     <string name="show_advanced_settings">Mostra impostazioni avanzate</string>
     <string name="etesync_selection_description">Sincronizzazione con crittografia end-to-end</string>
     <string name="caldav_selection_description">Sincronizzazione basata su standard aperti di internet</string>
-    <string name="collapse_subtasks">Comprimi attività secondarie</string>
     <string name="help_and_feedback">Aiuto e suggerimenti</string>
     <string name="url">URL</string>
     <string name="password">Password</string>
     <string name="theme_system_default">Predefinito del sistema</string>
     <string name="icon">Icona</string>
-    <string name="expand_subtasks">Espandi attività secondarie</string>
     <string name="invalid_backup_file">File di backup non valido</string>
     <string name="list_separator_with_space">", "</string>
     <string name="location_radius_meters">%s m</string>

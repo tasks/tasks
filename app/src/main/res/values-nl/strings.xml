@@ -227,8 +227,6 @@
     <string name="help">Help</string>
     <string name="icon">Pictogram</string>
     <string name="SSD_sort_my_order">Mijn Volgorde</string>
-    <string name="expand_subtasks">Subtaken uitklappen</string>
-    <string name="collapse_subtasks">Subtaken inklappen</string>
     <string name="subtasks">Subtaken</string>
     <string name="display_name">Weergavenaam</string>
     <string name="caldav_selection_description">Synchroniseren op eigen open source CalDAV-server of bij derden</string>

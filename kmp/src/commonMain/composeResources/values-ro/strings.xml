@@ -499,4 +499,6 @@
     <string name="upgrade_blurb_2">Am petrecut mii de ore lucrând la Tasks.org și am publicat tot codul sursă online gratuit. Pentru a-mi susține munca, unele caracteristici necesită un abonament</string>
     <string name="dialog_pane_title">Dialog</string>
     <string name="above_average">Peste medie</string>
+    <string name="expand_subtasks">Extinde sub-sarcinile</string>
+    <string name="collapse_subtasks">Restrânge sub-sarcinile</string>
 </resources>

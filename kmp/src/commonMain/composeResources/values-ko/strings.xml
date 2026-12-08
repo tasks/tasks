@@ -742,4 +742,6 @@
     <string name="board_column_todo">할일</string>
     <string name="close">닫기</string>
     <string name="board_column_in_progress">진행중</string>
+    <string name="expand_subtasks">하위할일 펼치기</string>
+    <string name="collapse_subtasks">하위할일 접기</string>
 </resources>

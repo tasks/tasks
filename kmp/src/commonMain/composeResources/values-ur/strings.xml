@@ -297,4 +297,6 @@
     <string name="new_filter">نیا فلٹر بنائیں</string>
     <string name="more_options">مزید اختیارات</string>
     <string name="dialog_pane_title">ڈائلاگ</string>
+    <string name="expand_subtasks">ذیلی ٹاسکس کو کھولیں</string>
+    <string name="collapse_subtasks">ذیلی ٹاسکس کو بند کریں</string>
 </resources>

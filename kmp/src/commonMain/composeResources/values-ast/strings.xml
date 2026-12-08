@@ -339,4 +339,6 @@
     <string name="mcp_tools_group_reminders">Recordatorios</string>
     <string name="mcp_copy">Copiar</string>
     <string name="new_filter">Crear nuevu filtru</string>
+    <string name="expand_subtasks">Espander subxeres</string>
+    <string name="collapse_subtasks">Encoyer subxeres</string>
 </resources>

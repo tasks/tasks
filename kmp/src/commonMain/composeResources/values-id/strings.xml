@@ -656,4 +656,6 @@
     <string name="upgrade_blurb_2">Saya telah menghabiskan ribuan jam bekerja pada Tasks.org, dan saya mempublikasikan semua kode sumber online secara gratis. Untuk mendukung pekerjaan saya, beberapa fitur memerlukan berlangganan</string>
     <string name="dialog_pane_title">Dialog</string>
     <string name="above_average">Diatas rata-rata</string>
+    <string name="expand_subtasks">Lebarkan subtugas</string>
+    <string name="collapse_subtasks">Ciutkan subtugas</string>
 </resources>

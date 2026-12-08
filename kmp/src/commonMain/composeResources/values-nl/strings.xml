@@ -747,4 +747,6 @@
     <string name="board_column_todo">Te doen</string>
     <string name="board_column_in_progress">In uitvoering</string>
     <string name="close">Sluiten</string>
+    <string name="expand_subtasks">Subtaken uitklappen</string>
+    <string name="collapse_subtasks">Subtaken inklappen</string>
 </resources>

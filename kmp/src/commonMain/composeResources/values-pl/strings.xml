@@ -475,4 +475,6 @@
     <string name="upgrade_blurb_2">Spędziłem tysiące godzin pracując nad Tasks.org i publikuję cały kod źródłowy online za darmo. Aby wesprzeć moją pracę, niektóre funkcję wymagają subskrypcji</string>
     <string name="dialog_pane_title">Okno</string>
     <string name="above_average">Powyżej średniej</string>
+    <string name="expand_subtasks">Rozwiń podzadania</string>
+    <string name="collapse_subtasks">Zwiń podzadania</string>
 </resources>

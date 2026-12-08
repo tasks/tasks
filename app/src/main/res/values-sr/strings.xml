@@ -230,7 +230,6 @@
     <string name="banner_app_updated_title">Апликација је ажурирана</string>
     <string name="whats_new">Шта је ново</string>
     <string name="invalid_backup_file">Невалидна датотека резерве</string>
-    <string name="expand_subtasks">Прошири подзадатке</string>
     <string name="etesync_selection_description">End-to-end енкриптована синхронизација</string>
     <string name="decsync_selection_description">Синхронизација базирана на датотеци</string>
     <string name="davx5_selection_description">Синхронизуј своје задатке са DAVx⁵ апликацијом</string>
@@ -303,7 +302,6 @@
     <string name="building_notifications">Генерисање обавештења</string>
     <string name="missing_permissions">Недостају дозволе</string>
     <string name="banner_app_updated_description">Апликација је ажурирана на %s. Приказати белешке о ажурирању?</string>
-    <string name="collapse_subtasks">Споји подзадатке</string>
     <string name="caldav_selection_description">Синхронизација заснована на стандардима отвореног интернета</string>
     <string name="color_wheel">Палета боја</string>
     <string name="chips">Апликациони чипови</string>

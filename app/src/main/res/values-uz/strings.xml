@@ -279,8 +279,6 @@
     <string name="banner_app_updated_description">Tasks ilovasi hozirgina %s versiyasiga yangilandi. Yangilanishlar haqida ma’lumotni ko‘rishni xohlaysizmi?</string>
     <string name="whats_new">Yangiliklar</string>
     <string name="invalid_backup_file">Zaxira nusxasi fayli yaroqsiz</string>
-    <string name="expand_subtasks">Ichki vazifalarni yoyish</string>
-    <string name="collapse_subtasks">Ichki vazifalarni yig‘ish</string>
     <string name="caldav_selection_description">Ochiq internet standartlariga asoslangan sinxronlash</string>
     <string name="etesync_selection_description">Oxiridan oxirigacha shifrlangan sinxronlash</string>
     <string name="decsync_selection_description">Fayllarga asoslangan sinxronlash</string>

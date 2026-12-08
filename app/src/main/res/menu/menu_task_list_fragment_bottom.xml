@@ -8,11 +8,9 @@
         app:showAsAction="never" />
     <item
         android:id="@+id/menu_collapse_subtasks"
-        android:title="@string/collapse_subtasks"
         app:showAsAction="never" />
     <item
         android:id="@+id/menu_expand_subtasks"
-        android:title="@string/expand_subtasks"
         app:showAsAction="never" />
     <item
         android:id="@+id/menu_share"

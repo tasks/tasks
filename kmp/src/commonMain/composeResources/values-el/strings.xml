@@ -453,4 +453,6 @@
     <string name="upgrade_blurb_2">Έχω ξοδέψει χιλιάδες ώρες δουλεύοντας στο Tasks.org, και δημοσιεύω όλο τον πηγαίο κώδικα στο διαδίκτυο δωρεάν. Για να υποστηρίξω τη δουλειά μου, κάποια χαρακτηριστικά χρειάζονται συνδρομή</string>
     <string name="dialog_pane_title">Παράθυρο διαλόγου</string>
     <string name="above_average">Άνω του μέσου όρου</string>
+    <string name="expand_subtasks">Άνοιγμα υποεργασιών</string>
+    <string name="collapse_subtasks">Κλείσιμο υποεργασιών</string>
 </resources>

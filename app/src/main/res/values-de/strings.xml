@@ -229,8 +229,6 @@
     <string name="icon">Symbol</string>
     <string name="SSD_sort_my_order">Eigene Sortierung</string>
     <string name="always_display_full_date">Datum ganz anzeigen</string>
-    <string name="expand_subtasks">Teilaufgaben ausklappen</string>
-    <string name="collapse_subtasks">Teilaufgaben einklappen</string>
     <string name="subtasks">Teilaufgaben</string>
     <string name="display_name">Anzeigename</string>
     <string name="help_and_feedback">Hilfe &amp; Rückmeldung</string>

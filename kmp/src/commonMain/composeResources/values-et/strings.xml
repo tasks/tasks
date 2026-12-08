@@ -713,4 +713,6 @@
     <string name="pricing_cloud_feature_1_v2">Kohene sünkroonimine Androidi, iOS-i ja töölauaversioonide vahel</string>
     <string name="pricing_feature_trial">7-päevane prooviperiood uutele tellijatele</string>
     <string name="change_plan">Muuda teenusepaketti</string>
+    <string name="expand_subtasks">Ava alamülesanded</string>
+    <string name="collapse_subtasks">Sulge alamülesanded</string>
 </resources>

@@ -730,4 +730,6 @@
     <string name="upgrade_blurb_1">Здраво! Јас сум Алекс, независниот развивач што стои зад Tasks.org</string>
     <string name="upgrade_blurb_2">Поминав илјадници часови работејќи на Tasks.org и целиот изворен код го објавувам бесплатно на интернет. За да ја поддржите мојата работа, некои функции бараат претплата</string>
     <string name="trusted_certificates_reset">Доверливите сертификати се ресетирани</string>
+    <string name="expand_subtasks">Прошири подзадачи</string>
+    <string name="collapse_subtasks">Собери подзадачи</string>
 </resources>

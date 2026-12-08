@@ -268,8 +268,6 @@
     <string name="banner_app_updated_title">Ծրագիրը թարմացվեց</string>
     <string name="banner_app_updated_description">Tasks-ը թարմացվեց %s վերսիայի։ Ուզո՞ւմ եք տեսնել ինչ է փոխվել</string>
     <string name="whats_new">Ինչ նոր բան կա</string>
-    <string name="expand_subtasks">Ընդլայնել ենթաանելիքները</string>
-    <string name="collapse_subtasks">Ծալել ենթաանելիքները</string>
     <string name="caldav_selection_description">Սինխրոնիզացում՝ ինտերնետային ստանդարտների վրա հիմնված</string>
     <string name="etesync_selection_description">Գաղտնագրվող սինխրոնիզացիա</string>
     <string name="backup_BAc_export">Անել բեքափ հիմա</string>

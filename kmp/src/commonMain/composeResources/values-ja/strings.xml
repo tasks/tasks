@@ -617,4 +617,6 @@
     <string name="pricing_subscribe_for">%1$sで会員になる</string>
     <string name="pricing_nyp_feature_no_donation_reminders">寄付のお願いが表示されなくなります</string>
     <string name="pricing_nyp_feature_3">オープンソースソフトウェアを支援する</string>
+    <string name="expand_subtasks">サブタスクを展開する</string>
+    <string name="collapse_subtasks">サブタスクを折りたたむ</string>
 </resources>

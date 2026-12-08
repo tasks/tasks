@@ -282,8 +282,6 @@
     <string name="etesync_selection_description">Sincronização com encriptação ponta-a-ponta</string>
     <string name="display_name">Mostrar nome</string>
     <string name="subtasks">Subtarefas</string>
-    <string name="collapse_subtasks">Colapsar subtarefas</string>
-    <string name="expand_subtasks">Expandir subtarefas</string>
     <string name="SSD_sort_my_order">Minha ordem</string>
     <string name="location_radius_meters">%s m</string>
     <string name="davx5_selection_description">Sincronize as suas tarefas com a aplicação DAVx⁵</string>

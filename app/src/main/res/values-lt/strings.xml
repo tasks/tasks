@@ -356,8 +356,6 @@
     <string name="decsync_selection_description">Failais paremta sinchronizacija</string>
     <string name="etesync_selection_description">Sinchronizacija paremta abipusiu šifravimu</string>
     <string name="caldav_selection_description">Sinchronizacija paremta atviro interneto standartais</string>
-    <string name="collapse_subtasks">Sutraukti antrines užduotis</string>
-    <string name="expand_subtasks">Išplėsti antrines užduotis</string>
     <string name="hint_customize_edit_body">Galite tinkinti šį ekraną pertvarkydami arba pašalindami laukus</string>
     <string name="hint_customize_edit_title">Per daug informacijos\?</string>
     <string name="custom_filter_has_reminder">Turi priminimą</string>

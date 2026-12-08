@@ -176,6 +176,8 @@ import org.tasks.ui.TaskListEvent
 import org.tasks.ui.TaskListEventBus
 import org.tasks.ui.TaskListViewModel
 import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.collapse_subtasks
+import tasks.kmp.generated.resources.expand_subtasks
 import tasks.kmp.generated.resources.action_open
 import timber.log.Timber
 import java.util.Locale
@@ -749,9 +751,16 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             sortMenu.isEnabled = false
             sortMenu.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         }
+        val collapse = menu.findItem(R.id.menu_collapse_subtasks)
+        val expand = menu.findItem(R.id.menu_expand_subtasks)
         if (!filter.supportsSubtasks() || taskAdapter.supportsAstridSorting()) {
-            menu.findItem(R.id.menu_collapse_subtasks).isVisible = false
-            menu.findItem(R.id.menu_expand_subtasks).isVisible = false
+            collapse.isVisible = false
+            expand.isVisible = false
+        } else {
+            lifecycleScope.launch {
+                collapse.title = getString(Res.string.collapse_subtasks)
+                expand.title = getString(Res.string.expand_subtasks)
+            }
         }
         menu.findItem(R.id.menu_voice_add).isVisible = device.voiceInputAvailable() && filter.isWritable
         menu.findItem(R.id.menu_clear_completed).isVisible = filter.isWritable

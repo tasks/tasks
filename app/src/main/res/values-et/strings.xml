@@ -168,7 +168,6 @@
     <string name="last_backup_never">mitte kunagi</string>
     <string name="account">Konto</string>
     <string name="premium_record_audio">Salvesta audiomärge</string>
-    <string name="expand_subtasks">Ava alamülesanded</string>
     <string name="preferences_advanced">Edasijõudnutele</string>
     <string name="multi_select_reschedule">Muuda ajastust</string>
     <string name="new_tag">Loo uus silt</string>
@@ -199,7 +198,6 @@
     <string name="badges">Märgised</string>
     <string name="action_new_task">Uus ülesanne</string>
     <string name="location_remind_arrival">Tuleta saabudes meelde</string>
-    <string name="collapse_subtasks">Sulge alamülesanded</string>
     <string name="places">Asukohad</string>
     <string name="back">Tagasi</string>
     <string name="color_wheel">Värviketas</string>

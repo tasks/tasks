@@ -425,4 +425,6 @@
     <string name="upgrade_blurb_2">Aš praleidau tūkstančius valandų dirbdamas su Tasks.org ir nemokamai skelbiu visą pirminį kodą internete. Kad galėčiau palaikyti savo darbą, kai kurioms funkcijoms reikalinga prenumerata</string>
     <string name="dialog_pane_title">Dialogo langas</string>
     <string name="above_average">Virš vidurkio</string>
+    <string name="expand_subtasks">Išplėsti antrines užduotis</string>
+    <string name="collapse_subtasks">Sutraukti antrines užduotis</string>
 </resources>

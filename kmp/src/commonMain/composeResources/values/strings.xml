@@ -750,4 +750,6 @@
     <string name="board_column_todo">To do</string>
     <string name="board_column_in_progress">In progress</string>
     <string name="close">Close</string>
+    <string name="expand_subtasks">Expand subtasks</string>
+    <string name="collapse_subtasks">Collapse subtasks</string>
 </resources>

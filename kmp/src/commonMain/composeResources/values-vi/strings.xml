@@ -412,4 +412,6 @@
     <string name="upgrade_blurb_2">Tôi đã dành hàng nghìn tiếng cho việc hoàn thiện Tasks.org, và tôi xuất bản tất cả mã nguồn trên mạng miễn phí. Để hỗ trợ công sức của tôi, một số tính năng yêu cầu đăng ký</string>
     <string name="dialog_pane_title">Hộp thoại</string>
     <string name="above_average">Trên trung bình</string>
+    <string name="expand_subtasks">Mở rộng các công việc con</string>
+    <string name="collapse_subtasks">Thu gọn các công việc con</string>
 </resources>

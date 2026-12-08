@@ -691,4 +691,6 @@
     <string name="upgrade_blurb_2">Провео сам хиљаде часова радећи на апликацији ,,Tasks.org'', коју објављујем онлајн бесплатно. Како бисте подржали мој рад, неке функционалности захтевају претплату</string>
     <string name="dialog_pane_title">Дијалог</string>
     <string name="above_average">Изнад просека</string>
+    <string name="expand_subtasks">Прошири подзадатке</string>
+    <string name="collapse_subtasks">Споји подзадатке</string>
 </resources>

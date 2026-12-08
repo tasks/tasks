@@ -457,4 +457,6 @@
     <string name="upgrade_blurb_2">நான் Tasks.org-இல் ஆயிரக்கணக்கான மணிநேரங்களை செலவிட்டேன், மேலும் மூலக் குறியீடு அனைத்தையும் ஆன்லைனில் இலவசமாக வெளியிடுகிறேன். எனது பணியை ஆதரிக்க சில அம்சங்களுக்கு சந்தா தேவை</string>
     <string name="dialog_pane_title">உரையாடல்</string>
     <string name="above_average">சராசரிக்கு மேல்</string>
+    <string name="expand_subtasks">துணை பணிகளை விரிவாக்குங்கள்</string>
+    <string name="collapse_subtasks">துணை பணிகளைச் சுருக்கவும்</string>
 </resources>

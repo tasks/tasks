@@ -234,8 +234,6 @@
     <string name="list_separator_with_space">", "</string>
     <string name="icon">Icono</string>
     <string name="SSD_sort_my_order">Mi orden</string>
-    <string name="expand_subtasks">Expandir subtareas</string>
-    <string name="collapse_subtasks">Contraer subtareas</string>
     <string name="subtasks">Subtareas</string>
     <string name="display_name">Mostrar el nombre</string>
     <string name="caldav_selection_description">Sincronización basada en estándares abiertos de Internet</string>

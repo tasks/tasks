@@ -135,8 +135,6 @@
     <string name="show_advanced_settings">மேம்பட்ட அமைப்புகளைக் காட்டு</string>
     <string name="etesync_selection_description">திறந்த மூல, இறுதி முதல் இறுதி மறைகுறியாக்க ஒத்திசைவு</string>
     <string name="caldav_selection_description">திறந்த இணைய தரங்களின் அடிப்படையில் ஒத்திசைவு</string>
-    <string name="collapse_subtasks">துணை பணிகளைச் சுருக்கவும்</string>
-    <string name="expand_subtasks">துணை பணிகளை விரிவாக்குங்கள்</string>
     <string name="invalid_backup_file">தவறான காப்பு கோப்பு</string>
     <string name="whats_new">புதியது என்ன</string>
     <string name="choose_new_location">புதிய இருப்பிடத்தைத் தேர்வுசெய்க</string>

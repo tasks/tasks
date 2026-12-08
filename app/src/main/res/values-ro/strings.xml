@@ -314,8 +314,6 @@
     <string name="decsync_selection_description">Sincronizare pe bază de fișiere</string>
     <string name="etesync_selection_description">Sincronizare criptată end-to-end</string>
     <string name="caldav_selection_description">Sincronizare bazată pe standarde deschise de internet</string>
-    <string name="collapse_subtasks">Restrânge sub-sarcinile</string>
-    <string name="expand_subtasks">Extinde sub-sarcinile</string>
     <string name="invalid_backup_file">Fișier de backup invalid</string>
     <string name="whats_new">Ce este nou</string>
     <string name="choose_new_location">Alege o nouă locație</string>

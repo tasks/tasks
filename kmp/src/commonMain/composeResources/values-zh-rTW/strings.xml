@@ -486,4 +486,6 @@
     <string name="upgrade_blurb_2">我花了數千小時的心血在開發 Tasks.org 上，並且將所有程式碼免費開源。為了支持我的工作，某些功能需要訂閱</string>
     <string name="dialog_pane_title">對話方塊</string>
     <string name="above_average">高於平均</string>
+    <string name="expand_subtasks">展開副工作</string>
+    <string name="collapse_subtasks">收起次工作</string>
 </resources>

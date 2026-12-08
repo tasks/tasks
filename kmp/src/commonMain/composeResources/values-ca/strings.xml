@@ -472,4 +472,6 @@
     <string name="upgrade_blurb_2">He passat milers d'hores treballant en Tasks.org, i publico tot el codi font en internet de forma gratuïta. Per tal de donar suport al meu treball algunes funcions requereixen una subscripció</string>
     <string name="dialog_pane_title">Quadre de diàleg</string>
     <string name="above_average">Per sobre de la mitjana</string>
+    <string name="expand_subtasks">Expandir subtasques</string>
+    <string name="collapse_subtasks">Contraure subtasques</string>
 </resources>
