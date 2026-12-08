@@ -23,7 +23,6 @@ import org.tasks.auth.PurchaseClaim
 import org.tasks.caldav.AppleSubscriptionResult
 import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.TasksAccountDataRepository
-import org.tasks.caldav.TasksAccountResponse
 import org.tasks.data.dao.CaldavDao
 import org.tasks.preferences.TasksPreferences
 import org.tasks.time.DateTimeUtils2
@@ -63,11 +62,9 @@ class AppStorePurchases(
     private var storeRead = false
     private val claimer = TasksAccountClaimer(
         tag = TAG,
-        provider = TasksAccountResponse.PROVIDER_APPLE,
         caldavDao = caldavDao,
         clientFactory = clientFactory,
         accountData = accountData,
-        alreadyHeld = { it.hasAppleSubscription },
         send = { client, signedTransaction -> client.claimAppleSubscription(signedTransaction) },
         failed = AppleSubscriptionResult.Failed,
         outcome = { result ->
@@ -246,7 +243,3 @@ class AppStorePurchases(
             originalTransactionId == other.originalTransactionId && productId == other.productId
     }
 }
-
-val TasksAccountResponse.hasAppleSubscription: Boolean
-    get() = subscriptions.any { it.provider == TasksAccountResponse.PROVIDER_APPLE } ||
-        subscription?.provider == TasksAccountResponse.PROVIDER_APPLE

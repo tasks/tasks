@@ -999,6 +999,29 @@ class StripePurchasesTest {
     }
 
     @Test
+    fun aSignInToAnAccountAlreadyCoveredStillClaims() = runBlocking {
+        val entitlement = entitlement()
+        entitlement.storeEntitlement(
+            jwt = jwt(),
+            refreshToken = "refresh-1",
+            provider = EntitlementProvider.STRIPE,
+        )
+        val covered = """{"subscriptions":[""" +
+            """{"provider":"stripe","isActive":true},{"provider":"play","isActive":true},""" +
+            """{"provider":"apple","isActive":true},{"provider":"github_sponsor","isActive":true}]}"""
+        accountJson = covered
+        tasksPreferences.set(TasksPreferences.cachedAccountData, covered)
+        claims = 0
+        claimResult = StripeSubscriptionResult.TokenInUse("b**@e**.com")
+
+        assertEquals(
+            HeldPurchaseClaim.CoveringAnotherAccount("b**@e**.com"),
+            purchases(entitlement).claimHeldPurchase("google_1", "access-token"),
+        )
+        assertEquals(1, claims)
+    }
+
+    @Test
     fun aReceiptThatCoversNothingDoesNotBlockSigningIn() = runBlocking {
         val entitlement = entitlement()
         entitlement.storeEntitlement(

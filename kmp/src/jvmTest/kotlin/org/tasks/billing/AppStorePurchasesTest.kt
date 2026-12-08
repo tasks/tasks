@@ -400,6 +400,30 @@ class AppStorePurchasesTest {
         assertEquals(HeldPurchaseClaim.Claimed, claims.claimHeldPurchase("bob", "token"))
     }
 
+    @Test
+    fun signingInToAnAccountAlreadyCoveredStillClaims() = runBlocking {
+        val coveredByEveryProvider = TasksAccountResponse(
+            subscriptions = listOf("stripe", "play", "apple", "github_sponsor").map {
+                TasksAccountResponse.SubscriptionSource(provider = it, isActive = true)
+            }
+        )
+        val purchases = purchases(
+            mock<TasksAccountDataRepository> {
+                onBlocking { getAccountResponse() } doAnswer { coveredByEveryProvider }
+            }
+        )
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
+        accounts = emptyList()
+        purchases.refresh()
+        claimResult = AppleSubscriptionResult.TokenInUse("b**@e**.com")
+
+        assertEquals(
+            HeldPurchaseClaim.CoveringAnotherAccount("b**@e**.com"),
+            purchases.claimHeldPurchase("bob", "token"),
+        )
+        assertEquals(listOf("jws-1"), claimed)
+    }
+
     private fun heldByAccount() = mock<TasksAccountDataRepository> {
         onBlocking { getAccountResponse() } doAnswer {
             TasksAccountResponse(

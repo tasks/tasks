@@ -8,7 +8,6 @@ import org.tasks.auth.HeldPurchaseClaim
 import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.TasksAccountClient
 import org.tasks.caldav.TasksAccountDataRepository
-import org.tasks.caldav.TasksAccountResponse
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.tasksAccount
 import org.tasks.data.entity.CaldavAccount
@@ -31,11 +30,9 @@ data class ClaimReceipt(
 
 class TasksAccountClaimer<R : Any>(
     tag: String,
-    private val provider: String,
     private val caldavDao: CaldavDao,
     private val clientFactory: CaldavClientFactory?,
     private val accountData: TasksAccountDataRepository?,
-    private val alreadyHeld: (TasksAccountResponse) -> Boolean,
     private val send: suspend (TasksAccountClient, String) -> R,
     private val failed: R,
     private val outcome: (R) -> ClaimOutcome,
@@ -92,9 +89,6 @@ class TasksAccountClaimer<R : Any>(
             ClaimOutcome.Unauthorized, ClaimOutcome.Other -> PaymentRequiredOutcome.NotClaimed
         }
     }
-
-    private fun coveredElsewhere(account: TasksAccountResponse) =
-        account.subscriptions.any { it.provider != provider }
 
     private suspend fun post(receipt: ClaimReceipt): R? {
         if (!receipt.cloud) {

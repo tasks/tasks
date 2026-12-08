@@ -30,11 +30,9 @@ class StripePurchases(
     private val logger = Logger.withTag(TAG)
     private val claimer = TasksAccountClaimer(
         tag = TAG,
-        provider = TasksAccountResponse.PROVIDER_STRIPE,
         caldavDao = caldavDao,
         clientFactory = clientFactory,
         accountData = accountData,
-        alreadyHeld = { it.hasStripeSubscription },
         send = { client, purchaseJwt -> client.claimStripeSubscription(purchaseJwt) },
         failed = StripeSubscriptionResult.Failed,
         outcome = { result ->
