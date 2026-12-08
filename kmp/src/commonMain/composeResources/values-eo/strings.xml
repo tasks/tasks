@@ -72,8 +72,8 @@
     <string name="no_date">Sen dato</string>
     <string name="sort_due_group">Limdato %1$s</string>
     <string name="sort_start_group">Komenci %1$s</string>
-    <string name="sort_created_group">Kreite: %1$s</string>
-    <string name="sort_modified_group">Modifite: %1$s</string>
+    <string name="sort_created_group">Kreita %1$s</string>
+    <string name="sort_modified_group">Modifita: %1$s</string>
     <string name="filter_high_priority">Grava</string>
     <string name="filter_medium_priority">Meza prioritato</string>
     <string name="filter_low_priority">Malalta prioritato</string>
@@ -120,7 +120,7 @@
     <string name="app_passwords">Pasvortoj de aplikaĵoj</string>
     <string name="app_password">Pasvorto de aplikaĵo</string>
     <string name="last_backup_never">neniam</string>
-    <string name="app_password_created_at">Kreite: %1$s</string>
+    <string name="app_password_created_at">Kreita: %1$s</string>
     <string name="app_password_last_access">Laste uzata: %1$s</string>
     <string name="generate_new_password">Generi novan pasvorton</string>
     <string name="logout">Elsaluti</string>
@@ -731,4 +731,9 @@
     <string name="upgrading_description">Momenton</string>
     <string name="dialog_pane_title">Dialogujo</string>
     <string name="above_average">Superaveraĝa</string>
+    <string name="delete_account">Forigi konton</string>
+    <string name="delete_account_warning">Via Tasks.org konto estos porĉiame forigita. Oni ne povas malfari tion!</string>
+    <string name="delete_account_confirmation">Entajpu %1$s por konfirmi</string>
+    <string name="delete_account_confirmation_word">FORIGU</string>
+    <string name="delete_account_failed">Forigi vian konton malsukcesis. Bonvolu reprovi.</string>
 </resources>
