@@ -5,6 +5,7 @@ package org.tasks.caldav
 import com.natpryce.makeiteasy.MakeItEasy.with
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,6 +34,7 @@ import org.tasks.makers.iCalMaker.PARENT
 import org.tasks.makers.iCalMaker.PRIORITY
 import org.tasks.makers.iCalMaker.RRULE
 import org.tasks.makers.iCalMaker.START_DATE
+import org.tasks.makers.iCalMaker.START_TIME
 import org.tasks.makers.iCalMaker.STATUS
 import org.tasks.makers.iCalMaker.TITLE
 import org.tasks.makers.iCalMaker.newIcal
@@ -347,6 +349,142 @@ class iCalendarMergeTest {
             )
             .let {
                 assertEquals(start.plusDays(2).startOfDay().millis, it.hideUntil)
+            }
+    }
+
+    @Test
+    fun datePairEchoKeepsStartDateAtNoon() {
+        val due = newDateTime()
+        val echo = newIcal(with(DUE_DATE, due), with(START_DATE, due))
+
+        // cached VTODO (CalDAV)
+        newNoonPinnedTask(due)
+            .applyRemote(remote = echo, local = echo)
+            .assertNoonPin(due.allDay())
+
+        // no cached VTODO (OpenTasks), repeated
+        val task = newNoonPinnedTask(due)
+        repeat(2) {
+            task.applyRemote(remote = echo, local = null).assertNoonPin(due.allDay())
+        }
+    }
+
+    @Test
+    fun pairedDateMoveKeepsStartDateAtNoon() {
+        val due = newDateTime()
+        val moved = due.plusDays(3)
+        val remote = newIcal(with(DUE_DATE, moved), with(START_DATE, moved))
+
+        // cached VTODO (CalDAV)
+        newNoonPinnedTask(due)
+            .applyRemote(remote = remote, local = newIcal(with(DUE_DATE, due), with(START_DATE, due)))
+            .assertNoonPin(moved.allDay())
+
+        // no cached VTODO (OpenTasks), repeated
+        val task = newNoonPinnedTask(due)
+        repeat(2) {
+            task.applyRemote(remote = remote, local = null).assertNoonPin(moved.allDay())
+        }
+    }
+
+    @Test
+    fun remoteStartDateMoveAppliesToNoonPinnedTask() {
+        val due = newDateTime()
+        val start = due.plusDays(2)
+        val remote = newIcal(with(DUE_DATE, due), with(START_DATE, start))
+
+        // cached VTODO (CalDAV)
+        newNoonPinnedTask(due)
+            .applyRemote(remote = remote, local = newIcal(with(DUE_DATE, due), with(START_DATE, due)))
+            .let {
+                assertEquals(due.allDay(), it.dueDate)
+                assertEquals(start.startOfDay().millis, it.hideUntil)
+            }
+
+        // no cached VTODO (OpenTasks)
+        newNoonPinnedTask(due)
+            .applyRemote(remote = remote, local = null)
+            .let {
+                assertEquals(due.allDay(), it.dueDate)
+                assertEquals(start.startOfDay().millis, it.hideUntil)
+            }
+    }
+
+    @Test
+    fun remoteRemovesStartDateFromNoonPinnedTask() {
+        val due = newDateTime()
+        val remote = newIcal(with(DUE_DATE, due))
+
+        // cached VTODO (CalDAV)
+        newNoonPinnedTask(due)
+            .applyRemote(remote = remote, local = newIcal(with(DUE_DATE, due), with(START_DATE, due)))
+            .let {
+                assertEquals(due.allDay(), it.dueDate)
+                assertEquals(0L, it.hideUntil)
+            }
+
+        // no cached VTODO (OpenTasks)
+        newNoonPinnedTask(due)
+            .applyRemote(remote = remote, local = null)
+            .let {
+                assertEquals(due.allDay(), it.dueDate)
+                assertEquals(0L, it.hideUntil)
+            }
+    }
+
+    @Test
+    fun localNoonStartDateBeatsRemoteDatePair() {
+        val due = newDateTime()
+        val nextDay = due.plusDays(1)
+
+        // the base day sits next to the pinned day: a matcher accepting both days would
+        // treat the remote start as authoritative and overwrite the local edit
+        newNoonPinnedTask(due)
+            .applyRemote(
+                remote = newIcal(with(DUE_DATE, nextDay), with(START_DATE, nextDay)),
+                local = newIcal(with(DUE_DATE, nextDay), with(START_DATE, nextDay)),
+            )
+            .assertNoonPin(due.allDay())
+    }
+
+    @Test
+    fun equalDatePairIntoNewTaskImportsStartAtMidnight() {
+        val due = newDateTime()
+
+        newTask()
+            .applyRemote(
+                remote = newIcal(with(DUE_DATE, due), with(START_DATE, due)),
+                local = null
+            )
+            .let {
+                assertEquals(due.allDay(), it.dueDate)
+                assertEquals(due.startOfDay().millis, it.hideUntil)
+                assertNotEquals(it.dueDate, it.hideUntil)
+            }
+    }
+
+    @Test
+    fun remoteStartTimeAppliesToNoonPinnedTask() {
+        val due = newDateTime()
+        val start = due.startOfDay().withHourOfDay(9)
+        val remote = newIcal(with(DUE_DATE, due), with(START_TIME, start))
+
+        // cached VTODO (CalDAV)
+        newNoonPinnedTask(due)
+            .applyRemote(remote = remote, local = newIcal(with(DUE_DATE, due), with(START_DATE, due)))
+            .let {
+                assertEquals(due.allDay(), it.dueDate)
+                assertEquals(start.plusSeconds(1).millis, it.hideUntil)
+                assertNotEquals(it.dueDate, it.hideUntil)
+            }
+
+        // no cached VTODO (OpenTasks)
+        newNoonPinnedTask(due)
+            .applyRemote(remote = remote, local = null)
+            .let {
+                assertEquals(due.allDay(), it.dueDate)
+                assertEquals(start.plusSeconds(1).millis, it.hideUntil)
+                assertNotEquals(it.dueDate, it.hideUntil)
             }
     }
 
@@ -884,5 +1022,14 @@ class iCalendarMergeTest {
     companion object {
         private fun DateTime.allDay() =
             createDueDate(URGENCY_SPECIFIC_DAY, millis)
+
+        // all-day due with a "Due time" start: unmarked local noon, hideUntil == dueDate
+        private fun newNoonPinnedTask(due: DateTime) =
+            newTask(with(TaskMaker.DUE_DATE, due)).apply { hideUntil = dueDate }
+
+        private fun org.tasks.data.entity.Task.assertNoonPin(due: Long) {
+            assertEquals(due, dueDate)
+            assertEquals(dueDate, hideUntil)
+        }
     }
 }
