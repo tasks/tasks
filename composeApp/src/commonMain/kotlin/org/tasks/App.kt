@@ -1,9 +1,5 @@
 package org.tasks
 
-import org.tasks.compose.edit.FloatingToolbarBottomMargin
-import org.tasks.data.dao.tasksOrgAccount
-import org.tasks.themes.TasksIcons
-import org.tasks.compose.components.SymbolIcon
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -12,12 +8,13 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -48,7 +45,6 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
@@ -60,18 +56,19 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.currentWindowDpSize
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
+import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.PaneExpansionState
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.currentWindowDpSize
-import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
-import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
-import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -92,15 +89,18 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -118,28 +118,21 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import co.touchlab.kermit.Logger
+import com.todoroo.astrid.alarms.AlarmService
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import com.todoroo.astrid.alarms.AlarmService
-import org.tasks.compose.pickers.DueDatePickerSheet
-import org.tasks.compose.pickers.SnoozeDialog
-import org.tasks.compose.pickers.alarmFromSelection
-import org.tasks.compose.pickers.alarmToSelection
-import org.tasks.preferences.AppPreferences
-import org.tasks.preferences.DatePickerPreferences
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
-import org.tasks.data.SubtaskTreeRegistry
-import org.tasks.data.deletions
 import org.koin.compose.viewmodel.koinViewModel
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Reporting
@@ -147,17 +140,16 @@ import org.tasks.analytics.rememberPaywallAnalytics
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.billing.BillingProvider
 import org.tasks.billing.DesktopLinkClient
-import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.EntitlementProvider
-import org.tasks.billing.modifySubscription
-import org.tasks.billing.paywallOpened
-import org.tasks.billing.restoreSources
+import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.StoreBillingProvider
 import org.tasks.billing.StripePurchases
 import org.tasks.billing.SubscriptionProvider
 import org.tasks.billing.SubscriptionSkus
+import org.tasks.billing.modifySubscription
+import org.tasks.billing.paywallOpened
+import org.tasks.billing.restoreSources
 import org.tasks.caldav.TasksAccountDataRepository
-import org.tasks.compose.components.AnimatedBanner
 import org.tasks.compose.APP_STORE_SIGN_IN_PROVIDERS
 import org.tasks.compose.DEFAULT_SIGN_IN_PROVIDERS
 import org.tasks.compose.NavigationBarScrim
@@ -165,80 +157,93 @@ import org.tasks.compose.PlatformBackHandler
 import org.tasks.compose.SignInProvider
 import org.tasks.compose.SignInProviderDialog
 import org.tasks.compose.StatusBarScrim
+import org.tasks.compose.SubscriptionOnboardingScreen
+import org.tasks.compose.TasksBasicAlertDialog
+import org.tasks.compose.TasksModalBottomSheet
 import org.tasks.compose.UpgradingScreen
 import org.tasks.compose.WelcomeScreenLayout
 import org.tasks.compose.accounts.AddAccountScreen
 import org.tasks.compose.accounts.LocalSignInSession
-import org.tasks.compose.accounts.SignInSessionViewModel
 import org.tasks.compose.accounts.Platform
+import org.tasks.compose.accounts.SignInErrorDialog
+import org.tasks.compose.accounts.SignInProgressDialog
+import org.tasks.compose.accounts.SignInSessionViewModel
 import org.tasks.compose.accounts.requiresPro
 import org.tasks.compose.chips.ChipDataProvider
-import org.tasks.compose.tasklist.RowState
-import org.tasks.compose.tasklist.TaskList
-import org.tasks.compose.tasklist.TaskRow
-import org.tasks.compose.tasklist.rowState
+import org.tasks.compose.components.AnimatedBanner
+import org.tasks.compose.components.SEARCH_BAR_HEIGHT
+import org.tasks.compose.components.SearchBar
+import org.tasks.compose.components.SymbolIcon
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.drawer.DrawerItemInset
 import org.tasks.compose.drawer.SearchButtonSize
 import org.tasks.compose.drawer.TaskListDrawer
+import org.tasks.compose.edit.FloatingToolbarBottomMargin
 import org.tasks.compose.horizontalResizeCursor
+import org.tasks.compose.pickers.DueDatePickerSheet
+import org.tasks.compose.pickers.SnoozeDialog
+import org.tasks.compose.pickers.alarmFromSelection
+import org.tasks.compose.pickers.alarmToSelection
 import org.tasks.compose.platformNavigationBarsPadding
 import org.tasks.compose.platformSidebarInsets
 import org.tasks.compose.platformStatusBarInsets
 import org.tasks.compose.pricing.PricingMode
-import org.tasks.compose.SubscriptionOnboardingScreen
-import org.tasks.compose.TasksBasicAlertDialog
-import org.tasks.compose.TasksModalBottomSheet
 import org.tasks.compose.pricing.PricingScreen
 import org.tasks.compose.pricing.SOURCE_MANAGE_SUBSCRIPTION
-import org.tasks.compose.pricing.supporterFeatures
 import org.tasks.compose.pricing.cardCheckout
 import org.tasks.compose.pricing.cardPortalLauncher
 import org.tasks.compose.pricing.rememberPaywallSatisfied
-import org.tasks.compose.settings.rememberRestoreCallbacks
-import org.tasks.compose.settings.restoreSuccessButtonText
+import org.tasks.compose.pricing.supporterFeatures
+import org.tasks.compose.rememberDateFormatter
 import org.tasks.compose.settings.CaldavAccountSettingsDetail
-import org.tasks.compose.accounts.SignInErrorDialog
-import org.tasks.compose.accounts.SignInProgressDialog
 import org.tasks.compose.settings.CaldavAccountSettingsPane
 import org.tasks.compose.settings.DesktopLinkCallbacks
-import org.tasks.compose.settings.RestorePurchasesScreen
 import org.tasks.compose.settings.EtebaseAccountSettingsDetail
 import org.tasks.compose.settings.EtebaseAccountSettingsPane
 import org.tasks.compose.settings.GoogleTasksAccountSettingsDetail
 import org.tasks.compose.settings.GoogleTasksAccountSettingsPane
-import org.tasks.compose.settings.MicrosoftAccountSettingsDetail
-import org.tasks.compose.settings.MicrosoftAccountSettingsPane
 import org.tasks.compose.settings.HelpAndFeedbackDetail
-import org.tasks.compose.settings.NavigationDrawerDetail
-import org.tasks.compose.settings.NotificationsDetail
-import org.tasks.compose.settings.TaskDefaultsDetail
 import org.tasks.compose.settings.LinkDesktopScreen
 import org.tasks.compose.settings.ListSettingsScreen
-import org.tasks.compose.settings.TagSettingsScreen
 import org.tasks.compose.settings.LocalAccountSettingsDetail
 import org.tasks.compose.settings.LocalAccountSettingsPane
 import org.tasks.compose.settings.LookAndFeelDetail
 import org.tasks.compose.settings.MainSettingsScreen
 import org.tasks.compose.settings.ManageSubscriptionSheetContent
+import org.tasks.compose.settings.MicrosoftAccountSettingsDetail
+import org.tasks.compose.settings.MicrosoftAccountSettingsPane
+import org.tasks.compose.settings.NavigationDrawerDetail
+import org.tasks.compose.settings.NotificationsDetail
 import org.tasks.compose.settings.OpenTaskAccountSettingsDetail
 import org.tasks.compose.settings.OpenTaskAccountSettingsPane
 import org.tasks.compose.settings.ProCardState
+import org.tasks.compose.settings.RestorePurchasesScreen
 import org.tasks.compose.settings.SettingsMenuButton
 import org.tasks.compose.settings.SettingsPane
+import org.tasks.compose.settings.TagSettingsScreen
+import org.tasks.compose.settings.TaskDefaultsDetail
 import org.tasks.compose.settings.TasksAccountSettingsDetail
 import org.tasks.compose.settings.TasksAccountSettingsPane
 import org.tasks.compose.settings.WorksWithDetail
+import org.tasks.compose.settings.rememberRestoreCallbacks
+import org.tasks.compose.settings.restoreSuccessButtonText
 import org.tasks.compose.sort.BottomSheetContent
 import org.tasks.compose.sort.SortPicker
 import org.tasks.compose.sort.SortSheetContent
 import org.tasks.compose.sort.completedOptions
 import org.tasks.compose.sort.groupOptions
 import org.tasks.compose.sort.subtaskOptions
+import org.tasks.compose.tasklist.RowState
+import org.tasks.compose.tasklist.TaskList
+import org.tasks.compose.tasklist.TaskRow
+import org.tasks.compose.tasklist.rowState
+import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.TaskContainer
 import org.tasks.data.UUIDHelper
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.TagDataDao
+import org.tasks.data.dao.tasksOrgAccount
+import org.tasks.data.deletions
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.TagData
@@ -248,57 +253,59 @@ import org.tasks.extensions.guarded
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.EmptyFilter
 import org.tasks.filters.Filter
-import org.tasks.filters.FilterProvider.Companion.REQUEST_NEW_TAGS
-import org.tasks.filters.key
 import org.tasks.filters.FilterPreferenceCodec
+import org.tasks.filters.FilterProvider.Companion.REQUEST_NEW_TAGS
 import org.tasks.filters.MyTasksFilter
 import org.tasks.filters.SearchFilter
-import org.tasks.preferences.TasksPreferences
 import org.tasks.filters.TagFilter
+import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.themes.ColorProvider
-import org.tasks.compose.rememberDateFormatter
+import org.tasks.kmp.org.tasks.themes.ColorProvider.BLUE_500
+import org.tasks.preferences.AppPreferences
+import org.tasks.preferences.DatePickerPreferences
+import org.tasks.preferences.TasksPreferences
+import org.tasks.reminders.SNOOZE_PICKER_OFFSET
 import org.tasks.service.UpgradeState
 import org.tasks.tasklist.SectionedDataSource
 import org.tasks.tasklist.TasksResults
-import org.tasks.kmp.org.tasks.themes.ColorProvider.BLUE_500
 import org.tasks.themes.BaseTheme
+import org.tasks.themes.TasksIcons
+import org.tasks.themes.TasksTheme
 import org.tasks.themes.ThemeColorSpring
 import org.tasks.themes.floatingBarColors
-import org.tasks.themes.rememberThemeColor
 import org.tasks.themes.isDarkTheme
-import org.tasks.themes.TasksTheme
+import org.tasks.themes.rememberThemeColor
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
-import org.tasks.reminders.SNOOZE_PICKER_OFFSET
 import org.tasks.viewmodel.AddAccountViewModel
 import org.tasks.viewmodel.AppViewModel
 import org.tasks.viewmodel.CaldavCalendarSettingsViewModel
 import org.tasks.viewmodel.DrawerViewModel
 import org.tasks.viewmodel.EtebaseCalendarSettingsViewModel
-import org.tasks.viewmodel.LocalListSettingsViewModel
-import org.tasks.viewmodel.TagSettingsViewModel
 import org.tasks.viewmodel.FilterPickerViewModel
-import org.tasks.viewmodel.ListSettingsViewModel
 import org.tasks.viewmodel.GoogleTaskListSettingsViewModel
-import org.tasks.viewmodel.MicrosoftListSettingsViewModel
+import org.tasks.viewmodel.ListSettingsViewModel
+import org.tasks.viewmodel.LocalListSettingsViewModel
 import org.tasks.viewmodel.MainSettingsViewModel
-import org.tasks.viewmodel.PendingTaskSaves
-import org.tasks.viewmodel.ProCardViewModel
+import org.tasks.viewmodel.MicrosoftListSettingsViewModel
 import org.tasks.viewmodel.OnboardingNavigation
 import org.tasks.viewmodel.OnboardingScreen
 import org.tasks.viewmodel.OnboardingState
-import org.tasks.viewmodel.routeOnboarding
-import org.tasks.viewmodel.SubscriptionOnboardingViewModel
+import org.tasks.viewmodel.PendingTaskSaves
+import org.tasks.viewmodel.ProCardViewModel
 import org.tasks.viewmodel.SortSettingsViewModel
+import org.tasks.viewmodel.SubscriptionOnboardingViewModel
+import org.tasks.viewmodel.TagSettingsViewModel
 import org.tasks.viewmodel.TaskEditViewModel
 import org.tasks.viewmodel.TaskListViewModel
+import org.tasks.viewmodel.routeOnboarding
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.no_task_selected
 import tasks.kmp.generated.resources.add_account
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.dismiss
+import tasks.kmp.generated.resources.failed_to_save_task
 import tasks.kmp.generated.resources.local_list_description
 import tasks.kmp.generated.resources.local_list_title
-import tasks.kmp.generated.resources.failed_to_save_task
+import tasks.kmp.generated.resources.no_task_selected
 import tasks.kmp.generated.resources.not_available_desktop
 import tasks.kmp.generated.resources.resize_panes
 import tasks.kmp.generated.resources.settings
@@ -313,17 +320,19 @@ fun App(
     currentEnvironment: String = TasksServerEnvironment.ENV_PRODUCTION,
     onSelectEnvironment: (String) -> Unit = {},
 ) {
-    val uriHandler = remember(openUrl) {
-        object : androidx.compose.ui.platform.UriHandler {
-            override fun openUri(uri: String) {
-                val normalized = when {
-                    uri.contains("://") || uri.startsWith("mailto:") -> uri
-                    else -> "https://$uri"
+    val uriHandler =
+        remember(openUrl) {
+            object : androidx.compose.ui.platform.UriHandler {
+                override fun openUri(uri: String) {
+                    val normalized =
+                        when {
+                            uri.contains("://") || uri.startsWith("mailto:") -> uri
+                            else -> "https://$uri"
+                        }
+                    openUrl(normalized)
                 }
-                openUrl(normalized)
             }
         }
-    }
     val tasksPreferences = koinInject<TasksPreferences>()
     val baseTheme by remember { tasksPreferences.flow(TasksPreferences.theme, BaseTheme.DEFAULT) }
         .collectAsState(initial = BaseTheme.DEFAULT)
@@ -344,1136 +353,1267 @@ fun App(
         val tagDataDao = koinInject<org.tasks.data.dao.TagDataDao>()
         val syncAdapters = koinInject<org.tasks.sync.SyncAdapters>()
         val is24Hour = org.tasks.time.is24HourFormat()
-        val taskEditDependencies = remember(repeatRuleToString, tagDataDao, syncAdapters, is24Hour) {
-            org.tasks.compose.edit.TaskEditDependencies(
-                repeatRuleToString = repeatRuleToString,
-                createTagPickerViewModel = { org.tasks.tags.TagPickerViewModel(tagDataDao, syncAdapters) },
-                is24HourFormat = is24Hour,
-            )
-        }
+        val taskEditDependencies =
+            remember(repeatRuleToString, tagDataDao, syncAdapters, is24Hour) {
+                org.tasks.compose.edit.TaskEditDependencies(
+                    repeatRuleToString = repeatRuleToString,
+                    createTagPickerViewModel = { org.tasks.tags.TagPickerViewModel(tagDataDao, syncAdapters) },
+                    is24HourFormat = is24Hour,
+                )
+            }
         val signInSession = koinViewModel<SignInSessionViewModel>().session
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalUriHandler provides uriHandler,
             org.tasks.compose.edit.LocalTaskEditDependencies provides taskEditDependencies,
             LocalSignInSession provides signInSession,
         ) {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            val appViewModel = koinViewModel<AppViewModel>()
-            val configuration = koinInject<PlatformConfiguration>()
-            val reporting = koinInject<Reporting>()
-            val pendingSaves = koinInject<PendingTaskSaves>()
-            val subtaskTrees = koinInject<SubtaskTreeRegistry>()
-            val hasAccount by appViewModel.hasAccount.collectAsState()
-            val subscriptionProvider = koinInject<SubscriptionProvider>()
-            val stripePurchases = koinInject<StripePurchases>()
-            val koin = getKoin()
-            val storeBillingProvider = remember(koin) { koin.getOrNull<StoreBillingProvider>() }
-            val subscriptionInfo by subscriptionProvider.subscription.collectAsState(initial = null)
-            var cloudSignInSource by rememberSaveable { mutableStateOf<String?>(null) }
-            val signInProviders = if (configuration.appStore == AppStore.APP_STORE) {
-                APP_STORE_SIGN_IN_PROVIDERS
-            } else {
-                DEFAULT_SIGN_IN_PROVIDERS
-            }
-            fun showCloudSignIn(source: String) {
-                reporting.logEvent(
-                    AnalyticsEvents.PRICING_SIGN_IN_CLICK,
-                    AnalyticsEvents.PARAM_SOURCE to source,
-                )
-                cloudSignInSource = source
-            }
-            fun signInToTasksOrg(provider: SignInProvider, source: String, owned: Boolean = true) {
-                val oauthProvider = provider.oauthProvider
-                reporting.logEvent(
-                    AnalyticsEvents.SIGN_IN_PROVIDER_SELECTED,
-                    AnalyticsEvents.PARAM_PROVIDER to oauthProvider.name,
-                )
-                signInSession.signIn(
-                    platform = Platform.TASKS_ORG,
-                    provider = oauthProvider,
-                    source = source,
-                    owned = owned,
-                )
-            }
-            var wasInOnboarding by rememberSaveable { mutableStateOf(false) }
-            var wasInCloudOnboarding by rememberSaveable { mutableStateOf(false) }
-
-            // Layout geometry is read off the main thread; hold the first frame until it lands
-            // rather than drawing defaults and animating to the stored values a frame later. Read
-            // from AppViewModel, which is built either way - gating on a view model that also runs
-            // the drawer's filter queries meant running those queries behind the welcome screen.
-            //
-            // It only ever goes from null to a value, so this gate cannot close again: everything
-            // below - the back stack, and every view model hanging off it - lives inside this
-            // branch, and re-entering the gate would dispose the lot.
-            val layout = appViewModel.layout.collectAsState().value
-
-            SnoozeRequests()
-
-            if (hasAccount == null || layout == null) {
-                return@Surface
-            }
-
-            val backStack = rememberNavBackStack(
-                SavedStateConfiguration {
-                    serializersModule = SerializersModule {
-                        polymorphic(NavKey::class) {
-                            subclass(WelcomeDestination::class, WelcomeDestination.serializer())
-                            subclass(AddAccountDestination::class, AddAccountDestination.serializer())
-                            subclass(CaldavSignInDestination::class, CaldavSignInDestination.serializer())
-                            subclass(EtebaseSignInDestination::class, EtebaseSignInDestination.serializer())
-                            subclass(TaskListDestination::class, TaskListDestination.serializer())
-                            subclass(TaskEditDestination::class, TaskEditDestination.serializer())
-                            subclass(SettingsDestination::class, SettingsDestination.serializer())
-                            subclass(LinkDesktopDestination::class, LinkDesktopDestination.serializer())
-                            subclass(RestorePurchasesDestination::class, RestorePurchasesDestination.serializer())
-                            subclass(PricingDestination::class, PricingDestination.serializer())
-                            subclass(
-                                SubscriptionOnboardingDestination::class,
-                                SubscriptionOnboardingDestination.serializer(),
-                            )
-                        }
+            Surface(modifier = Modifier.fillMaxSize()) {
+                val appViewModel = koinViewModel<AppViewModel>()
+                val configuration = koinInject<PlatformConfiguration>()
+                val reporting = koinInject<Reporting>()
+                val pendingSaves = koinInject<PendingTaskSaves>()
+                val subtaskTrees = koinInject<SubtaskTreeRegistry>()
+                val hasAccount by appViewModel.hasAccount.collectAsState()
+                val subscriptionProvider = koinInject<SubscriptionProvider>()
+                val stripePurchases = koinInject<StripePurchases>()
+                val koin = getKoin()
+                val storeBillingProvider = remember(koin) { koin.getOrNull<StoreBillingProvider>() }
+                val subscriptionInfo by subscriptionProvider.subscription.collectAsState(initial = null)
+                var cloudSignInSource by rememberSaveable { mutableStateOf<String?>(null) }
+                val signInProviders =
+                    if (configuration.appStore == AppStore.APP_STORE) {
+                        APP_STORE_SIGN_IN_PROVIDERS
+                    } else {
+                        DEFAULT_SIGN_IN_PROVIDERS
                     }
-                },
-                if (hasAccount == true) TaskListDestination else WelcomeDestination,
-            )
 
-            val coveredByPaywall = backStack.lastOrNull().hidesDialogs
-            val celebrating = backStack.lastOrNull().discardsDialogs
-
-            LaunchedEffect(Unit) {
-                combine(
-                    snapshotFlow { hasAccount },
-                    snapshotFlow { backStack.isAddingAccount() },
-                    tasksPreferences.flow(TasksPreferences.needsCloudOnboarding, false),
-                ) { account, addingAccount, needsCloud ->
-                    Triple(account, addingAccount, needsCloud)
-                }
-                    .distinctUntilChanged()
-                    .collect { (account, addingAccount, needsCloud) ->
-                        val routing = routeOnboarding(
-                            state = OnboardingState(wasInOnboarding, wasInCloudOnboarding),
-                            hasAccount = account,
-                            needsCloudOnboarding = needsCloud,
-                            isImporting = false,
-                            isAddingAccount = addingAccount,
-                        )
-                        val leftCloudOnboarding = wasInCloudOnboarding && !routing.state.wasInCloudOnboarding
-                        wasInOnboarding = routing.state.wasInOnboarding
-                        wasInCloudOnboarding = routing.state.wasInCloudOnboarding
-                        when (val navigation = routing.navigation) {
-                            is OnboardingNavigation.Push ->
-                                backStack.push(navigation.screen.destination)
-                            is OnboardingNavigation.ClearBackStack ->
-                                if (
-                                    !leftCloudOnboarding ||
-                                    navigation.screen != OnboardingScreen.HOME ||
-                                    !backStack.leaveCloudOnboarding()
-                                ) {
-                                    backStack.replaceAllWith(navigation.screen.destination)
-                                }
-                            null -> Unit
-                        }
-                    }
-            }
-
-            // Not built during onboarding. All three start querying the moment they are constructed
-            // - the task list from its own state flow, the drawer and the picker from init - and
-            // none of them has an account to query for yet, so building them unconditionally had
-            // them running the task list, drawer and list-picker queries behind the welcome screen.
-            val accountScope = rememberAccountViewModelStoreOwner(hasAccount == true)
-            val taskListViewModel = if (hasAccount == true) {
-                koinViewModel<TaskListViewModel>(viewModelStoreOwner = accountScope)
-            } else {
-                null
-            }
-            val drawerViewModel = if (hasAccount == true) {
-                koinViewModel<DrawerViewModel>(viewModelStoreOwner = accountScope)
-            } else {
-                null
-            }
-            // Scoped to the app rather than to the task edit nav entry. Inside the entry it was
-            // rebuilt on every task open, re-running listPickerItems() and allLists() each time.
-            val listPickerViewModel = if (hasAccount == true) {
-                koinViewModel<FilterPickerViewModel>(
-                    viewModelStoreOwner = accountScope,
-                    key = "list_picker",
-                    parameters = { org.koin.core.parameter.parametersOf(true) },
-                )
-            } else {
-                null
-            }
-
-            val topDestination = backStack.lastOrNull()
-            val showChrome = topDestination is TaskListDestination || topDestination is TaskEditDestination
-            val hasDetailOpen = topDestination is TaskEditDestination
-
-            val density = LocalDensity.current
-            val layoutDirection = LocalLayoutDirection.current
-            val windowWidth = currentWindowDpSize().width
-            val wideLayout = windowWidth >= 600.dp
-
-            val storedSidebarWidth = layout.sidebarWidth
-            val storedPaneWidth = layout.taskListPaneWidth
-            val sidebarExpanded = layout.sidebarExpanded
-            // The start edge, not the left one. The sidebar is laid out at the start, so in RTL it
-            // has to reserve the right-hand inset - and this is no longer only padding: every width
-            // decision below is computed from it, so taking the wrong side told the app it had space
-            // it didn't and let it pick a two-pane layout that squeezed the editor under its minimum.
-            val sidebarCutout = platformSidebarInsets().calculateStartPadding(layoutDirection)
-
-            // With a task open the panes come first, and the sidebar gives way in steps rather than
-            // all at once: expanded sidebar, then rail, then nothing. Every step has to leave room
-            // for both panes - a sidebar of any width beside a lone editor is clutter, not
-            // navigation - so the only thing that changes between the steps is the footprint.
-            val sidebarNeeds = if (hasDetailOpen) TwoPaneMinWidth else TaskListPaneMinWidth
-            // Widths are clamped for display only. The stored preference is never overwritten by a
-            // window too narrow to honour it, so it comes back when there's room again.
-            val maxSidebarWidth =
-                (windowWidth - sidebarCutout - PanelGutterWidth - sidebarNeeds)
-                    .coerceAtLeast(SidebarMinWidth)
-            // Non-null only while the user is dragging the sidebar handle.
-            var draggedSidebarWidth by remember { mutableStateOf<Dp?>(null) }
-            val sidebarWidth = (draggedSidebarWidth ?: storedSidebarWidth)
-                .coerceIn(SidebarMinWidth, maxSidebarWidth)
-
-            val expandedSidebarSpace = sidebarCutout + sidebarWidth + PanelGutterWidth
-            val railSidebarSpace = sidebarCutout + SidebarRailWidth
-            // The rail is the cheapest footprint there is, so if the panes don't fit beside it they
-            // don't fit beside any sidebar. Both rungs have to be monotonic in the sidebar's own
-            // state, or the menu button inverts: testing "does the *current* footprint fit" made
-            // expanding hide the sidebar wherever the drawer didn't fit but the rail did. Which
-            // rung applies never depends on sidebarExpanded, and - because maxSidebarWidth is
-            // clamped against the same sidebarNeeds - never on the live drag width either.
-            val showSidebar = wideLayout &&
-                (!hasDetailOpen || windowWidth >= TwoPaneWindowMinWidth) &&
-                windowWidth - railSidebarSpace >= sidebarNeeds
-            // maxSidebarWidth is clamped up to SidebarMinWidth, so there is a band of widths - with
-            // a task open, roughly 840dp to 888dp - where the rail fits beside the panes but no
-            // sidebar can ever expand beside them. Everything that offers to expand has to know,
-            // or it offers something that cannot happen.
-            val canExpandSidebar = showSidebar &&
-                windowWidth - expandedSidebarSpace >= sidebarNeeds
-            val sidebarShownExpanded = canExpandSidebar && sidebarExpanded
-            // Stepping down to the rail is animated, but only the sidebar itself animates.
-            val sidebarExpandProgress by animateFloatAsState(
-                targetValue = if (sidebarShownExpanded) 1f else 0f,
-                label = "sidebarExpand",
-            )
-            val currentSidebarWidth = lerp(SidebarRailWidth, sidebarWidth, sidebarExpandProgress)
-            // Where the sidebar is going, never where it currently is. Everything below decides how
-            // many panes there are, and the scene strategy tears the editor pane down and rebuilds
-            // it whenever that answer changes - so an answer derived from a value that is mid-flight
-            // flips twice per animation. Opening a task at ~850dp collapses the sidebar to a rail,
-            // and reading the in-flight width there said "one pane" for the first half of the
-            // collapse and "two panes" for the rest. The panes are laid out inside whatever the
-            // animating sidebar leaves them either way; it is only the count that has to hold still.
-            val sidebarSpace = if (showSidebar) {
-                sidebarCutout +
-                    if (sidebarShownExpanded) sidebarWidth + PanelGutterWidth else SidebarRailWidth
-            } else {
-                0.dp
-            }
-            val paneAreaWidth = windowWidth - sidebarSpace
-            // The window size class decides whether two panes are wanted; the space actually left
-            // over beside the sidebar decides whether they fit.
-            val twoPaneLayout =
-                windowWidth >= TwoPaneWindowMinWidth && paneAreaWidth >= TwoPaneMinWidth
-            val maxListPaneWidth = (paneAreaWidth - PanelGutterWidth - TaskEditPaneMinWidth)
-                .coerceAtLeast(TaskListPaneMinWidth)
-            val listPaneWidth = storedPaneWidth.coerceIn(TaskListPaneMinWidth, maxListPaneWidth)
-
-            val paneExpansionState = rememberPaneExpansionState()
-            LaunchedEffect(paneExpansionState, listPaneWidth, density) {
-                paneExpansionState.setFirstPaneWidth(with(density) { listPaneWidth.roundToPx() })
-            }
-            val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
-            val windowPaneDirective = remember(windowAdaptiveInfo, twoPaneLayout) {
-                val directive = calculatePaneScaffoldDirective(windowAdaptiveInfo)
-                    .copy(horizontalPartitionSpacerSize = PanelGutterWidth)
-                if (twoPaneLayout) directive else directive.copy(maxHorizontalPartitions = 1)
-            }
-            val paneDirective = rememberHeldPaneDirective(
-                directive = windowPaneDirective,
-                showing = backStack.lastOrNull().let {
-                    it is TaskListDestination || it is TaskEditDestination
-                },
-            )
-            val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
-                directive = paneDirective,
-                paneExpansionState = paneExpansionState,
-                paneExpansionDragHandle = { state ->
-                    TaskListPaneDragHandle(
-                        paneExpansionState = state,
-                        width = listPaneWidth,
-                        maxWidth = maxListPaneWidth,
-                        storedWidth = storedPaneWidth,
-                        onWidthChanged = { appViewModel.setTaskListPaneWidth(it) },
+                fun showCloudSignIn(source: String) {
+                    reporting.logEvent(
+                        AnalyticsEvents.PRICING_SIGN_IN_CLICK,
+                        AnalyticsEvents.PARAM_SOURCE to source,
                     )
-                },
-            )
-
-            val taskListState = taskListViewModel?.state?.collectAsState()?.value
-            val drawerState = drawerViewModel?.let { it.state.collectAsState().value }
-                ?: EmptyDrawerState
-            val materialDrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-            val chromeScope = rememberCoroutineScope()
-            val chromeCaldavDao = koinInject<CaldavDao>()
-            val tasksAccountDataRepository = koinInject<TasksAccountDataRepository>()
-            val isDarkChrome = isDarkTheme()
-            var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
-            var createTaskAfterList by rememberSaveable { mutableStateOf(false) }
-            var showNewTag by rememberSaveable { mutableStateOf(false) }
-            var celebrations by rememberSaveable { mutableIntStateOf(0) }
-            LaunchedEffect(celebrating) {
-                if (celebrating) {
-                    celebrations++
-                    newListAccountId = null
-                    createTaskAfterList = false
-                    showNewTag = false
+                    cloudSignInSource = source
                 }
-            }
-            val writableListFlow = remember(chromeCaldavDao) { chromeCaldavDao.watchHasWritableList() }
-            val hasWritableList by writableListFlow.collectAsState(initial = true)
 
-            // Seeded here rather than in the task list nav entry: that entry is disposed whenever a
-            // task is opened in single-pane, and re-running this on back would undo the user's pick.
-            val filterCodec = koinInject<FilterPreferenceCodec>()
-            LaunchedEffect(taskListViewModel) {
-                if (taskListViewModel != null &&
-                    taskListViewModel.state.value.filter is EmptyFilter
+                fun signInToTasksOrg(
+                    provider: SignInProvider,
+                    source: String,
+                    owned: Boolean = true,
                 ) {
-                    taskListViewModel.setFilter(startupFilter(tasksPreferences, filterCodec))
+                    val oauthProvider = provider.oauthProvider
+                    reporting.logEvent(
+                        AnalyticsEvents.SIGN_IN_PROVIDER_SELECTED,
+                        AnalyticsEvents.PARAM_PROVIDER to oauthProvider.name,
+                    )
+                    signInSession.signIn(
+                        platform = Platform.TASKS_ORG,
+                        provider = oauthProvider,
+                        source = source,
+                        owned = owned,
+                    )
                 }
-            }
+                var wasInOnboarding by rememberSaveable { mutableStateOf(false) }
+                var wasInCloudOnboarding by rememberSaveable { mutableStateOf(false) }
 
-            // The one place the drawer's selection is set. Everywhere that changes the filter -
-            // the drawer itself, the list and tag dialogs, the seed above, a restored back stack -
-            // goes through the task list view model, so mirroring it here rather than at each of
-            // those call sites leaves nothing to keep in sync by hand.
-            LaunchedEffect(taskListState?.filter) {
-                taskListState?.filter?.let { filter ->
-                    drawerViewModel?.setSelectedFilter(filter)
-                    if (filter !is EmptyFilter && filter !is SearchFilter) {
-                        filterCodec.encode(filter)?.let {
-                            tasksPreferences.set(TasksPreferences.lastViewedList, it)
+                // Layout geometry is read off the main thread; hold the first frame until it lands
+                // rather than drawing defaults and animating to the stored values a frame later. Read
+                // from AppViewModel, which is built either way - gating on a view model that also runs
+                // the drawer's filter queries meant running those queries behind the welcome screen.
+                //
+                // It only ever goes from null to a value, so this gate cannot close again: everything
+                // below - the back stack, and every view model hanging off it - lives inside this
+                // branch, and re-entering the gate would dispose the lot.
+                val layout = appViewModel.layout.collectAsState().value
+
+                SnoozeRequests()
+
+                if (hasAccount == null || layout == null) {
+                    return@Surface
+                }
+
+                val backStack =
+                    rememberNavBackStack(
+                        SavedStateConfiguration {
+                            serializersModule =
+                                SerializersModule {
+                                    polymorphic(NavKey::class) {
+                                        subclass(WelcomeDestination::class, WelcomeDestination.serializer())
+                                        subclass(AddAccountDestination::class, AddAccountDestination.serializer())
+                                        subclass(CaldavSignInDestination::class, CaldavSignInDestination.serializer())
+                                        subclass(EtebaseSignInDestination::class, EtebaseSignInDestination.serializer())
+                                        subclass(TaskListDestination::class, TaskListDestination.serializer())
+                                        subclass(TaskEditDestination::class, TaskEditDestination.serializer())
+                                        subclass(SettingsDestination::class, SettingsDestination.serializer())
+                                        subclass(LinkDesktopDestination::class, LinkDesktopDestination.serializer())
+                                        subclass(RestorePurchasesDestination::class, RestorePurchasesDestination.serializer())
+                                        subclass(PricingDestination::class, PricingDestination.serializer())
+                                        subclass(
+                                            SubscriptionOnboardingDestination::class,
+                                            SubscriptionOnboardingDestination.serializer(),
+                                        )
+                                    }
+                                }
+                        },
+                        if (hasAccount == true) TaskListDestination else WelcomeDestination,
+                    )
+
+                val coveredByPaywall = backStack.lastOrNull().hidesDialogs
+                val celebrating = backStack.lastOrNull().discardsDialogs
+
+                LaunchedEffect(Unit) {
+                    combine(
+                        snapshotFlow { hasAccount },
+                        snapshotFlow { backStack.isAddingAccount() },
+                        tasksPreferences.flow(TasksPreferences.needsCloudOnboarding, false),
+                    ) { account, addingAccount, needsCloud ->
+                        Triple(account, addingAccount, needsCloud)
+                    }.distinctUntilChanged()
+                        .collect { (account, addingAccount, needsCloud) ->
+                            val routing =
+                                routeOnboarding(
+                                    state = OnboardingState(wasInOnboarding, wasInCloudOnboarding),
+                                    hasAccount = account,
+                                    needsCloudOnboarding = needsCloud,
+                                    isImporting = false,
+                                    isAddingAccount = addingAccount,
+                                )
+                            val leftCloudOnboarding = wasInCloudOnboarding && !routing.state.wasInCloudOnboarding
+                            wasInOnboarding = routing.state.wasInOnboarding
+                            wasInCloudOnboarding = routing.state.wasInCloudOnboarding
+                            when (val navigation = routing.navigation) {
+                                is OnboardingNavigation.Push -> {
+                                    backStack.push(navigation.screen.destination)
+                                }
+
+                                is OnboardingNavigation.ClearBackStack -> {
+                                    if (
+                                        !leftCloudOnboarding ||
+                                        navigation.screen != OnboardingScreen.HOME ||
+                                        !backStack.leaveCloudOnboarding()
+                                    ) {
+                                        backStack.replaceAllWith(navigation.screen.destination)
+                                    }
+                                }
+
+                                null -> {
+                                    Unit
+                                }
+                            }
+                        }
+                }
+
+                // Not built during onboarding. All three start querying the moment they are constructed
+                // - the task list from its own state flow, the drawer and the picker from init - and
+                // none of them has an account to query for yet, so building them unconditionally had
+                // them running the task list, drawer and list-picker queries behind the welcome screen.
+                val accountScope = rememberAccountViewModelStoreOwner(hasAccount == true)
+                val taskListViewModel =
+                    if (hasAccount == true) {
+                        koinViewModel<TaskListViewModel>(viewModelStoreOwner = accountScope)
+                    } else {
+                        null
+                    }
+                val drawerViewModel =
+                    if (hasAccount == true) {
+                        koinViewModel<DrawerViewModel>(viewModelStoreOwner = accountScope)
+                    } else {
+                        null
+                    }
+                // Scoped to the app rather than to the task edit nav entry. Inside the entry it was
+                // rebuilt on every task open, re-running listPickerItems() and allLists() each time.
+                val listPickerViewModel =
+                    if (hasAccount == true) {
+                        koinViewModel<FilterPickerViewModel>(
+                            viewModelStoreOwner = accountScope,
+                            key = "list_picker",
+                            parameters = {
+                                org.koin.core.parameter
+                                    .parametersOf(true)
+                            },
+                        )
+                    } else {
+                        null
+                    }
+
+                val topDestination = backStack.lastOrNull()
+                val showChrome = topDestination is TaskListDestination || topDestination is TaskEditDestination
+                val hasDetailOpen = topDestination is TaskEditDestination
+
+                val density = LocalDensity.current
+                val layoutDirection = LocalLayoutDirection.current
+                val windowWidth = currentWindowDpSize().width
+                val wideLayout = windowWidth >= 600.dp
+
+                val storedSidebarWidth = layout.sidebarWidth
+                val storedPaneWidth = layout.taskListPaneWidth
+                val sidebarExpanded = layout.sidebarExpanded
+                // The start edge, not the left one. The sidebar is laid out at the start, so in RTL it
+                // has to reserve the right-hand inset - and this is no longer only padding: every width
+                // decision below is computed from it, so taking the wrong side told the app it had space
+                // it didn't and let it pick a two-pane layout that squeezed the editor under its minimum.
+                val sidebarCutout = platformSidebarInsets().calculateStartPadding(layoutDirection)
+
+                // With a task open the panes come first, and the sidebar gives way in steps rather than
+                // all at once: expanded sidebar, then rail, then nothing. Every step has to leave room
+                // for both panes - a sidebar of any width beside a lone editor is clutter, not
+                // navigation - so the only thing that changes between the steps is the footprint.
+                val sidebarNeeds = if (hasDetailOpen) TwoPaneMinWidth else TaskListPaneMinWidth
+                // Widths are clamped for display only. The stored preference is never overwritten by a
+                // window too narrow to honour it, so it comes back when there's room again.
+                val maxSidebarWidth =
+                    (windowWidth - sidebarCutout - PanelGutterWidth - sidebarNeeds)
+                        .coerceAtLeast(SidebarMinWidth)
+                // Non-null only while the user is dragging the sidebar handle.
+                var draggedSidebarWidth by remember { mutableStateOf<Dp?>(null) }
+                val sidebarWidth =
+                    (draggedSidebarWidth ?: storedSidebarWidth)
+                        .coerceIn(SidebarMinWidth, maxSidebarWidth)
+
+                val expandedSidebarSpace = sidebarCutout + sidebarWidth + PanelGutterWidth
+                val railSidebarSpace = sidebarCutout + SidebarRailWidth
+                // The rail is the cheapest footprint there is, so if the panes don't fit beside it they
+                // don't fit beside any sidebar. Both rungs have to be monotonic in the sidebar's own
+                // state, or the menu button inverts: testing "does the *current* footprint fit" made
+                // expanding hide the sidebar wherever the drawer didn't fit but the rail did. Which
+                // rung applies never depends on sidebarExpanded, and - because maxSidebarWidth is
+                // clamped against the same sidebarNeeds - never on the live drag width either.
+                val showSidebar =
+                    wideLayout &&
+                        (!hasDetailOpen || windowWidth >= TwoPaneWindowMinWidth) &&
+                        windowWidth - railSidebarSpace >= sidebarNeeds
+                // maxSidebarWidth is clamped up to SidebarMinWidth, so there is a band of widths - with
+                // a task open, roughly 840dp to 888dp - where the rail fits beside the panes but no
+                // sidebar can ever expand beside them. Everything that offers to expand has to know,
+                // or it offers something that cannot happen.
+                val canExpandSidebar =
+                    showSidebar &&
+                        windowWidth - expandedSidebarSpace >= sidebarNeeds
+                val sidebarShownExpanded = canExpandSidebar && sidebarExpanded
+                // Stepping down to the rail is animated, but only the sidebar itself animates.
+                val sidebarExpandProgress by animateFloatAsState(
+                    targetValue = if (sidebarShownExpanded) 1f else 0f,
+                    label = "sidebarExpand",
+                )
+                val currentSidebarWidth = lerp(SidebarRailWidth, sidebarWidth, sidebarExpandProgress)
+                // Where the sidebar is going, never where it currently is. Everything below decides how
+                // many panes there are, and the scene strategy tears the editor pane down and rebuilds
+                // it whenever that answer changes - so an answer derived from a value that is mid-flight
+                // flips twice per animation. Opening a task at ~850dp collapses the sidebar to a rail,
+                // and reading the in-flight width there said "one pane" for the first half of the
+                // collapse and "two panes" for the rest. The panes are laid out inside whatever the
+                // animating sidebar leaves them either way; it is only the count that has to hold still.
+                val sidebarSpace =
+                    if (showSidebar) {
+                        sidebarCutout +
+                            if (sidebarShownExpanded) sidebarWidth + PanelGutterWidth else SidebarRailWidth
+                    } else {
+                        0.dp
+                    }
+                val paneAreaWidth = windowWidth - sidebarSpace
+                // The window size class decides whether two panes are wanted; the space actually left
+                // over beside the sidebar decides whether they fit.
+                val twoPaneLayout =
+                    windowWidth >= TwoPaneWindowMinWidth && paneAreaWidth >= TwoPaneMinWidth
+                val maxListPaneWidth =
+                    (paneAreaWidth - PanelGutterWidth - TaskEditPaneMinWidth)
+                        .coerceAtLeast(TaskListPaneMinWidth)
+                val listPaneWidth = storedPaneWidth.coerceIn(TaskListPaneMinWidth, maxListPaneWidth)
+
+                val paneExpansionState = rememberPaneExpansionState()
+                LaunchedEffect(paneExpansionState, listPaneWidth, density) {
+                    paneExpansionState.setFirstPaneWidth(with(density) { listPaneWidth.roundToPx() })
+                }
+                val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
+                val windowPaneDirective =
+                    remember(windowAdaptiveInfo, twoPaneLayout) {
+                        val directive =
+                            calculatePaneScaffoldDirective(windowAdaptiveInfo)
+                                .copy(horizontalPartitionSpacerSize = PanelGutterWidth)
+                        if (twoPaneLayout) directive else directive.copy(maxHorizontalPartitions = 1)
+                    }
+                val paneDirective =
+                    rememberHeldPaneDirective(
+                        directive = windowPaneDirective,
+                        showing =
+                            backStack.lastOrNull().let {
+                                it is TaskListDestination || it is TaskEditDestination
+                            },
+                    )
+                val listDetailStrategy =
+                    rememberListDetailSceneStrategy<NavKey>(
+                        directive = paneDirective,
+                        paneExpansionState = paneExpansionState,
+                        paneExpansionDragHandle = { state ->
+                            TaskListPaneDragHandle(
+                                paneExpansionState = state,
+                                width = listPaneWidth,
+                                maxWidth = maxListPaneWidth,
+                                storedWidth = storedPaneWidth,
+                                onWidthChanged = { appViewModel.setTaskListPaneWidth(it) },
+                            )
+                        },
+                    )
+
+                val taskListState = taskListViewModel?.state?.collectAsState()?.value
+                val drawerState =
+                    drawerViewModel?.let { it.state.collectAsState().value }
+                        ?: EmptyDrawerState
+                val materialDrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+                val chromeScope = rememberCoroutineScope()
+                val chromeCaldavDao = koinInject<CaldavDao>()
+                val tasksAccountDataRepository = koinInject<TasksAccountDataRepository>()
+                val isDarkChrome = isDarkTheme()
+                var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
+                var createTaskAfterList by rememberSaveable { mutableStateOf(false) }
+                var showNewTag by rememberSaveable { mutableStateOf(false) }
+                var celebrations by rememberSaveable { mutableIntStateOf(0) }
+                LaunchedEffect(celebrating) {
+                    if (celebrating) {
+                        celebrations++
+                        newListAccountId = null
+                        createTaskAfterList = false
+                        showNewTag = false
+                    }
+                }
+                val writableListFlow = remember(chromeCaldavDao) { chromeCaldavDao.watchHasWritableList() }
+                val hasWritableList by writableListFlow.collectAsState(initial = true)
+
+                // Seeded here rather than in the task list nav entry: that entry is disposed whenever a
+                // task is opened in single-pane, and re-running this on back would undo the user's pick.
+                val filterCodec = koinInject<FilterPreferenceCodec>()
+                LaunchedEffect(taskListViewModel) {
+                    if (taskListViewModel != null &&
+                        taskListViewModel.state.value.filter is EmptyFilter
+                    ) {
+                        taskListViewModel.setFilter(startupFilter(tasksPreferences, filterCodec))
+                    }
+                }
+
+                // The one place the drawer's selection is set. Everywhere that changes the filter -
+                // the drawer itself, the list and tag dialogs, the seed above, a restored back stack -
+                // goes through the task list view model, so mirroring it here rather than at each of
+                // those call sites leaves nothing to keep in sync by hand.
+                LaunchedEffect(taskListState?.filter) {
+                    taskListState?.filter?.let { filter ->
+                        drawerViewModel?.setSelectedFilter(filter)
+                        if (filter !is EmptyFilter && filter !is SearchFilter) {
+                            filterCodec.encode(filter)?.let {
+                                tasksPreferences.set(TasksPreferences.lastViewedList, it)
+                            }
                         }
                     }
                 }
-            }
 
-            fun closeDetail() {
-                if (backStack.lastOrNull() is TaskEditDestination) {
-                    backStack.removeLastOrNull()
-                }
-            }
-
-            fun openTask(destination: TaskEditDestination): Boolean {
-                // The detail entry has to sit directly on the list entry: ListDetailSceneStrategy
-                // walks back from the top and stops at the first entry belonging to another scene,
-                // so anything wedged in between collapses the scene to the editor alone and leaves
-                // back pointing at that screen instead of the list.
-                return Snapshot.withMutableSnapshot {
-                    val listIndex = backStack.indexOfLast { it is TaskListDestination }
-                    // No task list on the stack at all means this request has outlived the screen it
-                    // came from: the last account went away and onboarding replaced everything.
-                    // Rebuilding the stack here destroyed that onboarding - or an in-flight sign-in
-                    // - and dropped an accountless user onto a task list and editor that have no
-                    // view models to render with.
-                    if (listIndex < 0) {
-                        return@withMutableSnapshot false
-                    }
-                    // Only ever displaces another editor. Callers can suspend on the way here - the
-                    // FAB waits for a list to be created first - and the user can have opened
-                    // settings in the meantime; popping that would clear its view models and saved
-                    // state and drop them into an editor they never asked for. A request that stale
-                    // is dropped instead.
-                    if (backStack.drop(listIndex + 1).any { it !is TaskEditDestination }) {
-                        return@withMutableSnapshot false
-                    }
-                    while (backStack.size > listIndex + 1) {
+                fun closeDetail() {
+                    if (backStack.lastOrNull() is TaskEditDestination) {
                         backStack.removeLastOrNull()
                     }
-                    backStack.add(destination)
-                    true
                 }
-            }
 
-            //
-            val taskRequests = koinInject<TaskRequests>()
-            LaunchedEffect(taskRequests) {
-                taskRequests.openRequests.collect { request ->
-                    //
-                    request.complete(
-                        guarded(
-                            tag = "App",
-                            what = "Failed to open ${request.destination}",
-                            fallback = false,
-                        ) {
-                            openTask(request.destination)
+                fun openTask(destination: TaskEditDestination): Boolean {
+                    // The detail entry has to sit directly on the list entry: ListDetailSceneStrategy
+                    // walks back from the top and stops at the first entry belonging to another scene,
+                    // so anything wedged in between collapses the scene to the editor alone and leaves
+                    // back pointing at that screen instead of the list.
+                    return Snapshot.withMutableSnapshot {
+                        val listIndex = backStack.indexOfLast { it is TaskListDestination }
+                        // No task list on the stack at all means this request has outlived the screen it
+                        // came from: the last account went away and onboarding replaced everything.
+                        // Rebuilding the stack here destroyed that onboarding - or an in-flight sign-in
+                        // - and dropped an accountless user onto a task list and editor that have no
+                        // view models to render with.
+                        if (listIndex < 0) {
+                            return@withMutableSnapshot false
                         }
-                    )
-                }
-            }
-
-            fun applyOpen(action: OpenTask, destination: TaskEditDestination) {
-                when (action) {
-                    is OpenTask.Ignore -> Unit
-                    is OpenTask.Replace -> openTask(destination)
-                    is OpenTask.Stack -> Snapshot.withMutableSnapshot {
-                        backStack.add(destination)
-                    }
-                    is OpenTask.Resume -> Snapshot.withMutableSnapshot {
-                        while (backStack.size > action.index + 1) {
+                        // Only ever displaces another editor. Callers can suspend on the way here - the
+                        // FAB waits for a list to be created first - and the user can have opened
+                        // settings in the meantime; popping that would clear its view models and saved
+                        // state and drop them into an editor they never asked for. A request that stale
+                        // is dropped instead.
+                        if (backStack.drop(listIndex + 1).any { it !is TaskEditDestination }) {
+                            return@withMutableSnapshot false
+                        }
+                        while (backStack.size > listIndex + 1) {
                             backStack.removeLastOrNull()
                         }
+                        backStack.add(destination)
+                        true
                     }
                 }
-            }
 
-            fun openSubtask(destination: TaskEditDestination) {
-                applyOpen(openSubtask(backStack, destination), destination)
-            }
-
-            fun openTaskFromList(destination: TaskEditDestination) {
-                applyOpen(
-                    openTaskFromList(
-                        backStack = backStack,
-                        destination = destination,
-                        heldByEditor = subtaskTrees.holds(
-                            destination.taskId,
-                            destination.remoteId,
-                        ),
-                        doomedByEditor = subtaskTrees.isDoomed(
-                            destination.taskId,
-                            destination.remoteId,
-                        ),
-                    ),
-                    destination,
-                )
-            }
-
-            // The filter is passed in rather than read from taskListState: a caller that just
-            // called setFilter still sees the previous value here, because the collector that
-            // publishes it hasn't been dispatched yet.
-            // Read through these rather than closing over the values directly. NavDisplay builds
-            // its entries inside a remember keyed on the back stack, so a callback an entry
-            // captured keeps whatever these were at the last navigation - and window geometry, the
-            // selected filter and "is there a writable list" all change without one.
-            val currentTaskListState by rememberUpdatedState(taskListState)
-            val currentHasWritableList by rememberUpdatedState(hasWritableList)
-            val currentCanExpandSidebar by rememberUpdatedState(canExpandSidebar)
-            val currentSidebarShownExpanded by rememberUpdatedState(sidebarShownExpanded)
-
-            fun navigateToNewTask(filter: Filter? = currentTaskListState?.filter) {
-                reporting.addTask("fab")
-                openTask(
-                    TaskEditDestination(
-                        taskId = 0L,
-                        remoteId = UUIDHelper.newUUID(),
-                        listId = (filter as? CaldavFilter)?.calendar?.id,
-                        tagUuid = (filter as? TagFilter)?.uuid,
-                    )
-                )
-            }
-
-            val onCreateTask: () -> Unit = {
-                chromeScope.launch {
-                    if (currentHasWritableList) {
-                        navigateToNewTask()
-                    } else {
-                        val account = chromeCaldavDao.getAccountForNewList(tasksAccountDataRepository)
-                        if (account != null) {
-                            createTaskAfterList = true
-                            newListAccountId = account.id
-                        } else {
-                            chromeCaldavDao.getLocalList()
-                            navigateToNewTask()
-                        }
-                    }
-                }
-            }
-
-            val onMenuClick: () -> Unit = {
-                if (currentCanExpandSidebar) {
-                    // Toggles what is actually on screen, not the stored preference. Where the two
-                    // disagree the preference is one this window can't honour, and writing the
-                    // flipped value back inverts the button the next time it can.
-                    appViewModel.setSidebarExpanded(!currentSidebarShownExpanded)
-                } else {
-                    // Either narrow, or wide with the sidebar pinned to the rail. A rail has
-                    // nowhere to show list names, so the menu button opens the modal drawer.
-                    chromeScope.launch {
-                        if (materialDrawerState.isOpen) materialDrawerState.close()
-                        else materialDrawerState.open()
-                    }
-                }
-            }
-
-            val onDrawerItemClick: (DrawerItem) -> Unit = { item ->
-                when (item) {
-                    is DrawerItem.Filter -> {
-                        taskListViewModel?.setFilter(item.filter)
-                        if (materialDrawerState.isOpen) {
-                            chromeScope.launch { materialDrawerState.close() }
-                        }
-                        closeDetail()
-                    }
-                    is DrawerItem.Header -> drawerViewModel?.toggleCollapsed(item.header)
-                    is DrawerItem.SignIn -> {}
-                }
-            }
-
-            val onAddClick: (DrawerItem.Header) -> Unit = { header ->
-                when (header.header.addIntentRc) {
-                    REQUEST_NEW_TAGS -> showNewTag = true
-                    else -> header.header.id.toLongOrNull()?.let { newListAccountId = it }
-                }
-            }
-
-            // Lives here, not inside TaskListChrome: the branches below are disposed whenever the
-            // chrome is hidden or the window crosses the narrow/wide boundary, and this is no
-            // longer inside a nav entry whose saveable state the decorator would preserve.
-            val sidebarListState = rememberLazyListState()
-            // The modal drawer needs its own. With the sidebar pinned to a rail both are composed
-            // at once, and two lists can't share one LazyListState.
-            val modalDrawerListState = rememberLazyListState()
-
-            TaskListChrome(
-                onCloudSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
-                drawerViewModel = drawerViewModel,
-                drawerState = drawerState,
-                // The effective state, not the stored preference: when the window can't hold an
-                // expanded sidebar alongside the panes it is rendered as a rail, and the drawer,
-                // its resize handle and the collapse-on-back handler all have to agree with that.
-                sidebarExpanded = sidebarShownExpanded,
-                onSetSidebarExpanded = { appViewModel.setSidebarExpanded(it) },
-                sidebarWidth = currentSidebarWidth,
-                sidebarListState = sidebarListState,
-                modalDrawerListState = modalDrawerListState,
-                onSidebarWidthDelta = { delta ->
-                    // Accumulate onto the live drag value: drag deltas are drained in batches with
-                    // no recomposition between them, so anything read from the last composition
-                    // would be stale by the second delta.
-                    val base = draggedSidebarWidth ?: sidebarWidth
-                    draggedSidebarWidth = (base + delta)
-                        .coerceIn(SidebarMinWidth, maxSidebarWidth)
-                },
-                onSidebarResizeFinished = {
-                    draggedSidebarWidth?.let {
-                        appViewModel.setSidebarWidth(
-                            resolvePersistedWidth(
-                                dragged = it,
-                                stored = storedSidebarWidth,
-                                maxWidth = maxSidebarWidth,
-                            )
-                        )
-                    }
-                    draggedSidebarWidth = null
-                },
-                materialDrawerState = materialDrawerState,
-                hasDetailOpen = hasDetailOpen,
-                twoPaneLayout = twoPaneLayout,
-                wideLayout = wideLayout,
-                showSidebar = showSidebar,
-                canExpandSidebar = canExpandSidebar,
-                visible = showChrome,
-                onDrawerItemClick = onDrawerItemClick,
-                onAddClick = onAddClick,
-            ) {
-            NavDisplay(
-                backStack = backStack,
-                sceneStrategies = listOf(listDetailStrategy),
-                entryDecorators = listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator(),
-                ),
-                entryProvider = entryProvider {
-                    entry<WelcomeDestination> {
-                        LaunchedEffect(Unit) {
-                            reporting.logEvent(AnalyticsEvents.SCREEN_WELCOME)
-                        }
-                        WelcomeScreenLayout(
-                            showLegalDisclosure = !configuration.isLibre,
-                            showImportBackup = configuration.supportsBackupImport,
-                            onSignIn = {
-                                backStack.push(AddAccountDestination)
-                            },
-                            onContinueWithoutSync = {
-                                appViewModel.continueWithoutSync()
-                            },
-                            openLegalUrl = openUrl,
-                            environments = environments,
-                            currentEnvironment = currentEnvironment,
-                            onSelectEnvironment = onSelectEnvironment,
-                        )
-                    }
-                    entry<AddAccountDestination> {
-                        LaunchedEffect(Unit) {
-                            reporting.logEvent(AnalyticsEvents.SCREEN_ADD_ACCOUNT)
-                        }
-                        val addAccountViewModel = koinViewModel<AddAccountViewModel>()
-                        LaunchedEffect(Unit) {
-                            addAccountViewModel.accountAdded.collect {
-                                if (backStack.lastOrNull() is AddAccountDestination) {
-                                    backStack.removeLastOrNull()
-                                }
-                            }
-                        }
-                        AddAccountScreen(
-                            configuration = configuration,
-                            hasTasksAccount = addAccountViewModel.hasTasksAccount,
-                            hasPro = addAccountViewModel.hasPro,
-                            needsConsent = false,
-                            onBack = { backStack.removeLastOrNull() },
-                            signIn = { platform ->
-                                reporting.logEvent(
-                                    AnalyticsEvents.ADD_ACCOUNT,
-                                    AnalyticsEvents.PARAM_SOURCE to "onboarding",
-                                    AnalyticsEvents.PARAM_SELECTION to platform.name,
-                                )
-                                if (platform.requiresPro(configuration) && !addAccountViewModel.hasPro) {
-                                    backStack.push(PricingDestination(source = platform.name))
-                                    return@AddAccountScreen
-                                }
-                                when (platform) {
-                                    Platform.TASKS_ORG -> if (
-                                        subscriptionInfo?.isTasksSubscription == true
-                                    ) {
-                                        showCloudSignIn(platform.name)
-                                    } else {
-                                        backStack.push(
-                                            PricingDestination(
-                                                mode = PricingMode.CLOUD_ONLY,
-                                                source = platform.name,
-                                            )
-                                        )
-                                    }
-                                    Platform.CALDAV -> backStack.push(CaldavSignInDestination)
-                                    Platform.ETEBASE -> backStack.push(EtebaseSignInDestination)
-                                    else -> signInSession.signIn(
-                                        platform = platform,
-                                        source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
-                                    )
-                                }
-                            },
-                            openUrl = { platform ->
-                                // TODO: handle open URL for platform
-                            },
-                            openLegalUrl = openUrl,
-                        )
-                    }
-                    entry<CaldavSignInDestination> {
-                        org.tasks.compose.settings.CaldavSignInScreen(
-                            onNavigateBack = { backStack.removeLastOrNull() },
-                            onAccountCreated = {
-                                if (backStack.lastOrNull() is CaldavSignInDestination) {
-                                    backStack.removeLastOrNull()
-                                }
-                            },
-                        )
-                    }
-                    entry<EtebaseSignInDestination> {
-                        org.tasks.compose.settings.EtebaseSignInScreen(
-                            onNavigateBack = { backStack.removeLastOrNull() },
-                            onAccountCreated = {
-                                if (backStack.lastOrNull() is EtebaseSignInDestination) {
-                                    backStack.removeLastOrNull()
-                                }
-                            },
-                        )
-                    }
-                    entry<TaskListDestination>(
-                        metadata = ListDetailSceneStrategy.listPane(
-                            detailPlaceholder = { NoTaskSelected() },
-                        ) + ListDetailSceneStrategy.preferredPaneSize(
-                            width = listPaneWidth,
-                        ),
-                    ) {
-                        // Null only in the frame between the last account going away and the
-                        // effect above replacing this entry with onboarding. Rendering a
-                        // placeholder rather than nothing at all: an empty pane with no chrome
-                        // leaves the user nothing to press if that frame ever turns out to last.
-                        val viewModel = taskListViewModel
-                        if (viewModel != null && drawerViewModel != null) {
-                            TaskListScreen(
-                                viewModel = viewModel,
-                                drawerViewModel = drawerViewModel,
-                                onSettingsClick = { backStack.push(SettingsDestination) },
-                                onSubscribe = { source ->
-                                    backStack.push(PricingDestination(source = source))
-                                },
-                                onAddAccount = { backStack.push(AddAccountDestination) },
-                                onTaskClick = { destination -> openTaskFromList(destination) },
-                                onCreateTask = onCreateTask,
-                                onMenuClick = onMenuClick,
-                            )
-                        } else {
-                            LoadingPane()
-                        }
-                    }
-                    entry<TaskEditDestination>(
-                        metadata = ListDetailSceneStrategy.detailPane(),
-                    ) { destination ->
-                        val filterPickerViewModel = listPickerViewModel
-                        if (filterPickerViewModel != null) {
-                            TaskEditEntry(
-                                destination = destination,
-                                celebrations = celebrations,
-                                coveredByPaywall = coveredByPaywall,
-                                filterPickerViewModel = filterPickerViewModel,
-                                filterTint = taskListState?.filter?.tint ?: 0,
-                                onOpenSubtask = { taskId, remoteId, isDraft ->
-                                    openSubtask(
-                                        TaskEditDestination(
-                                            taskId = taskId,
-                                            remoteId = remoteId,
-                                            isSubtaskDraft = isDraft,
-                                        )
-                                    )
-                                },
-                                // The drawer's own handler is registered after this whole subtree
-                                // and so takes precedence - see TaskListChrome. This stands the
-                                // editor down as well, so a back press while the drawer is open
-                                // cannot reach it even if that ordering ever changes.
-                                backHandlerEnabled = !materialDrawerState.isOpen,
-                                onAddAccount = { backStack.push(AddAccountDestination) },
-                                onSubscribe = { source ->
-                                    backStack.push(PricingDestination(source = source))
-                                },
-                                onListsChanged = { drawerViewModel?.updateFilters() },
-                                onClose = { closeDetail() },
-                            )
-                        } else {
-                            LoadingPane()
-                        }
-                    }
-                    entry<SettingsDestination> {
-                        val purchaseState = koinInject<org.tasks.billing.PurchaseState>()
-                        // Saveable for the same reason as the pricing screen's dialog: a rotation
-                        // recreates the activity, and this sheet was vanishing mid-flow.
-                        var showManageSheet by rememberSaveable { mutableStateOf(false) }
-                        val openCardPortal = cardPortalLauncher(
-                            portalUrl = { stripePurchases.portalUrl() },
-                            openUrl = openUrl,
-                        )
-                        SettingsScreen(
-                            celebrations = celebrations,
-                            coveredByPaywall = coveredByPaywall,
-                            onBack = { backStack.removeLastOrNull() },
-                            onAddAccountClick = { backStack.push(AddAccountDestination) },
-                            onLinkDesktopClick = {
-                                if (purchaseState.hasPro) {
-                                    backStack.push(LinkDesktopDestination)
-                                } else {
-                                    co.touchlab.kermit.Logger.withTag("App")
-                                        .e { "Link desktop clicked without pro subscription" }
-                                }
-                            },
-                            onUpgradeClick = { source ->
-                                backStack.push(PricingDestination(source = source))
-                            },
-                            onCloudUpgradeClick = { source ->
-                                backStack.push(PricingDestination(mode = PricingMode.CLOUD_ONLY, source = source))
-                            },
-                            onMigrateToCloud = {
-                                backStack.push(
-                                    PricingDestination(
-                                        mode = PricingMode.CLOUD_ONLY,
-                                        source = "local_account_migrate",
-                                    )
-                                )
-                            },
-                            onSignInClick = { source ->
-                                showCloudSignIn(source)
-                            },
-                            onSubscribedClick = { showManageSheet = true },
-                        )
-                        if (showManageSheet) {
-                            val provider = subscriptionInfo?.provider
-                            val sponsorUrl = stringResource(Res.string.url_sponsor)
-                            val googlePlayUrl = TasksUrls.GOOGLE_PLAY_SUBSCRIPTIONS
-                            TasksModalBottomSheet(
-                                onDismissRequest = { showManageSheet = false },
-                                containerColor = MaterialTheme.colorScheme.surface,
+                //
+                val taskRequests = koinInject<TaskRequests>()
+                LaunchedEffect(taskRequests) {
+                    taskRequests.openRequests.collect { request ->
+                        //
+                        request.complete(
+                            guarded(
+                                tag = "App",
+                                what = "Failed to open ${request.destination}",
+                                fallback = false,
                             ) {
-                                ManageSubscriptionSheetContent(
-                                    onUpgrade = {
-                                        showManageSheet = false
-                                        backStack.push(PricingDestination(mode = PricingMode.CLOUD_ONLY, source = "subscribed"))
-                                    },
-                                    onChangePlan = {
-                                        showManageSheet = false
-                                        backStack.push(
-                                            PricingDestination(
-                                                source = SOURCE_MANAGE_SUBSCRIPTION,
-                                            )
-                                        )
-                                    },
-                                    onOpenSponsorPage = {
-                                        showManageSheet = false
-                                        openUrl(sponsorUrl)
-                                    },
-                                    onCancel = {
-                                        showManageSheet = false
-                                        when (provider) {
-                                            EntitlementProvider.STRIPE -> openCardPortal()
-                                            EntitlementProvider.GITHUB_SPONSOR -> openUrl(sponsorUrl)
-                                            EntitlementProvider.APP_STORE ->
-                                                openUrl(TasksUrls.APP_STORE_SUBSCRIPTIONS)
-                                            EntitlementProvider.PLAY, null -> openUrl(googlePlayUrl)
-                                        }
-                                    },
-                                    modifyAction = provider.modifySubscription(),
-                                )
+                                openTask(request.destination)
+                            },
+                        )
+                    }
+                }
+
+                fun applyOpen(
+                    action: OpenTask,
+                    destination: TaskEditDestination,
+                ) {
+                    when (action) {
+                        is OpenTask.Ignore -> {
+                            Unit
+                        }
+
+                        is OpenTask.Replace -> {
+                            openTask(destination)
+                        }
+
+                        is OpenTask.Stack -> {
+                            Snapshot.withMutableSnapshot {
+                                backStack.add(destination)
                             }
                         }
-                    }
-                    entry<LinkDesktopDestination> {
-                        val qrScanner = koinInject<org.tasks.billing.QrScanner>()
-                        val desktopLinkService = koinInject<org.tasks.billing.DesktopLinkService>()
-                        LinkDesktopScreen(
-                            onBack = { backStack.removeLastOrNull() },
-                            onScan = { qrScanner.scan() },
-                            onConfirm = { code -> desktopLinkService.confirmLink(code) },
-                        )
-                    }
-                    entry<RestorePurchasesDestination> { destination ->
-                        val desktopLinkClient = if (configuration.supportsPlayLinkRestore) {
-                            koinInject<DesktopLinkClient>()
-                        } else {
-                            null
-                        }
-                        val gitHubSponsorClient = koinInject<GitHubSponsorClient>()
-                        RestorePurchasesScreen(
-                            onBack = { backStack.removeLastOrNull() },
-                            sources = remember(configuration) { restoreSources(configuration) },
-                            stripe = stripePurchases.rememberRestoreCallbacks(
-                                requireCloud = destination.forCloud,
-                                onUpgrade = {
-                                    if (backStack.getOrNull(backStack.lastIndex - 1) is PricingDestination) {
-                                        backStack.removeLastOrNull()
-                                    } else {
-                                        backStack.push(
-                                            PricingDestination(
-                                                mode = PricingMode.CLOUD_ONLY,
-                                                source = "restore_upgrade",
-                                            )
-                                        )
-                                    }
-                                },
-                            ),
-                            desktopLink = desktopLinkClient?.let { client ->
-                                DesktopLinkCallbacks(
-                                    onCreateLink = { client.createLink() },
-                                    onPollStatus = { code -> client.pollStatus(code) },
-                                    onLinkSuccess = { jwt, refreshToken, sku, formattedPrice ->
-                                        client.onLinkSuccess(jwt, refreshToken, sku, formattedPrice)
-                                    },
-                                )
-                            },
-                            onGitHubSignIn = { gitHubSponsorClient.signIn(openUrl) },
-                            analytics = reporting,
-                            successButtonText = restoreSuccessButtonText(destination.source),
-                        )
-                    }
-                    entry<SubscriptionOnboardingDestination> {
-                        val onboardingViewModel = koinViewModel<SubscriptionOnboardingViewModel>()
-                        val step by onboardingViewModel.step.collectAsState()
-                        var onboardingListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
-                        val caldavDao = koinInject<org.tasks.data.dao.CaldavDao>()
-                        val scope = rememberCoroutineScope()
-                        val currentStep = step
-                        if (currentStep != null) {
-                            SubscriptionOnboardingScreen(
-                                step = currentStep,
-                                showConfetti = true,
-                                providers = signInProviders,
-                                onSignIn = { provider ->
-                                    onboardingViewModel.onSignInClicked()
-                                    reporting.logEvent(
-                                        AnalyticsEvents.PRICING_SIGN_IN_CLICK,
-                                        AnalyticsEvents.PARAM_SOURCE to AnalyticsEvents.SOURCE_ONBOARDING,
-                                    )
-                                    signInToTasksOrg(provider, AnalyticsEvents.SOURCE_ONBOARDING)
-                                },
-                                onCreateList = {
-                                    scope.launch {
-                                        onboardingListAccountId = caldavDao.tasksOrgAccount()?.id
-                                    }
-                                },
-                                onBack = { onboardingViewModel.dismiss() },
-                            )
-                        }
-                        NewListDialogHost(
-                            accountId = onboardingListAccountId,
-                            isDark = isDarkTheme(),
-                            onDismiss = { created ->
-                                onboardingListAccountId = null
-                                drawerViewModel?.updateFilters()
-                                if (created != null) {
-                                    onboardingViewModel.onListCreated()
-                                } else {
-                                    onboardingViewModel.dismiss()
+
+                        is OpenTask.Resume -> {
+                            Snapshot.withMutableSnapshot {
+                                while (backStack.size > action.index + 1) {
+                                    backStack.removeLastOrNull()
                                 }
-                            },
-                            onSubscribe = {},
-                            onAddAccount = {},
-                        )
-                    }
-                    entry<PricingDestination> { destination ->
-                        // Saveable: this is the payment flow, and the provider dialog was silently
-                        // disappearing on rotation because the activity is recreated while the back
-                        // stack and the entry's own saved state survive.
-                        var showSignInDialog by rememberSaveable { mutableStateOf(false) }
-                        val addAccountViewModel = koinViewModel<AddAccountViewModel>()
-                        val hasTasksAccount by remember(chromeCaldavDao) {
-                            chromeCaldavDao.watchAccounts().map { accounts -> accounts.any { it.isTasksOrg } }
-                        }.collectAsState(initial = addAccountViewModel.hasTasksAccount)
-                        // Signing in and the account landing are published by two independent
-                        // queries on the same invalidation, so the onboarding redirect above can
-                        // replace the whole stack before these collectors run. This entry is still
-                        // composed for that frame, and popping blind from here empties the stack -
-                        // which NavDisplay treats as fatal.
-                        val supporterFeatures = configuration.supporterFeatures
-                        val mode = destination.mode
-                            ?: PricingMode.forSource(destination.source, supporterFeatures)
-                        val openedWithTasksAccount = rememberSaveable { addAccountViewModel.hasTasksAccount }
-                        val next = afterPaywall(destination, mode, openedWithTasksAccount)
-                        LaunchedEffect(Unit) { tasksPreferences.paywallOpened(destination.source) }
-                        val paywallAnalytics = rememberPaywallAnalytics(
-                            analytics = reporting,
-                            source = destination.source,
-                            mode = mode,
-                            provider = configuration.billingProvider,
-                        )
-                        fun popPricing(): Boolean {
-                            val index = backStack.lastIndexOf(destination)
-                            if (index < 0) return false
-                            if (backStack.drop(index + 1).any { it !is SubscriptionOnboardingDestination }) {
-                                return false
-                            }
-                            paywallAnalytics.completed()
-                            backStack.removeAt(index)
-                            return true
-                        }
-                        LaunchedEffect(Unit) {
-                            addAccountViewModel.accountAdded.collect {
-                                popPricing()
-                            }
-                        }
-                        val satisfied = rememberPaywallSatisfied(
-                            mode = mode,
-                            subscription = subscriptionProvider.subscription,
-                            unlocksFeature = destination.unlocksFeature(configuration),
-                        )
-                        val openRestore = {
-                            backStack.push(
-                                RestorePurchasesDestination(
-                                    source = destination.source,
-                                    forCloud = mode == PricingMode.CLOUD_ONLY,
-                                )
-                            )
-                        }
-                        fun finishPaywall() {
-                            if (!popPricing()) {
-                                return
-                            }
-                            when (next) {
-                                is AfterPaywall.Open -> backStack.push(next.destination)
-                                is AfterPaywall.SignIn -> signInSession.signIn(
-                                    platform = next.platform,
-                                    source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
-                                )
-                                AfterPaywall.ResumeSignIn -> signInSession.resumeAfterPurchase()
-                                AfterPaywall.None -> {}
-                            }
-                        }
-                        LaunchedEffect(satisfied, backStack.lastOrNull()) {
-                            if (satisfied) {
-                                finishPaywall()
-                            }
-                        }
-                        fun onStorePurchase() {
-                            if (!next.waitsForEntitlement) {
-                                finishPaywall()
-                            }
-                        }
-                        val suggestedPrice = subscriptionInfo
-                            ?.let { SubscriptionSkus.supporterPrice(it.sku) }
-                        val store = when (configuration.billingProvider) {
-                            BillingProvider.STRIPE -> cardCheckout(
-                                viewModel = koinViewModel(),
-                                suggestedPrice = suggestedPrice,
-                                openUrl = openUrl,
-                                onRestorePurchases = openRestore,
-                                onPlanChanged = { onStorePurchase() },
-                                portalUrl = { stripePurchases.portalUrl() },
-                                browserCoversApp = configuration.isAndroid,
-                            )
-                            BillingProvider.GOOGLE_PLAY, BillingProvider.APP_STORE ->
-                                checkNotNull(storeBillingProvider).storeBilling(suggestedPrice) { onStorePurchase() }
-                        }
-                        PricingScreen(
-                            mode = mode,
-                            onBack = { backStack.removeLastOrNull() },
-                            onSignIn = { showSignInDialog = true },
-                            onRestorePurchases = openRestore,
-                            supporterFeatures = supporterFeatures,
-                            subscribedSku = subscriptionInfo?.sku,
-                            showSignIn = !hasTasksAccount,
-                            store = store,
-                            analytics = paywallAnalytics,
-                        )
-                        if (showSignInDialog) {
-                            TasksBasicAlertDialog(onDismissRequest = { showSignInDialog = false }) {
-                                SignInProviderDialog(
-                                    providers = signInProviders,
-                                    onSelected = { provider ->
-                                        showSignInDialog = false
-                                        signInToTasksOrg(provider, AnalyticsEvents.SOURCE_ADD_ACCOUNT)
-                                    },
-                                    onHelp = {
-                                        showSignInDialog = false
-                                        openUrl("https://tasks.org/docs/sync")
-                                    },
-                                    onCancel = { showSignInDialog = false },
-                                )
-                            }
-                        }
-                    }
-                },
-            )
-            }
 
-            NewListDialogHost(
-                accountId = newListAccountId,
-                isDark = isDarkChrome,
-                onDismiss = { created ->
-                    val shouldCreateTask = createTaskAfterList
-                    newListAccountId = null
-                    createTaskAfterList = false
-                    drawerViewModel?.updateFilters()
-                    created?.let { newFilter ->
-                        taskListViewModel?.setFilter(newFilter)
-                        if (shouldCreateTask) {
-                            navigateToNewTask(newFilter)
+                            }
                         }
                     }
-                },
-                onSubscribe = { source ->
-                    backStack.push(PricingDestination(source = source))
-                },
-                onAddAccount = { backStack.push(AddAccountDestination) },
-                visible = !coveredByPaywall,
-            )
+                }
 
-            cloudSignInSource?.let { source ->
-                TasksBasicAlertDialog(onDismissRequest = { cloudSignInSource = null }) {
-                    SignInProviderDialog(
-                        providers = signInProviders,
-                        onSelected = { provider ->
-                            cloudSignInSource = null
-                            signInToTasksOrg(provider, source, owned = false)
-                        },
-                        onHelp = { openUrl("https://tasks.org/docs/sync") },
-                        onCancel = { cloudSignInSource = null },
+                fun openSubtask(destination: TaskEditDestination) {
+                    applyOpen(openSubtask(backStack, destination), destination)
+                }
+
+                fun openTaskFromList(destination: TaskEditDestination) {
+                    applyOpen(
+                        openTaskFromList(
+                            backStack = backStack,
+                            destination = destination,
+                            heldByEditor =
+                                subtaskTrees.holds(
+                                    destination.taskId,
+                                    destination.remoteId,
+                                ),
+                            doomedByEditor =
+                                subtaskTrees.isDoomed(
+                                    destination.taskId,
+                                    destination.remoteId,
+                                ),
+                        ),
+                        destination,
                     )
                 }
-            }
-            val signInState by signInSession.state.collectAsState()
-            val signInAttempt by signInSession.attempts.collectAsState()
-            LaunchedEffect(signInAttempt) {
-                signInSession.claim(signInAttempt, backStack.toList())
-            }
-            LaunchedEffect(signInSession) {
-                snapshotFlow { backStack.toList() }.collect { stack ->
-                    signInSession.onBackStackChanged(stack)
-                    if (stack.none { it is PricingDestination && it.resumeSignIn }) {
-                        signInSession.onPaywallClosed()
+
+                // The filter is passed in rather than read from taskListState: a caller that just
+                // called setFilter still sees the previous value here, because the collector that
+                // publishes it hasn't been dispatched yet.
+                // Read through these rather than closing over the values directly. NavDisplay builds
+                // its entries inside a remember keyed on the back stack, so a callback an entry
+                // captured keeps whatever these were at the last navigation - and window geometry, the
+                // selected filter and "is there a writable list" all change without one.
+                val currentTaskListState by rememberUpdatedState(taskListState)
+                val currentHasWritableList by rememberUpdatedState(hasWritableList)
+                val currentCanExpandSidebar by rememberUpdatedState(canExpandSidebar)
+                val currentSidebarShownExpanded by rememberUpdatedState(sidebarShownExpanded)
+
+                fun navigateToNewTask(filter: Filter? = currentTaskListState?.filter) {
+                    reporting.addTask("fab")
+                    openTask(
+                        TaskEditDestination(
+                            taskId = 0L,
+                            remoteId = UUIDHelper.newUUID(),
+                            listId = (filter as? CaldavFilter)?.calendar?.id,
+                            tagUuid = (filter as? TagFilter)?.uuid,
+                        ),
+                    )
+                }
+
+                val onCreateTask: () -> Unit = {
+                    chromeScope.launch {
+                        if (currentHasWritableList) {
+                            navigateToNewTask()
+                        } else {
+                            val account = chromeCaldavDao.getAccountForNewList(tasksAccountDataRepository)
+                            if (account != null) {
+                                createTaskAfterList = true
+                                newListAccountId = account.id
+                            } else {
+                                chromeCaldavDao.getLocalList()
+                                navigateToNewTask()
+                            }
+                        }
                     }
                 }
-            }
-            SignInProgressDialog(signInSession)
-            SignInErrorDialog(
-                signInState = signInState,
-                onDismiss = { signInSession.dismissError() },
-                onRetry = { signInSession.retry() },
-                onPaymentRequired = if (backStack.lastOrNull() is PricingDestination || !signInSession.offersUpgrade) {
-                    null
-                } else {
-                    {
-                        signInSession.awaitPurchase()
-                        val platform = signInSession.platform
-                        backStack.push(
-                            if (platform == null || platform == Platform.TASKS_ORG) {
-                                PricingDestination(
-                                    mode = PricingMode.CLOUD_ONLY,
-                                    source = signInSession.paywallSource ?: SOURCE_SIGN_IN_PAYMENT_REQUIRED,
-                                    resumeSignIn = true,
-                                )
-                            } else {
-                                PricingDestination(
-                                    source = signInSession.paywallSource ?: platform.name,
-                                    resumeSignIn = true,
-                                )
-                            }
-                        )
-                    }
-                },
-            )
 
-            if (showNewTag) {
-                val newTagUuid = rememberSaveable { UUIDHelper.newUUID() }
-                val newTag = remember(newTagUuid) { TagData(remoteId = newTagUuid) }
-                if (!coveredByPaywall) TagSettingsDialog(
-                    tagData = newTag,
+                val onMenuClick: () -> Unit = {
+                    if (currentCanExpandSidebar) {
+                        // Toggles what is actually on screen, not the stored preference. Where the two
+                        // disagree the preference is one this window can't honour, and writing the
+                        // flipped value back inverts the button the next time it can.
+                        appViewModel.setSidebarExpanded(!currentSidebarShownExpanded)
+                    } else {
+                        // Either narrow, or wide with the sidebar pinned to the rail. A rail has
+                        // nowhere to show list names, so the menu button opens the modal drawer.
+                        chromeScope.launch {
+                            if (materialDrawerState.isOpen) {
+                                materialDrawerState.close()
+                            } else {
+                                materialDrawerState.open()
+                            }
+                        }
+                    }
+                }
+
+                val onDrawerItemClick: (DrawerItem) -> Unit = { item ->
+                    when (item) {
+                        is DrawerItem.Filter -> {
+                            taskListViewModel?.setFilter(item.filter)
+                            if (materialDrawerState.isOpen) {
+                                chromeScope.launch { materialDrawerState.close() }
+                            }
+                            closeDetail()
+                        }
+
+                        is DrawerItem.Header -> {
+                            drawerViewModel?.toggleCollapsed(item.header)
+                        }
+
+                        is DrawerItem.SignIn -> {}
+                    }
+                }
+
+                val onAddClick: (DrawerItem.Header) -> Unit = { header ->
+                    when (header.header.addIntentRc) {
+                        REQUEST_NEW_TAGS -> {
+                            showNewTag = true
+                        }
+
+                        else -> {
+                            header.header.id
+                                .toLongOrNull()
+                                ?.let { newListAccountId = it }
+                        }
+                    }
+                }
+
+                // Lives here, not inside TaskListChrome: the branches below are disposed whenever the
+                // chrome is hidden or the window crosses the narrow/wide boundary, and this is no
+                // longer inside a nav entry whose saveable state the decorator would preserve.
+                val sidebarListState = rememberLazyListState()
+                // The modal drawer needs its own. With the sidebar pinned to a rail both are composed
+                // at once, and two lists can't share one LazyListState.
+                val modalDrawerListState = rememberLazyListState()
+
+                // Shared search mode: the task list's search button toggles search in both the task
+                // column (search bar at its bottom) and the navigation drawer (search box at the
+                // drawer's bottom). Deliberately has no effect on the drawer's expand/collapse state.
+                var searchActive by rememberSaveable { mutableStateOf(false) }
+
+                TaskListChrome(
+                    onCloudSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
+                    drawerViewModel = drawerViewModel,
+                    drawerState = drawerState,
+                    // The effective state, not the stored preference: when the window can't hold an
+                    // expanded sidebar alongside the panes it is rendered as a rail, and the drawer,
+                    // its resize handle and the collapse-on-back handler all have to agree with that.
+                    sidebarExpanded = sidebarShownExpanded,
+                    onSetSidebarExpanded = { appViewModel.setSidebarExpanded(it) },
+                    sidebarWidth = currentSidebarWidth,
+                    sidebarListState = sidebarListState,
+                    modalDrawerListState = modalDrawerListState,
+                    onSidebarWidthDelta = { delta ->
+                        // Accumulate onto the live drag value: drag deltas are drained in batches with
+                        // no recomposition between them, so anything read from the last composition
+                        // would be stale by the second delta.
+                        val base = draggedSidebarWidth ?: sidebarWidth
+                        draggedSidebarWidth =
+                            (base + delta)
+                                .coerceIn(SidebarMinWidth, maxSidebarWidth)
+                    },
+                    onSidebarResizeFinished = {
+                        draggedSidebarWidth?.let {
+                            appViewModel.setSidebarWidth(
+                                resolvePersistedWidth(
+                                    dragged = it,
+                                    stored = storedSidebarWidth,
+                                    maxWidth = maxSidebarWidth,
+                                ),
+                            )
+                        }
+                        draggedSidebarWidth = null
+                    },
+                    materialDrawerState = materialDrawerState,
+                    hasDetailOpen = hasDetailOpen,
+                    twoPaneLayout = twoPaneLayout,
+                    wideLayout = wideLayout,
+                    showSidebar = showSidebar,
+                    canExpandSidebar = canExpandSidebar,
+                    visible = showChrome,
+                    onDrawerItemClick = onDrawerItemClick,
+                    onAddClick = onAddClick,
+                    searchActive = searchActive,
+                    onSearchActiveChange = { searchActive = it },
+                ) {
+                    NavDisplay(
+                        backStack = backStack,
+                        sceneStrategies = listOf(listDetailStrategy),
+                        entryDecorators =
+                            listOf(
+                                rememberSaveableStateHolderNavEntryDecorator(),
+                                rememberViewModelStoreNavEntryDecorator(),
+                            ),
+                        entryProvider =
+                            entryProvider {
+                                entry<WelcomeDestination> {
+                                    LaunchedEffect(Unit) {
+                                        reporting.logEvent(AnalyticsEvents.SCREEN_WELCOME)
+                                    }
+                                    WelcomeScreenLayout(
+                                        showLegalDisclosure = !configuration.isLibre,
+                                        showImportBackup = configuration.supportsBackupImport,
+                                        onSignIn = {
+                                            backStack.push(AddAccountDestination)
+                                        },
+                                        onContinueWithoutSync = {
+                                            appViewModel.continueWithoutSync()
+                                        },
+                                        openLegalUrl = openUrl,
+                                        environments = environments,
+                                        currentEnvironment = currentEnvironment,
+                                        onSelectEnvironment = onSelectEnvironment,
+                                    )
+                                }
+                                entry<AddAccountDestination> {
+                                    LaunchedEffect(Unit) {
+                                        reporting.logEvent(AnalyticsEvents.SCREEN_ADD_ACCOUNT)
+                                    }
+                                    val addAccountViewModel = koinViewModel<AddAccountViewModel>()
+                                    LaunchedEffect(Unit) {
+                                        addAccountViewModel.accountAdded.collect {
+                                            if (backStack.lastOrNull() is AddAccountDestination) {
+                                                backStack.removeLastOrNull()
+                                            }
+                                        }
+                                    }
+                                    AddAccountScreen(
+                                        configuration = configuration,
+                                        hasTasksAccount = addAccountViewModel.hasTasksAccount,
+                                        hasPro = addAccountViewModel.hasPro,
+                                        needsConsent = false,
+                                        onBack = { backStack.removeLastOrNull() },
+                                        signIn = { platform ->
+                                            reporting.logEvent(
+                                                AnalyticsEvents.ADD_ACCOUNT,
+                                                AnalyticsEvents.PARAM_SOURCE to "onboarding",
+                                                AnalyticsEvents.PARAM_SELECTION to platform.name,
+                                            )
+                                            if (platform.requiresPro(configuration) && !addAccountViewModel.hasPro) {
+                                                backStack.push(PricingDestination(source = platform.name))
+                                                return@AddAccountScreen
+                                            }
+                                            when (platform) {
+                                                Platform.TASKS_ORG -> {
+                                                    if (
+                                                        subscriptionInfo?.isTasksSubscription == true
+                                                    ) {
+                                                        showCloudSignIn(platform.name)
+                                                    } else {
+                                                        backStack.push(
+                                                            PricingDestination(
+                                                                mode = PricingMode.CLOUD_ONLY,
+                                                                source = platform.name,
+                                                            ),
+                                                        )
+                                                    }
+                                                }
+
+                                                Platform.CALDAV -> {
+                                                    backStack.push(CaldavSignInDestination)
+                                                }
+
+                                                Platform.ETEBASE -> {
+                                                    backStack.push(EtebaseSignInDestination)
+                                                }
+
+                                                else -> {
+                                                    signInSession.signIn(
+                                                        platform = platform,
+                                                        source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
+                                                    )
+                                                }
+                                            }
+                                        },
+                                        openUrl = { platform ->
+                                            // TODO: handle open URL for platform
+                                        },
+                                        openLegalUrl = openUrl,
+                                    )
+                                }
+                                entry<CaldavSignInDestination> {
+                                    org.tasks.compose.settings.CaldavSignInScreen(
+                                        onNavigateBack = { backStack.removeLastOrNull() },
+                                        onAccountCreated = {
+                                            if (backStack.lastOrNull() is CaldavSignInDestination) {
+                                                backStack.removeLastOrNull()
+                                            }
+                                        },
+                                    )
+                                }
+                                entry<EtebaseSignInDestination> {
+                                    org.tasks.compose.settings.EtebaseSignInScreen(
+                                        onNavigateBack = { backStack.removeLastOrNull() },
+                                        onAccountCreated = {
+                                            if (backStack.lastOrNull() is EtebaseSignInDestination) {
+                                                backStack.removeLastOrNull()
+                                            }
+                                        },
+                                    )
+                                }
+                                entry<TaskListDestination>(
+                                    metadata =
+                                        ListDetailSceneStrategy.listPane(
+                                            detailPlaceholder = { NoTaskSelected() },
+                                        ) +
+                                            ListDetailSceneStrategy.preferredPaneSize(
+                                                width = listPaneWidth,
+                                            ),
+                                ) {
+                                    // Null only in the frame between the last account going away and the
+                                    // effect above replacing this entry with onboarding. Rendering a
+                                    // placeholder rather than nothing at all: an empty pane with no chrome
+                                    // leaves the user nothing to press if that frame ever turns out to last.
+                                    val viewModel = taskListViewModel
+                                    if (viewModel != null && drawerViewModel != null) {
+                                        TaskListScreen(
+                                            viewModel = viewModel,
+                                            drawerViewModel = drawerViewModel,
+                                            onSettingsClick = { backStack.push(SettingsDestination) },
+                                            onSubscribe = { source ->
+                                                backStack.push(PricingDestination(source = source))
+                                            },
+                                            onAddAccount = { backStack.push(AddAccountDestination) },
+                                            onTaskClick = { destination -> openTaskFromList(destination) },
+                                            onCreateTask = onCreateTask,
+                                            onMenuClick = onMenuClick,
+                                            searchActive = searchActive,
+                                            onSearchActiveChange = { searchActive = it },
+                                        )
+                                    } else {
+                                        LoadingPane()
+                                    }
+                                }
+                                entry<TaskEditDestination>(
+                                    metadata = ListDetailSceneStrategy.detailPane(),
+                                ) { destination ->
+                                    val filterPickerViewModel = listPickerViewModel
+                                    if (filterPickerViewModel != null) {
+                                        TaskEditEntry(
+                                            destination = destination,
+                                            celebrations = celebrations,
+                                            coveredByPaywall = coveredByPaywall,
+                                            filterPickerViewModel = filterPickerViewModel,
+                                            filterTint = taskListState?.filter?.tint ?: 0,
+                                            onOpenSubtask = { taskId, remoteId, isDraft ->
+                                                openSubtask(
+                                                    TaskEditDestination(
+                                                        taskId = taskId,
+                                                        remoteId = remoteId,
+                                                        isSubtaskDraft = isDraft,
+                                                    ),
+                                                )
+                                            },
+                                            // The drawer's own handler is registered after this whole subtree
+                                            // and so takes precedence - see TaskListChrome. This stands the
+                                            // editor down as well, so a back press while the drawer is open
+                                            // cannot reach it even if that ordering ever changes.
+                                            backHandlerEnabled = !materialDrawerState.isOpen,
+                                            onAddAccount = { backStack.push(AddAccountDestination) },
+                                            onSubscribe = { source ->
+                                                backStack.push(PricingDestination(source = source))
+                                            },
+                                            onListsChanged = { drawerViewModel?.updateFilters() },
+                                            onClose = { closeDetail() },
+                                        )
+                                    } else {
+                                        LoadingPane()
+                                    }
+                                }
+                                entry<SettingsDestination> {
+                                    val purchaseState = koinInject<org.tasks.billing.PurchaseState>()
+                                    // Saveable for the same reason as the pricing screen's dialog: a rotation
+                                    // recreates the activity, and this sheet was vanishing mid-flow.
+                                    var showManageSheet by rememberSaveable { mutableStateOf(false) }
+                                    val openCardPortal =
+                                        cardPortalLauncher(
+                                            portalUrl = { stripePurchases.portalUrl() },
+                                            openUrl = openUrl,
+                                        )
+                                    SettingsScreen(
+                                        celebrations = celebrations,
+                                        coveredByPaywall = coveredByPaywall,
+                                        onBack = { backStack.removeLastOrNull() },
+                                        onAddAccountClick = { backStack.push(AddAccountDestination) },
+                                        onLinkDesktopClick = {
+                                            if (purchaseState.hasPro) {
+                                                backStack.push(LinkDesktopDestination)
+                                            } else {
+                                                co.touchlab.kermit.Logger
+                                                    .withTag("App")
+                                                    .e { "Link desktop clicked without pro subscription" }
+                                            }
+                                        },
+                                        onUpgradeClick = { source ->
+                                            backStack.push(PricingDestination(source = source))
+                                        },
+                                        onCloudUpgradeClick = { source ->
+                                            backStack.push(PricingDestination(mode = PricingMode.CLOUD_ONLY, source = source))
+                                        },
+                                        onMigrateToCloud = {
+                                            backStack.push(
+                                                PricingDestination(
+                                                    mode = PricingMode.CLOUD_ONLY,
+                                                    source = "local_account_migrate",
+                                                ),
+                                            )
+                                        },
+                                        onSignInClick = { source ->
+                                            showCloudSignIn(source)
+                                        },
+                                        onSubscribedClick = { showManageSheet = true },
+                                    )
+                                    if (showManageSheet) {
+                                        val provider = subscriptionInfo?.provider
+                                        val sponsorUrl = stringResource(Res.string.url_sponsor)
+                                        val googlePlayUrl = TasksUrls.GOOGLE_PLAY_SUBSCRIPTIONS
+                                        TasksModalBottomSheet(
+                                            onDismissRequest = { showManageSheet = false },
+                                            containerColor = MaterialTheme.colorScheme.surface,
+                                        ) {
+                                            ManageSubscriptionSheetContent(
+                                                onUpgrade = {
+                                                    showManageSheet = false
+                                                    backStack.push(PricingDestination(mode = PricingMode.CLOUD_ONLY, source = "subscribed"))
+                                                },
+                                                onChangePlan = {
+                                                    showManageSheet = false
+                                                    backStack.push(
+                                                        PricingDestination(
+                                                            source = SOURCE_MANAGE_SUBSCRIPTION,
+                                                        ),
+                                                    )
+                                                },
+                                                onOpenSponsorPage = {
+                                                    showManageSheet = false
+                                                    openUrl(sponsorUrl)
+                                                },
+                                                onCancel = {
+                                                    showManageSheet = false
+                                                    when (provider) {
+                                                        EntitlementProvider.STRIPE -> {
+                                                            openCardPortal()
+                                                        }
+
+                                                        EntitlementProvider.GITHUB_SPONSOR -> {
+                                                            openUrl(sponsorUrl)
+                                                        }
+
+                                                        EntitlementProvider.APP_STORE -> {
+                                                            openUrl(TasksUrls.APP_STORE_SUBSCRIPTIONS)
+                                                        }
+
+                                                        EntitlementProvider.PLAY, null -> {
+                                                            openUrl(googlePlayUrl)
+                                                        }
+                                                    }
+                                                },
+                                                modifyAction = provider.modifySubscription(),
+                                            )
+                                        }
+                                    }
+                                }
+                                entry<LinkDesktopDestination> {
+                                    val qrScanner = koinInject<org.tasks.billing.QrScanner>()
+                                    val desktopLinkService = koinInject<org.tasks.billing.DesktopLinkService>()
+                                    LinkDesktopScreen(
+                                        onBack = { backStack.removeLastOrNull() },
+                                        onScan = { qrScanner.scan() },
+                                        onConfirm = { code -> desktopLinkService.confirmLink(code) },
+                                    )
+                                }
+                                entry<RestorePurchasesDestination> { destination ->
+                                    val desktopLinkClient =
+                                        if (configuration.supportsPlayLinkRestore) {
+                                            koinInject<DesktopLinkClient>()
+                                        } else {
+                                            null
+                                        }
+                                    val gitHubSponsorClient = koinInject<GitHubSponsorClient>()
+                                    RestorePurchasesScreen(
+                                        onBack = { backStack.removeLastOrNull() },
+                                        sources = remember(configuration) { restoreSources(configuration) },
+                                        stripe =
+                                            stripePurchases.rememberRestoreCallbacks(
+                                                requireCloud = destination.forCloud,
+                                                onUpgrade = {
+                                                    if (backStack.getOrNull(backStack.lastIndex - 1) is PricingDestination) {
+                                                        backStack.removeLastOrNull()
+                                                    } else {
+                                                        backStack.push(
+                                                            PricingDestination(
+                                                                mode = PricingMode.CLOUD_ONLY,
+                                                                source = "restore_upgrade",
+                                                            ),
+                                                        )
+                                                    }
+                                                },
+                                            ),
+                                        desktopLink =
+                                            desktopLinkClient?.let { client ->
+                                                DesktopLinkCallbacks(
+                                                    onCreateLink = { client.createLink() },
+                                                    onPollStatus = { code -> client.pollStatus(code) },
+                                                    onLinkSuccess = { jwt, refreshToken, sku, formattedPrice ->
+                                                        client.onLinkSuccess(jwt, refreshToken, sku, formattedPrice)
+                                                    },
+                                                )
+                                            },
+                                        onGitHubSignIn = { gitHubSponsorClient.signIn(openUrl) },
+                                        analytics = reporting,
+                                        successButtonText = restoreSuccessButtonText(destination.source),
+                                    )
+                                }
+                                entry<SubscriptionOnboardingDestination> {
+                                    val onboardingViewModel = koinViewModel<SubscriptionOnboardingViewModel>()
+                                    val step by onboardingViewModel.step.collectAsState()
+                                    var onboardingListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
+                                    val caldavDao = koinInject<org.tasks.data.dao.CaldavDao>()
+                                    val scope = rememberCoroutineScope()
+                                    val currentStep = step
+                                    if (currentStep != null) {
+                                        SubscriptionOnboardingScreen(
+                                            step = currentStep,
+                                            showConfetti = true,
+                                            providers = signInProviders,
+                                            onSignIn = { provider ->
+                                                onboardingViewModel.onSignInClicked()
+                                                reporting.logEvent(
+                                                    AnalyticsEvents.PRICING_SIGN_IN_CLICK,
+                                                    AnalyticsEvents.PARAM_SOURCE to AnalyticsEvents.SOURCE_ONBOARDING,
+                                                )
+                                                signInToTasksOrg(provider, AnalyticsEvents.SOURCE_ONBOARDING)
+                                            },
+                                            onCreateList = {
+                                                scope.launch {
+                                                    onboardingListAccountId = caldavDao.tasksOrgAccount()?.id
+                                                }
+                                            },
+                                            onBack = { onboardingViewModel.dismiss() },
+                                        )
+                                    }
+                                    NewListDialogHost(
+                                        accountId = onboardingListAccountId,
+                                        isDark = isDarkTheme(),
+                                        onDismiss = { created ->
+                                            onboardingListAccountId = null
+                                            drawerViewModel?.updateFilters()
+                                            if (created != null) {
+                                                onboardingViewModel.onListCreated()
+                                            } else {
+                                                onboardingViewModel.dismiss()
+                                            }
+                                        },
+                                        onSubscribe = {},
+                                        onAddAccount = {},
+                                    )
+                                }
+                                entry<PricingDestination> { destination ->
+                                    // Saveable: this is the payment flow, and the provider dialog was silently
+                                    // disappearing on rotation because the activity is recreated while the back
+                                    // stack and the entry's own saved state survive.
+                                    var showSignInDialog by rememberSaveable { mutableStateOf(false) }
+                                    val addAccountViewModel = koinViewModel<AddAccountViewModel>()
+                                    val hasTasksAccount by remember(chromeCaldavDao) {
+                                        chromeCaldavDao.watchAccounts().map { accounts -> accounts.any { it.isTasksOrg } }
+                                    }.collectAsState(initial = addAccountViewModel.hasTasksAccount)
+                                    // Signing in and the account landing are published by two independent
+                                    // queries on the same invalidation, so the onboarding redirect above can
+                                    // replace the whole stack before these collectors run. This entry is still
+                                    // composed for that frame, and popping blind from here empties the stack -
+                                    // which NavDisplay treats as fatal.
+                                    val supporterFeatures = configuration.supporterFeatures
+                                    val mode =
+                                        destination.mode
+                                            ?: PricingMode.forSource(destination.source, supporterFeatures)
+                                    val openedWithTasksAccount = rememberSaveable { addAccountViewModel.hasTasksAccount }
+                                    val next = afterPaywall(destination, mode, openedWithTasksAccount)
+                                    LaunchedEffect(Unit) { tasksPreferences.paywallOpened(destination.source) }
+                                    val paywallAnalytics =
+                                        rememberPaywallAnalytics(
+                                            analytics = reporting,
+                                            source = destination.source,
+                                            mode = mode,
+                                            provider = configuration.billingProvider,
+                                        )
+
+                                    fun popPricing(): Boolean {
+                                        val index = backStack.lastIndexOf(destination)
+                                        if (index < 0) return false
+                                        if (backStack.drop(index + 1).any { it !is SubscriptionOnboardingDestination }) {
+                                            return false
+                                        }
+                                        paywallAnalytics.completed()
+                                        backStack.removeAt(index)
+                                        return true
+                                    }
+                                    LaunchedEffect(Unit) {
+                                        addAccountViewModel.accountAdded.collect {
+                                            popPricing()
+                                        }
+                                    }
+                                    val satisfied =
+                                        rememberPaywallSatisfied(
+                                            mode = mode,
+                                            subscription = subscriptionProvider.subscription,
+                                            unlocksFeature = destination.unlocksFeature(configuration),
+                                        )
+                                    val openRestore = {
+                                        backStack.push(
+                                            RestorePurchasesDestination(
+                                                source = destination.source,
+                                                forCloud = mode == PricingMode.CLOUD_ONLY,
+                                            ),
+                                        )
+                                    }
+
+                                    fun finishPaywall() {
+                                        if (!popPricing()) {
+                                            return
+                                        }
+                                        when (next) {
+                                            is AfterPaywall.Open -> {
+                                                backStack.push(next.destination)
+                                            }
+
+                                            is AfterPaywall.SignIn -> {
+                                                signInSession.signIn(
+                                                    platform = next.platform,
+                                                    source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
+                                                )
+                                            }
+
+                                            AfterPaywall.ResumeSignIn -> {
+                                                signInSession.resumeAfterPurchase()
+                                            }
+
+                                            AfterPaywall.None -> {}
+                                        }
+                                    }
+                                    LaunchedEffect(satisfied, backStack.lastOrNull()) {
+                                        if (satisfied) {
+                                            finishPaywall()
+                                        }
+                                    }
+
+                                    fun onStorePurchase() {
+                                        if (!next.waitsForEntitlement) {
+                                            finishPaywall()
+                                        }
+                                    }
+                                    val suggestedPrice =
+                                        subscriptionInfo
+                                            ?.let { SubscriptionSkus.supporterPrice(it.sku) }
+                                    val store =
+                                        when (configuration.billingProvider) {
+                                            BillingProvider.STRIPE -> {
+                                                cardCheckout(
+                                                    viewModel = koinViewModel(),
+                                                    suggestedPrice = suggestedPrice,
+                                                    openUrl = openUrl,
+                                                    onRestorePurchases = openRestore,
+                                                    onPlanChanged = { onStorePurchase() },
+                                                    portalUrl = { stripePurchases.portalUrl() },
+                                                    browserCoversApp = configuration.isAndroid,
+                                                )
+                                            }
+
+                                            BillingProvider.GOOGLE_PLAY -> {
+                                                checkNotNull(storeBillingProvider).storeBilling(suggestedPrice) { onStorePurchase() }
+                                            }
+                                            BillingProvider.APP_STORE -> {
+                                                checkNotNull(storeBillingProvider).storeBilling(suggestedPrice) { onStorePurchase() }
+                                            }
+                                        }
+                                    PricingScreen(
+                                        mode = mode,
+                                        onBack = { backStack.removeLastOrNull() },
+                                        onSignIn = { showSignInDialog = true },
+                                        onRestorePurchases = openRestore,
+                                        supporterFeatures = supporterFeatures,
+                                        subscribedSku = subscriptionInfo?.sku,
+                                        showSignIn = !hasTasksAccount,
+                                        store = store,
+                                        analytics = paywallAnalytics,
+                                    )
+                                    if (showSignInDialog) {
+                                        TasksBasicAlertDialog(onDismissRequest = { showSignInDialog = false }) {
+                                            SignInProviderDialog(
+                                                providers = signInProviders,
+                                                onSelected = { provider ->
+                                                    showSignInDialog = false
+                                                    signInToTasksOrg(provider, AnalyticsEvents.SOURCE_ADD_ACCOUNT)
+                                                },
+                                                onHelp = {
+                                                    showSignInDialog = false
+                                                    openUrl("https://tasks.org/docs/sync")
+                                                },
+                                                onCancel = { showSignInDialog = false },
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                    )
+                }
+
+                NewListDialogHost(
+                    accountId = newListAccountId,
                     isDark = isDarkChrome,
                     onDismiss = { created ->
-                        showNewTag = false
+                        val shouldCreateTask = createTaskAfterList
+                        newListAccountId = null
+                        createTaskAfterList = false
                         drawerViewModel?.updateFilters()
-                        created?.let { tag ->
-                            taskListViewModel?.setFilter(TagFilter(tag))
+                        created?.let { newFilter ->
+                            taskListViewModel?.setFilter(newFilter)
+                            if (shouldCreateTask) {
+                                navigateToNewTask(newFilter)
+                            }
                         }
                     },
                     onSubscribe = { source ->
                         backStack.push(PricingDestination(source = source))
                     },
+                    onAddAccount = { backStack.push(AddAccountDestination) },
+                    visible = !coveredByPaywall,
                 )
-            }
 
-            // A save started by a destroyed editor has no screen of its own left to report on, so
-            // every save failure is reported here. The count is sticky rather than an event: on
-            // Android the whole composition can be gone at the moment a teardown save fails, and
-            // this collector with it, so a failure has to wait until something is back on screen.
-            // showSnackbar suspends until the toast is gone, which keeps a second failure queued
-            // behind the first rather than replacing it.
-            val saveErrorMessage = stringResource(Res.string.failed_to_save_task)
-            val saveErrorSnackbar = remember { SnackbarHostState() }
-            // Keyed on Unit and driven off the flow, never off a Boolean derived from it. A
-            // LaunchedEffect whose coroutine returns is not restarted until its key changes, and
-            // the count dropping to 0 and back to 1 before the composition observes the 0 leaves
-            // "count > 0" true throughout - so keying on that let the effect finish for good and
-            // took save reporting down with it for the rest of the process.
-            LaunchedEffect(Unit) {
-                while (true) {
-                    pendingSaves.saveFailures.first { it > 0 }
-                    saveErrorSnackbar.showSnackbar(saveErrorMessage)
-                    pendingSaves.acknowledgeSaveFailure()
+                cloudSignInSource?.let { source ->
+                    TasksBasicAlertDialog(onDismissRequest = { cloudSignInSource = null }) {
+                        SignInProviderDialog(
+                            providers = signInProviders,
+                            onSelected = { provider ->
+                                cloudSignInSource = null
+                                signInToTasksOrg(provider, source, owned = false)
+                            },
+                            onHelp = { openUrl("https://tasks.org/docs/sync") },
+                            onCancel = { cloudSignInSource = null },
+                        )
+                    }
+                }
+                val signInState by signInSession.state.collectAsState()
+                val signInAttempt by signInSession.attempts.collectAsState()
+                LaunchedEffect(signInAttempt) {
+                    signInSession.claim(signInAttempt, backStack.toList())
+                }
+                LaunchedEffect(signInSession) {
+                    snapshotFlow { backStack.toList() }.collect { stack ->
+                        signInSession.onBackStackChanged(stack)
+                        if (stack.none { it is PricingDestination && it.resumeSignIn }) {
+                            signInSession.onPaywallClosed()
+                        }
+                    }
+                }
+                SignInProgressDialog(signInSession)
+                SignInErrorDialog(
+                    signInState = signInState,
+                    onDismiss = { signInSession.dismissError() },
+                    onRetry = { signInSession.retry() },
+                    onPaymentRequired =
+                        if (backStack.lastOrNull() is PricingDestination || !signInSession.offersUpgrade) {
+                            null
+                        } else {
+                            {
+                                signInSession.awaitPurchase()
+                                val platform = signInSession.platform
+                                backStack.push(
+                                    if (platform == null || platform == Platform.TASKS_ORG) {
+                                        PricingDestination(
+                                            mode = PricingMode.CLOUD_ONLY,
+                                            source = signInSession.paywallSource ?: SOURCE_SIGN_IN_PAYMENT_REQUIRED,
+                                            resumeSignIn = true,
+                                        )
+                                    } else {
+                                        PricingDestination(
+                                            source = signInSession.paywallSource ?: platform.name,
+                                            resumeSignIn = true,
+                                        )
+                                    },
+                                )
+                            }
+                        },
+                )
+
+                if (showNewTag) {
+                    val newTagUuid = rememberSaveable { UUIDHelper.newUUID() }
+                    val newTag = remember(newTagUuid) { TagData(remoteId = newTagUuid) }
+                    if (!coveredByPaywall) {
+                        TagSettingsDialog(
+                            tagData = newTag,
+                            isDark = isDarkChrome,
+                            onDismiss = { created ->
+                                showNewTag = false
+                                drawerViewModel?.updateFilters()
+                                created?.let { tag ->
+                                    taskListViewModel?.setFilter(TagFilter(tag))
+                                }
+                            },
+                            onSubscribe = { source ->
+                                backStack.push(PricingDestination(source = source))
+                            },
+                        )
+                    }
+                }
+
+                // A save started by a destroyed editor has no screen of its own left to report on, so
+                // every save failure is reported here. The count is sticky rather than an event: on
+                // Android the whole composition can be gone at the moment a teardown save fails, and
+                // this collector with it, so a failure has to wait until something is back on screen.
+                // showSnackbar suspends until the toast is gone, which keeps a second failure queued
+                // behind the first rather than replacing it.
+                val saveErrorMessage = stringResource(Res.string.failed_to_save_task)
+                val saveErrorSnackbar = remember { SnackbarHostState() }
+                // Keyed on Unit and driven off the flow, never off a Boolean derived from it. A
+                // LaunchedEffect whose coroutine returns is not restarted until its key changes, and
+                // the count dropping to 0 and back to 1 before the composition observes the 0 leaves
+                // "count > 0" true throughout - so keying on that let the effect finish for good and
+                // took save reporting down with it for the rest of the process.
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        pendingSaves.saveFailures.first { it > 0 }
+                        saveErrorSnackbar.showSnackbar(saveErrorMessage)
+                        pendingSaves.acknowledgeSaveFailure()
+                    }
+                }
+                // Bottom-aligned, like every other snackbar in the app. Toaster centres its own host in
+                // whatever it is given, which as a sibling of NavDisplay is the whole window - so a
+                // failed save put a snackbar across the middle of the task list or the editor and, being
+                // a Surface, ate every click behind it until it went away.
+                Box(modifier = Modifier.fillMaxSize().platformNavigationBarsPadding()) {
+                    SnackbarHost(
+                        hostState = saveErrorSnackbar,
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+                    )
                 }
             }
-            // Bottom-aligned, like every other snackbar in the app. Toaster centres its own host in
-            // whatever it is given, which as a sibling of NavDisplay is the whole window - so a
-            // failed save put a snackbar across the middle of the task list or the editor and, being
-            // a Surface, ate every click behind it until it went away.
-            Box(modifier = Modifier.fillMaxSize().platformNavigationBarsPadding()) {
-                SnackbarHost(
-                    hostState = saveErrorSnackbar,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
-                )
-            }
         }
-    }
     } // CompositionLocalProvider
 }
 
@@ -1502,6 +1642,8 @@ private fun TaskListChrome(
     onDrawerItemClick: (DrawerItem) -> Unit,
     onAddClick: (DrawerItem.Header) -> Unit,
     onCloudSignIn: () -> Unit,
+    searchActive: Boolean,
+    onSearchActiveChange: (Boolean) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -1520,12 +1662,14 @@ private fun TaskListChrome(
             windowInsets = WindowInsets(0),
         ) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        start = platformSidebarInsets()
-                            .calculateStartPadding(LocalLayoutDirection.current),
-                    ),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(
+                            start =
+                                platformSidebarInsets()
+                                    .calculateStartPadding(LocalLayoutDirection.current),
+                        ),
             ) {
                 TaskListDrawer(
                     drawerOpen = materialDrawerState.isOpen,
@@ -1535,6 +1679,8 @@ private fun TaskListChrome(
                     onAddClick = onAddClick,
                     onErrorClick = { /* TODO: show sync error */ },
                     onSignIn = onCloudSignIn,
+                    searchActive = searchActive,
+                    onSearchActiveChange = onSearchActiveChange,
                     // Hoisted for the same reason as the sidebar's: this sheet is disposed every
                     // time the drawer closes, and it is not inside a nav entry whose saveable
                     // state the decorator would preserve.
@@ -1580,9 +1726,10 @@ private fun TaskListChrome(
                 exit = shrinkHorizontally(),
             ) {
                 Box(
-                    modifier = Modifier
-                        .width(sidebarWidth + cutoutPadding)
-                        .padding(start = cutoutPadding),
+                    modifier =
+                        Modifier
+                            .width(sidebarWidth + cutoutPadding)
+                            .padding(start = cutoutPadding),
                 ) {
                     TaskListDrawer(
                         drawerOpen = true,
@@ -1604,6 +1751,8 @@ private fun TaskListChrome(
                         },
                         listState = sidebarListState,
                         searchButtonInset = SearchButtonInset,
+                        searchActive = searchActive,
+                        onSearchActiveChange = onSearchActiveChange,
                     )
                     val sidebarScrimColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
                     StatusBarScrim(
@@ -1627,7 +1776,7 @@ private fun TaskListChrome(
                 HorizontalResizeHandle(
                     onDelta = { delta ->
                         onSidebarWidthDelta(
-                            with(density) { (if (isRtl) -delta else delta).toDp() }
+                            with(density) { (if (isRtl) -delta else delta).toDp() },
                         )
                     },
                     onDragStopped = onSidebarResizeFinished,
@@ -1672,17 +1821,23 @@ private fun TaskListChrome(
 
     Box(modifier = Modifier.fillMaxSize()) {
         when {
-            !visible -> movableContent()
-            showsModalDrawer -> ModalNavigationDrawer(
-                drawerState = materialDrawerState,
-                drawerContent = modalDrawerSheet,
-                gesturesEnabled = materialDrawerState.isOpen || !singlePaneDetail,
-            ) {
-                // Narrow windows have no permanent sidebar at all; wide ones keep theirs as a rail
-                // beside the drawer.
-                if (wideLayout) movablePanes() else movableContent()
-                chromeBackHandlers()
+            !visible -> {
+                movableContent()
             }
+
+            showsModalDrawer -> {
+                ModalNavigationDrawer(
+                    drawerState = materialDrawerState,
+                    drawerContent = modalDrawerSheet,
+                    gesturesEnabled = materialDrawerState.isOpen || !singlePaneDetail,
+                ) {
+                    // Narrow windows have no permanent sidebar at all; wide ones keep theirs as a rail
+                    // beside the drawer.
+                    if (wideLayout) movablePanes() else movableContent()
+                    chromeBackHandlers()
+                }
+            }
+
             else -> {
                 movablePanes()
                 chromeBackHandlers()
@@ -1717,7 +1872,9 @@ private fun rememberAccountViewModelStoreOwner(hasAccount: Boolean): ViewModelSt
     return owner
 }
 
-private class AccountViewModelStoreOwner : ViewModel(), ViewModelStoreOwner {
+private class AccountViewModelStoreOwner :
+    ViewModel(),
+    ViewModelStoreOwner {
     override val viewModelStore = ViewModelStore()
 
     override fun onCleared() {
@@ -1744,6 +1901,8 @@ private fun TaskListScreen(
     onTaskClick: (TaskEditDestination) -> Unit,
     onCreateTask: () -> Unit,
     onMenuClick: () -> Unit,
+    searchActive: Boolean,
+    onSearchActiveChange: (Boolean) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     val chipDataProvider = koinInject<ChipDataProvider>()
@@ -1780,6 +1939,8 @@ private fun TaskListScreen(
         showTagSettings = editableTagFilter != null,
         onTagSettingsClick = { editableTagFilter?.let { editTagUuid = it.uuid } },
         onCreateTask = onCreateTask,
+        searchActive = searchActive,
+        onSearchActiveChange = onSearchActiveChange,
         modifier = Modifier.fillMaxSize(),
     )
 
@@ -1793,10 +1954,18 @@ private fun TaskListScreen(
 
     editListCalendarId?.let { calendarId ->
         val filter by produceState<CaldavFilter?>(null) {
-            val calendar = caldavDao.getCalendarById(calendarId)
-                ?: run { editListCalendarId = null; return@produceState }
-            val account = caldavDao.getAccountByUuid(calendar.account!!)
-                ?: run { editListCalendarId = null; return@produceState }
+            val calendar =
+                caldavDao.getCalendarById(calendarId)
+                    ?: run {
+                        editListCalendarId = null
+                        return@produceState
+                    }
+            val account =
+                caldavDao.getAccountByUuid(calendar.account!!)
+                    ?: run {
+                        editListCalendarId = null
+                        return@produceState
+                    }
             value = CaldavFilter(calendar = calendar, account = account)
         }
         filter?.let { f ->
@@ -1808,7 +1977,7 @@ private fun TaskListScreen(
                     editListCalendarId = null
                     drawerViewModel.updateFilters()
                     viewModel.setFilter(
-                        CaldavFilter(calendar = updated ?: f.calendar, account = f.account)
+                        CaldavFilter(calendar = updated ?: f.calendar, account = f.account),
                     )
                 },
                 onDeleted = {
@@ -1825,7 +1994,10 @@ private fun TaskListScreen(
     editTagUuid?.let { uuid ->
         val tagData by produceState<TagData?>(null, uuid) {
             value = tagDataDao.getByUuid(uuid)
-                ?: run { editTagUuid = null; return@produceState }
+                ?: run {
+                    editTagUuid = null
+                    return@produceState
+                }
         }
         tagData?.let { tag ->
             TagSettingsDialog(
@@ -1862,15 +2034,11 @@ private fun TaskEditEntry(
     onClose: () -> Unit,
     viewModelStoreOwner: ViewModelStoreOwner? = null,
 ) {
-    val taskEditViewModel = if (viewModelStoreOwner != null) {
-        koinViewModel<TaskEditViewModel>(viewModelStoreOwner = viewModelStoreOwner) {
-            org.koin.core.parameter.parametersOf(destination)
-        }
-    } else {
+    val taskEditViewModel =
         koinViewModel<TaskEditViewModel> {
-            org.koin.core.parameter.parametersOf(destination)
+            org.koin.core.parameter
+                .parametersOf(destination)
         }
-    }
     val isDark = isDarkTheme()
     var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
     var newListOpenedAt by rememberSaveable { mutableIntStateOf(celebrations) }
@@ -1915,7 +2083,10 @@ internal fun NewListDialogHost(
     accountId ?: return
     val caldavDao = koinInject<CaldavDao>()
     val account by produceState<CaldavAccount?>(null, accountId) {
-        value = caldavDao.getAccount(accountId) ?: run { onDismiss(null); return@produceState }
+        value = caldavDao.getAccount(accountId) ?: run {
+            onDismiss(null)
+            return@produceState
+        }
     }
     account?.let { resolved ->
         val newCalendarUuid = rememberSaveable(accountId) { UUIDHelper.newUUID() }
@@ -1940,9 +2111,10 @@ internal fun NewListDialogHost(
 @Composable
 private fun NoTaskSelected() {
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -1962,11 +2134,12 @@ private val EmptyDrawerState = DrawerViewModel.State()
  * The whole flow, not just its first screen: the sign-in screens are pushed on top of Add Account,
  * and an account vanishing is not a reason to take away the screen the user is signing in with.
  */
-private fun List<NavKey>.isAddingAccount(): Boolean = any {
-    it is AddAccountDestination ||
-        it is CaldavSignInDestination ||
-        it is EtebaseSignInDestination
-}
+private fun List<NavKey>.isAddingAccount(): Boolean =
+    any {
+        it is AddAccountDestination ||
+            it is CaldavSignInDestination ||
+            it is EtebaseSignInDestination
+    }
 
 private val TaskListPaneMinWidth = 280.dp
 private val TaskEditPaneMinWidth = 360.dp
@@ -1976,7 +2149,6 @@ private val SidebarRailWidth = 72.dp
 private val PanelGutterWidth = 24.dp
 
 private val FloatingToolbarHeight = 64.dp
-
 
 private val SearchButtonInset =
     FloatingToolbarBottomMargin + (FloatingToolbarHeight - SearchButtonSize) / 2
@@ -2012,17 +2184,17 @@ private fun HorizontalResizeHandle(
             // requiredWidth rather than width: the gutter is narrower than the minimum touch
             // target, so the draggable overhangs the panes on either side instead of widening the
             // gap between them.
-            modifier = Modifier
-                .requiredWidth(ResizeHandleTouchTargetWidth)
-                .fillMaxHeight()
-                .horizontalResizeCursor()
-                .draggable(
-                    state = rememberDraggableState(onDelta),
-                    orientation = Orientation.Horizontal,
-                    interactionSource = interactionSource,
-                    onDragStopped = { onDragStopped() },
-                )
-                .semantics { contentDescription = label },
+            modifier =
+                Modifier
+                    .requiredWidth(ResizeHandleTouchTargetWidth)
+                    .fillMaxHeight()
+                    .horizontalResizeCursor()
+                    .draggable(
+                        state = rememberDraggableState(onDelta),
+                        orientation = Orientation.Horizontal,
+                        interactionSource = interactionSource,
+                        onDragStopped = { onDragStopped() },
+                    ).semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
         ) {
             VerticalDragHandle(
@@ -2060,7 +2232,7 @@ private fun TaskListPaneDragHandle(
                     dragged = with(density) { widthPx.toDp() },
                     stored = storedWidth,
                     maxWidth = maxWidth,
-                )
+                ),
             )
         }
     }
@@ -2090,8 +2262,11 @@ private fun TaskListPaneDragHandle(
  * shrink the preference, so a larger [stored] value survives. Without this a single nudge of a
  * divider in a small window permanently overwrites a preference the window can't currently honour.
  */
-private fun resolvePersistedWidth(dragged: Dp, stored: Dp, maxWidth: Dp): Dp =
-    if (dragged >= maxWidth && stored > dragged) stored else dragged
+private fun resolvePersistedWidth(
+    dragged: Dp,
+    stored: Dp,
+    maxWidth: Dp,
+): Dp = if (dragged >= maxWidth && stored > dragged) stored else dragged
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -2111,13 +2286,43 @@ private fun TaskListPane(
     onTagSettingsClick: () -> Unit = {},
     onTaskClick: (TaskEditDestination) -> Unit,
     onCreateTask: () -> Unit,
+    searchActive: Boolean,
+    onSearchActiveChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    val floatingToolbarScrollBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(
-        exitDirection = androidx.compose.material3.FloatingToolbarExitDirection.Bottom,
-    )
+    val floatingToolbarScrollBehavior =
+        FloatingToolbarDefaults.exitAlwaysScrollBehavior(
+            exitDirection = androidx.compose.material3.FloatingToolbarExitDirection.Bottom,
+        )
     val density = androidx.compose.ui.platform.LocalDensity.current
+
+    // Task-list search. The open/closed mode is shared with the navigation drawer's search box
+    // (searchActive is owned by the task screen); the query stays local: this bar filters tasks
+    // via TaskListViewModel, the drawer's box filters the drawer's lists/tags.
+    var searchText by rememberSaveable { mutableStateOf("") }
+    val searchFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    fun closeTaskSearch() {
+        onSearchActiveChange(false)
+    }
+
+    // The shared mode can be turned off from either column: focus the field when it opens, and
+    // when it closes clear the local query so queryFilterFor falls back to the active filter;
+    // null (not "") is required by the view model's tri-state contract (blank-not-null == My
+    // Tasks).
+    LaunchedEffect(searchActive) {
+        if (searchActive) {
+            searchFocusRequester.requestFocus()
+        } else {
+            if (searchText.isNotEmpty()) {
+                searchText = ""
+                viewModel.setSearchQuery(null)
+            }
+            keyboardController?.hide()
+        }
+    }
 
     var topBarHeight by remember { mutableStateOf(0.dp) }
     var topBarHeightPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -2126,30 +2331,31 @@ private fun TaskListPane(
     // overlay via graphicsLayer (rather than in a Scaffold topBar slot) so the list content
     // draws underneath it as it scrolls off-screen. Built-in scroll behaviors require the
     // Scaffold slot, which reserves space and pushes content down instead of overlapping.
-    val topBarScrollConnection = remember {
-        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
-            override fun onPreScroll(
-                available: androidx.compose.ui.geometry.Offset,
-                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
-            ): androidx.compose.ui.geometry.Offset {
-                if (available.y > 0f) {
-                    topBarOffsetPx = (topBarOffsetPx + available.y).coerceIn(-topBarHeightPx, 0f)
+    val topBarScrollConnection =
+        remember {
+            object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                override fun onPreScroll(
+                    available: androidx.compose.ui.geometry.Offset,
+                    source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+                ): androidx.compose.ui.geometry.Offset {
+                    if (available.y > 0f) {
+                        topBarOffsetPx = (topBarOffsetPx + available.y).coerceIn(-topBarHeightPx, 0f)
+                    }
+                    return androidx.compose.ui.geometry.Offset.Zero
                 }
-                return androidx.compose.ui.geometry.Offset.Zero
-            }
 
-            override fun onPostScroll(
-                consumed: androidx.compose.ui.geometry.Offset,
-                available: androidx.compose.ui.geometry.Offset,
-                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
-            ): androidx.compose.ui.geometry.Offset {
-                if (consumed.y < 0f) {
-                    topBarOffsetPx = (topBarOffsetPx + consumed.y).coerceIn(-topBarHeightPx, 0f)
+                override fun onPostScroll(
+                    consumed: androidx.compose.ui.geometry.Offset,
+                    available: androidx.compose.ui.geometry.Offset,
+                    source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+                ): androidx.compose.ui.geometry.Offset {
+                    if (consumed.y < 0f) {
+                        topBarOffsetPx = (topBarOffsetPx + consumed.y).coerceIn(-topBarHeightPx, 0f)
+                    }
+                    return androidx.compose.ui.geometry.Offset.Zero
                 }
-                return androidx.compose.ui.geometry.Offset.Zero
             }
         }
-    }
 
     // When switching to another list, reveal the overlay top bar and floating toolbar
     // again — otherwise a new list that doesn't fill the screen can leave them stuck
@@ -2182,44 +2388,55 @@ private fun TaskListPane(
     }
 
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .clipToBounds()
-            .nestedScroll(topBarScrollConnection)
-            .nestedScroll(floatingToolbarScrollBehavior),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .clipToBounds()
+                .nestedScroll(topBarScrollConnection)
+                .nestedScroll(floatingToolbarScrollBehavior),
     ) {
         // During pane transitions the listPane can briefly be composed with a zero or
         // near-zero size. Skip rendering in that window to avoid negative layout
         // constraints from padded descendants (e.g. FloatingToolbar's 16.dp padding)
         // and from the ExitAlwaysFloatingToolbarScrollBehavior layout modifier.
         if (maxWidth < 48.dp || maxHeight < 48.dp) return@BoxWithConstraints
+        // Back collapses the task search bar instead of popping the list while it is open.
+        PlatformBackHandler(enabled = searchActive, onBack = ::closeTaskSearch)
+        val listTopPadding = topBarHeight
         when (val results = state.tasks) {
-            is TasksResults.Loading -> Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) { CircularProgressIndicator() }
-            is TasksResults.Results -> TaskList(
-                tasks = results.tasks,
-                filter = state.filter,
-                chipDataProvider = chipDataProvider,
-                listState = listState,
-                topPadding = topBarHeight,
-                onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
-                onCompleteTask = { task, newState ->
-                    viewModel.onCompleteTask(task, newState)
-                    if (newState) {
-                        reporting.completeTask("task_list")
-                    }
-                },
-                onToggleGroup = { viewModel.toggleCollapsed(it) },
-                onToggleSubtasks = { id, collapsed ->
-                    viewModel.toggleSubtasks(id, collapsed)
-                },
-                onFilterClick = { filter ->
-                    viewModel.setFilter(filter)
-                },
-                is24Hour = org.tasks.time.is24HourFormat(),
-            )
+            is TasksResults.Loading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) { CircularProgressIndicator() }
+            }
+
+            is TasksResults.Results -> {
+                TaskList(
+                    tasks = results.tasks,
+                    filter = state.filter,
+                    chipDataProvider = chipDataProvider,
+                    listState = listState,
+                    topPadding = listTopPadding,
+                    bottomPadding =
+                        if (searchActive) 88.dp + SEARCH_BAR_HEIGHT + 8.dp else 88.dp,
+                    onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
+                    onCompleteTask = { task, newState ->
+                        viewModel.onCompleteTask(task, newState)
+                        if (newState) {
+                            reporting.completeTask("task_list")
+                        }
+                    },
+                    onToggleGroup = { viewModel.toggleCollapsed(it) },
+                    onToggleSubtasks = { id, collapsed ->
+                        viewModel.toggleSubtasks(id, collapsed)
+                    },
+                    onFilterClick = { filter ->
+                        viewModel.setFilter(filter)
+                    },
+                    is24Hour = org.tasks.time.is24HourFormat(),
+                )
+            }
         }
 
         val statusBarTop = platformStatusBarInsets().calculateTopPadding()
@@ -2229,12 +2446,12 @@ private fun TaskListPane(
             label = "titleContentColor",
         )
         TopAppBar(
-            modifier = Modifier
-                .onSizeChanged { size ->
-                    topBarHeightPx = size.height.toFloat()
-                    topBarHeight = with(density) { size.height.toDp() }
-                }
-                .graphicsLayer { translationY = topBarOffsetPx },
+            modifier =
+                Modifier
+                    .onSizeChanged { size ->
+                        topBarHeightPx = size.height.toFloat()
+                        topBarHeight = with(density) { size.height.toDp() }
+                    }.graphicsLayer { translationY = topBarOffsetPx },
             windowInsets = WindowInsets(top = statusBarTop),
             title = {
                 Text(
@@ -2253,12 +2470,38 @@ private fun TaskListPane(
                     onTagSettingsClick = onTagSettingsClick,
                 )
             },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                scrolledContainerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = titleColor,
-            ),
+            colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = titleColor,
+                ),
         )
+
+        if (searchActive) {
+            // The search bar sits at the bottom of the task column, below the tasks (which
+            // reserve bottom padding for it). It is independent of the navigation drawer's
+            // filter search: typing here filters tasks via TaskListViewModel.setSearchQuery
+            // (-> SearchFilter over all tasks), and the view model restores the active filter
+            // automatically when the query is cleared (null).
+            SearchBar(
+                modifier =
+                    Modifier
+                        .focusRequester(searchFocusRequester)
+                        .align(Alignment.BottomCenter)
+                        .platformNavigationBarsPadding()
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                text = searchText,
+                onTextChange = { newText ->
+                    searchText = newText
+                    viewModel.setSearchQuery(newText.ifBlank { null })
+                },
+                placeHolder = "Search", // TODO: use stringResource when kmp composeResources work for JVM
+                onCloseClicked = { closeTaskSearch() },
+                onSearchClicked = { keyboardController?.hide() },
+            )
+        }
 
         val scrimColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
         StatusBarScrim(color = scrimColor, modifier = Modifier.align(Alignment.TopCenter))
@@ -2273,10 +2516,15 @@ private fun TaskListPane(
             fabContainerColor = Color(themeColor.primaryColor),
             fabContentColor = Color(themeColor.onPrimaryColor),
             filterTint = state.filter.tint,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .platformNavigationBarsPadding()
-                .padding(16.dp),
+            searchActive = searchActive,
+            onSearchClick = { onSearchActiveChange(!searchActive) },
+            // Pushed above the bottom search bar while that is open.
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .platformNavigationBarsPadding()
+                    .padding(16.dp)
+                    .padding(bottom = if (searchActive) SEARCH_BAR_HEIGHT + 8.dp else 0.dp),
         )
     }
 }
@@ -2294,52 +2542,66 @@ private fun ListSettingsDialog(
     viewModelKey: String = "list_settings_${account.id}_${calendar.uuid}",
 ) {
     when {
-        account.isGoogleTasks -> GoogleTaskListSettingsDialog(
-            account = account,
-            calendar = calendar,
-            isDark = isDark,
-            onDismiss = onDismiss,
-            onDeleted = onDeleted,
-            onSubscribe = onSubscribe,
-            viewModelKey = viewModelKey,
-        )
-        account.isMicrosoft -> MicrosoftListSettingsDialog(
-            account = account,
-            calendar = calendar,
-            isDark = isDark,
-            onDismiss = onDismiss,
-            onDeleted = onDeleted,
-            onSubscribe = onSubscribe,
-            viewModelKey = viewModelKey,
-        )
-        account.isEtebaseAccount -> EtebaseListSettingsDialog(
-            account = account,
-            calendar = calendar,
-            isDark = isDark,
-            onDismiss = onDismiss,
-            onDeleted = onDeleted,
-            onSubscribe = onSubscribe,
-            viewModelKey = viewModelKey,
-        )
-        account.isLocalList -> LocalListSettingsDialog(
-            account = account,
-            calendar = calendar,
-            isDark = isDark,
-            onDismiss = onDismiss,
-            onDeleted = onDeleted,
-            onSubscribe = onSubscribe,
-            onAddAccount = onAddAccount,
-            viewModelKey = viewModelKey,
-        )
-        else -> CaldavListSettingsDialog(
-            account = account,
-            calendar = calendar,
-            isDark = isDark,
-            onDismiss = onDismiss,
-            onDeleted = onDeleted,
-            onSubscribe = onSubscribe,
-            viewModelKey = viewModelKey,
-        )
+        account.isGoogleTasks -> {
+            GoogleTaskListSettingsDialog(
+                account = account,
+                calendar = calendar,
+                isDark = isDark,
+                onDismiss = onDismiss,
+                onDeleted = onDeleted,
+                onSubscribe = onSubscribe,
+                viewModelKey = viewModelKey,
+            )
+        }
+
+        account.isMicrosoft -> {
+            MicrosoftListSettingsDialog(
+                account = account,
+                calendar = calendar,
+                isDark = isDark,
+                onDismiss = onDismiss,
+                onDeleted = onDeleted,
+                onSubscribe = onSubscribe,
+                viewModelKey = viewModelKey,
+            )
+        }
+
+        account.isEtebaseAccount -> {
+            EtebaseListSettingsDialog(
+                account = account,
+                calendar = calendar,
+                isDark = isDark,
+                onDismiss = onDismiss,
+                onDeleted = onDeleted,
+                onSubscribe = onSubscribe,
+                viewModelKey = viewModelKey,
+            )
+        }
+
+        account.isLocalList -> {
+            LocalListSettingsDialog(
+                account = account,
+                calendar = calendar,
+                isDark = isDark,
+                onDismiss = onDismiss,
+                onDeleted = onDeleted,
+                onSubscribe = onSubscribe,
+                onAddAccount = onAddAccount,
+                viewModelKey = viewModelKey,
+            )
+        }
+
+        else -> {
+            CaldavListSettingsDialog(
+                account = account,
+                calendar = calendar,
+                isDark = isDark,
+                onDismiss = onDismiss,
+                onDeleted = onDeleted,
+                onSubscribe = onSubscribe,
+                viewModelKey = viewModelKey,
+            )
+        }
     }
 }
 
@@ -2354,10 +2616,14 @@ private fun CaldavListSettingsDialog(
     onSubscribe: (String) -> Unit,
     viewModelKey: String,
 ) {
-    val viewModel = koinViewModel<CaldavCalendarSettingsViewModel>(
-        key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
-    )
+    val viewModel =
+        koinViewModel<CaldavCalendarSettingsViewModel>(
+            key = viewModelKey,
+            parameters = {
+                org.koin.core.parameter
+                    .parametersOf(isDark, account, calendar)
+            },
+        )
     val state by viewModel.state.collectAsState()
 
     val dismiss = { onDismiss(null) }
@@ -2401,10 +2667,14 @@ private fun LocalListSettingsDialog(
     onAddAccount: () -> Unit = {},
     viewModelKey: String,
 ) {
-    val viewModel = koinViewModel<LocalListSettingsViewModel>(
-        key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
-    )
+    val viewModel =
+        koinViewModel<LocalListSettingsViewModel>(
+            key = viewModelKey,
+            parameters = {
+                org.koin.core.parameter
+                    .parametersOf(isDark, account, calendar)
+            },
+        )
     val state by viewModel.state.collectAsState()
     val showBanner by viewModel.showBanner.collectAsState()
 
@@ -2467,10 +2737,14 @@ private fun GoogleTaskListSettingsDialog(
     onSubscribe: (String) -> Unit,
     viewModelKey: String,
 ) {
-    val viewModel = koinViewModel<GoogleTaskListSettingsViewModel>(
-        key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
-    )
+    val viewModel =
+        koinViewModel<GoogleTaskListSettingsViewModel>(
+            key = viewModelKey,
+            parameters = {
+                org.koin.core.parameter
+                    .parametersOf(isDark, account, calendar)
+            },
+        )
     CaldavListSettingsDialog(viewModel, onDismiss, onDeleted, onSubscribe)
 }
 
@@ -2485,10 +2759,14 @@ private fun MicrosoftListSettingsDialog(
     onSubscribe: (String) -> Unit,
     viewModelKey: String,
 ) {
-    val viewModel = koinViewModel<MicrosoftListSettingsViewModel>(
-        key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
-    )
+    val viewModel =
+        koinViewModel<MicrosoftListSettingsViewModel>(
+            key = viewModelKey,
+            parameters = {
+                org.koin.core.parameter
+                    .parametersOf(isDark, account, calendar)
+            },
+        )
     CaldavListSettingsDialog(viewModel, onDismiss, onDeleted, onSubscribe)
 }
 
@@ -2547,10 +2825,14 @@ private fun EtebaseListSettingsDialog(
     onSubscribe: (String) -> Unit,
     viewModelKey: String,
 ) {
-    val viewModel = koinViewModel<EtebaseCalendarSettingsViewModel>(
-        key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
-    )
+    val viewModel =
+        koinViewModel<EtebaseCalendarSettingsViewModel>(
+            key = viewModelKey,
+            parameters = {
+                org.koin.core.parameter
+                    .parametersOf(isDark, account, calendar)
+            },
+        )
     val state by viewModel.state.collectAsState()
 
     val dismiss = { onDismiss(null) }
@@ -2592,10 +2874,14 @@ private fun TagSettingsDialog(
     onSubscribe: (String) -> Unit,
     viewModelKey: String = "tag_settings_${tagData.remoteId}",
 ) {
-    val viewModel = koinViewModel<TagSettingsViewModel>(
-        key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, tagData) },
-    )
+    val viewModel =
+        koinViewModel<TagSettingsViewModel>(
+            key = viewModelKey,
+            parameters = {
+                org.koin.core.parameter
+                    .parametersOf(isDark, tagData)
+            },
+        )
     val state by viewModel.viewState.collectAsState()
 
     val dismiss = { onDismiss(null) }
@@ -2650,9 +2936,10 @@ private fun SortSheetHost(
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .fillMaxWidth()
+            modifier =
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .fillMaxWidth(),
         ) {
             BottomSheetContent(
                 groupMode = sortState.groupMode,
@@ -2693,9 +2980,10 @@ private fun SortSheetHost(
             scrimColor = Color.Transparent,
         ) {
             Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth()
+                modifier =
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .fillMaxWidth(),
             ) {
                 SortPicker(
                     selected = sortState.groupMode,
@@ -2703,7 +2991,7 @@ private fun SortSheetHost(
                     onClick = {
                         sortViewModel.setGroupMode(it)
                         showGroupPicker = false
-                    }
+                    },
                 )
             }
         }
@@ -2724,7 +3012,7 @@ private fun SortSheetHost(
                 onSelected = {
                     sortViewModel.setSortMode(it)
                     showSortPicker = false
-                }
+                },
             )
         }
     }
@@ -2735,9 +3023,10 @@ private fun SortSheetHost(
             scrimColor = Color.Transparent,
         ) {
             Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth()
+                modifier =
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .fillMaxWidth(),
             ) {
                 SortPicker(
                     selected = sortState.completedMode,
@@ -2745,7 +3034,7 @@ private fun SortSheetHost(
                     onClick = {
                         sortViewModel.setCompletedMode(it)
                         showCompletedPicker = false
-                    }
+                    },
                 )
             }
         }
@@ -2757,9 +3046,10 @@ private fun SortSheetHost(
             scrimColor = Color.Transparent,
         ) {
             Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth()
+                modifier =
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .fillMaxWidth(),
             ) {
                 SortPicker(
                     selected = sortState.subtaskMode,
@@ -2767,7 +3057,7 @@ private fun SortSheetHost(
                     onClick = {
                         sortViewModel.setSubtaskMode(it)
                         showSubtaskPicker = false
-                    }
+                    },
                 )
             }
         }
@@ -2785,6 +3075,9 @@ private fun FloatingToolbar(
     fabContainerColor: Color = Color.Unspecified,
     fabContentColor: Color = Color.Unspecified,
     filterTint: Int = 0,
+    /** True while the task-list search bar (opened by the search FAB below) is shown. */
+    searchActive: Boolean = false,
+    onSearchClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val barColors = floatingBarColors(filterTint)
@@ -2800,6 +3093,11 @@ private fun FloatingToolbar(
     )
     HorizontalFloatingToolbar(
         expanded = true,
+        // The floatingActionButton slot is measured as a single 56dp square by
+        // HorizontalFloatingToolbar, so it can only host one FAB. The "New task" button lives here
+        // in its original location; the task-list search toggle moved to the icon-button row below
+        // (next to sort). A second FAB in this slot overflowed the 56dp box and clipped the add
+        // button off the right edge of the window on desktop.
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddClick,
@@ -2809,10 +3107,11 @@ private fun FloatingToolbar(
                 SymbolIcon(TasksIcons.ADD, contentDescription = "New task")
             }
         },
-        colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-            toolbarContainerColor = barColors.container,
-            toolbarContentColor = barColors.content,
-        ),
+        colors =
+            FloatingToolbarDefaults.standardFloatingToolbarColors(
+                toolbarContainerColor = barColors.container,
+                toolbarContentColor = barColors.content,
+            ),
         scrollBehavior = scrollBehavior,
         modifier = modifier,
     ) {
@@ -2823,6 +3122,18 @@ private fun FloatingToolbar(
         }
         IconButton(onClick = onSortClick) {
             SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = "Sort")
+        }
+        // Task-list search toggle. Kept out of the navigation drawer (whose search filters the
+        // drawer's own lists/tags); this is a separate, task-list search affordance that toggles
+        // the search bar hoisted to the top of the task list. Rendered as a toolbar icon button —
+        // not a second FAB — so it fits the fixed-size FAB slot model without clipping the add
+        // button.
+        IconButton(onClick = onSearchClick) {
+            SymbolIcon(
+                if (searchActive) TasksIcons.CLEAR else TasksIcons.SEARCH,
+                contentDescription =
+                    if (searchActive) "Close search" else "Search tasks",
+            )
         }
     }
 }
@@ -2848,9 +3159,10 @@ private fun SettingsScreen(
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val navigator = rememberListDetailPaneScaffoldNavigator<SettingsPane>()
     val scope = rememberCoroutineScope()
-    val selectedContent = navigator.currentDestination
-        ?.takeIf { it.pane == ListDetailPaneScaffoldRole.Detail }
-        ?.contentKey
+    val selectedContent =
+        navigator.currentDestination
+            ?.takeIf { it.pane == ListDetailPaneScaffoldRole.Detail }
+            ?.contentKey
 
     PlatformBackHandler(enabled = selectedContent != null) {
         scope.launch {
@@ -2881,9 +3193,10 @@ private fun SettingsScreen(
                 },
             ) { padding ->
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(padding),
                 ) {
                     val configuration = koinInject<PlatformConfiguration>()
                     val purchaseState = koinInject<org.tasks.billing.PurchaseState>()
@@ -2897,8 +3210,9 @@ private fun SettingsScreen(
                             showNotifications = configuration.supportsNotifications,
                             showMcpServer = configuration.supportsMcpServer,
                             isDebug = viewModel.isDebug,
-                            showDesktopLinking = configuration.supportsDesktopLinking
-                                    && !purchaseState.hasTasksAccount,
+                            showDesktopLinking =
+                                configuration.supportsDesktopLinking &&
+                                    !purchaseState.hasTasksAccount,
                             onLinkDesktopClick = onLinkDesktopClick,
                             onAccountClick = { account ->
                                 when {
@@ -2910,6 +3224,7 @@ private fun SettingsScreen(
                                             )
                                         }
                                     }
+
                                     account.isCaldavAccount -> {
                                         scope.launch {
                                             navigator.navigateTo(
@@ -2918,6 +3233,7 @@ private fun SettingsScreen(
                                             )
                                         }
                                     }
+
                                     account.isEtebaseAccount -> {
                                         scope.launch {
                                             navigator.navigateTo(
@@ -2926,6 +3242,7 @@ private fun SettingsScreen(
                                             )
                                         }
                                     }
+
                                     account.isGoogleTasks -> {
                                         scope.launch {
                                             navigator.navigateTo(
@@ -2934,6 +3251,7 @@ private fun SettingsScreen(
                                             )
                                         }
                                     }
+
                                     account.isMicrosoft -> {
                                         scope.launch {
                                             navigator.navigateTo(
@@ -2942,6 +3260,7 @@ private fun SettingsScreen(
                                             )
                                         }
                                     }
+
                                     account.isOpenTasks -> {
                                         scope.launch {
                                             navigator.navigateTo(
@@ -2950,6 +3269,7 @@ private fun SettingsScreen(
                                             )
                                         }
                                     }
+
                                     else -> {
                                         Logger.w("App") { "Unhandled account click: ${account.accountType}" }
                                     }
@@ -2974,12 +3294,15 @@ private fun SettingsScreen(
                                             )
                                         }
                                     }
+
                                     is ProCardState.Upgrade -> {
                                         onUpgradeClick(AnalyticsEvents.SOURCE_SETTINGS)
                                     }
+
                                     is ProCardState.Subscribed -> {
                                         onSubscribedClick()
                                     }
+
                                     is ProCardState.SignIn -> {
                                         onSignInClick(AnalyticsEvents.SOURCE_SETTINGS)
                                     }
@@ -3003,6 +3326,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     is org.tasks.compose.settings.SettingsDestination.McpServer -> {
                         org.tasks.compose.settings.McpServerDetail(
                             onNavigateBack = {
@@ -3010,6 +3334,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     is org.tasks.compose.settings.SettingsDestination.Notifications -> {
                         NotificationsDetail(
                             onNavigateBack = {
@@ -3017,6 +3342,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     is org.tasks.compose.settings.SettingsDestination.TaskDefaults -> {
                         TaskDefaultsDetail(
                             celebrations = celebrations,
@@ -3029,6 +3355,7 @@ private fun SettingsScreen(
                             onAddAccount = onAddAccountClick,
                         )
                     }
+
                     is org.tasks.compose.settings.SettingsDestination.LookAndFeel -> {
                         LookAndFeelDetail(
                             onNavigateBack = {
@@ -3037,6 +3364,7 @@ private fun SettingsScreen(
                             onSubscribe = { onUpgradeClick(AnalyticsEvents.SOURCE_THEMES) },
                         )
                     }
+
                     is org.tasks.compose.settings.SettingsDestination.NavigationDrawer -> {
                         NavigationDrawerDetail(
                             onNavigateBack = {
@@ -3044,6 +3372,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     is org.tasks.compose.settings.SettingsDestination.WorksWith -> {
                         WorksWithDetail(
                             onNavigateBack = {
@@ -3061,6 +3390,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     is org.tasks.compose.settings.SettingsDestination.Debug -> {
                         org.tasks.compose.settings.DebugSettingsDetail(
                             onNavigateBack = {
@@ -3068,6 +3398,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     is org.tasks.compose.settings.SettingsDestination -> {
                         Scaffold(
                             topBar = {
@@ -3079,7 +3410,7 @@ private fun SettingsScreen(
                                         IconButton(
                                             onClick = {
                                                 scope.launch { navigator.navigateBack() }
-                                            }
+                                            },
                                         ) {
                                             SymbolIcon(
                                                 name = TasksIcons.ARROW_BACK,
@@ -3091,9 +3422,10 @@ private fun SettingsScreen(
                             },
                         ) { padding ->
                             Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(padding),
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .padding(padding),
                                 contentAlignment = androidx.compose.ui.Alignment.Center,
                             ) {
                                 Text(
@@ -3103,6 +3435,7 @@ private fun SettingsScreen(
                             }
                         }
                     }
+
                     is LocalAccountSettingsPane -> {
                         LocalAccountSettingsDetail(
                             pane = selectedContent,
@@ -3113,6 +3446,7 @@ private fun SettingsScreen(
                             onSignIn = { onSignInClick(AnalyticsEvents.SOURCE_SETTINGS) },
                         )
                     }
+
                     is TasksAccountSettingsPane -> {
                         TasksAccountSettingsDetail(
                             pane = selectedContent,
@@ -3124,6 +3458,7 @@ private fun SettingsScreen(
                             onSubscribe = { onCloudUpgradeClick("account_settings") },
                         )
                     }
+
                     is CaldavAccountSettingsPane -> {
                         CaldavAccountSettingsDetail(
                             pane = selectedContent,
@@ -3132,6 +3467,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     is EtebaseAccountSettingsPane -> {
                         EtebaseAccountSettingsDetail(
                             pane = selectedContent,
@@ -3140,6 +3476,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     is GoogleTasksAccountSettingsPane -> {
                         GoogleTasksAccountSettingsDetail(
                             pane = selectedContent,
@@ -3148,6 +3485,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     is MicrosoftAccountSettingsPane -> {
                         MicrosoftAccountSettingsDetail(
                             pane = selectedContent,
@@ -3156,6 +3494,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     is OpenTaskAccountSettingsPane -> {
                         OpenTaskAccountSettingsDetail(
                             pane = selectedContent,
@@ -3164,6 +3503,7 @@ private fun SettingsScreen(
                             },
                         )
                     }
+
                     null -> {}
                 }
             }
@@ -3186,7 +3526,10 @@ private fun <T> MutableList<T>.replaceAllWith(item: T) {
     }
 }
 
-private data class SnoozeRequest(val taskId: Long, val picking: Boolean = false)
+private data class SnoozeRequest(
+    val taskId: Long,
+    val picking: Boolean = false,
+)
 
 @Composable
 private fun SnoozeRequests() {
@@ -3205,14 +3548,15 @@ private fun SnoozeRequests() {
                 taskRequests.snooze(taskId)
                 throw e
             }
-            datePrefs = guarded(
-                tag = "App",
-                what = "Failed to read date picker preferences",
-                fallback = datePrefs,
-                warnOnly = true,
-            ) {
-                appPreferences.datePickerPreferences()
-            }
+            datePrefs =
+                guarded(
+                    tag = "App",
+                    what = "Failed to read date picker preferences",
+                    fallback = datePrefs,
+                    warnOnly = true,
+                ) {
+                    appPreferences.datePickerPreferences()
+                }
         }
     }
     DisposableEffect(taskRequests) {
@@ -3221,6 +3565,7 @@ private fun SnoozeRequests() {
         }
     }
     val current = request ?: return
+
     fun snooze(timestamp: Long) {
         request = null
         appScope.launch {
@@ -3235,9 +3580,10 @@ private fun SnoozeRequests() {
         }
     }
     if (current.picking) {
-        val (initialDay, initialTime) = remember(current) {
-            alarmToSelection(currentTimeMillis() + SNOOZE_PICKER_OFFSET)
-        }
+        val (initialDay, initialTime) =
+            remember(current) {
+                alarmToSelection(currentTimeMillis() + SNOOZE_PICKER_OFFSET)
+            }
         DueDatePickerSheet(
             initialDay = initialDay,
             initialTime = initialTime,
@@ -3282,17 +3628,19 @@ private suspend fun startupFilter(
     tasksPreferences: TasksPreferences,
     filterCodec: FilterPreferenceCodec,
 ): Filter {
-    val stored = if (tasksPreferences.get(TasksPreferences.openLastViewedList, true)) {
-        tasksPreferences.get(TasksPreferences.lastViewedList, "")
-    } else {
-        tasksPreferences.get(TasksPreferences.defaultOpenFilter, "")
-    }
+    val stored =
+        if (tasksPreferences.get(TasksPreferences.openLastViewedList, true)) {
+            tasksPreferences.get(TasksPreferences.lastViewedList, "")
+        } else {
+            tasksPreferences.get(TasksPreferences.defaultOpenFilter, "")
+        }
     return filterCodec.decode(stored.takeIf { it.isNotBlank() }) ?: MyTasksFilter.create()
 }
 
 private val OnboardingScreen.destination: NavKey
-    get() = when (this) {
-        OnboardingScreen.CLOUD_ONBOARDING -> SubscriptionOnboardingDestination
-        OnboardingScreen.WELCOME -> WelcomeDestination
-        OnboardingScreen.HOME -> TaskListDestination
-    }
+    get() =
+        when (this) {
+            OnboardingScreen.CLOUD_ONBOARDING -> SubscriptionOnboardingDestination
+            OnboardingScreen.WELCOME -> WelcomeDestination
+            OnboardingScreen.HOME -> TaskListDestination
+        }
