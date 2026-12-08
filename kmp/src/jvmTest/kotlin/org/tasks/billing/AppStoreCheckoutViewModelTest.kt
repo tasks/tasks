@@ -24,7 +24,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
 import org.tasks.InMemoryDataStore
 import org.tasks.analytics.AnalyticsEvents
@@ -38,13 +37,7 @@ import java.io.IOException
 class AppStoreCheckoutViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val store = FakeStore()
-    private var claimGate: CompletableDeferred<Unit>? = null
-    private val caldavDao = mock<CaldavDao> {
-        onBlocking { getAccounts() } doSuspendableAnswer {
-            claimGate?.await()
-            emptyList()
-        }
-    }
+    private val caldavDao = mock<CaldavDao>()
     private val dataStore = InMemoryDataStore()
     private var readFails = false
     private val purchasesPreferences = TasksPreferences(object : DataStore<Preferences> by dataStore {
@@ -274,15 +267,15 @@ class AppStoreCheckoutViewModelTest {
 
     @Test
     fun aPurchaseIsRecordedAfterThePaywallCloses() = runTest(dispatcher) {
-        val claim = CompletableDeferred<Unit>()
-        claimGate = claim
+        val entitlements = CompletableDeferred<Unit>()
+        store.entitlementsGate = entitlements
         store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30"))
         store.entitlements = listOf(transaction("annual_30"))
         val purchase = launch { purchases.purchase("annual_30") }
         advanceUntilIdle()
 
         purchase.cancel()
-        claim.complete(Unit)
+        entitlements.complete(Unit)
         advanceUntilIdle()
 
         assertEquals(listOf("annual_30"), subscribed)
@@ -336,13 +329,13 @@ class AppStoreCheckoutViewModelTest {
         val viewModel = viewModel()
         advanceUntilIdle()
         store.entitlements = listOf(transaction("annual_30"))
-        val claim = CompletableDeferred<Unit>()
-        claimGate = claim
+        val entitlements = CompletableDeferred<Unit>()
+        store.entitlementsGate = entitlements
 
         viewModel.refreshPlan()
         advanceUntilIdle()
         viewModel.viewModelScope.cancel()
-        claim.complete(Unit)
+        entitlements.complete(Unit)
         advanceUntilIdle()
 
         assertEquals(listOf("annual_30"), subscribed)

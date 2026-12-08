@@ -11,6 +11,7 @@ import at.bitfire.dav4jvm.ktor.exception.HttpException
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.anyVararg
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -21,9 +22,11 @@ import org.tasks.DatabaseTest
 import org.tasks.InMemoryDataStore
 import org.tasks.analytics.AnalyticsEvents.SYNC_NOT_FOUND
 import org.tasks.analytics.Reporting
+import org.tasks.billing.PaymentRequiredClaim
 import org.tasks.billing.PaymentRequiredOutcome
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.preferences.TasksPreferences
+import java.io.IOException
 
 class CaldavSyncErrorTest : DatabaseTest() {
     private val server = failFastServer()
@@ -33,7 +36,21 @@ class CaldavSyncErrorTest : DatabaseTest() {
     private val reporting = mock<Reporting>()
     private var claimOutcome: PaymentRequiredOutcome = PaymentRequiredOutcome.NotClaimed
     private var claims = 0
-    private val synchronizer = CaldavSynchronizer(
+    private var guest = false
+    private val accountData = mock<TasksAccountDataRepository> {
+        onBlocking { fetchAndCache(any<TasksAccountClient>()) } doAnswer {
+            TasksAccountResponse(guest = guest)
+        }
+        onBlocking { getAccountResponse() } doAnswer {
+            TasksAccountResponse(guest = guest)
+        }
+    }
+    private val synchronizer = synchronizer {
+        claims++
+        claimOutcome
+    }
+
+    private fun synchronizer(claim: PaymentRequiredClaim) = CaldavSynchronizer(
         caldavDao = caldavDao,
         dirtyDao = db.dirtyDao(),
         refreshBroadcaster = mock(),
@@ -43,12 +60,9 @@ class CaldavSyncErrorTest : DatabaseTest() {
         iCal = mock(),
         principalDao = db.principalDao(),
         vtodoCache = mock(),
-        accountDataRepository = mock(),
+        accountDataRepository = accountData,
         tagMetadataSync = mock { on { isPrimary(any()) } doReturn false },
-        paymentRequiredClaim = {
-            claims++
-            claimOutcome
-        },
+        paymentRequiredClaim = claim,
     )
     private lateinit var account: CaldavAccount
 
@@ -195,6 +209,59 @@ class CaldavSyncErrorTest : DatabaseTest() {
             "${CaldavAccount.ERROR_PURCHASE_TOKEN_IN_USE}b**@e**.com",
             caldavDao.getAccountByUuid("tasks")!!.error,
         )
+    }
+
+    @Test
+    fun `a guest claims the held subscription before syncing`() = runBlocking {
+        val tasks = tasksAccount()
+        guest = true
+        claimOutcome = PaymentRequiredOutcome.Claimed
+        server.enqueue(MockResponse().setResponseCode(499))
+
+        synchronizer.sync(tasks, hasPro = true)
+
+        assertEquals(1, claims)
+        assertEquals(1, server.requestCount)
+        assertEquals("HTTP 499", caldavDao.getAccountByUuid("tasks")!!.error)
+        verifyBlocking(accountData) { fetchAndCache(any<TasksAccountClient>()) }
+        verifyBlocking(accountData) { getAccountResponse() }
+    }
+
+    @Test
+    fun `a guest whose subscription funds another account keeps syncing`() = runBlocking {
+        val tasks = tasksAccount()
+        guest = true
+        claimOutcome = PaymentRequiredOutcome.InUse("b**@e**.com")
+        server.enqueue(MockResponse().setResponseCode(499))
+
+        synchronizer.sync(tasks, hasPro = true)
+
+        assertEquals(1, claims)
+        assertEquals(1, server.requestCount)
+        assertEquals("HTTP 499", caldavDao.getAccountByUuid("tasks")!!.error)
+    }
+
+    @Test
+    fun `a guest whose claim fails keeps syncing`() = runBlocking {
+        val tasks = tasksAccount()
+        guest = true
+        val synchronizer = synchronizer { throw IOException("offline") }
+        server.enqueue(MockResponse().setResponseCode(499))
+
+        synchronizer.sync(tasks, hasPro = true)
+
+        assertEquals(1, server.requestCount)
+        assertEquals("HTTP 499", caldavDao.getAccountByUuid("tasks")!!.error)
+    }
+
+    @Test
+    fun `a paid Tasks_org account does not claim`() = runBlocking {
+        val tasks = tasksAccount()
+        server.enqueue(MockResponse().setResponseCode(499))
+
+        synchronizer.sync(tasks, hasPro = true)
+
+        assertEquals(0, claims)
     }
 
     @Test

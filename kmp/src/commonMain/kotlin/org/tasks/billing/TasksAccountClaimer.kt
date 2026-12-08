@@ -123,7 +123,7 @@ class TasksAccountClaimer<R : Any>(
         if (!receipt.covers || !receipt.cloud) {
             return PaymentRequiredOutcome.NotClaimed
         }
-        logger.i { "Payment required while holding a cloud subscription, claiming it again" }
+        logger.i { "Claiming the held cloud subscription" }
         val result = post(receipt) ?: return PaymentRequiredOutcome.NotClaimed
         return when (val outcome = outcome(result)) {
             ClaimOutcome.Claimed -> PaymentRequiredOutcome.Claimed

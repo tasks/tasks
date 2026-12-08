@@ -176,15 +176,7 @@ class CaldavSynchronizer(
             if (e.statusCode != 402 || !account.isTasksOrg) {
                 throw e
             }
-            val claim = try {
-                paymentRequiredClaim.claimForPaymentRequired()
-            } catch (c: CancellationException) {
-                throw c
-            } catch (c: Exception) {
-                Logger.e(TAG, c) { "Failed to claim after a 402" }
-                PaymentRequiredOutcome.NotClaimed
-            }
-            when (claim) {
+            when (val claim = claim()) {
                 PaymentRequiredOutcome.Claimed -> {
                     Logger.i(TAG) { "Claimed the held subscription after a 402, syncing again" }
                     synchronize(account)
@@ -200,11 +192,16 @@ class CaldavSynchronizer(
 
         // Check guest status for Tasks.org accounts
         val isGuest = if (caldavClient is TasksClient) {
-            try {
-                accountDataRepository.fetchAndCache(caldavClient)?.guest ?: false
-            } catch (e: Exception) {
-                Logger.e(e) { "Failed to fetch account data" }
-                accountDataRepository.getAccountResponse()?.guest ?: false
+            isGuest(caldavClient) && when (val claim = claim()) {
+                PaymentRequiredOutcome.Claimed -> {
+                    Logger.i(TAG) { "Claimed the held subscription for a guest" }
+                    accountDataRepository.getAccountResponse()?.guest ?: false
+                }
+                is PaymentRequiredOutcome.InUse -> {
+                    Logger.i(TAG) { "The held subscription funds ${claim.existingAccount}, syncing as a guest" }
+                    true
+                }
+                PaymentRequiredOutcome.NotClaimed -> true
             }
         } else false
 
@@ -293,6 +290,24 @@ class CaldavSynchronizer(
         ) {
             refreshBroadcaster.broadcastRefresh()
         }
+    }
+
+    private suspend fun isGuest(client: TasksClient): Boolean = try {
+        accountDataRepository.fetchAndCache(client)?.guest ?: false
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Logger.e(e) { "Failed to fetch account data" }
+        accountDataRepository.getAccountResponse()?.guest ?: false
+    }
+
+    private suspend fun claim(): PaymentRequiredOutcome = try {
+        paymentRequiredClaim.claimForPaymentRequired()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Logger.e(TAG, e) { "Failed to claim the held subscription" }
+        PaymentRequiredOutcome.NotClaimed
     }
 
     private suspend fun isDeletedRemotely(client: CaldavClient, calendar: CaldavCalendar): Boolean {

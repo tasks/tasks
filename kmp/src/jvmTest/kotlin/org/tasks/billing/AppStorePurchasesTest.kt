@@ -3,7 +3,6 @@ package org.tasks.billing
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -43,17 +42,10 @@ class AppStorePurchasesTest {
         accountType = CaldavAccount.TYPE_TASKS,
     )
     private var accounts = listOf(tasksAccount)
-    private var databaseFails = false
-    private var errorWriteFails = false
-    private val watchedAccounts = MutableStateFlow(listOf(tasksAccount))
     private val errors = mutableListOf<Pair<Long, String?>>()
     private val caldavDao = mock<CaldavDao> {
-        onBlocking { getAccounts() } doAnswer {
-            if (databaseFails) throw IllegalStateException("database busy") else accounts
-        }
-        on { watchAccounts() } doAnswer { watchedAccounts }
+        onBlocking { getAccounts() } doAnswer { accounts }
         onBlocking { setError(org.mockito.kotlin.any(), org.mockito.kotlin.anyOrNull()) } doAnswer {
-            if (errorWriteFails) throw IllegalStateException("database busy")
             errors.add(it.getArgument<Long>(0) to it.getArgument<String?>(1))
             Unit
         }
@@ -110,13 +102,13 @@ class AppStorePurchasesTest {
     )
 
     @Test
-    fun aPurchaseIsClaimedWithItsSignedTransaction() = runBlocking {
+    fun aPurchaseIsAnnouncedWithoutClaiming() = runBlocking {
         val purchases = purchases()
         store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30", jws = "jws-1"))
 
         purchases.purchase("annual_30")
 
-        assertEquals(listOf("jws-1"), claimed)
+        assertTrue(claimed.isEmpty())
         assertEquals("annual_30", purchases.current?.productId)
         assertEquals(listOf("annual_30"), subscribed.map { it.productId })
     }
@@ -134,76 +126,9 @@ class AppStorePurchasesTest {
     }
 
     @Test
-    fun aSubscriptionFundingAnotherAccountMarksThisOne() = runBlocking {
-        claimResult = AppleSubscriptionResult.TokenInUse("b**@e**.com")
-        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30"))
-
-        purchases().purchase("annual_30")
-
-        assertEquals(
-            listOf(7L to "${CaldavAccount.ERROR_PURCHASE_TOKEN_IN_USE}b**@e**.com"),
-            errors,
-        )
-        assertTrue(subscribed.isEmpty())
-    }
-
-    @Test
-    fun aFailedClaimIsRetriedAtTheNextLaunch() = runTest {
-        claimResult = AppleSubscriptionResult.Failed
-        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30", jws = "jws-1"))
-        purchases().purchase("annual_30")
-        claimResult = AppleSubscriptionResult.Claimed
-
-        purchases().claimOnSignIn(backgroundScope)
-        runCurrent()
-
-        assertEquals(listOf("jws-1", "jws-1"), claimed)
-    }
-
-    @Test
-    fun aLaunchDoesNotClaimWhatTheAccountAlreadyHolds() = runTest {
-        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
-        purchases().refresh()
-        claimed.clear()
-
-        purchases(heldByAccount()).claimOnSignIn(backgroundScope)
-        runCurrent()
-
-        assertTrue(claimed.isEmpty())
-    }
-
-    @Test
-    fun aStoredSubscriptionIsNotClaimedAgainByARefresh() = runBlocking {
-        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
-        purchases().refresh()
-
-        purchases().refresh()
-
-        assertEquals(listOf("jws-1"), claimed)
-    }
-
-    @Test
-    fun signingInToAnotherAccountClaimsForIt() = runTest {
-        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
-        val purchases = purchases()
-        purchases.refresh()
-        purchases.claimOnSignIn(backgroundScope)
-        runCurrent()
-
-        val other = tasksAccount.copy(uuid = "tasks-2")
-        accounts = listOf(other)
-        watchedAccounts.value = listOf(other)
-        runCurrent()
-
-        assertEquals(listOf("jws-1", "jws-1", "jws-1"), claimed)
-    }
-
-    @Test
     fun paymentRequiredClaimsTheHeldSubscription() = runTest {
         store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
         val purchases = purchases(heldByAccount())
-        purchases.refresh()
-        claimed.clear()
 
         assertEquals(PaymentRequiredOutcome.Claimed, purchases.claimForPaymentRequired())
         assertEquals(listOf("jws-1"), claimed)
@@ -213,52 +138,8 @@ class AppStorePurchasesTest {
     fun paymentRequiredBelowTheCloudFloorIsNotClaimed() = runTest {
         store.entitlements = listOf(transaction("annual_05", jws = "jws-1"))
         val purchases = purchases(heldByAccount())
-        purchases.refresh()
-        claimed.clear()
 
         assertEquals(PaymentRequiredOutcome.NotClaimed, purchases.claimForPaymentRequired())
-        assertTrue(claimed.isEmpty())
-    }
-
-    @Test
-    fun aPurchaseSurvivesTheAccountFailingToLoadAfterTheClaim() = runBlocking {
-        val accountData = mock<TasksAccountDataRepository> {
-            onBlocking { fetchAndCache(org.mockito.kotlin.any<CaldavAccount>()) } doAnswer {
-                throw java.io.IOException("timeout")
-            }
-        }
-        val purchases = purchases(accountData)
-        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30"))
-
-        val result = purchases.purchase("annual_30")
-
-        assertTrue(result is AppStorePurchaseResult.Purchased)
-        assertEquals(listOf("annual_30"), subscribed.map { it.productId })
-    }
-
-    @Test
-    fun aPurchaseSurvivesTheAccountFailingToRecordTheClaim() = runBlocking {
-        claimResult = AppleSubscriptionResult.TokenInUse("b**@e**.com")
-        errorWriteFails = true
-        val purchases = purchases()
-        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30"))
-
-        val result = purchases.purchase("annual_30")
-
-        assertTrue(result is AppStorePurchaseResult.Purchased)
-        assertEquals("annual_30", purchases.current?.productId)
-    }
-
-    @Test
-    fun aPurchaseSurvivesTheAccountFailingToLoad() = runBlocking {
-        databaseFails = true
-        val purchases = purchases()
-        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30"))
-
-        val result = purchases.purchase("annual_30")
-
-        assertTrue(result is AppStorePurchaseResult.Purchased)
-        assertEquals("annual_30", purchases.current?.productId)
         assertTrue(claimed.isEmpty())
     }
 
@@ -285,10 +166,9 @@ class AppStorePurchasesTest {
     }
 
     @Test
-    fun aPurchaseOverAnExpiredRememberedSubscriptionClaimsTheNewOne() = runBlocking {
+    fun aPurchaseOverAnExpiredRememberedSubscriptionAnnouncesTheNewOne() = runBlocking {
         store.entitlements = listOf(transaction("annual_30", id = "100", expiresAt = now - 1))
         purchases().refresh()
-        claimed.clear()
         store.entitlements = emptyList()
         val relaunched = purchases()
         relaunched.load()
@@ -298,7 +178,7 @@ class AppStorePurchasesTest {
 
         relaunched.purchase("monthly_03")
 
-        assertEquals(listOf("jws-monthly"), claimed)
+        assertEquals(listOf("monthly_03"), subscribed.map { it.productId })
         assertEquals("monthly_03", relaunched.current?.productId)
     }
 
@@ -312,7 +192,6 @@ class AppStorePurchasesTest {
 
         relaunched.refresh(announce = true)
 
-        assertEquals(listOf("jws-1"), claimed)
         assertTrue(subscribed.isEmpty())
     }
 
@@ -355,40 +234,32 @@ class AppStorePurchasesTest {
     }
 
     @Test
-    fun anOwnSubscriptionIsClaimedUnderAFamilySharedOne() = runBlocking {
-        val purchases = purchases()
+    fun paymentRequiredClaimsAnOwnSubscriptionUnderAFamilySharedOne() = runBlocking {
         store.entitlements = listOf(
             transaction("annual_50", id = "100", jws = "jws-family", familyShared = true),
             transaction("annual_30", id = "200", jws = "jws-own"),
         )
 
-        purchases.refresh()
-
+        assertEquals(PaymentRequiredOutcome.Claimed, purchases().claimForPaymentRequired())
         assertEquals(listOf("jws-own"), claimed)
     }
 
     @Test
-    fun aRenewalOfTheSameSubscriptionIsNotClaimedAgain() = runBlocking {
-        val purchases = purchases()
-        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
-        purchases.refresh()
-        store.entitlements = listOf(transaction("annual_30", jws = "jws-2", expiresAt = now + 2 * YEAR))
+    fun paymentRequiredDoesNotClaimAFamilySharedSubscription() = runBlocking {
+        store.entitlements = listOf(transaction("annual_30", familyShared = true))
 
-        purchases.refresh()
-
-        assertEquals(listOf("jws-1"), claimed)
+        assertEquals(PaymentRequiredOutcome.NotClaimed, purchases().claimForPaymentRequired())
+        assertTrue(claimed.isEmpty())
     }
 
     @Test
-    fun aSupporterTierIsNotClaimedButItsUpgradeIs() = runBlocking {
+    fun paymentRequiredReadsASubscriptionBoughtElsewhere() = runBlocking {
         val purchases = purchases()
-        store.entitlements = listOf(transaction("annual_10", jws = "jws-1"))
         purchases.refresh()
-        store.entitlements = listOf(transaction("annual_30", jws = "jws-2"))
+        store.entitlements = listOf(transaction("annual_30", jws = "jws-1"))
 
-        purchases.refresh()
-
-        assertEquals(listOf("jws-2"), claimed)
+        assertEquals(PaymentRequiredOutcome.Claimed, purchases.claimForPaymentRequired())
+        assertEquals(listOf("jws-1"), claimed)
     }
 
     @Test
@@ -407,9 +278,9 @@ class AppStorePurchasesTest {
     @Test
     fun aRejectedPasswordAsksTheAccountToSignInAgain() = runBlocking {
         claimResult = AppleSubscriptionResult.Unauthorized
-        store.purchaseResult = AppStorePurchaseResult.Purchased(transaction("annual_30"))
+        store.entitlements = listOf(transaction("annual_30"))
 
-        purchases().purchase("annual_30")
+        purchases().claimForPaymentRequired()
 
         assertEquals(listOf(7L to CaldavAccount.ERROR_UNAUTHORIZED), errors)
     }

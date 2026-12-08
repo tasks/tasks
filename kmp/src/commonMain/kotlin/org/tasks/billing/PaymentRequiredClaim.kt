@@ -26,7 +26,7 @@ class PaymentRequiredClaims(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Logger.e(TAG, e) { "Failed to claim after a 402" }
+                Logger.e(TAG, e) { "Failed to claim the held subscription" }
                 PaymentRequiredOutcome.NotClaimed
             }
             when (result) {

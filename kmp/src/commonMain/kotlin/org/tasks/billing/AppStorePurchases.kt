@@ -151,15 +151,8 @@ class AppStorePurchases(
         result
     }
 
-    fun claimOnSignIn(scope: CoroutineScope) {
-        claimer.watch(scope) {
-            load()
-            _state.value.claimable(now())?.receipt()
-        }
-    }
-
     override suspend fun claimForPaymentRequired(): PaymentRequiredOutcome {
-        load()
+        refresh()
         val subscription = _state.value.claimable(now()) ?: return PaymentRequiredOutcome.NotClaimed
         return claimer.claimForPaymentRequired(subscription.receipt())
     }
@@ -182,25 +175,15 @@ class AppStorePurchases(
             persist(updated.transactions)
             updated.transactions.filter { new -> previous.transactions.none { it.sameSubscription(new) } }
         }
-        val target = _state.value.claimable(now())
-        val claimed = when {
-            target == null || added.none { it.sameSubscription(target) } -> null
-            announce -> claimer.claim(target.receipt())
-            else -> claimer.claimIfMissing(target.receipt())
-        }
         val subscription = _state.value.subscription(now())
         if (announce && subscription != null && added.any { it.sameSubscription(subscription) }) {
             logger.i { "Subscribed to ${subscription.productId}" }
-            if (claimed is AppleSubscriptionResult.TokenInUse || claimed == AppleSubscriptionResult.Unauthorized) {
-                logger.i { "Not announcing a subscription that cannot fund this account: $claimed" }
-            } else {
-                try {
-                    onSubscribed(subscription)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    logger.e(e) { "Failed to handle the new subscription" }
-                }
+            try {
+                onSubscribed(subscription)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.e(e) { "Failed to handle the new subscription" }
             }
         }
         return true
