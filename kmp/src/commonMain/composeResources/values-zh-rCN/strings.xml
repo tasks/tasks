@@ -741,4 +741,5 @@
     <string name="close">关闭</string>
     <string name="expand_subtasks">展开子任务</string>
     <string name="collapse_subtasks">收起子任务</string>
+    <string name="pricing_keep_plan">保留此套餐</string>
 </resources>
