@@ -1,6 +1,7 @@
 package org.tasks.googleapis
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.tasks.data.createDueDate
 import org.tasks.data.createHideUntil
 import org.tasks.data.entity.Task
@@ -104,6 +105,28 @@ class GoogleDateMergeTest {
 
             assertEquals(0, task.dueDate)
             assertEquals(0, task.hideUntil)
+        }
+    }
+
+    @Test
+    fun keepNoonPinnedStartOnEchoAndMoveItWithTheAllDayDueDate() {
+        withTZ("America/Chicago") {
+            val noonToday = DateTime(2023, 7, 18, 12, 0).millis
+            val noonTomorrow = DateTime(2023, 7, 19, 12, 0).millis
+            // "Due time" start on an all-day due date: unmarked local noon, start equal to due
+            val task = Task(dueDate = allDay(2023, 7, 18)).apply { hideUntil = dueDate }
+
+            mergeDates(allDay(2023, 7, 18), task)
+            assertEquals(noonToday, task.dueDate)
+            assertEquals(noonToday, task.hideUntil)
+            assertFalse(task.hasDueTime())
+            assertFalse(task.hasStartTime())
+
+            mergeDates(allDay(2023, 7, 19), task)
+            assertEquals(noonTomorrow, task.dueDate)
+            assertEquals(noonTomorrow, task.hideUntil)
+            assertFalse(task.hasDueTime())
+            assertFalse(task.hasStartTime())
         }
     }
 }
