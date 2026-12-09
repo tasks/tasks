@@ -13,7 +13,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.tasks.TestUtilities.withTZ
 import org.tasks.caldav.toVTodo
-import org.tasks.data.entity.CaldavCalendar
 import org.tasks.makers.CaldavTaskMaker
 import org.tasks.makers.CaldavTaskMaker.newCaldavTask
 import org.tasks.makers.TaskMaker
@@ -191,12 +190,6 @@ class OpenTasksDueDateTests : OpenTasksTest() {
     fun dateEchoKeepsDueTimeStartAtNoon() = withTZ(CHICAGO.id) {
         val pushed = pushDueTimeStart()
 
-        // the provider holds the row this app actually writes: DUE and DTSTART as DATE on the due day
-        openTaskDao.getTask(pushed.listId, UID)!!.task!!.toVTodo().let {
-            assertEquals("DUE", ICalDate.Date(2021, 2, 1), it.due)
-            assertEquals("DTSTART", ICalDate.Date(2021, 2, 1), it.dtStart)
-        }
-
         changeRemoteTask(pushed.listId, DATE_ECHO, REMOTE_ETAG)
         synchronizer.sync(hasPro = true)
 
@@ -206,10 +199,10 @@ class OpenTasksDueDateTests : OpenTasksTest() {
         assertEquals(pulled.dueDate, pulled.hideUntil)
 
         // pull the same remote row a second time: forget the etag so the row is applied again
-        caldavDao.update(caldavDao.getTaskByRemoteId(pushed.list.uuid!!, UID)!!.copy(etag = null))
+        caldavDao.update(caldavDao.getTaskByRemoteId(pushed.listUuid, UID)!!.copy(etag = null))
         synchronizer.sync(hasPro = true)
 
-        assertEquals(REMOTE_ETAG, caldavDao.getTaskByRemoteId(pushed.list.uuid!!, UID)!!.etag)
+        assertEquals(REMOTE_ETAG, caldavDao.getTaskByRemoteId(pushed.listUuid, UID)!!.etag)
         assertEquals(pulled, taskDao.fetch(pushed.taskId))
     }
 
@@ -241,7 +234,7 @@ class OpenTasksDueDateTests : OpenTasksTest() {
         assertNotEquals(task.dueDate, task.hideUntil)
     }
 
-    private data class PushedTask(val listId: Long, val list: CaldavCalendar, val taskId: Long)
+    private data class PushedTask(val listId: Long, val listUuid: String, val taskId: Long)
 
     /** A local "Due time" start on an all-day due date, pushed to the provider by a real sync. */
     private suspend fun pushDueTimeStart(): PushedTask {
@@ -261,7 +254,12 @@ class OpenTasksDueDateTests : OpenTasksTest() {
         synchronizer.sync(hasPro = true)
 
         assertNotNull(openTaskDao.getTask(listId, UID))
-        return PushedTask(listId, list, task.id)
+        // the provider holds the row this app actually writes: DUE and DTSTART as DATE on the due day
+        openTaskDao.getTask(listId, UID)!!.task!!.toVTodo().let {
+            assertEquals("DUE", ICalDate.Date(2021, 2, 1), it.due)
+            assertEquals("DTSTART", ICalDate.Date(2021, 2, 1), it.dtStart)
+        }
+        return PushedTask(listId, list.uuid!!, task.id)
     }
 
     /**

@@ -61,6 +61,7 @@ class TaskEditViewModelTest : BaseTaskEditViewModelTest() {
                 isNew = viewModel.viewState.value.isNew
             )
         }.getSelectedValue(viewModel.dueDate.value)
+        assertEquals(noon, resolvedStart) // precondition: the resolver returns the noon start
         viewModel.setStartDate(resolvedStart)
 
         assertFalse(viewModel.hasChanges())

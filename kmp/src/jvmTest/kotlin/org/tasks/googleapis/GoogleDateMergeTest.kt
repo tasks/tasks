@@ -115,6 +115,7 @@ class GoogleDateMergeTest {
             val noonTomorrow = DateTime(2023, 7, 19, 12, 0).millis
             // "Due time" start on an all-day due date: unmarked local noon, start equal to due
             val task = Task(dueDate = allDay(2023, 7, 18)).apply { hideUntil = dueDate }
+            assertEquals(noonToday, task.hideUntil) // precondition: the start equals the due at local noon
 
             mergeDates(allDay(2023, 7, 18), task)
             assertEquals(noonToday, task.dueDate)
@@ -127,6 +128,18 @@ class GoogleDateMergeTest {
             assertEquals(noonTomorrow, task.hideUntil)
             assertFalse(task.hasDueTime())
             assertFalse(task.hasStartTime())
+        }
+    }
+
+    @Test
+    fun clearsANoonPinnedStartWhenGoogleClearsTheDueDate() {
+        withTZ("America/Chicago") {
+            val task = Task(dueDate = allDay(2023, 7, 18)).apply { hideUntil = dueDate }
+
+            mergeDates(0, task)
+
+            assertEquals(0, task.dueDate)
+            assertEquals(0, task.hideUntil)
         }
     }
 }

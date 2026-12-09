@@ -87,6 +87,8 @@ object MicrosoftConverter {
                 val startDatePinnedToDueDate = dueDate > 0 && hideUntil == dueDate
                 // A "Due time" start on an all-day due date is stored as an unmarked local-noon
                 // dueDate with hideUntil == dueDate; keep that equality on the new due date
+                // Deliberately reverses the noon -> midnight cleanup from 44d78d2ba7: a start at noon
+                // can be a "Due time" start the user chose
                 val startDatePinnedToNoon = startDatePinnedToDueDate && dueDate == dueDate.noon()
                 setDueDateAdjustingHideUntil(createDueDate(Task.URGENCY_SPECIFIC_DAY, it))
                 if (startDatePinnedToDueDate) {

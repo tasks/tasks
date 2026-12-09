@@ -18,6 +18,7 @@ import org.tasks.date.DateTimeUtils.newDateTime
 import org.tasks.icalendar.ICalDate
 import org.tasks.icalendar.TodoStatus
 import org.tasks.icalendar.VTodo
+import org.tasks.icalendar.toICalDate
 import org.tasks.repeats.Recur
 import org.tasks.time.DateTime.Companion.UTC
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
@@ -142,6 +143,10 @@ private fun org.tasks.data.entity.Task.applyDates(remote: VTodo, local: VTodo?) 
     if (wasPinnedAtNoon && dueApplied && startApplied && remote.hasMatchingDatePair) {
         // echo or paired move: keep the start equal to the due, at the resulting local noon
         hideUntil = dueDate
+    }
+    if (wasPinnedAtNoon && startApplied && !dueApplied && remote.dtStart == oldStart.toICalDate()) {
+        // rejected remote due, unmoved remote start: the local edit wins, so keep its noon start
+        hideUntil = oldStart
     }
 }
 

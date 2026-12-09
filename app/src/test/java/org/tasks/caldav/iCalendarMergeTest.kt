@@ -448,6 +448,25 @@ class iCalendarMergeTest {
     }
 
     @Test
+    fun rejectedRemoteDueKeepsLocalNoonPinnedStart() {
+        val start = newDateTime()
+        val baseDue = start.plusDays(2)
+        // cached base: an independent DATE start S and a different DATE due X
+        val base = newIcal(with(START_DATE, start), with(DUE_DATE, baseDue))
+        // local: the due was moved to S and "Due time" picked, not yet pushed
+        val task = newNoonPinnedTask(start)
+        val pinnedStart = task.hideUntil
+        // remote: the dates as in the base, another field changed
+        val remote = newIcal(with(START_DATE, start), with(DUE_DATE, baseDue), with(TITLE, "Title"))
+
+        task.applyRemote(remote = remote, local = base).let {
+            assertEquals("Title", it.title) // proves the remote was merged
+            assertEquals(start.allDay(), it.dueDate)
+            assertEquals(pinnedStart, it.hideUntil) // the pre-merge start: noon, not start of day
+        }
+    }
+
+    @Test
     fun equalDatePairIntoNewTaskImportsStartAtMidnight() {
         val due = newDateTime()
 
@@ -460,6 +479,21 @@ class iCalendarMergeTest {
                 assertEquals(due.allDay(), it.dueDate)
                 assertEquals(due.startOfDay().millis, it.hideUntil)
                 assertNotEquals(it.dueDate, it.hideUntil)
+            }
+    }
+
+    @Test
+    fun midnightStartWithSameDayDueStaysAtMidnight() {
+        val due = newDateTime()
+        val pair = newIcal(with(DUE_DATE, due), with(START_DATE, due))
+
+        // existing row: unmarked start at the start of its day, due on the same day
+        newTask(with(TaskMaker.DUE_DATE, due), with(TaskMaker.START_DATE, due))
+            .applyRemote(remote = pair, local = pair)
+            .let {
+                assertEquals(due.allDay(), it.dueDate)
+                assertEquals(due.startOfDay().millis, it.hideUntil)
+                assertNotEquals(it.dueDate, it.hideUntil) // no pin is acquired
             }
     }
 
