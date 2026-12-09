@@ -652,7 +652,9 @@
     <string name="notification_disable_battery_optimizations_description">Battery optimizations may delay notifications</string>
     <string name="completion_sound">Play completion sound</string>
     <string name="persistent_notifications">Persistent notifications</string>
-    <string name="persistent_notifications_description">Persistent notifications cannot be cleared</string>
+    <string name="persistent_notifications_description">Keep reminders until you complete or snooze the task.</string>
+    <string name="persistent_notifications_unavailable">Android does not let Tasks keep reminders from being swiped away.</string>
+    <string name="persistent_notifications_unverified">You can turn this on, but Android may still let you swipe away reminders.</string>
     <string name="wearable_notifications">Wearable notifications</string>
     <string name="wearable_notifications_summary">Display notifications on your wearable</string>
     <string name="bundle_notifications">Bundle notifications</string>

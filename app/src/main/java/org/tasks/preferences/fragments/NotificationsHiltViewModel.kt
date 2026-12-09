@@ -48,6 +48,8 @@ class NotificationsHiltViewModel @Inject constructor(
     private val ttsChecks = Channel<Unit>(Channel.CONFLATED)
     val ttsCheckRequests: Flow<Unit> = ttsChecks.receiveAsFlow()
 
+    override val showPersistentNotifications = true
+
     init {
         refreshAndroidState()
     }
@@ -58,6 +60,7 @@ class NotificationsHiltViewModel @Inject constructor(
     }
 
     private fun refreshAndroidState() {
+        persistentRemindersAvailable = preferences.persistentRemindersAvailable()
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         showBatteryOptimization =
             !powerManager.isIgnoringBatteryOptimizations(context.packageName)
