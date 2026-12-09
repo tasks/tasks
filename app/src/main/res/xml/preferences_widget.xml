@@ -163,8 +163,7 @@
 
     <SwitchPreferenceCompat
       android:defaultValue="true"
-      android:key="@string/p_widget_show_lists"
-      android:title="@string/lists" />
+      android:key="@string/p_widget_show_lists" />
 
     <SwitchPreferenceCompat
       android:defaultValue="true"

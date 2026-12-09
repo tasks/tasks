@@ -261,7 +261,6 @@
     <string name="automatic_backups">Copii de rezervă automate</string>
     <string name="permission_read_tasks">Acces complet la baza de date Tasks</string>
     <string name="reset_sort_order">Resetează ordinea de sortare</string>
-    <string name="lists">Liste</string>
     <string name="local_lists">Liste locale</string>
     <string name="sort_modified_group">Modificat %s</string>
     <string name="sort_created_group">Creat %s</string>

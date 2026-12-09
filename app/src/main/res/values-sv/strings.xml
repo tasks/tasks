@@ -230,7 +230,6 @@
     <string name="invalid_backup_file">Ogiltig säkerhetskopieringsfil</string>
     <string name="icon">Ikon</string>
     <string name="SSD_sort_my_order">Min ordning</string>
-    <string name="lists">Listor</string>
     <string name="sort_modified_group">Ändrad %s</string>
     <string name="sort_created_group">Skapad %s</string>
     <string name="filter_no_priority">Ingen prioritet</string>

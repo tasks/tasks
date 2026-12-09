@@ -241,7 +241,6 @@
     <string name="custom_filter_has_subtask">Ten subtarefas</string>
     <string name="tasks_org_account_required">Precísase de conta en Tasks.org</string>
     <string name="auto_dismiss_datetime">Pechar o selector de data automaticamente</string>
-    <string name="lists">Listas</string>
     <string name="last_backup">Última copia de seguranza: %s</string>
     <string name="TEA_timer_est">Est. %s</string>
     <string name="sort_created">Por data de creación</string>

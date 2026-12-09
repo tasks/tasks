@@ -619,4 +619,5 @@
     <string name="pricing_nyp_feature_3">オープンソースソフトウェアを支援する</string>
     <string name="expand_subtasks">サブタスクを展開する</string>
     <string name="collapse_subtasks">サブタスクを折りたたむ</string>
+    <string name="lists">リスト</string>
 </resources>

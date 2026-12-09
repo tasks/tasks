@@ -606,4 +606,5 @@
     <string name="above_average">Över genomsnittet</string>
     <string name="expand_subtasks">Fäll ut deluppgifter</string>
     <string name="collapse_subtasks">Fäll in deluppgifter</string>
+    <string name="lists">Listor</string>
 </resources>

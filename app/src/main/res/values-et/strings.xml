@@ -161,7 +161,6 @@
     <string name="SSD_sort_my_order">Minu tellimus</string>
     <string name="custom_filter_is_subtask">On alamülesanne</string>
     <string name="compact">Kompaktne</string>
-    <string name="lists">Loendid</string>
     <string name="filter_overdue">Üle tähtaja</string>
     <string name="sort_modified_group">Muudetud %s</string>
     <string name="device_settings">Nutiseadme seadistused</string>

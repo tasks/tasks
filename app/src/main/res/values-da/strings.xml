@@ -60,7 +60,6 @@
     <string name="astrid_sort_order">Astrids manuelle sortering</string>
     <string name="permission_read_tasks">Fuld adgang til Tasks-databasen</string>
     <string name="reset_sort_order">Nulstil rækkefølge</string>
-    <string name="lists">Lister</string>
     <string name="sort_modified_group">Redigeret %s</string>
     <string name="support_development_subscribe">Lås op for ekstra funktioner og støt open source-software</string>
     <string name="enjoying_tasks">Nyder du Tasks\?</string>

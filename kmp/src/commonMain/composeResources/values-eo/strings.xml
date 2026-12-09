@@ -741,4 +741,5 @@
     <string name="delete_account_subscription_card">Via kreditkarta abonaĵo estos nuligita.</string>
     <string name="delete_account_subscription_app_store">Via abonaĵo de App Store restas. Nuligu ĝin en la App Store aŭ vi daŭre pagos.</string>
     <string name="delete_account_subscription_google_play">Via abonaĵo de Google Play restas. Nuligu ĝin en Google Play aŭ vi daŭre pagos.</string>
+    <string name="lists">Listoj</string>
 </resources>

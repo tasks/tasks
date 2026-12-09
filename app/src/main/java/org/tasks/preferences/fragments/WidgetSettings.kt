@@ -10,6 +10,7 @@ import androidx.preference.SeekBarPreference
 import androidx.preference.SwitchPreferenceCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.tasks.LocalBroadcastManager
 import org.tasks.R
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
@@ -26,6 +27,8 @@ import org.tasks.injection.InjectingPreferenceFragment
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
 import org.tasks.widget.WidgetPreferences
+import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.lists
 import javax.inject.Inject
 
 
@@ -103,7 +106,7 @@ class WidgetSettings : InjectingPreferenceFragment() {
         setupCheckbox(R.string.p_widget_show_subtasks)
         setupCheckbox(R.string.p_widget_show_start_dates)
         setupCheckbox(R.string.p_widget_show_places)
-        setupCheckbox(R.string.p_widget_show_lists)
+        setupCheckbox(R.string.p_widget_show_lists).title = getString(Res.string.lists)
         setupCheckbox(R.string.p_widget_show_tags)
         setupCheckbox(R.string.p_widget_show_full_task_title, false)
         val showDescription = setupCheckbox(R.string.p_widget_show_description, true)

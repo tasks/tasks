@@ -275,7 +275,6 @@
     <string name="automatic_backups">Pencadangan otomatis</string>
     <string name="permission_read_tasks">Akses penuh ke database Tasks</string>
     <string name="reset_sort_order">Setel ulang sortir urutan</string>
-    <string name="lists">Daftar</string>
     <string name="local_lists">Daftar lokal</string>
     <string name="sort_modified_group">Diubah %s</string>
     <string name="sort_created_group">Dibuat %s</string>

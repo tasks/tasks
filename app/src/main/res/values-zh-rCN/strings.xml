@@ -290,7 +290,6 @@
     <string name="action_new_task">新任务</string>
     <string name="sort_modified_group">修改时间 %s</string>
     <string name="sort_created_group">创建时间 %s</string>
-    <string name="lists">清单</string>
     <string name="astrid_sort_order_summary">为“我的任务”，“今天”和标签启用 Astrid 的手动排序模式。在以后的更新中，此排序模式将被“我的顺序”代替</string>
     <string name="astrid_sort_order">Astrid 手动排序</string>
     <string name="CFC_list_name">在某清单中…</string>

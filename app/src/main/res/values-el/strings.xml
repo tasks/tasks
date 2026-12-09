@@ -287,7 +287,6 @@
     <string name="sort_modified_group">Τροποποιήθηκε %s</string>
     <string name="sort_completion_group">Ολοκλήρωση %s</string>
     <string name="local_lists">Τοπικές λίστες</string>
-    <string name="lists">Λίστες</string>
     <string name="reset_sort_order">Επαναφορά σειράς ταξινόμησης</string>
     <string name="permission_read_tasks">Πλήρης πρόσβαση στη βάση δεδομένων του Tasks</string>
     <string name="automatic_backups">Αυτόματα αντίγραφα ασφαλείας</string>

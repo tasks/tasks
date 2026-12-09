@@ -300,7 +300,6 @@
     <string name="action_new_task">Nouvelle tâche</string>
     <string name="sort_modified_group">Modifié %s</string>
     <string name="sort_created_group">Créé %s</string>
-    <string name="lists">Listes</string>
     <string name="astrid_sort_order_summary">Activez le mode de tri manuel d’Astrid pour « Mes tâches », « Aujourd\'hui », et les étiquettes. Ce mode de tri sera remplacé par « Mon tri » dans une future mise à jour</string>
     <string name="astrid_sort_order">Tri manuel Astrid</string>
     <string name="CFC_list_name">Dans la liste…</string>

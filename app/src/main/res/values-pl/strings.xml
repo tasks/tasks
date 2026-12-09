@@ -302,7 +302,6 @@
     <string name="action_new_task">Nowe zadanie</string>
     <string name="permission_read_tasks">Pełny dostęp do bazy danych Tasks</string>
     <string name="reset_sort_order">Resetuj porządek sortowania</string>
-    <string name="lists">Listy</string>
     <string name="CFC_list_name">Na liście…</string>
     <string name="astrid_sort_order_summary">Aktywuje ręczny (jak w Astrid) tryb sortowania dla \'Moich zadań\', \'Dzisiaj\' oraz tagów. Ten tryb sortowania będzie zastąpiony przez \'Ręczne\' w kolejnych aktualizacjach</string>
     <string name="astrid_sort_order">Ręczne sortowanie (jak w Astrid)</string>

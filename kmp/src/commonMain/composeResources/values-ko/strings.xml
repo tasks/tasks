@@ -746,4 +746,5 @@
     <string name="collapse_subtasks">하위할일 접기</string>
     <string name="pricing_starts_at_renewal">갱신 시 시작</string>
     <string name="pricing_keep_plan">이 요금제 유지</string>
+    <string name="lists">목록</string>
 </resources>

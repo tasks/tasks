@@ -285,7 +285,6 @@
     <string name="automatic_backups">Автоматичне резервне копіювання</string>
     <string name="permission_read_tasks">Повний доступ до бази даних Tasks</string>
     <string name="reset_sort_order">Скинути порядок сортування</string>
-    <string name="lists">Списки</string>
     <string name="local_lists">Локальні списки</string>
     <string name="sort_modified_group">Змінено %s</string>
     <string name="sort_created_group">Створено %s</string>

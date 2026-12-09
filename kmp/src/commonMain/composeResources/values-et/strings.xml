@@ -715,4 +715,5 @@
     <string name="change_plan">Muuda teenusepaketti</string>
     <string name="expand_subtasks">Ava alamülesanded</string>
     <string name="collapse_subtasks">Sulge alamülesanded</string>
+    <string name="lists">Loendid</string>
 </resources>

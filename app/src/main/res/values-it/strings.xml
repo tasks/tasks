@@ -289,7 +289,6 @@
     <string name="opacity_row">Opacità riga</string>
     <string name="opacity_header">Opacità intestazione</string>
     <string name="widget_show_dividers">Mostra separatori</string>
-    <string name="lists">Liste</string>
     <string name="sort_modified_group">Modificato %s</string>
     <string name="sort_created_group">Creato %s</string>
     <string name="support_development_subscribe">Sblocca funzionalità aggiuntive e supporta il software open source</string>

@@ -271,7 +271,6 @@
     <string name="background_location_permission_required">Tasks は場所に関連したリマインダーを有効にするため、アプリを閉じているときでも位置情報を取得します。</string>
     <string name="authentication_required">認証が必要です</string>
     <string name="auto_dismiss_datetime_widget">ウィジェット</string>
-    <string name="lists">リスト</string>
     <string name="migrating_tasks">タスクを移行する</string>
     <string name="migrate_count">%s を Tasks.org に移動</string>
     <string name="enjoying_tasks">Tasks を気に入っていだだけましたか？</string>

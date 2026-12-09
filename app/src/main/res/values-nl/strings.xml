@@ -295,7 +295,6 @@
     <string name="sort_modified_group">Gewijzigd %s</string>
     <string name="astrid_sort_order_summary">Schakel Astrids handmatige sorteermodus in voor \'Mijn taken\', \'Vandaag\' en labels. Deze sorteermodus wordt in een toekomstige update vervangen door \'Mijn volgorde\'</string>
     <string name="astrid_sort_order">Astrid\'s handmatig sorteren</string>
-    <string name="lists">Lijsten</string>
     <string name="CFC_list_name">In de lijst…</string>
     <string name="reset_sort_order">Sorteervolgorde terugzetten</string>
     <string name="permission_read_tasks">Toegang verlenen tot Tasks-database</string>

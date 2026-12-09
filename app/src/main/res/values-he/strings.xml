@@ -281,7 +281,6 @@
     <string name="opacity_row">אטימות שורה</string>
     <string name="CFC_list_name">ברשימה…</string>
     <string name="display_name">שם תצוגה</string>
-    <string name="lists">רשימות</string>
     <string name="permission_read_tasks">גישה מלאה למסד הנתונים של Tasks</string>
     <string name="reset_sort_order">איפוס סדר מיון</string>
     <string name="documentation">תיעוד</string>

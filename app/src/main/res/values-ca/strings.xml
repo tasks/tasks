@@ -340,7 +340,6 @@
     <string name="sort_modified_group">S\'ha modificat %s</string>
     <string name="sort_completion_group">Finalització %s</string>
     <string name="local_lists">Llistes locals</string>
-    <string name="lists">Llistes</string>
     <string name="reset_sort_order">Restabliu l\'ordre d\'ordenació</string>
     <string name="permission_read_tasks">Accés complet a la base de dades de Tasks</string>
     <string name="automatic_backups">Còpies de seguretat automàtiques</string>

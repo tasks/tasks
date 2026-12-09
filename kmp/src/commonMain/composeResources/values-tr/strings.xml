@@ -749,4 +749,5 @@
     <string name="close">Kapat</string>
     <string name="expand_subtasks">Alt görevleri genişlet</string>
     <string name="collapse_subtasks">Alt görevleri gizle</string>
+    <string name="lists">Listeler</string>
 </resources>

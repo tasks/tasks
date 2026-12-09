@@ -293,7 +293,6 @@
     <string name="action_new_task">Új feladat</string>
     <string name="sort_modified_group">%s módosítva</string>
     <string name="sort_created_group">%s létrehozva</string>
-    <string name="lists">Listák</string>
     <string name="astrid_sort_order_summary">Astrid egyéni sorbarendezés engedélyezése a \"Saját Feladatok\" és a \"Ma\" listákra illetve a címkékre. Ezt a sorbarendezési módot egy jövőbeni frissítésben fel fogja váltani a \"Saját sorrend\"</string>
     <string name="astrid_sort_order">Astrid egyéni sorbarendezés</string>
     <string name="CFC_list_name">Ebben a listában…</string>

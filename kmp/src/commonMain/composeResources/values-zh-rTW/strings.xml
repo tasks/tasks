@@ -488,4 +488,5 @@
     <string name="above_average">高於平均</string>
     <string name="expand_subtasks">展開副工作</string>
     <string name="collapse_subtasks">收起次工作</string>
+    <string name="lists">清單</string>
 </resources>

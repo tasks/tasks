@@ -339,7 +339,6 @@
     <string name="sort_modified_group">Փոփոխվեց %s</string>
     <string name="sort_completion_group">Ավարտվածություն՝ %s</string>
     <string name="local_lists">Լոկալ ցուցակներ</string>
-    <string name="lists">Ցուցակներ</string>
     <string name="reset_sort_order">Վերականգնել տեսակավորման կարգը</string>
     <string name="permission_read_tasks">Լրիվ մուտք Tasks-ի դատաբազային</string>
     <string name="permission_write_tasks">Ավելացրեք, փոխեք և ջնջեք Ձեր անելիքները, ցուցակները, թեգերը և վայրերը</string>

@@ -294,7 +294,6 @@
     <string name="action_new_task">Neue Aufgabe</string>
     <string name="support_development_subscribe">Schalte zusätzliche Funktionen frei und unterstütze freie Software</string>
     <string name="astrid_sort_order_summary">Astrids manuelle Sortiermethode für „Meine Aufgaben“, „Heute“ und Schlagwörter aktivieren. Diese Sortiermethode wird in einer zukünftigen Version „Meine Sortierung“ ersetzen</string>
-    <string name="lists">Listen</string>
     <string name="CFC_list_name">In der Liste…</string>
     <string name="astrid_sort_order">Manuelle Sortierung nach Astrid</string>
     <string name="sort_modified_group">%s bearbeitet</string>

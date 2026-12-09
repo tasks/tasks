@@ -733,4 +733,5 @@
     <string name="above_average">Over gennemsnit</string>
     <string name="expand_subtasks">Udvid underopgaver</string>
     <string name="collapse_subtasks">Skjul underopgaver</string>
+    <string name="lists">Lister</string>
 </resources>

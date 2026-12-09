@@ -474,4 +474,5 @@
     <string name="above_average">Keskimääräistä parempi</string>
     <string name="expand_subtasks">Laajenna alitehtävät</string>
     <string name="collapse_subtasks">Pienennä alitehtävät</string>
+    <string name="lists">Listat</string>
 </resources>

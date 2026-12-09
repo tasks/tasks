@@ -60,7 +60,6 @@
     <string name="automatic_backups">การสํารองข้อมูลอัตโนมัติ</string>
     <string name="permission_read_tasks">การเข้าถึงฐานข้อมูลงานอย่างเต็มรูปแบบ</string>
     <string name="reset_sort_order">รีเซ็ตการเรียงลำดับ</string>
-    <string name="lists">รายการ</string>
     <string name="local_lists">รายการท้องถิ่น</string>
     <string name="sort_modified_group">แก้ไข %s</string>
     <string name="sort_created_group">สร้าง %s แล้ว</string>

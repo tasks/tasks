@@ -414,4 +414,5 @@
     <string name="above_average">Trên trung bình</string>
     <string name="expand_subtasks">Mở rộng các công việc con</string>
     <string name="collapse_subtasks">Thu gọn các công việc con</string>
+    <string name="lists">Danh sách</string>
 </resources>

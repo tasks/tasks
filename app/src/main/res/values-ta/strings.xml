@@ -90,7 +90,6 @@
     <string name="import_progress_read">%d வேலையைப் படிக்கிறது…</string>
     <string name="permission_read_tasks">பணிகள் தரவுத்தளத்திற்கான முழு அணுகல்</string>
     <string name="reset_sort_order">வரிசை வரிசையை மீட்டமைக்கவும்</string>
-    <string name="lists">பட்டியல்கள்</string>
     <string name="sort_modified_group">மாற்றியமைக்கப்பட்ட %s</string>
     <string name="sort_created_group">%s உருவாக்கப்பட்டது</string>
     <string name="enjoying_tasks">பணிகளை அனுபவிக்கிறீர்களா\?</string>

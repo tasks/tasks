@@ -770,4 +770,5 @@
     <string name="collapse_subtasks">Réduire les sous-tâches</string>
     <string name="pricing_starts_at_renewal">Démarre au moment du renouvellement</string>
     <string name="pricing_keep_plan">Garder ce modèle</string>
+    <string name="lists">Listes</string>
 </resources>

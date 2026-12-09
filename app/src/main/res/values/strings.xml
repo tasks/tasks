@@ -347,7 +347,6 @@ File %1$s contained %2$s.\n\n
   <string name="sort_modified_group">Modified %s</string>
   <string name="sort_completion_group">Completion %s</string>
   <string name="local_lists">Local lists</string>
-  <string name="lists">Lists</string>
   <string name="reset_sort_order">Reset sort order</string>
   <string name="permission_read_tasks">Full access to Tasks database</string>
   <string name="permission_write_tasks">Add, change and delete your tasks, lists, tags and places</string>

@@ -80,7 +80,6 @@
     <string name="automatic_backups">Sao lưu tự động</string>
     <string name="permission_read_tasks">Truy cập đầy đủ vào cơ sở dữ liệu của Tasks</string>
     <string name="reset_sort_order">Đặt lại thứ tự sắp xếp</string>
-    <string name="lists">Danh sách</string>
     <string name="local_lists">Danh sách cục bộ</string>
     <string name="sort_modified_group">Đã sửa đổi %s</string>
     <string name="sort_created_group">Đã tạo %s</string>

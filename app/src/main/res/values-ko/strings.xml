@@ -304,7 +304,6 @@
     <string name="android_auto_backup">안드로이드 백업 서비스</string>
     <string name="automatic_backups">자동 백업</string>
     <string name="reset_sort_order">정렬 순서 초기화</string>
-    <string name="lists">목록</string>
     <string name="davx5_selection_description">DAVx⁵ 앱과 내 할일 동기화</string>
     <string name="no_app_found">이 요청을 처리할 앱이 없습니다</string>
     <string name="header_spacing">줄 간격</string>

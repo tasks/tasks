@@ -732,4 +732,5 @@
     <string name="trusted_certificates_reset">Доверливите сертификати се ресетирани</string>
     <string name="expand_subtasks">Прошири подзадачи</string>
     <string name="collapse_subtasks">Собери подзадачи</string>
+    <string name="lists">Списоци</string>
 </resources>

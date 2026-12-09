@@ -338,7 +338,6 @@
     <string name="sort_modified_group">Модификовано %s</string>
     <string name="sort_completion_group">Завршетак %s</string>
     <string name="local_lists">Локална листа</string>
-    <string name="lists">Листе</string>
     <string name="reset_sort_order">Ресетуј редослед сортирања</string>
     <string name="permission_read_tasks">Потпуни приступ бази података апликације</string>
     <string name="automatic_backups">Аутоматске резервне копије</string>

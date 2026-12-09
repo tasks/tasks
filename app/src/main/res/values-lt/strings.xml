@@ -288,7 +288,6 @@
     <string name="ok">Gerai</string>
     <string name="account">Paskyra</string>
     <string name="last_backup_never">niekada</string>
-    <string name="lists">Sąrašai</string>
     <string name="places">Vietos</string>
     <string name="copied_to_clipboard">%s nukopijuota į iškarpinę</string>
     <string name="now">Dabar</string>

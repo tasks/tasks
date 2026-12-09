@@ -293,7 +293,6 @@
     <string name="action_new_task">Yeni görev</string>
     <string name="sort_created_group">%s oluşturulan</string>
     <string name="sort_modified_group">%s değiştirilen</string>
-    <string name="lists">Listeler</string>
     <string name="CFC_list_name">Listede…</string>
     <string name="astrid_sort_order_summary">\'Görevlerim\', \'Bugün\' ve etiketler için elle sıralama kipini etkinleştirir. Bu sıralama kipi, gelecek güncellemede \'Düzenim\' ile değiştirilecek</string>
     <string name="astrid_sort_order">Astrid elle sıralama</string>

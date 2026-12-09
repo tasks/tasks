@@ -474,4 +474,5 @@
     <string name="above_average">Per sobre de la mitjana</string>
     <string name="expand_subtasks">Expandir subtasques</string>
     <string name="collapse_subtasks">Contraure subtasques</string>
+    <string name="lists">Llistes</string>
 </resources>

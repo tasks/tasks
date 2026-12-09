@@ -749,4 +749,5 @@
     <string name="works_with_xandikos_description">Git-basierter CalDav Server</string>
     <string name="expand_subtasks">Teilaufgaben ausklappen</string>
     <string name="collapse_subtasks">Teilaufgaben einklappen</string>
+    <string name="lists">Listen</string>
 </resources>

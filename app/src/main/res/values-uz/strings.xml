@@ -312,7 +312,6 @@
     <string name="compact">Ixcham</string>
     <string name="custom_filter_criteria">Saralash mezonlari</string>
     <string name="local_lists">mahalliy roʻyxatlar</string>
-    <string name="lists">Roʻyhatlar</string>
     <string name="reset_sort_order">Saralash tartibini tiklash</string>
     <string name="permission_read_tasks">Tasks maʼlumotlar bazasiga toʻliq kirish</string>
     <string name="permission_write_tasks">Vazifalaringiz, roʻyxatlaringiz, teglaringiz va joylaringizni qoʻshish, oʻzgartirish va oʻchirish</string>

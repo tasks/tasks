@@ -696,4 +696,5 @@
     <string name="above_average">Acima da média</string>
     <string name="expand_subtasks">Expandir sub-tarefas</string>
     <string name="collapse_subtasks">Recolher sub-tarefas</string>
+    <string name="lists">Listas</string>
 </resources>

@@ -552,4 +552,5 @@
     <string name="above_average">Por encima del promedio</string>
     <string name="expand_subtasks">Expandir subtareas</string>
     <string name="collapse_subtasks">Contraer subtareas</string>
+    <string name="lists">Listas</string>
 </resources>

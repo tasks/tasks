@@ -610,4 +610,5 @@
     <string name="delete_account">Odstranit účet</string>
     <string name="expand_subtasks">Rozbalit podúkoly</string>
     <string name="collapse_subtasks">Sbalit podúkoly</string>
+    <string name="lists">Seznamy</string>
 </resources>

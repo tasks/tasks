@@ -749,4 +749,5 @@
     <string name="close">Sluiten</string>
     <string name="expand_subtasks">Subtaken uitklappen</string>
     <string name="collapse_subtasks">Subtaken inklappen</string>
+    <string name="lists">Lijsten</string>
 </resources>

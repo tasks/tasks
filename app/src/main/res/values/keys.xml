@@ -143,7 +143,6 @@
     <item>@string/due_date</item>
     <item>@string/TEA_control_repeat</item>
     <item>@string/TEA_control_importance</item>
-    <item>@string/lists</item>
     <item>@string/tags</item>
     <item>@string/subtasks</item>
     <item>@string/TEA_control_reminders</item>

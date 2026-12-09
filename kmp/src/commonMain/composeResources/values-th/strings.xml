@@ -360,4 +360,5 @@
     <string name="above_average">สูงกว่าค่าเฉลี่ย</string>
     <string name="expand_subtasks">ขยายงานย่อย</string>
     <string name="collapse_subtasks">ยุบงานย่อย</string>
+    <string name="lists">รายการ</string>
 </resources>

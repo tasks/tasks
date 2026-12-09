@@ -25,6 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.tasks.R
+import org.jetbrains.compose.resources.stringResource as kmpStringResource
+import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.lists
 
 @Composable
 fun TaskListScreen(
@@ -183,7 +186,7 @@ fun TaskListScreen(
             }
             SettingsItemCard(position = CardPosition.Middle) {
                 SwitchPreferenceRow(
-                    title = stringResource(R.string.lists),
+                    title = kmpStringResource(Res.string.lists),
                     checked = listChips,
                     onCheckedChange = onListChips,
                 )

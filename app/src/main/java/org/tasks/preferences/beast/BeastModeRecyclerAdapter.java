@@ -66,8 +66,14 @@ public class BeastModeRecyclerAdapter extends RecyclerView.Adapter<BeastModeView
   private void buildDescriptionMap(Resources r) {
     String[] keys = r.getStringArray(R.array.TEA_control_sets_prefs);
     String[] descriptions = r.getStringArray(R.array.TEA_control_sets_beast);
-    for (int i = 0; i < keys.length && i < descriptions.length; i++) {
-      prefsToDescriptions.put(keys[i], descriptions[i]);
+    String listKey = r.getString(R.string.TEA_ctrl_google_task_list);
+    int d = 0;
+    for (String key : keys) {
+      if (key.equals(listKey)) {
+        prefsToDescriptions.put(key, BeastModeStringsKt.listsLabel());
+      } else if (d < descriptions.length) {
+        prefsToDescriptions.put(key, descriptions[d++]);
+      }
     }
   }
 

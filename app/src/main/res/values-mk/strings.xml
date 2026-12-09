@@ -341,7 +341,6 @@
     <string name="sort_modified_group">Изменето %s</string>
     <string name="sort_completion_group">Завршено %s</string>
     <string name="local_lists">Локални списоци</string>
-    <string name="lists">Списоци</string>
     <string name="reset_sort_order">Ресетирај го редоследот</string>
     <string name="permission_read_tasks">Целосен пристап до базата на податоци на Tasks</string>
     <string name="permission_write_tasks">Додавање, менување и бришење на вашите задачи, списоци, ознаки и места</string>

@@ -227,7 +227,6 @@
     <string name="google_drive_backup">Cópia de segurança no Google Drive</string>
     <string name="TEA_control_location">Localização</string>
     <string name="CFC_list_name">Na lista…</string>
-    <string name="lists">Listas</string>
     <string name="astrid_sort_order_summary">Ativar ordenação manual do Astrid para \'Minhas tarefas\', \'Hoje\' e etiquetas. Este modo de ordenação eventualmente será substituído por \'Minha ordenação\' numa futura atualização</string>
     <string name="astrid_sort_order">Ordenação manual do Astrid</string>
     <string name="sort_modified_group">Alterado %s</string>
