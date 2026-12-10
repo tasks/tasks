@@ -174,6 +174,36 @@ class PlayCheckoutViewModelTest {
     }
 
     @Test
+    fun aCatalogFailureReportsTheDebugMessage() = runTest(dispatcher) {
+        viewModel(
+            FakePlayBilling(
+                productsError = PlayBillingUnrecoverableException(
+                    "BILLING_UNAVAILABLE",
+                    debugMessage = "Google Play account not found",
+                ),
+            )
+        )
+        advanceUntilIdle()
+
+        val failure = reporting.billingParams.single {
+            it[AnalyticsEvents.PARAM_STATE] == AnalyticsEvents.BillingFlow.QUERY_SKUS_FAILED
+        }
+        assertEquals("BILLING_UNAVAILABLE", failure[AnalyticsEvents.PARAM_RESULT])
+        assertEquals("Google Play account not found", failure[AnalyticsEvents.PARAM_MESSAGE])
+    }
+
+    @Test
+    fun aCatalogFailureWithoutADebugMessageOmitsIt() = runTest(dispatcher) {
+        viewModel(FakePlayBilling(productsError = PlayBillingUnavailableException("SERVICE_UNAVAILABLE")))
+        advanceUntilIdle()
+
+        val failure = reporting.billingParams.single {
+            it[AnalyticsEvents.PARAM_STATE] == AnalyticsEvents.BillingFlow.QUERY_SKUS_FAILED
+        }
+        assertFalse(failure.containsKey(AnalyticsEvents.PARAM_MESSAGE))
+    }
+
+    @Test
     fun anEmptyCatalogIsLogged() = runTest(dispatcher) {
         viewModel(FakePlayBilling(products = emptyList()))
         advanceUntilIdle()
@@ -563,6 +593,7 @@ class PlayCheckoutViewModelTest {
     ) : Reporting {
         val events = mutableListOf<String>()
         val billingStates = mutableListOf<Any?>()
+        val billingParams = mutableListOf<Map<String, Any>>()
 
         override val analyticsEnabled = true
 
@@ -572,6 +603,7 @@ class PlayCheckoutViewModelTest {
                 val map = params.toMap()
                 assertEquals("google_play", map[AnalyticsEvents.PARAM_PROVIDER])
                 billingStates.add(map[AnalyticsEvents.PARAM_STATE])
+                billingParams.add(map)
             }
         }
 

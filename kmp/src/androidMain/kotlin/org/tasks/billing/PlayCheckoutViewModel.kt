@@ -242,6 +242,9 @@ open class PlayCheckoutViewModel(
                     BillingProvider.GOOGLE_PLAY,
                     AnalyticsEvents.BillingFlow.QUERY_SKUS_FAILED,
                     result = e.message ?: AnalyticsEvents.Checkout.FAILED,
+                    params = listOfNotNull(
+                        e.billingDebugMessage?.let { AnalyticsEvents.PARAM_MESSAGE to it.take(100) },
+                    ).toTypedArray(),
                 )
                 _viewState.update { it.copy(loadingPrices = false) }
                 return

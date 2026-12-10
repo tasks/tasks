@@ -2,9 +2,19 @@ package org.tasks.billing
 
 import android.app.Activity
 
-class PlayBillingUnrecoverableException(message: String) : IllegalStateException(message)
+open class PlayBillingException(
+    message: String,
+    val debugMessage: String? = null,
+) : IllegalStateException(message)
 
-class PlayBillingUnavailableException(message: String) : IllegalStateException(message)
+class PlayBillingUnrecoverableException(message: String, debugMessage: String? = null) :
+    PlayBillingException(message, debugMessage)
+
+class PlayBillingUnavailableException(message: String, debugMessage: String? = null) :
+    PlayBillingException(message, debugMessage)
+
+val Throwable.billingDebugMessage: String?
+    get() = (this as? PlayBillingException)?.debugMessage?.takeIf { it.isNotBlank() }
 
 fun interface PlayPurchaseVerifier {
     fun verify(purchase: PlayPurchase): Boolean

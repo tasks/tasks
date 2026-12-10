@@ -115,6 +115,9 @@ class PlayBillingClient(
                 reportIabResult(
                     result = "SUBS:${subs.responseCodeString} IAPs:${iaps.responseCodeString}",
                     state = BillingFlow.QUERY_PURCHASES_FAILED,
+                    message = listOf("SUBS" to subs, "IAPs" to iaps)
+                        .filter { (_, it) -> !it.success && !it.debugMessage.isNullOrBlank() }
+                        .joinToString(" ") { (type, it) -> "$type:${it.debugMessage}" },
                 )
             }
             if (!subs.success) {
@@ -155,7 +158,7 @@ class PlayBillingClient(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            reportIabResult(e.message, sku, BillingFlow.PURCHASE_FAILED)
+            reportIabResult(e.message, sku, BillingFlow.PURCHASE_FAILED, message = e.billingDebugMessage)
             throw e
         }
         logger.d { "launchBillingFlow: sku=$sku oldPurchaseToken=$oldPurchaseToken" }
@@ -170,7 +173,7 @@ class PlayBillingClient(
         }
         if (!result.success) {
             launch.compareAndSet(started, null)
-            reportIabResult(result.responseCodeString, sku, BillingFlow.LAUNCH_FAILED)
+            reportIabResult(result.responseCodeString, sku, BillingFlow.LAUNCH_FAILED, message = result.debugMessage)
             throw result.asException
         }
         reportIabResult(result.responseCodeString, sku, BillingFlow.LAUNCHED)
@@ -227,6 +230,7 @@ class PlayBillingClient(
                 sku = purchase.sku,
                 state = BillingFlow.ACKNOWLEDGE_FAILED,
                 orderId = purchase.orderId.orEmpty(),
+                message = result.debugMessage,
             )
             throw result.asException
         }
@@ -287,6 +291,7 @@ class PlayBillingClient(
                     result.responseCodeString,
                     started.sku,
                     BillingFlow.PURCHASE_UPDATED_FAILED,
+                    message = result.debugMessage,
                 )
             }
             scope.launch { onPurchaseFlowFinished() }
@@ -375,12 +380,16 @@ class PlayBillingClient(
         sku: String = "",
         state: String,
         orderId: String = "",
+        message: String? = null,
     ) = reporting.logBillingFlow(
         BillingProvider.GOOGLE_PLAY,
         state,
         sku = sku,
         result = result ?: AnalyticsEvents.Checkout.FAILED,
-        AnalyticsEvents.PARAM_ORDER_ID to orderId,
+        *listOfNotNull(
+            AnalyticsEvents.PARAM_ORDER_ID to orderId,
+            message?.takeIf { it.isNotBlank() }?.let { AnalyticsEvents.PARAM_MESSAGE to it.take(100) },
+        ).toTypedArray(),
     )
 
     private data class PurchasesResult(
@@ -390,6 +399,8 @@ class PlayBillingClient(
         val success: Boolean get() = billingResult.success
 
         val responseCodeString: String get() = billingResult.responseCodeString
+
+        val debugMessage: String? get() = billingResult.debugMessage
 
         val asException: IllegalStateException get() = billingResult.asException
     }
@@ -455,9 +466,9 @@ class PlayBillingClient(
 
         private val BillingResult.asException: IllegalStateException
             get() = when (responseCode) {
-                in unrecoverable -> PlayBillingUnrecoverableException(responseCodeString)
-                in transient -> PlayBillingUnavailableException(responseCodeString)
-                else -> IllegalStateException(responseCodeString)
+                in unrecoverable -> PlayBillingUnrecoverableException(responseCodeString, debugMessage)
+                in transient -> PlayBillingUnavailableException(responseCodeString, debugMessage)
+                else -> PlayBillingException(responseCodeString, debugMessage)
             }
 
         val BillingResult.responseCodeString: String
