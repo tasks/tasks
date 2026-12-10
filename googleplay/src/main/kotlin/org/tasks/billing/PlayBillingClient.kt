@@ -60,10 +60,8 @@ class PlayBillingClient(
                 .enableOneTimeProducts()
                 .build()
         )
+        .enableAutoServiceReconnection()
         .build()
-
-    @Volatile
-    private var connected = false
 
     private val connecting = Mutex()
 
@@ -350,20 +348,18 @@ class PlayBillingClient(
         billingClient.startConnection(
             object : BillingClientStateListener {
                 override fun onBillingSetupFinished(result: BillingResult) {
-                    connected = result.success
                     attempt.complete(result)
                 }
 
                 override fun onBillingServiceDisconnected() {
                     logger.d { "onBillingServiceDisconnected()" }
-                    connected = false
                 }
             }
         )
     }
 
     private suspend fun <T> executeServiceRequest(runnable: suspend () -> T): T {
-        if (!connected) {
+        if (!billingClient.isReady) {
             connect()
         }
         return runnable()
