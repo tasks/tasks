@@ -89,6 +89,7 @@ fun NotificationsScreen(
     showCompletionSound: Boolean,
     completionSoundName: String,
     showOngoingNotifications: Boolean,
+    showPersistentNotifications: Boolean,
     showBundleNotifications: Boolean,
     showVoiceReminders: Boolean,
     showSystemNotificationSettings: Boolean,
@@ -170,7 +171,7 @@ fun NotificationsScreen(
             listOfNotNull(
                 NotificationRow.ENABLED.takeIf { showNotificationsEnabled },
                 NotificationRow.COMPLETION_SOUND.takeIf { showCompletionSound },
-                NotificationRow.PERSISTENT.takeIf { showOngoingNotifications },
+                NotificationRow.PERSISTENT.takeIf { showPersistentNotifications },
                 NotificationRow.WEARABLE.takeIf { showOngoingNotifications },
                 NotificationRow.BUNDLE.takeIf { showBundleNotifications },
                 NotificationRow.VOICE.takeIf { showVoiceReminders },

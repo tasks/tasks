@@ -58,6 +58,7 @@ class NotificationsHiltViewModel @Inject constructor(
     }
 
     private fun refreshAndroidState() {
+        showPersistentNotifications = preferences.persistentRemindersAvailable()
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         showBatteryOptimization =
             !powerManager.isIgnoringBatteryOptimizations(context.packageName)

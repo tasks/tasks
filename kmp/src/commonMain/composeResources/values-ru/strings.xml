@@ -400,7 +400,7 @@
     <string name="notification_disable_battery_optimizations_description">Оптимизация расхода батареи может задерживать уведомления</string>
     <string name="completion_sound">Воспроизводить звук завершения</string>
     <string name="persistent_notifications">Постоянные напоминания</string>
-    <string name="persistent_notifications_description">Постоянные уведомления нельзя убрать</string>
+    <string name="persistent_notifications_description">Напоминание остаётся, пока вы не выполните или не отложите задачу</string>
     <string name="wearable_notifications">Уведомления носимых устройств</string>
     <string name="wearable_notifications_summary">Отображать уведомления на Вашем носимом устройстве</string>
     <string name="bundle_notifications">Группировать уведомления</string>

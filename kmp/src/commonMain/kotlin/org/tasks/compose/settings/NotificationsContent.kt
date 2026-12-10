@@ -50,6 +50,7 @@ fun NotificationsContent(
         showCompletionSound = viewModel.showCompletionSound,
         completionSoundName = viewModel.completionSoundName,
         showOngoingNotifications = viewModel.showOngoingNotifications,
+        showPersistentNotifications = viewModel.showPersistentNotifications,
         showBundleNotifications = viewModel.showBundleNotifications,
         showVoiceReminders = viewModel.showVoiceReminders,
         showSystemNotificationSettings = viewModel.showSystemNotificationSettings,
