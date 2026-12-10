@@ -153,7 +153,7 @@
     <string name="date_shortcut_night">Nuit</string>
     <string name="date_shortcut_must_come_before">%1$s doit venir avant %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s doit venir après %2$s</string>
-    <string name="discard_changes">Ignorer les modifications \?</string>
+    <string name="discard_changes">Ignorer les modifications ?</string>
     <string name="tag_settings">Paramètres des étiquettes</string>
     <string name="list_settings">Paramètres de la liste</string>
     <string name="delete">Supprimer</string>
@@ -305,7 +305,7 @@
     <string name="CFC_list_name">Dans la liste…</string>
     <string name="reset_sort_order">Réinitialiser l’ordre de tri</string>
     <string name="permission_read_tasks">Accès complet à la base de données de Tasks</string>
-    <string name="davx5_selection_description">Synchroniser vos tâches avec l’application « DAVx⁵ »</string>
+    <string name="davx5_selection_description">Synchronisez vos tâches avec l\'application DAVx⁵</string>
     <string name="account">Compte</string>
     <string name="device_settings">Paramètres de l’appareil</string>
     <string name="last_backup_never">jamais</string>
