@@ -101,4 +101,15 @@ class PaywallAnalyticsTest {
             analytics.events.single(),
         )
     }
+
+    @Test
+    fun monthlySubscribeIsDistinguishableFromAnnualAtTheSameRung() {
+        paywall.subscribeClicked(cloud = false, price = 1, monthly = true, defaultPrice = 12)
+        paywall.subscribeClicked(cloud = false, price = 1, monthly = false, defaultPrice = 12)
+
+        assertEquals(
+            listOf(AnalyticsEvents.PERIOD_MONTHLY, AnalyticsEvents.PERIOD_ANNUAL),
+            analytics.events.map { it.second[AnalyticsEvents.PARAM_PERIOD] },
+        )
+    }
 }

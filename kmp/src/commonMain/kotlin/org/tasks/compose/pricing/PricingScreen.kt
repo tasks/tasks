@@ -481,8 +481,13 @@ fun PricingScreen(
                 val nameYourPriceCard: @Composable (Modifier) -> Unit = { cardModifier ->
                     NameYourPriceTierCard(
                         modifier = cardModifier,
-                        onCtaClick = { price, defaultPrice ->
-                            analytics?.subscribeClicked(cloud = false, price = price, defaultPrice = defaultPrice)
+                        onCtaClick = { price, monthly, defaultPrice ->
+                            analytics?.subscribeClicked(
+                                cloud = false,
+                                price = price,
+                                monthly = monthly,
+                                defaultPrice = defaultPrice,
+                            )
                         },
                         onSelect = { selection, price, defaultPrice ->
                             analytics?.nameYourPriceSelected(selection, price, defaultPrice)
@@ -611,7 +616,7 @@ private fun CloudTierCard(
 @Composable
 private fun NameYourPriceTierCard(
     modifier: Modifier = Modifier,
-    onCtaClick: (price: Int, defaultPrice: Int?) -> Unit,
+    onCtaClick: (price: Int, monthly: Boolean, defaultPrice: Int?) -> Unit,
     onSelect: (selection: String, price: Int?, defaultPrice: Int?) -> Unit = { _, _, _ -> },
     isCurrent: Boolean = false,
     features: SupporterFeatures = SupporterFeatures.APP_STORE,
@@ -684,7 +689,7 @@ private fun NameYourPriceTierCard(
         cta = {
             when {
                 picker != null -> NameYourPriceButtons(picker, store) { option ->
-                    onCtaClick(option.rungDollars, picker.defaultPrice)
+                    onCtaClick(option.rungDollars, option.isMonthly, picker.defaultPrice)
                 }
                 store.unavailable(cheapestRung) -> Unit
                 else -> LoadingPurchaseButton()
