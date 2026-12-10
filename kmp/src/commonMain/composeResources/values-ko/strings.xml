@@ -747,4 +747,6 @@
     <string name="pricing_starts_at_renewal">갱신 시 시작</string>
     <string name="pricing_keep_plan">이 요금제 유지</string>
     <string name="lists">목록</string>
+    <string name="error_no_app_store_subscription">이 Apple 계정의 App Store 구독을 찾지 못했습니다.</string>
+    <string name="pricing_renewal_disclosure">구독은 취소할 때까지 결제 기간마다 표시된 가격으로 자동 갱신됩니다. 무료 체험 기간은 종료 시 유료 구독으로 전환됩니다. 다음 기간의 요금이 청구되지 않도록 하려면 갱신일 최소 24시간 전에 구독을 취소하세요.</string>
 </resources>
