@@ -44,17 +44,20 @@ class PaywallAnalytics(
 
     fun subscribeClicked(cloud: Boolean) = analytics.logEvent(
         AnalyticsEvents.PRICING_SUBSCRIBE_CLICK,
+        *purchaseDialogParams(source, mode, provider),
         AnalyticsEvents.PARAM_TIER to if (cloud) AnalyticsEvents.TIER_CLOUD else AnalyticsEvents.TIER_NYP,
     )
 
     fun billingToggled(isAnnual: Boolean) = analytics.logEvent(
         AnalyticsEvents.PRICING_BILLING_TOGGLE,
+        *purchaseDialogParams(source, mode, provider),
         AnalyticsEvents.PARAM_PERIOD to
             if (isAnnual) AnalyticsEvents.PERIOD_ANNUAL else AnalyticsEvents.PERIOD_MONTHLY,
     )
 
     fun nameYourPriceSelected(selection: String, price: Int?) = analytics.logEvent(
         AnalyticsEvents.PRICING_NYP_SELECT,
+        *purchaseDialogParams(source, mode, provider),
         *listOfNotNull(
             AnalyticsEvents.PARAM_SELECTION to selection,
             price?.let { AnalyticsEvents.PARAM_PRICE to it },
