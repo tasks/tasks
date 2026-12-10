@@ -10,7 +10,6 @@ import androidx.preference.SeekBarPreference
 import androidx.preference.SwitchPreferenceCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import org.tasks.LocalBroadcastManager
 import org.tasks.R
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
@@ -26,6 +25,7 @@ import org.tasks.filters.Filter
 import org.tasks.injection.InjectingPreferenceFragment
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
+import org.tasks.resources.getString
 import org.tasks.widget.WidgetPreferences
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.lists

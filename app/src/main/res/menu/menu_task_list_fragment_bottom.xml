@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
     <item
         android:id="@+id/menu_clear_completed"
         android:title="@string/gtasks_GTA_clear_completed"
         app:showAsAction="never" />
     <item
         android:id="@+id/menu_collapse_subtasks"
+        tools:ignore="MenuTitle"
         app:showAsAction="never" />
     <item
         android:id="@+id/menu_expand_subtasks"
+        tools:ignore="MenuTitle"
         app:showAsAction="never" />
     <item
         android:id="@+id/menu_share"
