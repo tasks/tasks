@@ -67,7 +67,7 @@
     <string name="name_your_price">Donnez votre prix</string>
     <string name="legal_disclosure_prefix_using">En utilisant Tasks.org</string>
     <string name="caldav_selection_description">Synchronisation basée sur des normes d'Internet ouvertes</string>
-    <string name="davx5_selection_description">Synchroniser vos tâches avec l’application « DAVx⁵ »</string>
+    <string name="davx5_selection_description">Synchronisez vos tâches avec l\'application DAVx⁵</string>
     <string name="etesync_selection_description">Synchronisation du chiffrement de bout en bout</string>
     <string name="decsync_selection_description">Synchronisation basée sur les fichiers</string>
     <string name="sign_in_to_tasks">Connectez-vous à « Tasks.org »</string>
@@ -171,7 +171,7 @@
     </plurals>
     <string name="delete_tasks_warning">%1$s sera supprimé. Cette opération est irréversible !</string>
     <string name="name_cannot_be_empty">Le nom doit être renseigné</string>
-    <string name="discard_changes">Ignorer les modifications ?</string>
+    <string name="discard_changes">Ignorer les modifications ?</string>
     <string name="discard">Ignorer</string>
     <string name="delete">Supprimer</string>
     <string name="debug">Débogage</string>
@@ -512,7 +512,7 @@
     <string name="notification_disable_battery_optimizations_description">L'optimisation de la batterie peut retarder les notifications</string>
     <string name="completion_sound">Jouer le son d'achèvement</string>
     <string name="persistent_notifications">Notifications persistantes</string>
-    <string name="persistent_notifications_description">Les notifications persistantes ne peuvent pas être effacées</string>
+    <string name="persistent_notifications_description">Conservez les rappels jusqu\'à ce que vous ayez terminé la tâche ou que vous l\'ayez reportée</string>
     <string name="wearable_notifications">Notifications de la montre</string>
     <string name="wearable_notifications_summary">Afficher les notifications sur votre montre</string>
     <string name="bundle_notifications">Regrouper les notifications</string>
@@ -771,4 +771,20 @@
     <string name="pricing_starts_at_renewal">Démarre au moment du renouvellement</string>
     <string name="pricing_keep_plan">Garder ce modèle</string>
     <string name="lists">Listes</string>
+    <string name="error_no_app_store_subscription">Nous n\'avons pas trouvé d\'abonnement App Store associé à ce compte Apple.</string>
+    <string name="pricing_renewal_disclosure">Les abonnements sont renouvelés automatiquement au prix indiqué pour chaque période de facturation, jusqu\'à ce que vous les résiliiez. Les essais gratuits se transforment en abonnement payant à leur expiration. Veuillez résilier votre abonnement au moins 24 heures avant la date de renouvellement afin d\'éviter d\'être facturé pour la période suivante.</string>
+    <string name="board_full_space">Passer en mode plein écran</string>
+    <string name="board_settings">Paramètres du tableau de bord</string>
+    <string name="board_font">Police de caractères</string>
+    <string name="board_font_handwriting">Écriture manuscrite</string>
+    <string name="board_font_system">Système</string>
+    <string name="board_text_size">Taille du texte</string>
+    <string name="board_note_size">Taille de la note collante</string>
+    <string name="board_size_smaller">Plus petit</string>
+    <string name="board_size_small">Petit</string>
+    <string name="board_size_regular">Normal</string>
+    <string name="board_size_large">Grand</string>
+    <string name="board_size_larger">Très grand</string>
+    <string name="board_settings_preview">Arroser les plantes</string>
+    <string name="board_home_space">Basculer à l\'espace d\'accueil</string>
 </resources>
