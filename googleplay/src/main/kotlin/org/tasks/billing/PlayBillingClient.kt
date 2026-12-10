@@ -473,7 +473,8 @@ class PlayBillingClient(
                 BillingResponseCode.ERROR -> "ERROR"
                 BillingResponseCode.ITEM_ALREADY_OWNED -> "ITEM_ALREADY_OWNED"
                 BillingResponseCode.ITEM_NOT_OWNED -> "ITEM_NOT_OWNED"
-                else -> "UNKNOWN"
+                BillingResponseCode.NETWORK_ERROR -> "NETWORK_ERROR"
+                else -> "UNKNOWN_$responseCode"
             }
 
         val Int.purchaseStateString: String
