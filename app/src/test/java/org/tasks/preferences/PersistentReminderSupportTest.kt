@@ -6,7 +6,6 @@ import android.content.ContextWrapper
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,19 +62,20 @@ class PersistentReminderSupportTest {
     }
 
     @Test
-    fun `unreadable exemption allows opt in without changing the default`() {
+    fun `unreadable exemption hides the setting even with a saved opt in`() {
         whenever(checkExemption()).thenThrow(IllegalArgumentException::class.java)
-        assertNull(preferences.persistentRemindersAvailable())
+        assertFalse(preferences.persistentRemindersAvailable())
         assertFalse(preferences.usePersistentReminders())
 
         preferences.setBoolean(R.string.p_rmd_persistent, true)
-        assertTrue(preferences.usePersistentReminders())
+        assertFalse(preferences.usePersistentReminders())
     }
 
     @Test
-    fun `an AppOps error is not treated as a confirmed denial`() {
+    fun `an AppOps error hides the setting`() {
         whenever(checkExemption()).thenReturn(AppOpsManager.MODE_ERRORED)
-        assertNull(preferences.persistentRemindersAvailable())
+        assertFalse(preferences.persistentRemindersAvailable())
+        assertFalse(preferences.usePersistentReminders())
     }
 
     @Test

@@ -671,12 +671,10 @@ class Preferences @JvmOverloads constructor(
 
     fun bundleNotifications(): Boolean = getBoolean(R.string.p_bundle_notifications, true)
 
-    internal fun persistentRemindersAvailable(): Boolean? = persistentReminderSupport.isAvailable()
+    internal fun persistentRemindersAvailable(): Boolean = persistentReminderSupport.isAvailable()
 
-    fun usePersistentReminders(): Boolean {
-        val available = persistentRemindersAvailable()
-        return available != false && getBoolean(R.string.p_rmd_persistent, available == true)
-    }
+    fun usePersistentReminders(): Boolean =
+        getBoolean(R.string.p_rmd_persistent, true) && persistentRemindersAvailable()
 
     fun useSwipeToSnooze(): Boolean =
             getBoolean(R.string.p_rmd_swipe_to_snooze_enabled, false)

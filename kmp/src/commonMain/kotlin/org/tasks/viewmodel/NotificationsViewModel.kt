@@ -44,9 +44,7 @@ open class NotificationsViewModel(
     val showSystemNotificationSettings: Boolean =
         platformConfiguration.supportsSystemNotificationSettings
     val showOngoingNotifications: Boolean = platformConfiguration.supportsOngoingNotifications
-    open val showPersistentNotifications: Boolean get() = showOngoingNotifications
-
-    var persistentRemindersAvailable: Boolean? by mutableStateOf(true)
+    var showPersistentNotifications by mutableStateOf(showOngoingNotifications)
         protected set
 
     val showBundleNotifications: Boolean = platformConfiguration.supportsBundledNotifications

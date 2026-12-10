@@ -45,8 +45,6 @@ import tasks.kmp.generated.resources.notification_troubleshooting_summary
 import tasks.kmp.generated.resources.notifications
 import tasks.kmp.generated.resources.persistent_notifications
 import tasks.kmp.generated.resources.persistent_notifications_description
-import tasks.kmp.generated.resources.persistent_notifications_unavailable
-import tasks.kmp.generated.resources.persistent_notifications_unverified
 import tasks.kmp.generated.resources.quiet_hours
 import tasks.kmp.generated.resources.quiet_hours_in_effect
 import tasks.kmp.generated.resources.quiet_hours_summary
@@ -92,7 +90,6 @@ fun NotificationsScreen(
     completionSoundName: String,
     showOngoingNotifications: Boolean,
     showPersistentNotifications: Boolean,
-    persistentRemindersAvailable: Boolean?,
     showBundleNotifications: Boolean,
     showVoiceReminders: Boolean,
     showSystemNotificationSettings: Boolean,
@@ -196,16 +193,9 @@ fun NotificationsScreen(
                 NotificationRow.PERSISTENT ->
                     SwitchPreferenceRow(
                         title = stringResource(Res.string.persistent_notifications),
-                        summary = stringResource(
-                            when (persistentRemindersAvailable) {
-                                true -> Res.string.persistent_notifications_description
-                                false -> Res.string.persistent_notifications_unavailable
-                                null -> Res.string.persistent_notifications_unverified
-                            },
-                        ),
+                        summary = stringResource(Res.string.persistent_notifications_description),
                         checked = persistentEnabled,
                         onCheckedChange = onPersistent,
-                        enabled = persistentRemindersAvailable != false,
                     )
                 NotificationRow.WEARABLE ->
                     SwitchPreferenceRow(
