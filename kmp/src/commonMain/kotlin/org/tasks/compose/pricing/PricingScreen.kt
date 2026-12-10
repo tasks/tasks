@@ -484,8 +484,8 @@ fun PricingScreen(
                         onCtaClick = {
                             analytics?.subscribeClicked(cloud = false)
                         },
-                        onSelect = { selection, price ->
-                            analytics?.nameYourPriceSelected(selection, price)
+                        onSelect = { selection, price, defaultPrice ->
+                            analytics?.nameYourPriceSelected(selection, price, defaultPrice)
                         },
                         isCurrent = supporterIsCurrent,
                         features = supporterFeatures,
@@ -612,7 +612,7 @@ private fun CloudTierCard(
 private fun NameYourPriceTierCard(
     modifier: Modifier = Modifier,
     onCtaClick: () -> Unit,
-    onSelect: (selection: String, price: Int?) -> Unit = { _, _ -> },
+    onSelect: (selection: String, price: Int?, defaultPrice: Int?) -> Unit = { _, _, _ -> },
     isCurrent: Boolean = false,
     features: SupporterFeatures = SupporterFeatures.APP_STORE,
     store: StoreBilling,
@@ -669,7 +669,13 @@ private fun NameYourPriceTierCard(
         } + listOfNotNull(
             cheapestRung.trialFeature(store).takeIf { features != SupporterFeatures.ANDROID_CARD }
         ),
-        billingToggle = picker?.let { { NameYourPriceSelector(it, store, onSelect) } },
+        billingToggle = picker?.let { state ->
+            {
+                NameYourPriceSelector(state, store) { selection, price ->
+                    onSelect(selection, price, state.defaultPrice)
+                }
+            }
+        },
         priceAccessory = picker?.takeIf { it.custom }?.let { state ->
             {
                 AboveAverage(visible = state.card.aboveAverage || state.monthly?.aboveAverage == true)
@@ -719,6 +725,7 @@ private class NameYourPricePickerState(
     val rungs: List<BillingOption>,
     val selection: NameYourPriceSelection,
     initialPosition: Float,
+    val defaultPrice: Int?,
 ) {
     var sliderPosition by mutableFloatStateOf(initialPosition)
     var dragStart by mutableStateOf<Int?>(null)
@@ -747,6 +754,7 @@ private fun rememberNameYourPricePicker(
             selection = selection,
             initialPosition = (rungs.indexOfFirst { it.sku == selection.sku }.takeIf { it >= 0 }
                 ?: store.catalog.supporterRungFor(store.suggestedPrice)).toFloat(),
+            defaultPrice = rungs[store.catalog.supporterRungFor(store.suggestedPrice)].rungDollars,
         )
     }
     return state

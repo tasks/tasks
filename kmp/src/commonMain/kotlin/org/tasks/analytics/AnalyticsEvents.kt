@@ -48,6 +48,7 @@ object AnalyticsEvents {
     const val SYNC_NOT_FOUND = "sync_not_found"
     const val SYNC_UNKNOWN_ACCESS = "sync_unknown_access"
 
+    const val PARAM_DEFAULT_PRICE = "default_price"
     const val PARAM_FROM_BACKGROUND = "from_background"
     const val PARAM_LATE = "late"
     const val PARAM_MESSAGE = "message"

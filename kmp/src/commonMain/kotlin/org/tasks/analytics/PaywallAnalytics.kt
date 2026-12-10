@@ -55,12 +55,13 @@ class PaywallAnalytics(
             if (isAnnual) AnalyticsEvents.PERIOD_ANNUAL else AnalyticsEvents.PERIOD_MONTHLY,
     )
 
-    fun nameYourPriceSelected(selection: String, price: Int?) = analytics.logEvent(
+    fun nameYourPriceSelected(selection: String, price: Int?, defaultPrice: Int?) = analytics.logEvent(
         AnalyticsEvents.PRICING_NYP_SELECT,
         *purchaseDialogParams(source, mode, provider),
         *listOfNotNull(
             AnalyticsEvents.PARAM_SELECTION to selection,
             price?.let { AnalyticsEvents.PARAM_PRICE to it },
+            defaultPrice?.let { AnalyticsEvents.PARAM_DEFAULT_PRICE to it },
         ).toTypedArray(),
     )
 }

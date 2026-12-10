@@ -38,13 +38,14 @@ class PaywallAnalyticsTest {
     )
 
     @Test
-    fun nameYourPriceSelectedCarriesDialog() {
-        paywall.nameYourPriceSelected(AnalyticsEvents.SELECTION_PRESET, price = 12)
+    fun nameYourPriceSelectedCarriesDialogAndDefaultPrice() {
+        paywall.nameYourPriceSelected(AnalyticsEvents.SELECTION_PRESET, price = 12, defaultPrice = 6)
 
         assertEquals(
             AnalyticsEvents.PRICING_NYP_SELECT to dialog + mapOf(
                 AnalyticsEvents.PARAM_SELECTION to AnalyticsEvents.SELECTION_PRESET,
                 AnalyticsEvents.PARAM_PRICE to 12,
+                AnalyticsEvents.PARAM_DEFAULT_PRICE to 6,
             ),
             analytics.events.single(),
         )
@@ -52,11 +53,12 @@ class PaywallAnalyticsTest {
 
     @Test
     fun customSelectionOmitsPrice() {
-        paywall.nameYourPriceSelected(AnalyticsEvents.SELECTION_CUSTOM, price = null)
+        paywall.nameYourPriceSelected(AnalyticsEvents.SELECTION_CUSTOM, price = null, defaultPrice = 6)
 
         assertEquals(
             AnalyticsEvents.PRICING_NYP_SELECT to dialog + mapOf(
                 AnalyticsEvents.PARAM_SELECTION to AnalyticsEvents.SELECTION_CUSTOM,
+                AnalyticsEvents.PARAM_DEFAULT_PRICE to 6,
             ),
             analytics.events.single(),
         )
