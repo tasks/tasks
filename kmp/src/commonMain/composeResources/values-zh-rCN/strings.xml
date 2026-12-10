@@ -744,4 +744,6 @@
     <string name="pricing_keep_plan">保留此套餐</string>
     <string name="pricing_starts_at_renewal">从续订时开始</string>
     <string name="lists">清单</string>
+    <string name="error_no_app_store_subscription">我们无法找到此 Apple 账号的 App Store 订阅。</string>
+    <string name="pricing_renewal_disclosure">订阅将按每个计费周期显示的价格自动续订，直到您取消为止。免费试用期结束后将转为付费订阅。请在续订日期前至少 24 小时取消，以免被收取下一个周期的费用。</string>
 </resources>
