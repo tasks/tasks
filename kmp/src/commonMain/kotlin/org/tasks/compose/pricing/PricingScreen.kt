@@ -481,8 +481,8 @@ fun PricingScreen(
                 val nameYourPriceCard: @Composable (Modifier) -> Unit = { cardModifier ->
                     NameYourPriceTierCard(
                         modifier = cardModifier,
-                        onCtaClick = {
-                            analytics?.subscribeClicked(cloud = false)
+                        onCtaClick = { price, defaultPrice ->
+                            analytics?.subscribeClicked(cloud = false, price = price, defaultPrice = defaultPrice)
                         },
                         onSelect = { selection, price, defaultPrice ->
                             analytics?.nameYourPriceSelected(selection, price, defaultPrice)
@@ -611,7 +611,7 @@ private fun CloudTierCard(
 @Composable
 private fun NameYourPriceTierCard(
     modifier: Modifier = Modifier,
-    onCtaClick: () -> Unit,
+    onCtaClick: (price: Int, defaultPrice: Int?) -> Unit,
     onSelect: (selection: String, price: Int?, defaultPrice: Int?) -> Unit = { _, _, _ -> },
     isCurrent: Boolean = false,
     features: SupporterFeatures = SupporterFeatures.APP_STORE,
@@ -683,7 +683,9 @@ private fun NameYourPriceTierCard(
         },
         cta = {
             when {
-                picker != null -> NameYourPriceButtons(picker, store, onCtaClick)
+                picker != null -> NameYourPriceButtons(picker, store) { option ->
+                    onCtaClick(option.rungDollars, picker.defaultPrice)
+                }
                 store.unavailable(cheapestRung) -> Unit
                 else -> LoadingPurchaseButton()
             }
@@ -830,7 +832,7 @@ private fun NameYourPriceSelector(
 private fun NameYourPriceButtons(
     state: NameYourPricePickerState,
     store: StoreBilling,
-    onCtaClick: () -> Unit,
+    onCtaClick: (BillingOption) -> Unit,
 ) {
     val card = state.card
     val monthly = state.monthly
@@ -851,7 +853,7 @@ private fun NameYourPriceButtons(
                 busy = store.isBusy(card),
                 enabled = store.selectable(card),
                 onClick = {
-                    onCtaClick()
+                    onCtaClick(card)
                     store.onSelect(card)
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -873,7 +875,7 @@ private fun NameYourPriceButtons(
                     busy = store.isBusy(monthly),
                     enabled = store.selectable(monthly),
                     onClick = {
-                        onCtaClick()
+                        onCtaClick(monthly)
                         store.onSelect(monthly)
                     },
                     modifier = Modifier.fillMaxWidth(),

@@ -42,10 +42,14 @@ class PaywallAnalytics(
         *purchaseDialogParams(AnalyticsEvents.SOURCE_PAYWALL, mode, provider),
     )
 
-    fun subscribeClicked(cloud: Boolean) = analytics.logEvent(
+    fun subscribeClicked(cloud: Boolean, price: Int? = null, defaultPrice: Int? = null) = analytics.logEvent(
         AnalyticsEvents.PRICING_SUBSCRIBE_CLICK,
         *purchaseDialogParams(source, mode, provider),
-        AnalyticsEvents.PARAM_TIER to if (cloud) AnalyticsEvents.TIER_CLOUD else AnalyticsEvents.TIER_NYP,
+        *listOfNotNull(
+            AnalyticsEvents.PARAM_TIER to if (cloud) AnalyticsEvents.TIER_CLOUD else AnalyticsEvents.TIER_NYP,
+            price?.let { AnalyticsEvents.PARAM_PRICE to it },
+            defaultPrice?.let { AnalyticsEvents.PARAM_DEFAULT_PRICE to it },
+        ).toTypedArray(),
     )
 
     fun billingToggled(isAnnual: Boolean) = analytics.logEvent(

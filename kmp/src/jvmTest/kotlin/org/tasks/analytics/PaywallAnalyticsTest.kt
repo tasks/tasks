@@ -87,4 +87,18 @@ class PaywallAnalyticsTest {
             analytics.events.single(),
         )
     }
+
+    @Test
+    fun nameYourPriceSubscribeCarriesPriceAndDefaultPrice() {
+        paywall.subscribeClicked(cloud = false, price = 6, defaultPrice = 6)
+
+        assertEquals(
+            AnalyticsEvents.PRICING_SUBSCRIBE_CLICK to dialog + mapOf(
+                AnalyticsEvents.PARAM_TIER to AnalyticsEvents.TIER_NYP,
+                AnalyticsEvents.PARAM_PRICE to 6,
+                AnalyticsEvents.PARAM_DEFAULT_PRICE to 6,
+            ),
+            analytics.events.single(),
+        )
+    }
 }
