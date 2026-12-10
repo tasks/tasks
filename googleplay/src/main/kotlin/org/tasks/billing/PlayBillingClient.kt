@@ -63,6 +63,9 @@ class PlayBillingClient(
         .enableAutoServiceReconnection()
         .build()
 
+    @Volatile
+    private var established = false
+
     private val connecting = Mutex()
 
     private var connection: CompletableDeferred<BillingResult>? = null
@@ -353,6 +356,9 @@ class PlayBillingClient(
         billingClient.startConnection(
             object : BillingClientStateListener {
                 override fun onBillingSetupFinished(result: BillingResult) {
+                    if (result.success) {
+                        established = true
+                    }
                     attempt.complete(result)
                 }
 
@@ -364,7 +370,7 @@ class PlayBillingClient(
     }
 
     private suspend fun <T> executeServiceRequest(runnable: suspend () -> T): T {
-        if (!billingClient.isReady) {
+        if (!established) {
             connect()
         }
         return runnable()
