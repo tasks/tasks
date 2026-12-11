@@ -27,15 +27,13 @@ import androidx.core.content.IntentCompat
 import androidx.fragment.app.Fragment
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.todoroo.astrid.activity.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.auth.SignInActivity
-import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_ACCOUNT
+import org.tasks.compose.home.TasksNewListAccounts
+import org.tasks.compose.home.rememberNewListHandler
 import org.tasks.compose.pickers.SearchableFilterPicker
-import org.tasks.data.dao.CaldavDao
-import org.tasks.data.listSettingsClass
 import org.tasks.dialogs.FilterPickerHiltViewModel
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.Filter
@@ -48,7 +46,7 @@ import javax.inject.Inject
 class FilterSelectionActivity : AppCompatActivity() {
 
     @Inject lateinit var theme: Theme
-    @Inject lateinit var caldavDao: CaldavDao
+    @Inject lateinit var newListAccounts: TasksNewListAccounts
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,24 +68,13 @@ class FilterSelectionActivity : AppCompatActivity() {
                         this@FilterSelectionActivity.recreate()
                     }
                 }
-                val createListLauncher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.StartActivityForResult()
-                ) { result ->
-                    if (result.resultCode == RESULT_OK) {
-                        result.data
-                            ?.let {
-                                IntentCompat.getParcelableExtra(
-                                    it, MainActivity.OPEN_FILTER, Filter::class.java
-                                )
-                            }
-                            ?.let { filter ->
-                                if (widgetId != -1) {
-                                    viewModel.updateWidget(widgetId, filter)
-                                }
-                                setResult(RESULT_OK, Intent().putExtra(EXTRA_FILTER, filter))
-                                finish()
-                            }
+                val createList = rememberNewListHandler(newListAccounts) { filter ->
+                    filter ?: return@rememberNewListHandler
+                    if (widgetId != -1) {
+                        viewModel.updateWidget(widgetId, filter)
                     }
+                    setResult(RESULT_OK, Intent().putExtra(EXTRA_FILTER, filter))
+                    finish()
                 }
                 BasicAlertDialog(
                     onDismissRequest = { finish() },
@@ -119,13 +106,7 @@ class FilterSelectionActivity : AppCompatActivity() {
                         onAddClick = { header ->
                             scope.launch {
                                 val accountId = header.id.toLongOrNull() ?: return@launch
-                                val account = caldavDao.getAccount(accountId) ?: return@launch
-                                createListLauncher.launch(
-                                    Intent(
-                                        this@FilterSelectionActivity,
-                                        account.listSettingsClass()
-                                    ).putExtra(EXTRA_CALDAV_ACCOUNT, account)
-                                )
+                                newListAccounts.getAccount(accountId)?.let(createList)
                             }
                         },
                         onSignIn = {

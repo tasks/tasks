@@ -20,10 +20,10 @@ import kotlinx.coroutines.runBlocking
 import org.tasks.R
 import org.tasks.analytics.Firebase
 import org.tasks.caldav.TasksAccountDataRepository
+import org.tasks.compose.home.NewListAccounts
+import org.tasks.compose.home.TasksNewListAccounts
 import org.tasks.data.dao.CaldavDao
-import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.Task
-import org.tasks.data.getOrCreateLocalAccount
 import org.tasks.filters.Filter
 import org.tasks.filters.SearchFilter
 import org.tasks.preferences.DefaultFilterProvider
@@ -31,7 +31,6 @@ import org.tasks.preferences.TasksPreferences
 import org.tasks.viewmodel.OnboardingRouting
 import org.tasks.viewmodel.OnboardingState
 import org.tasks.viewmodel.DrawerViewModel
-import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -44,7 +43,8 @@ class MainActivityViewModel @Inject constructor(
     private val firebase: Firebase,
     private val tasksPreferences: TasksPreferences,
     val drawerViewModel: DrawerViewModel,
-) : ViewModel() {
+    newListAccounts: TasksNewListAccounts,
+) : ViewModel(), NewListAccounts by newListAccounts {
 
     data class State(
         val filter: Filter,
@@ -140,28 +140,6 @@ class MainActivityViewModel @Inject constructor(
         savedStateHandle[EXTRA_TASK] = task
         _state.update { it.copy(task = task) }
     }
-
-    suspend fun getAccount(id: Long) = caldavDao.getAccount(id)
-
-    suspend fun getOrCreateLocalAccount(): CaldavAccount = caldavDao.getOrCreateLocalAccount()
-
-    suspend fun isTasksGuest(): Boolean =
-        try {
-            val response = accountDataRepository.getAccountResponse()
-                ?: accountDataRepository.fetchAndCache()
-            response?.guest ?: false
-        } catch (e: Exception) {
-            Timber.e(e, "Failed to check guest status")
-            false
-        }
-
-    suspend fun refreshTasksGuest(): Boolean? =
-        try {
-            accountDataRepository.fetchAndCache()?.guest
-        } catch (e: Exception) {
-            Timber.e(e, "Failed to refresh guest status")
-            null
-        }
 
     fun openLastViewedFilter() = viewModelScope.launch {
         setFilter(defaultFilterProvider.getLastViewedFilter())
