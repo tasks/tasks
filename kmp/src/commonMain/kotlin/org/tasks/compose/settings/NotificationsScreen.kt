@@ -45,6 +45,8 @@ import tasks.kmp.generated.resources.notification_troubleshooting_summary
 import tasks.kmp.generated.resources.notifications
 import tasks.kmp.generated.resources.persistent_notifications
 import tasks.kmp.generated.resources.persistent_notifications_description
+import tasks.kmp.generated.resources.persistent_notifications_setup
+import tasks.kmp.generated.resources.persistent_notifications_setup_summary
 import tasks.kmp.generated.resources.quiet_hours
 import tasks.kmp.generated.resources.quiet_hours_in_effect
 import tasks.kmp.generated.resources.quiet_hours_summary
@@ -90,6 +92,7 @@ fun NotificationsScreen(
     completionSoundName: String,
     showOngoingNotifications: Boolean,
     showPersistentNotifications: Boolean,
+    canUsePersistentNotifications: Boolean,
     showBundleNotifications: Boolean,
     showVoiceReminders: Boolean,
     showSystemNotificationSettings: Boolean,
@@ -112,6 +115,7 @@ fun NotificationsScreen(
     onNotificationsEnabled: (Boolean) -> Unit,
     onCompletionSound: () -> Unit,
     onPersistent: (Boolean) -> Unit,
+    onPersistentSetup: () -> Unit,
     onWearable: (Boolean) -> Unit,
     onBundle: (Boolean) -> Unit,
     onVoice: (Boolean) -> Unit,
@@ -172,6 +176,9 @@ fun NotificationsScreen(
                 NotificationRow.ENABLED.takeIf { showNotificationsEnabled },
                 NotificationRow.COMPLETION_SOUND.takeIf { showCompletionSound },
                 NotificationRow.PERSISTENT.takeIf { showPersistentNotifications },
+                NotificationRow.PERSISTENT_SETUP.takeIf {
+                    showPersistentNotifications && !canUsePersistentNotifications
+                },
                 NotificationRow.WEARABLE.takeIf { showOngoingNotifications },
                 NotificationRow.BUNDLE.takeIf { showBundleNotifications },
                 NotificationRow.VOICE.takeIf { showVoiceReminders },
@@ -193,9 +200,20 @@ fun NotificationsScreen(
                 NotificationRow.PERSISTENT ->
                     SwitchPreferenceRow(
                         title = stringResource(Res.string.persistent_notifications),
-                        summary = stringResource(Res.string.persistent_notifications_description),
-                        checked = persistentEnabled,
+                        summary = if (canUsePersistentNotifications) {
+                            stringResource(Res.string.persistent_notifications_description)
+                        } else null,
+                        checked = canUsePersistentNotifications && persistentEnabled,
+                        enabled = canUsePersistentNotifications,
                         onCheckedChange = onPersistent,
+                    )
+                NotificationRow.PERSISTENT_SETUP ->
+                    PreferenceRow(
+                        title = stringResource(Res.string.persistent_notifications_setup),
+                        summary = stringResource(Res.string.persistent_notifications_setup_summary),
+                        icon = TasksIcons.OPEN_IN_NEW,
+                        titleMaxLines = 2,
+                        onClick = onPersistentSetup,
                     )
                 NotificationRow.WEARABLE ->
                     SwitchPreferenceRow(
@@ -338,6 +356,7 @@ private enum class NotificationRow {
     ENABLED,
     COMPLETION_SOUND,
     PERSISTENT,
+    PERSISTENT_SETUP,
     WEARABLE,
     BUNDLE,
     VOICE,
