@@ -804,22 +804,24 @@ fun App(
                 )
             }
 
-            val onCreateTask: () -> Unit = {
+            fun createTask(createAfterList: Boolean, open: () -> Unit) {
                 chromeScope.launch {
                     if (currentHasWritableList) {
-                        navigateToNewTask()
+                        open()
                     } else {
                         val account = chromeCaldavDao.getAccountForNewList(tasksAccountDataRepository)
                         if (account != null) {
-                            createTaskAfterList = true
+                            createTaskAfterList = createAfterList
                             newListAccountId = account.id
                         } else {
                             chromeCaldavDao.getLocalList()
-                            navigateToNewTask()
+                            open()
                         }
                     }
                 }
             }
+
+            val onCreateTask: () -> Unit = { createTask(createAfterList = true) { navigateToNewTask() } }
 
             val onMenuClick: () -> Unit = {
                 if (currentCanExpandSidebar) {
@@ -1102,6 +1104,12 @@ fun App(
                                 },
                                 onAddClick = onAddClick,
                                 onSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
+                                onNewTask = {
+                                    createTask(createAfterList = false) {
+                                        reporting.addTask("board")
+                                        editors.openNew(filter)
+                                    }
+                                },
                                 editor = currentListPickerViewModel?.let { filterPickerViewModel ->
                                     { destination ->
                                         TaskEditEntry(

@@ -30,7 +30,10 @@ import kotlinx.serialization.modules.polymorphic
 import org.tasks.OpenTask
 import org.tasks.TaskEditDestination
 import org.tasks.data.SubtaskTreeRegistry
+import org.tasks.data.UUIDHelper
+import org.tasks.filters.CaldavFilter
 import org.tasks.filters.Filter
+import org.tasks.filters.TagFilter
 import org.tasks.openSubtask
 import org.tasks.openTaskFromList
 
@@ -57,6 +60,24 @@ class BoardEditorState internal constructor(
                 destination = destination,
                 heldByEditor = subtaskTrees.holds(taskId, remoteId),
                 doomedByEditor = subtaskTrees.isDoomed(taskId, remoteId),
+            ),
+            destination,
+        )
+    }
+
+    fun openNew(filter: Filter) {
+        val destination = TaskEditDestination(
+            taskId = 0L,
+            remoteId = UUIDHelper.newUUID(),
+            listId = (filter as? CaldavFilter)?.calendar?.id,
+            tagUuid = (filter as? TagFilter)?.uuid,
+        )
+        open(
+            openTaskFromList(
+                backStack = backStack,
+                destination = destination,
+                heldByEditor = false,
+                doomedByEditor = false,
             ),
             destination,
         )

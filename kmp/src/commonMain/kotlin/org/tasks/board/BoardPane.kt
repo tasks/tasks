@@ -38,6 +38,7 @@ fun BoardPane(
     onAddClick: (DrawerItem.Header) -> Unit = {},
     onSignIn: () -> Unit = {},
     onErrorClick: () -> Unit = {},
+    onNewTask: (() -> Unit)? = null,
 ) {
     val boardStores = viewModel { BoardViewModelStores() }
     val boardOwner = remember(filter) { boardStores.owner(filter) }
@@ -94,6 +95,7 @@ fun BoardPane(
             )
         },
         onDismissEditor = { editors.clear() },
+        onNewTask = onNewTask?.takeIf { filter.isWritable },
         editor = editor?.takeIf { editors.isOpen }?.let { content ->
             { BoardEditors(editors, content) }
         },

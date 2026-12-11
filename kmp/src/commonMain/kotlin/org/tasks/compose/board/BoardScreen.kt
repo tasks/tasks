@@ -34,6 +34,7 @@ import org.tasks.xr.SpatialSidePanel
 import org.tasks.xr.PanelSide
 import androidx.compose.runtime.CompositionLocalProvider
 import tasks.kmp.generated.resources.close
+import tasks.kmp.generated.resources.new_task
 import tasks.kmp.generated.resources.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -180,12 +181,13 @@ fun BoardScreen(
     onDismissEditor: () -> Unit,
     settings: BoardSettings? = BoardSettings(),
     onSettingsChange: ((update: (BoardSettings) -> BoardSettings) -> Unit)? = null,
+    onNewTask: (() -> Unit)? = null,
 ) {
     val spatial = LocalSpatialControls.current
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings: (() -> Unit)? = onSettingsChange?.takeIf { settings != null }?.let { { showSettings = true } }
     val actions: @Composable () -> Unit = {
-        BoardActions(spatial = spatial, onSettings = openSettings, onClose = onBack)
+        BoardActions(spatial = spatial, onNewTask = onNewTask, onSettings = openSettings, onClose = onBack)
     }
     val fullSpace = spatial?.isFullSpace == true
     DisposableEffect(spatial) {
@@ -244,6 +246,7 @@ fun BoardScreen(
                         } else {
                             null
                         },
+                        onNewTask = onNewTask,
                         onSettings = openSettings,
                         onClose = onBack,
                     )
@@ -325,6 +328,7 @@ private fun ControlBar(
     title: String,
     spatial: SpatialControls,
     onMenu: (() -> Unit)?,
+    onNewTask: (() -> Unit)?,
     onSettings: (() -> Unit)?,
     onClose: () -> Unit,
 ) {
@@ -349,9 +353,15 @@ private fun ControlBar(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
+                    .weight(1f, fill = false)
                     .widthIn(max = 320.dp)
                     .padding(horizontal = 8.dp),
             )
+            if (onNewTask != null) {
+                IconButton(onClick = onNewTask) {
+                    SymbolIcon(TasksIcons.ADD, contentDescription = stringResource(Res.string.new_task))
+                }
+            }
             IconButton(onClick = spatial::requestHomeSpace) {
                 SymbolIcon(TasksIcons.CLOSE_FULLSCREEN, contentDescription = stringResource(Res.string.board_home_space))
             }
@@ -368,8 +378,20 @@ private fun ControlBar(
 }
 
 @Composable
-private fun BoardActions(spatial: SpatialControls?, onSettings: (() -> Unit)?, onClose: () -> Unit) {
+private fun BoardActions(
+    spatial: SpatialControls?,
+    onNewTask: (() -> Unit)?,
+    onSettings: (() -> Unit)?,
+    onClose: () -> Unit,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (onNewTask != null) {
+            OrbiterButton(
+                icon = TasksIcons.ADD,
+                contentDescription = stringResource(Res.string.new_task),
+                onClick = onNewTask,
+            )
+        }
         if (spatial != null) {
             OrbiterButton(
                 icon = TasksIcons.OPEN_IN_FULL,
