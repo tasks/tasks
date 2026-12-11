@@ -72,6 +72,7 @@ import org.tasks.compose.accounts.SignInSessionViewModel
 import org.tasks.viewmodel.AddAccountViewModel
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.data.MergedGeofence
+import org.tasks.data.NewTaskCreator
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.SubtaskTreeWriter
 import org.tasks.data.TaskMover
@@ -787,11 +788,10 @@ val coreModule: Module = module {
     }
     viewModel { params ->
         val destination = params.get<TaskEditDestination>()
+        val newTaskCreator = NewTaskCreator(get(), get(), get())
         TaskEditViewModel(
             taskId = destination.taskId,
             remoteId = destination.remoteId,
-            listId = destination.listId,
-            tagUuid = destination.tagUuid,
             isSubtaskDraft = destination.isSubtaskDraft,
             inheritParentStatus = destination.inheritParentStatus,
             taskDao = get(),
@@ -810,6 +810,9 @@ val coreModule: Module = module {
             taskDeleter = get(),
             treeRegistry = get(),
             subtaskWriter = get(),
+            createTask = { remoteId ->
+                newTaskCreator.create(remoteId, destination.listId, destination.tagUuid)
+            },
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
         )
     }

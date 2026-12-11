@@ -1,6 +1,5 @@
 package org.tasks.viewmodel
 
-import co.touchlab.kermit.Logger
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentSet
@@ -9,18 +8,18 @@ import kotlinx.coroutines.coroutineScope
 import org.tasks.compose.pickers.initialStartSelection
 import org.tasks.compose.pickers.resolveStartDate
 import org.tasks.compose.pickers.startDayOf
-import org.tasks.data.TaskCreator
-import org.tasks.data.createDueDate
+import org.tasks.data.GoogleTask
+import org.tasks.data.UUIDHelper
 import org.tasks.data.dao.AlarmDao
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.TagDataDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.entity.Alarm
+import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
 import org.tasks.data.getDefaultAlarms
 import org.tasks.data.getOrCreateDefaultListFilter
-import org.tasks.data.setDefaultReminders
 import org.tasks.filters.CaldavFilter
 import org.tasks.preferences.AppPreferences
 import org.tasks.preferences.DatePickerPreferences
@@ -29,16 +28,13 @@ import org.tasks.preferences.TaskDefaultSettings
 internal class TaskEditLoader(
     private val taskId: Long?,
     private val uuid: String?,
-    private val listId: Long?,
-    private val tagUuid: String?,
     private val isSubtaskDraft: Boolean,
     private val taskDao: TaskDao,
     private val caldavDao: CaldavDao,
     private val tagDataDao: TagDataDao,
     private val alarmDao: AlarmDao,
     private val appPreferences: AppPreferences,
-    private val taskCreator: TaskCreator,
-    private val log: Logger,
+    private val createTask: suspend (remoteId: String) -> Task,
 ) {
     suspend fun read(
         prefs: DatePickerPreferences,
@@ -64,16 +60,14 @@ internal class TaskEditLoader(
                 if (isSubtaskDraft) {
                     return TaskEditViewModel.State(isLoading = false, deleted = true)
                 }
-                loaded = (uuid
-                    ?.let { taskCreator.createBlankTask(remoteId = it) }
-                    ?: taskCreator.createBlankTask())
-                    .apply {
-                        applyDefaults(defaults)
-                        setDefaultReminders(defaults)
-                    }
+                loaded = createTask(uuid ?: UUIDHelper.newUUID())
                 coroutineScope {
-                    val listDeferred = async { seedList(defaults.defaultList) }
-                    val tagsDeferred = async { seedTags(defaults.defaultTags) }
+                    val listDeferred = async {
+                        createdList(loaded) ?: fallbackList(defaults.defaultList)
+                    }
+                    val tagsDeferred = async {
+                        loaded.tags.mapNotNull { tagDataDao.getTagByName(it) }
+                    }
                     list = listDeferred.await()
                     tags = tagsDeferred.await()
                 }
@@ -132,46 +126,13 @@ internal class TaskEditLoader(
         )
     }
 
-    private fun Task.applyDefaults(defaults: TaskDefaultSettings) {
-        priority = defaults.defaultPriority
-        dueDate = defaultDueDate(defaults.defaultDueDate)
-        defaults.defaultRecurrence?.let {
-            recurrence = it
-            repeatFrom = if (defaults.defaultRecurrenceFrom == Task.RepeatFrom.COMPLETION_DATE) {
-                Task.RepeatFrom.COMPLETION_DATE
-            } else {
-                Task.RepeatFrom.DUE_DATE
-            }
-            if (dueDate == 0L) {
-                dueDate = createDueDate(Task.URGENCY_TODAY, 0)
-            }
-        }
-    }
-
-    private fun defaultDueDate(setting: Int): Long = try {
-        createDueDate(setting, 0)
-    } catch (e: IllegalArgumentException) {
-        log.e(e) { "Unknown default due date $setting" }
-        0
-    }
-
-    private suspend fun seedList(defaultList: String?): CaldavFilter? {
-        val calendar = listId
-            ?.let { caldavDao.getCalendarById(it) }
+    private suspend fun createdList(task: Task): CaldavFilter? {
+        val calendar = (task.getTransitory<String>(CaldavTask.KEY) ?: task.getTransitory(GoogleTask.KEY))
+            ?.let { caldavDao.getCalendarByUuid(it) }
             ?.takeIf { !it.readOnly() }
-            ?: return fallbackList(defaultList)
-        val account = calendar.account?.let { caldavDao.getAccountByUuid(it) }
-            ?: return fallbackList(defaultList)
+            ?: return null
+        val account = calendar.account?.let { caldavDao.getAccountByUuid(it) } ?: return null
         return CaldavFilter(calendar = calendar, account = account)
-    }
-
-    private suspend fun seedTags(defaultTags: List<String>): List<TagData> {
-        tagUuid?.let { uuid -> tagDataDao.getByUuid(uuid)?.let { return listOf(it) } }
-        return defaultTags
-            .takeIf { it.isNotEmpty() }
-            ?.let { tagDataDao.getByUuid(it) }
-            ?.sortedBy { it.name }
-            ?: emptyList()
     }
 
     private suspend fun fallbackList(defaultList: String?): CaldavFilter =

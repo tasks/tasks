@@ -38,9 +38,10 @@ import org.tasks.data.entity.Alarm
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_GOOGLE_TASKS
 import org.tasks.data.entity.CaldavCalendar
-import org.tasks.data.entity.SYNC_TAGS
-import org.tasks.data.entity.TagData
 import org.tasks.data.entity.CaldavTask
+import org.tasks.data.entity.SYNC_TAGS
+import org.tasks.data.entity.Tag
+import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
 import org.tasks.preferences.TaskDefaultSettings
 import org.tasks.compose.pickers.DAY_BEFORE_DUE
@@ -103,6 +104,40 @@ class TaskEditViewModelTest : TaskEditViewModelFixture() {
     private fun TestScope.initializeNewWith(listId: Long? = null, tagUuid: String? = null) {
         buildViewModel(listId = listId, tagUuid = tagUuid)
         advanceUntilIdle()
+    }
+
+    @Test
+    fun newTaskComesFromTheInjectedCreator() = runTest(testDispatcher) {
+        var requested: String? = null
+
+        buildViewModel(remoteId = "new-uuid", createTask = { remoteId ->
+            requested = remoteId
+            Task(remoteId = remoteId, priority = Task.Priority.HIGH, dueDate = 1234L).apply {
+                putTransitory(CaldavTask.KEY, seedCalendar.uuid!!)
+                putTransitory(Tag.KEY, arrayListOf("Work"))
+            }
+        })
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals("new-uuid", requested)
+        assertEquals("new-uuid", state.task?.remoteId)
+        assertEquals(Task.Priority.HIGH, state.task?.priority)
+        assertEquals(1234L, state.task?.dueDate)
+        assertEquals(CaldavFilter(calendar = seedCalendar, account = testAccount), state.list)
+        assertEquals(listOf(workTag), state.tags)
+        assertFalse(state.hasChanges)
+    }
+
+    @Test
+    fun theInjectedCreatorIsNotUsedForExistingTasks() = runTest(testDispatcher) {
+        createdRows[NEW_TASK_ID] = Task(id = NEW_TASK_ID, remoteId = "existing", title = "Existing")
+        whenever(caldavDao.getTask(NEW_TASK_ID)).thenReturn(null)
+
+        buildViewModel(taskId = NEW_TASK_ID, remoteId = "existing", createTask = { error("not new") })
+        advanceUntilIdle()
+
+        assertEquals("Existing", viewModel.state.value.task?.title)
     }
 
     @Test

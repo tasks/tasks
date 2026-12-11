@@ -107,8 +107,6 @@ private val anonymousEditors = AtomicLong(0)
 class TaskEditViewModel(
     taskId: Long,
     private val remoteId: String,
-    private val listId: Long?,
-    private val tagUuid: String?,
     private val isSubtaskDraft: Boolean = false,
     private val inheritParentStatus: Boolean = false,
     private val taskDao: TaskDao,
@@ -127,6 +125,7 @@ class TaskEditViewModel(
     private val taskDeleter: TaskDeleter,
     private val treeRegistry: SubtaskTreeRegistry,
     private val subtaskWriter: SubtaskTreeWriter,
+    private val createTask: suspend (remoteId: String) -> Task,
     private val refreshFlow: Flow<Unit> = emptyFlow(),
     private val taskCreator: TaskCreator = TaskCreator(),
     private val untitled: suspend () -> String = { getString(Res.string.no_title) },
@@ -288,16 +287,13 @@ class TaskEditViewModel(
     private val loader = TaskEditLoader(
         taskId = this.taskId,
         uuid = uuid,
-        listId = listId,
-        tagUuid = tagUuid,
         isSubtaskDraft = isSubtaskDraft,
         taskDao = taskDao,
         caldavDao = caldavDao,
         tagDataDao = tagDataDao,
         alarmDao = alarmDao,
         appPreferences = appPreferences,
-        taskCreator = taskCreator,
-        log = log,
+        createTask = createTask,
     )
 
     init {
