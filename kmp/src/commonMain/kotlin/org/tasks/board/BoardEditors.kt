@@ -30,11 +30,9 @@ import kotlinx.serialization.modules.polymorphic
 import org.tasks.OpenTask
 import org.tasks.TaskEditDestination
 import org.tasks.data.SubtaskTreeRegistry
-import org.tasks.data.UUIDHelper
-import org.tasks.filters.CaldavFilter
 import org.tasks.filters.Filter
-import org.tasks.filters.TagFilter
 import org.tasks.openSubtask
+import org.tasks.newTaskDestination
 import org.tasks.openTaskFromList
 
 @Stable
@@ -69,14 +67,7 @@ class BoardEditorState internal constructor(
     }
 
     fun openNew(filter: Filter) {
-        openNew(
-            TaskEditDestination(
-                taskId = 0L,
-                remoteId = UUIDHelper.newUUID(),
-                listId = (filter as? CaldavFilter)?.calendar?.id,
-                tagUuid = (filter as? TagFilter)?.uuid,
-            )
-        )
+        openNew(newTaskDestination(filter))
     }
 
     fun openDraft(remoteId: String) {

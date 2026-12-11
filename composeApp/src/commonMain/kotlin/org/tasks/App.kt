@@ -242,6 +242,7 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.TagData
 import org.tasks.data.getAccountForNewList
+import org.tasks.newTaskDestination
 import org.tasks.data.getLocalList
 import org.tasks.extensions.guarded
 import org.tasks.filters.CaldavFilter
@@ -794,14 +795,7 @@ fun App(
 
             fun navigateToNewTask(filter: Filter? = currentTaskListState?.filter) {
                 reporting.addTask("fab")
-                openTask(
-                    TaskEditDestination(
-                        taskId = 0L,
-                        remoteId = UUIDHelper.newUUID(),
-                        listId = (filter as? CaldavFilter)?.calendar?.id,
-                        tagUuid = (filter as? TagFilter)?.uuid,
-                    )
-                )
+                openTask(newTaskDestination(filter))
             }
 
             fun createTask(createAfterList: Boolean, open: () -> Unit) {
