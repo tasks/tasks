@@ -52,8 +52,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -252,6 +250,7 @@ import org.tasks.filters.Filter
 import org.tasks.filters.FilterProvider.Companion.REQUEST_NEW_TAGS
 import org.tasks.filters.key
 import org.tasks.board.BoardPane
+import org.tasks.compose.SaveFailureSnackbar
 import org.tasks.board.BoardViewModel
 import org.tasks.board.rememberBoardEditorState
 import org.tasks.xr.LocalSpatialControls
@@ -304,7 +303,6 @@ import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.dismiss
 import tasks.kmp.generated.resources.local_list_description
 import tasks.kmp.generated.resources.local_list_title
-import tasks.kmp.generated.resources.failed_to_save_task
 import tasks.kmp.generated.resources.not_available_desktop
 import tasks.kmp.generated.resources.resize_panes
 import tasks.kmp.generated.resources.settings
@@ -1534,27 +1532,18 @@ fun App(
             // this collector with it, so a failure has to wait until something is back on screen.
             // showSnackbar suspends until the toast is gone, which keeps a second failure queued
             // behind the first rather than replacing it.
-            val saveErrorMessage = stringResource(Res.string.failed_to_save_task)
-            val saveErrorSnackbar = remember { SnackbarHostState() }
             // Keyed on Unit and driven off the flow, never off a Boolean derived from it. A
             // LaunchedEffect whose coroutine returns is not restarted until its key changes, and
             // the count dropping to 0 and back to 1 before the composition observes the 0 leaves
             // "count > 0" true throughout - so keying on that let the effect finish for good and
             // took save reporting down with it for the rest of the process.
-            LaunchedEffect(Unit) {
-                while (true) {
-                    pendingSaves.saveFailures.first { it > 0 }
-                    saveErrorSnackbar.showSnackbar(saveErrorMessage)
-                    pendingSaves.acknowledgeSaveFailure()
-                }
-            }
             // Bottom-aligned, like every other snackbar in the app. Toaster centres its own host in
             // whatever it is given, which as a sibling of NavDisplay is the whole window - so a
             // failed save put a snackbar across the middle of the task list or the editor and, being
             // a Surface, ate every click behind it until it went away.
             Box(modifier = Modifier.fillMaxSize().platformNavigationBarsPadding()) {
-                SnackbarHost(
-                    hostState = saveErrorSnackbar,
+                SaveFailureSnackbar(
+                    pendingSaves = pendingSaves,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
                 )
             }
