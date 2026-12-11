@@ -30,6 +30,7 @@ import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -207,6 +208,22 @@ class MainActivity : AppCompatActivity() {
                             (IS_GOOGLE_PLAY || inventory.hasTasksAccount)
                     suspend fun setAcceptedTosVersion(version: Int) {
                         tasksPreferences.set(TasksPreferences.acceptedTosVersion, version)
+                    }
+                    val tosUpdateDialog: @Composable () -> Unit = {
+                        if (needsTosAcceptance) {
+                            TosUpdateDialog(
+                                isUpdate = acceptedTosVersion > 0,
+                                onAccept = {
+                                    lifecycleScope.launch {
+                                        firebase.logEvent(R.string.event_accept_tos_update)
+                                        setAcceptedTosVersion(currentTosVersion)
+                                        workManager.sync(SyncSource.ACCOUNT_ADDED)
+                                    }
+                                },
+                                onExit = { finish() },
+                                openUrl = { openUri(it) }
+                            )
+                        }
                     }
 
                     val currentEnv by tasksPreferences
@@ -528,20 +545,7 @@ class MainActivity : AppCompatActivity() {
                                 return@composable
                             }
                             // Show ToS update dialog for existing users that need re-acceptance
-                            if (needsTosAcceptance) {
-                                TosUpdateDialog(
-                                    isUpdate = acceptedTosVersion > 0,
-                                    onAccept = {
-                                        lifecycleScope.launch {
-                                            firebase.logEvent(R.string.event_accept_tos_update)
-                                            setAcceptedTosVersion(currentTosVersion)
-                                            workManager.sync(SyncSource.ACCOUNT_ADDED)
-                                        }
-                                    },
-                                    onExit = { finish() },
-                                    openUrl = { openUri(it) }
-                                )
-                            }
+                            tosUpdateDialog()
                             val scope = rememberCoroutineScope()
                             val state = viewModel.state.collectAsStateWithLifecycle().value
                             val drawerState = rememberDrawerState(
@@ -595,12 +599,7 @@ class MainActivity : AppCompatActivity() {
                                 state = state,
                                 drawerState = drawerState,
                                 navigator = navigator,
-                                showNewFilterDialog = {
-                                    NewFilterDialog.newFilterDialog().show(
-                                        supportFragmentManager,
-                                        SubheaderClickHandler.FRAG_TAG_NEW_FILTER
-                                    )
-                                },
+                                showNewFilterDialog = ::showNewFilterDialog,
                             )
                         }
                     }
@@ -609,6 +608,13 @@ class MainActivity : AppCompatActivity() {
         }
         logIntent("onCreate")
         handleIntent()
+    }
+
+    private fun showNewFilterDialog() {
+        NewFilterDialog.newFilterDialog().show(
+            supportFragmentManager,
+            SubheaderClickHandler.FRAG_TAG_NEW_FILTER
+        )
     }
 
     override fun onNewIntent(intent: Intent) {
