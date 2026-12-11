@@ -355,7 +355,7 @@
     <string name="notification_disable_battery_optimizations_description">배터리 최적화 시 알림이 지연될 수 있습니다</string>
     <string name="completion_sound">완료 효과음 재생</string>
     <string name="persistent_notifications">항구적 알림</string>
-    <string name="persistent_notifications_description">항구적 알림은 지울 수 없습니다</string>
+    <string name="persistent_notifications_description">할일을 완료하거나 미룰 때까지 알림을 유지합니다</string>
     <string name="wearable_notifications">웨어러블 알림</string>
     <string name="wearable_notifications_summary">웨어러블 장치에 알림을 표시합니다</string>
     <string name="bundle_notifications">여러 알림 하나로 묶어서 보기</string>
@@ -749,4 +749,18 @@
     <string name="lists">목록</string>
     <string name="error_no_app_store_subscription">이 Apple 계정의 App Store 구독을 찾지 못했습니다.</string>
     <string name="pricing_renewal_disclosure">구독은 취소할 때까지 결제 기간마다 표시된 가격으로 자동 갱신됩니다. 무료 체험 기간은 종료 시 유료 구독으로 전환됩니다. 다음 기간의 요금이 청구되지 않도록 하려면 갱신일 최소 24시간 전에 구독을 취소하세요.</string>
+    <string name="board_settings">보드 설정</string>
+    <string name="board_font">글꼴</string>
+    <string name="board_font_handwriting">손글씨</string>
+    <string name="board_font_system">시스템</string>
+    <string name="board_text_size">텍스트 크기</string>
+    <string name="board_note_size">붙임 쪽지 크기</string>
+    <string name="board_size_smaller">더 작게</string>
+    <string name="board_size_small">작게</string>
+    <string name="board_size_regular">보통</string>
+    <string name="board_size_large">크게</string>
+    <string name="board_size_larger">더 크게</string>
+    <string name="board_settings_preview">식물에 물 주기</string>
+    <string name="board_full_space">전체 스페이스로 전환</string>
+    <string name="board_home_space">홈 스페이스로 전환</string>
 </resources>
