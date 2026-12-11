@@ -61,6 +61,8 @@ import org.tasks.compose.accounts.Platform
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.drawer.DrawerConfiguration
 import org.tasks.data.OpenTaskDao
+import org.tasks.data.SubtaskTreeRegistry
+import org.tasks.data.SubtaskTreeWriter
 import org.tasks.data.TaskSaver
 import org.tasks.data.dao.AlarmDao
 import org.tasks.data.dao.Astrid2ContentProviderDao
@@ -124,6 +126,7 @@ import org.tasks.sync.microsoft.MicrosoftTokenProvider
 import org.tasks.tasklist.HeaderFormatter
 import org.tasks.themes.ColorProvider
 import org.tasks.viewmodel.DrawerViewModel
+import org.tasks.viewmodel.PendingTaskSaves
 import org.tasks.watch.WatchServiceLogic
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -343,6 +346,39 @@ class ApplicationModule {
     @Provides
     @Singleton
     fun providesComposeRefreshBroadcaster() = ComposeRefreshBroadcaster()
+
+    @Provides
+    @Singleton
+    fun providesPendingTaskSaves(@ApplicationScope scope: CoroutineScope) = PendingTaskSaves(scope)
+
+    @Provides
+    @Singleton
+    fun providesSubtaskTreeRegistry() = SubtaskTreeRegistry()
+
+    @Provides
+    fun providesSubtaskTreeWriter(
+        taskDao: TaskDao,
+        caldavDao: CaldavDao,
+        googleTaskDao: GoogleTaskDao,
+        tagDao: TagDao,
+        dirtyDao: DirtyDao,
+        alarmService: AlarmService,
+        taskCompleter: TaskCompleter,
+        taskDeleter: TaskDeleter,
+        taskSaver: TaskSaver,
+        refreshBroadcaster: RefreshBroadcaster,
+    ) = SubtaskTreeWriter(
+        taskDao = taskDao,
+        caldavDao = caldavDao,
+        googleTaskDao = googleTaskDao,
+        tagDao = tagDao,
+        dirtyDao = dirtyDao,
+        alarmService = alarmService,
+        taskCompleter = taskCompleter,
+        taskDeleter = taskDeleter,
+        taskSaver = taskSaver,
+        refreshBroadcaster = refreshBroadcaster,
+    )
 
     @Provides
     @Singleton
