@@ -48,6 +48,9 @@ class BoardEditorState internal constructor(
     val isOpen: Boolean
         get() = backStack.isNotEmpty()
 
+    val openRemoteIds: Set<String>
+        get() = backStack.mapNotNullTo(HashSet()) { (it as? TaskEditDestination)?.remoteId }
+
     fun openFromBoard(taskId: Long, remoteId: String) {
         val destination = TaskEditDestination(
             taskId = taskId,
@@ -66,12 +69,21 @@ class BoardEditorState internal constructor(
     }
 
     fun openNew(filter: Filter) {
-        val destination = TaskEditDestination(
-            taskId = 0L,
-            remoteId = UUIDHelper.newUUID(),
-            listId = (filter as? CaldavFilter)?.calendar?.id,
-            tagUuid = (filter as? TagFilter)?.uuid,
+        openNew(
+            TaskEditDestination(
+                taskId = 0L,
+                remoteId = UUIDHelper.newUUID(),
+                listId = (filter as? CaldavFilter)?.calendar?.id,
+                tagUuid = (filter as? TagFilter)?.uuid,
+            )
         )
+    }
+
+    fun openDraft(remoteId: String) {
+        openNew(TaskEditDestination(taskId = 0L, remoteId = remoteId))
+    }
+
+    private fun openNew(destination: TaskEditDestination) {
         open(
             openTaskFromList(
                 backStack = backStack,

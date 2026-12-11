@@ -8,11 +8,13 @@ import com.todoroo.astrid.activity.MainActivity.Companion.LOAD_FILTER
 import com.todoroo.astrid.activity.MainActivity.Companion.OPEN_FILTER
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -23,7 +25,10 @@ import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.compose.home.NewListAccounts
 import org.tasks.compose.home.TasksNewListAccounts
 import org.tasks.data.dao.CaldavDao
+import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.Task
+import org.tasks.data.getAccountForNewList
+import org.tasks.data.getOrCreateLocalAccount
 import org.tasks.filters.Filter
 import org.tasks.filters.SearchFilter
 import org.tasks.preferences.DefaultFilterProvider
@@ -62,6 +67,13 @@ class MainActivityViewModel @Inject constructor(
         )
     )
     val state = _state.asStateFlow()
+
+    private val _openBoard = Channel<Unit>(Channel.CONFLATED)
+    val openBoard = _openBoard.receiveAsFlow()
+
+    fun openBoard() {
+        _openBoard.trySend(Unit)
+    }
 
     companion object {
         private const val EXTRA_TASK = "extra_task"
@@ -140,6 +152,9 @@ class MainActivityViewModel @Inject constructor(
         savedStateHandle[EXTRA_TASK] = task
         _state.update { it.copy(task = task) }
     }
+
+    suspend fun accountForNewList(): CaldavAccount =
+        caldavDao.getAccountForNewList(accountDataRepository) ?: caldavDao.getOrCreateLocalAccount()
 
     fun openLastViewedFilter() = viewModelScope.launch {
         setFilter(defaultFilterProvider.getLastViewedFilter())

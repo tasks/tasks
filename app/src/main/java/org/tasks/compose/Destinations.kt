@@ -6,6 +6,9 @@ import kotlinx.serialization.Serializable
 object HomeDestination
 
 @Serializable
+object BoardDestination
+
+@Serializable
 object WelcomeDestination
 
 @Serializable

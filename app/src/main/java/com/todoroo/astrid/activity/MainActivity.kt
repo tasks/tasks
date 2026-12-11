@@ -6,6 +6,13 @@
 package com.todoroo.astrid.activity
 
 import org.tasks.analytics.AnalyticsEvents
+import org.tasks.board.BoardEditViewModelFactory
+import org.tasks.board.BoardRoute
+import org.tasks.board.BoardViewModelFactory
+import org.tasks.compose.BoardDestination
+import org.tasks.compose.edit.TaskEditDependencies
+import org.tasks.compose.home.rememberDrawerAddHandler
+import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.dao.tasksOrgAccount
 import android.app.ActivityOptions
 import android.content.Intent
@@ -94,6 +101,7 @@ import org.tasks.compose.accounts.openUrl
 import org.tasks.compose.home.HomeScreen
 import org.tasks.compose.navigateClearingBackStack
 import org.tasks.compose.popBackStackIfCurrent
+import org.tasks.preferences.MainPreferences
 import org.tasks.viewmodel.OnboardingNavigation
 import org.tasks.viewmodel.OnboardingScreen
 import org.tasks.data.dao.AlarmDao
@@ -124,6 +132,7 @@ import org.tasks.sync.microsoft.MicrosoftSignInViewModel
 import org.tasks.themes.ColorProvider
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
+import org.tasks.viewmodel.PendingTaskSaves
 import org.tasks.viewmodel.SubscriptionOnboardingHiltViewModel
 import org.tasks.xr.XrContent
 import timber.log.Timber
@@ -150,6 +159,11 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var stripePurchases: Lazy<StripePurchases>
     @Inject lateinit var subscriptionProvider: SubscriptionProvider
     @Inject lateinit var paywallCompletion: PaywallCompletion
+    @Inject lateinit var boardViewModelFactory: BoardViewModelFactory
+    @Inject lateinit var boardEditViewModelFactory: BoardEditViewModelFactory
+    @Inject lateinit var taskEditDependencies: TaskEditDependencies
+    @Inject lateinit var pendingSaves: PendingTaskSaves
+    @Inject lateinit var subtaskTrees: SubtaskTreeRegistry
     @JvmField @Inject var gitHubSponsorClient: GitHubSponsorClient? = null
     @JvmField @Inject var storeBillingProvider: StoreBillingProvider? = null
 
@@ -196,6 +210,11 @@ class MainActivity : AppCompatActivity() {
                     primary = theme.themeColor.primaryColor,
                 ) {
                     val navController = rememberNavController()
+                    LaunchedEffect(navController) {
+                        viewModel.openBoard.collect {
+                            navController.navigate(BoardDestination) { launchSingleTop = true }
+                        }
+                    }
                     val hasAccount = viewModel
                         .accountExists
                         .collectAsStateWithLifecycle(null)
@@ -269,6 +288,49 @@ class MainActivity : AppCompatActivity() {
                         navController = navController,
                         startDestination = HomeDestination,
                     ) {
+                        composable<BoardDestination> { backStackEntry ->
+                            if (hasAccount != true) {
+                                return@composable
+                            }
+                            tosUpdateDialog()
+                            val state = viewModel.state.collectAsStateWithLifecycle().value
+                            val addToDrawer = rememberDrawerAddHandler(
+                                viewModel = viewModel,
+                                showNewFilterDialog = ::showNewFilterDialog,
+                            )
+                            BoardRoute(
+                                filter = state.filter,
+                                drawerViewModel = viewModel.drawerViewModel,
+                                openTask = state.task,
+                                onFilterChange = { viewModel.setFilter(it) },
+                                onTaskOpened = {
+                                    intent.removeExtra(REMOVE_TASK)
+                                    intent.removeExtra(FINISH_AFFINITY)
+                                    viewModel.setTask(null)
+                                },
+                                onBack = { navController.popBackStackIfCurrent(backStackEntry) },
+                                onAddClick = addToDrawer,
+                                onSignIn = {
+                                    startActivity(
+                                        Intent(this@MainActivity, SignInActivity::class.java)
+                                            .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_DRAWER)
+                                    )
+                                },
+                                onErrorClick = {
+                                    startActivity(Intent(this@MainActivity, MainPreferences::class.java))
+                                },
+                                onNewTask = { firebase.addTask("board") },
+                                accountForNewList = viewModel::accountForNewList,
+                                boardViewModelFactory = boardViewModelFactory,
+                                editViewModelFactory = boardEditViewModelFactory,
+                                editDependencies = taskEditDependencies,
+                                tasksPreferences = tasksPreferences,
+                                pendingSaves = pendingSaves,
+                                treeRegistry = subtaskTrees,
+                                caldavDao = caldavDao,
+                                newListAccounts = viewModel,
+                            )
+                        }
                         composable<WelcomeDestination> {
                             LaunchedEffect(Unit) {
                                 firebase.logEvent(R.string.event_screen_welcome)

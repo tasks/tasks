@@ -106,4 +106,29 @@ class BoardEditorStateTest {
 
         assertNotEquals(first.remoteId, (editors.backStack.single() as TaskEditDestination).remoteId)
     }
+
+    @Test
+    fun draftKeepsItsOwnIdentityAndTargetsNoBoardList() {
+        editors.openFromBoard(1, "uuid-1")
+
+        editors.openDraft("draft-uuid")
+
+        val destination = editors.backStack.single() as TaskEditDestination
+        assertEquals(0L, destination.taskId)
+        assertEquals("draft-uuid", destination.remoteId)
+        assertNull(destination.listId)
+        assertNull(destination.tagUuid)
+    }
+
+    @Test
+    fun openRemoteIdsTracksTheEditorBackStack() {
+        editors.openFromBoard(1, "uuid-1")
+        editors.openSubtask(2, "uuid-2", isDraft = false)
+
+        assertEquals(setOf("uuid-1", "uuid-2"), editors.openRemoteIds)
+
+        editors.clear()
+
+        assertTrue(editors.openRemoteIds.isEmpty())
+    }
 }
