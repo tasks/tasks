@@ -17,6 +17,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import androidx.lifecycle.ViewModelStore
 import org.junit.After
@@ -31,6 +33,7 @@ import org.tasks.MainDispatcherRule
 import org.tasks.TaskListTest
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.data.TaskSaver
+import org.tasks.data.createDueDate
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_GOOGLE_TASKS
 import org.tasks.data.entity.CaldavCalendar
@@ -40,6 +43,8 @@ import org.tasks.filters.CaldavFilter
 import org.tasks.filters.Filter
 import org.tasks.preferences.DefaultQueryPreferences
 import org.tasks.service.TaskCompleter
+import org.tasks.time.DateTimeUtils2.currentTimeMillis
+import com.todoroo.astrid.core.SortHelper
 
 class BoardViewModelTest : TaskListTest() {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
@@ -90,6 +95,10 @@ class BoardViewModelTest : TaskListTest() {
         manualSort: Boolean = false,
         filter: Filter = this.filter,
         refreshFlow: Flow<Unit> = emptyFlow(),
+        preferences: DefaultQueryPreferences = DefaultQueryPreferences().apply {
+            isManualSort = manualSort
+            showCompleted = false
+        },
     ) = BoardViewModel(
         filter = filter,
         taskDao = taskDao,
@@ -97,11 +106,9 @@ class BoardViewModelTest : TaskListTest() {
         taskCompleter = completer,
         caldavDao = caldavDao,
         googleTaskDao = db.googleTaskDao(),
-        queryPreferences = DefaultQueryPreferences().apply {
-            isManualSort = manualSort
-            showCompleted = false
-        },
+        queryPreferences = preferences,
         refreshBroadcaster = refreshBroadcaster,
+        formatHeaders = { values, _ -> values.associateWith { "header $it" } },
         refreshFlow = refreshFlow,
     ).also {
         created.add(it)
@@ -166,6 +173,77 @@ class BoardViewModelTest : TaskListTest() {
 
     private suspend fun setStatus(task: Task, status: Int) {
         taskDao.update(task.copy(status = status), task)
+    }
+
+    @Test
+    fun groupsCardsBySortGroup() = runBlocking {
+        newTask("tomorrow", dueDate = createDueDate(Task.URGENCY_SPECIFIC_DAY, currentTimeMillis() + DAY))
+        newTask("next week", dueDate = createDueDate(Task.URGENCY_SPECIFIC_DAY, currentTimeMillis() + 7 * DAY))
+        newTask("no date")
+
+        val state = viewModel().await { it.columns.isNotEmpty() }
+        val headers = state.cards(BoardColumn.TODO).map { state.header(it, BoardColumn.TODO) }
+
+        assertEquals(SortHelper.SORT_DUE, state.groupMode)
+        assertEquals(3, headers.distinct().size)
+        headers.forEach { assertNotNull(state.headers[it]) }
+    }
+
+    @Test
+    fun collapsedGroupsSurviveReloads() = runBlocking {
+        newTask("tomorrow", dueDate = createDueDate(Task.URGENCY_SPECIFIC_DAY, currentTimeMillis() + DAY))
+        val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        val viewModel = viewModel(refreshFlow = refreshes)
+        val state = viewModel.await { it.columns.isNotEmpty() }
+        val header = state.header(state.card("tomorrow"), BoardColumn.TODO)!!
+
+        viewModel.toggleGroup(BoardColumn.TODO, header)
+        assertTrue(viewModel.state.value.isCollapsed(BoardColumn.TODO, header))
+        assertFalse(viewModel.state.value.isCollapsed(BoardColumn.IN_PROGRESS, header))
+
+        newTask("another")
+        refreshes.tryEmit(Unit)
+        viewModel.await { it.cards(BoardColumn.TODO).size == 2 }
+        assertTrue(viewModel.state.value.isCollapsed(BoardColumn.TODO, header))
+
+        viewModel.toggleGroup(BoardColumn.TODO, header)
+        assertFalse(viewModel.state.value.isCollapsed(BoardColumn.TODO, header))
+        viewModel.viewModelScope.cancel()
+    }
+
+    @Test
+    fun changingGroupModeExpandsGroups() = runBlocking {
+        newTask("tomorrow", dueDate = createDueDate(Task.URGENCY_SPECIFIC_DAY, currentTimeMillis() + DAY))
+        val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        val preferences = DefaultQueryPreferences().apply { showCompleted = false }
+        val viewModel = viewModel(refreshFlow = refreshes, preferences = preferences)
+        val state = viewModel.await { it.columns.isNotEmpty() }
+        viewModel.toggleGroup(BoardColumn.TODO, state.header(state.card("tomorrow"), BoardColumn.TODO)!!)
+
+        preferences.groupMode = SortHelper.SORT_IMPORTANCE
+        refreshes.tryEmit(Unit)
+
+        assertTrue(viewModel.await { it.groupMode == SortHelper.SORT_IMPORTANCE }.collapsed.isEmpty())
+        viewModel.viewModelScope.cancel()
+    }
+
+    @Test
+    fun manualSortHasNoGroups() = runBlocking {
+        newTask("tomorrow", dueDate = createDueDate(Task.URGENCY_SPECIFIC_DAY, currentTimeMillis() + DAY))
+
+        val state = viewModel(manualSort = true).await { it.columns.isNotEmpty() }
+
+        assertNull(state.groupMode)
+        assertNull(state.header(state.card("tomorrow"), BoardColumn.TODO))
+    }
+
+    @Test
+    fun doneColumnHasNoGroups() = runBlocking {
+        newTask("done", completed = true, dueDate = createDueDate(Task.URGENCY_SPECIFIC_DAY, currentTimeMillis() + DAY))
+
+        val state = viewModel().await { it.columns.isNotEmpty() }
+
+        assertNull(state.header(state.card("done"), BoardColumn.DONE))
     }
 
     @Test
@@ -895,5 +973,6 @@ class BoardViewModelTest : TaskListTest() {
     companion object {
         private const val GOOGLE_ACCOUNT = "google-account"
         private const val GOOGLE_LIST = "google-list"
+        private const val DAY = 86_400_000L
     }
 }

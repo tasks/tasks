@@ -5,6 +5,7 @@ package org.tasks.board
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.todoroo.astrid.core.SortHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -31,8 +32,11 @@ import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.data.TaskListQuery
 import org.tasks.filters.Filter
 import org.tasks.filters.key
+import org.tasks.filters.showsSortGroups
 import org.tasks.preferences.QueryPreferences
 import org.tasks.service.TaskCompleter
+import org.tasks.tasklist.SectionedDataSource
+import org.tasks.time.startOfDay
 import org.tasks.viewmodel.showingEveryCompletedTask
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -81,6 +85,7 @@ class BoardViewModel(
     private val googleTaskDao: GoogleTaskDao,
     private val queryPreferences: QueryPreferences,
     private val refreshBroadcaster: RefreshBroadcaster,
+    private val formatHeaders: suspend (values: Set<Long>, groupMode: Int) -> Map<Long, String>,
     refreshFlow: Flow<Unit> = emptyFlow(),
 ) : ViewModel() {
 
@@ -91,8 +96,20 @@ class BoardViewModel(
         val canReorder: Boolean = false,
         val order: Map<Long, Int> = emptyMap(),
         val loading: Boolean = true,
+        val groupMode: Int? = null,
+        val startOfToday: Long = 0L,
+        val headers: Map<Long, String> = emptyMap(),
+        val collapsed: Set<Pair<BoardColumn, Long>> = emptySet(),
     ) {
         fun cards(column: BoardColumn): List<BoardCard> = columns[column].orEmpty()
+
+        fun header(card: BoardCard, column: BoardColumn): Long? {
+            val mode = groupMode?.takeIf { column != BoardColumn.DONE } ?: return null
+            val sortGroup = card.task.sortGroup ?: return null
+            return SectionedDataSource.sectionHeader(sortGroup, mode, startOfToday)
+        }
+
+        fun isCollapsed(column: BoardColumn, header: Long): Boolean = column to header in collapsed
 
         fun ignores(drop: BoardDrop): Boolean =
             drop.card.task.task.boardColumn() == drop.column &&
@@ -172,6 +189,19 @@ class BoardViewModel(
             .mapValues { (column, cards) ->
                 if (column == BoardColumn.DONE) cards.sortedByDescending { it.task.task.completionDate } else cards
             }
+        val groupMode = preferences.groupMode
+            .takeIf { it != SortHelper.GROUP_NONE && filter.showsSortGroups(preferences) }
+        val startOfToday = currentTimeMillis().startOfDay()
+        val headers = groupMode
+            ?.let { mode ->
+                formatHeaders(
+                    tasks.mapNotNullTo(LinkedHashSet()) { task ->
+                        task.sortGroup?.let { SectionedDataSource.sectionHeader(it, mode, startOfToday) }
+                    },
+                    mode,
+                )
+            }
+            .orEmpty()
         _state.update {
             if (pendingDrops.load() > 0) {
                 it
@@ -181,10 +211,15 @@ class BoardViewModel(
                     canReorder = filter.supportsManualSort() && preferences.isManualSort,
                     order = tasks.withIndex().associate { (index, task) -> task.id to index },
                     loading = false,
+                    groupMode = groupMode,
+                    startOfToday = startOfToday,
+                    headers = headers,
+                    collapsed = if (it.groupMode == groupMode) it.collapsed else emptySet(),
                 )
             }
         }
     }
+
 
     private suspend fun fetchTasks(preferences: QueryPreferences = queryPreferences.showingEveryCompletedTask()) =
         taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter, showCollapsed = true))
@@ -224,6 +259,13 @@ class BoardViewModel(
                 }
             }
             load()
+        }
+    }
+
+    fun toggleGroup(column: BoardColumn, header: Long) {
+        _state.update {
+            val group = column to header
+            it.copy(collapsed = if (group in it.collapsed) it.collapsed - group else it.collapsed + group)
         }
     }
 

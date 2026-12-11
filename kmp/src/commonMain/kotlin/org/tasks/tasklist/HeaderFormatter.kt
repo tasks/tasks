@@ -1,6 +1,8 @@
 package org.tasks.tasklist
 
+import co.touchlab.kermit.Logger
 import com.todoroo.astrid.core.SortHelper
+import kotlinx.coroutines.CancellationException
 import org.tasks.filters.CaldavListCache
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.kmp.org.tasks.time.DateStyle
@@ -75,4 +77,20 @@ class HeaderFormatter(
         2L -> Res.string.filter_low_priority
         else -> Res.string.filter_no_priority
     }
+}
+
+suspend fun HeaderFormatter.headerStrings(values: Collection<Long>, groupMode: Int): Map<Long, String> {
+    val dateFormatter = DateFormatter.create(is24HourFormat = false)
+    return values
+        .mapNotNull { value ->
+            try {
+                value to headerString(value, groupMode, dateFormatter)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e(e) { "Failed to format header $value (groupMode=$groupMode)" }
+                null
+            }
+        }
+        .toMap()
 }

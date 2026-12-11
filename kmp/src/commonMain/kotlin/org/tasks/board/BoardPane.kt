@@ -64,6 +64,7 @@ fun BoardPane(
         modifier = modifier,
         onCardClick = { card -> editors.openFromBoard(card.id, card.task.task.uuid) },
         onToggleSubtasks = boardViewModel::toggleSubtasks,
+        onToggleGroup = boardViewModel::toggleGroup,
         settings = boardSettings.settings,
         onSettingsChange = boardSettings.onChange,
         startPanel = { closePanel ->

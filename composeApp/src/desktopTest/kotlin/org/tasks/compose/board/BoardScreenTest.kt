@@ -41,6 +41,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.performClick
@@ -56,6 +57,7 @@ import org.tasks.board.BoardColumn
 import org.tasks.board.BoardDrop
 import org.tasks.board.BoardViewModel
 import org.tasks.data.TaskContainer
+import com.todoroo.astrid.core.SortHelper
 import org.tasks.data.entity.Task
 
 @OptIn(ExperimentalTestApi::class)
@@ -1320,4 +1322,181 @@ class BoardScreenTest {
         }
     }
 
+    @Test
+    fun sortGroupHeadersSpanTheColumn() {
+        runDesktopComposeUiTest(width = 2000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(
+                                    BoardColumn.TODO to listOf(
+                                        grouped(81, "first", 0),
+                                        grouped(82, "second", 0),
+                                        grouped(83, "third", 1),
+                                    ),
+                                ),
+                                loading = false,
+                                groupMode = SortHelper.SORT_IMPORTANCE,
+                                headers = mapOf(0L to "High priority", 1L to "Medium priority"),
+                            ),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            listOf("High priority", "Medium priority").forEach { title ->
+                val header = onNodeWithText(title)
+                header.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+                val width = header.fetchSemanticsNode().boundsInRoot.width
+                assertTrue("$title is $width wide", width > 2 * 280f)
+            }
+        }
+    }
+
+    @Test
+    fun tappingSortGroupHeaderTogglesItsCards() {
+        var state by mutableStateOf(
+            BoardViewModel.State(
+                title = "Board",
+                columns = mapOf(
+                    BoardColumn.TODO to listOf(grouped(91, "urgent", 0), grouped(92, "someday", 3)),
+                ),
+                loading = false,
+                groupMode = SortHelper.SORT_IMPORTANCE,
+                headers = mapOf(0L to "High priority", 3L to "No priority"),
+            )
+        )
+        var toggled: Pair<BoardColumn, Long>? = null
+        runDesktopComposeUiTest(width = 2000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state,
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            onToggleGroup = { column, header ->
+                                toggled = column to header
+                                val group = column to header
+                                state = state.copy(
+                                    collapsed = if (group in state.collapsed) state.collapsed - group else state.collapsed + group
+                                )
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            onNodeWithText("High priority").performClick()
+            waitForIdle()
+            assertEquals(BoardColumn.TODO to 0L, toggled)
+            onAllNodesWithText("urgent", useUnmergedTree = true).assertCountEquals(0)
+            onNodeWithText("someday", useUnmergedTree = true).assertExists()
+            onNodeWithText("1 task", useUnmergedTree = true).assertExists()
+            onNodeWithText("High priority").performClick()
+            waitForIdle()
+            onNodeWithText("urgent", useUnmergedTree = true).assertExists()
+            onAllNodesWithText("1 task", useUnmergedTree = true).assertCountEquals(0)
+        }
+    }
+
+    private fun grouped(
+        id: Long,
+        title: String,
+        priority: Long,
+        status: Int = Task.Status.NEEDS_ACTION,
+        subtaskCount: Int = 0,
+    ) = BoardCard(
+        TaskContainer(task = Task(id = id, title = title, status = status), sortGroup = priority),
+        color = 0,
+        subtaskCount = subtaskCount,
+    )
+
+    private fun groupedState(
+        columns: Map<BoardColumn, List<BoardCard>>,
+        collapsed: Set<Pair<BoardColumn, Long>> = emptySet(),
+    ) = BoardViewModel.State(
+        title = "Board",
+        columns = columns,
+        loading = false,
+        groupMode = SortHelper.SORT_IMPORTANCE,
+        headers = mapOf(0L to "High priority", 1L to "Medium priority"),
+        collapsed = collapsed,
+    )
+
+    private fun ComposeUiTest.showBoard(state: BoardViewModel.State, onDrop: (BoardDrop) -> Unit = {}) {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                MaterialTheme {
+                    BoardScreen(
+                        state = state,
+                        onDrop = onDrop,
+                        onBack = {},
+                        onDismissEditor = {},
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun scatteredSortGroupShowsOneHeader() = runDesktopComposeUiTest(width = 2000, height = 700) {
+        showBoard(
+            groupedState(
+                mapOf(BoardColumn.TODO to listOf(grouped(101, "a", 0), grouped(102, "b", 1), grouped(103, "c", 0)))
+            )
+        )
+        onAllNodesWithText("High priority").assertCountEquals(1)
+        onAllNodesWithText("Medium priority").assertCountEquals(1)
+    }
+
+    @Test
+    fun collapsedCountIncludesFoldedSubtasks() = runDesktopComposeUiTest(width = 2000, height = 700) {
+        showBoard(
+            groupedState(
+                columns = mapOf(BoardColumn.TODO to listOf(grouped(111, "parent", 0, subtaskCount = 3))),
+                collapsed = setOf(BoardColumn.TODO to 0L),
+            )
+        )
+        onNodeWithText("4 tasks", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun draggedCardStaysVisibleInCollapsedGroup() {
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = 1500, height = 700) {
+            showBoard(
+                state = groupedState(
+                    columns = mapOf(
+                        BoardColumn.TODO to listOf(grouped(121, "mover", 0)),
+                        BoardColumn.IN_PROGRESS to listOf(grouped(122, "resting", 0, status = Task.Status.IN_PROCESS)),
+                    ),
+                    collapsed = setOf(BoardColumn.IN_PROGRESS to 0L),
+                ),
+                onDrop = { result = it },
+            )
+            onNodeWithText("1 task", useUnmergedTree = true).assertExists()
+            mainClock.autoAdvance = false
+            onNodeWithText("mover", useUnmergedTree = true).performMouseInput {
+                moveTo(center)
+                press()
+                repeat(20) { moveBy(Offset(500f, 0f) / 20f) }
+            }
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithText("1 task", useUnmergedTree = true).assertExists()
+            onAllNodesWithText("2 tasks", useUnmergedTree = true).assertCountEquals(0)
+            onRoot().performMouseInput { release() }
+            mainClock.autoAdvance = true
+            waitForIdle()
+        }
+        assertEquals(BoardColumn.IN_PROGRESS, result?.column)
+    }
 }

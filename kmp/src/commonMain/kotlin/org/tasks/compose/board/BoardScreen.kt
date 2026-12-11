@@ -3,7 +3,7 @@ package org.tasks.compose.board
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +51,13 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.layout.layout
+import tasks.kmp.generated.resources.collapse_group
+import tasks.kmp.generated.resources.expand_group
+import tasks.kmp.generated.resources.task_count
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,6 +70,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -176,6 +184,7 @@ fun BoardScreen(
     modifier: Modifier = Modifier,
     onCardClick: ((BoardCard) -> Unit)? = null,
     onToggleSubtasks: ((BoardCard) -> Unit)? = null,
+    onToggleGroup: (BoardColumn, Long) -> Unit = { _, _ -> },
     startPanel: (@Composable (closePanel: () -> Unit) -> Unit)? = null,
     editor: (@Composable () -> Unit)? = null,
     onDismissEditor: () -> Unit,
@@ -261,6 +270,7 @@ fun BoardScreen(
             onDrop = onDrop,
             onCardClick = onCardClick,
             onToggleSubtasks = onToggleSubtasks,
+            onToggleGroup = onToggleGroup,
             title = if (fullSpace) null else state.title,
             onTitleClick = if (startPanel != null) {
                 { showPicker = true }
@@ -539,6 +549,12 @@ private data class NoteArea(
 
 private val COLUMNS = BoardColumn.entries
 
+private const val HEADER_CONTENT_TYPE = "header"
+private val GROUP_HEADER_SIZE = 24.sp
+private val GROUP_HEADER_GAP = 8.dp
+private val GROUP_HEADER_INSET = 8.dp
+private const val HIDDEN_ALPHA = 0.7f
+
 private val LONG_PRESS_TYPES = setOf(PointerType.Touch, PointerType.Stylus, PointerType.Eraser)
 
 private val MIN_TITLE_WIDTH = 160.dp
@@ -554,6 +570,7 @@ private fun Whiteboard(
     onDrop: (BoardDrop) -> Unit,
     onCardClick: ((BoardCard) -> Unit)?,
     onToggleSubtasks: ((BoardCard) -> Unit)?,
+    onToggleGroup: (BoardColumn, Long) -> Unit,
     title: String?,
     onTitleClick: (() -> Unit)?,
     actions: (@Composable () -> Unit)?,
@@ -876,6 +893,12 @@ private fun Whiteboard(
                     geometry = geometry,
                     state = gridState,
                     raised = raised,
+                    moving = { it in movingIds },
+                    header = { state.header(it, column) },
+                    headerTitle = { state.headers[it] },
+                    isCollapsed = { state.isCollapsed(column, it) },
+                    onToggleGroup = { onToggleGroup(column, it) },
+                    ink = palette.ink(column),
                     modifier = Modifier
                         .offset { IntOffset(geometry.columnX(column.ordinal).roundToInt(), geometry.clipTop.roundToInt()) }
                         .size(viewportWidth, viewportHeight)
@@ -1024,6 +1047,12 @@ private fun NoteColumn(
     geometry: BoardGeometry,
     state: LazyStaggeredGridState,
     raised: () -> Long?,
+    moving: (Long) -> Boolean,
+    header: (BoardCard) -> Long?,
+    headerTitle: (Long) -> String?,
+    isCollapsed: (Long) -> Boolean,
+    onToggleGroup: (Long) -> Unit,
+    ink: Color,
     modifier: Modifier,
     content: @Composable (BoardCard) -> Unit,
 ) = with(geometry) {
@@ -1040,23 +1069,106 @@ private fun NoteColumn(
         horizontalArrangement = Arrangement.spacedBy(spacing.toDp()),
         modifier = modifier,
     ) {
-        items(cards, key = { it.id }) { card ->
-            val isRaised by remember(card.id) { derivedStateOf { raised() == card.id } }
-            var settling by remember(card.id) { mutableStateOf(false) }
-            LaunchedEffect(isRaised) {
-                if (isRaised) {
-                    settling = true
-                } else if (settling) {
-                    delay(HOVER_MILLIS.toLong())
-                    settling = false
+        cards.groupBy(header).entries.forEachIndexed { index, (value, group) ->
+            val title = value?.let(headerTitle)
+            val collapsed = value != null && title != null && isCollapsed(value)
+            if (value != null && title != null) {
+                item(
+                    key = "header-$value",
+                    contentType = HEADER_CONTENT_TYPE,
+                    span = StaggeredGridItemSpan.FullLine,
+                ) {
+                    SortGroupHeader(
+                        title = title,
+                        ink = ink,
+                        collapsed = collapsed,
+                        hidden = if (collapsed) group.filterNot { moving(it.id) }.sumOf { 1 + it.subtaskCount } else 0,
+                        onClick = { onToggleGroup(value) },
+                        modifier = Modifier
+                            .animateItem()
+                            .padding(top = if (index == 0) 0.dp else GROUP_HEADER_GAP),
+                    )
                 }
             }
-            val z = when {
-                isRaised -> 2f
-                settling -> 1f
-                else -> 0f
+            group.forEach { card ->
+                if (collapsed && !moving(card.id)) return@forEach
+                item(key = card.id) {
+                    val isRaised by remember(card.id) { derivedStateOf { raised() == card.id } }
+                    var settling by remember(card.id) { mutableStateOf(false) }
+                    LaunchedEffect(isRaised) {
+                        if (isRaised) {
+                            settling = true
+                        } else if (settling) {
+                            delay(HOVER_MILLIS.toLong())
+                            settling = false
+                        }
+                    }
+                    val z = when {
+                        isRaised -> 2f
+                        settling -> 1f
+                        else -> 0f
+                    }
+                    Box(Modifier.zIndex(z).animateItem()) { content(card) }
+                }
             }
-            Box(Modifier.zIndex(z).animateItem()) { content(card) }
+        }
+    }
+}
+
+@Composable
+private fun SortGroupHeader(
+    title: String,
+    ink: Color,
+    collapsed: Boolean,
+    hidden: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val settings = LocalBoardSettings.current
+    val expand = stringResource(Res.string.expand_group)
+    val collapse = stringResource(Res.string.collapse_group)
+    val style = TextStyle(
+        color = ink,
+        fontFamily = settings.font.family,
+        fontWeight = FontWeight.Bold,
+        fontSize = GROUP_HEADER_SIZE * settings.textSize.scale,
+    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val inset = GROUP_HEADER_INSET.roundToPx()
+                val placeable = measurable.measure(
+                    constraints.copy(
+                        minWidth = constraints.minWidth + 2 * inset,
+                        maxWidth = constraints.maxWidth + 2 * inset,
+                    )
+                )
+                layout(placeable.width - 2 * inset, placeable.height) { placeable.place(-inset, 0) }
+            }
+            .clip(RoundedCornerShape(GROUP_HEADER_INSET))
+            .clickable(onClick = onClick)
+            .padding(horizontal = GROUP_HEADER_INSET, vertical = 2.dp)
+            .semantics(mergeDescendants = true) {
+                heading()
+                onClick(label = if (collapsed) expand else collapse) { onClick(); true }
+            },
+    ) {
+        Text(
+            text = title,
+            style = style,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (collapsed && hidden > 0) {
+            Text(
+                text = pluralStringResource(Res.plurals.task_count, hidden, hidden),
+                style = style.copy(fontWeight = FontWeight.Normal, color = ink.copy(alpha = HIDDEN_ALPHA)),
+                maxLines = 1,
+                modifier = Modifier.padding(start = 8.dp),
+            )
         }
     }
 }

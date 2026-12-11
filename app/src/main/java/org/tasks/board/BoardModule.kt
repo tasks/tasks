@@ -37,6 +37,8 @@ import org.tasks.service.TaskCompleter
 import org.tasks.service.TaskDeleter
 import org.tasks.sync.SyncAdapters
 import org.tasks.tags.TagPickerViewModel
+import org.tasks.tasklist.HeaderFormatter
+import org.tasks.tasklist.headerStrings
 import org.tasks.viewmodel.PendingTaskSaves
 import org.tasks.viewmodel.TaskEditViewModel
 
@@ -62,6 +64,7 @@ object BoardModule {
         googleTaskDao: GoogleTaskDao,
         refreshBroadcaster: RefreshBroadcaster,
         composeRefreshBroadcaster: ComposeRefreshBroadcaster,
+        headerFormatter: HeaderFormatter,
     ) = BoardViewModelFactory { filter ->
         BoardViewModel(
             filter = filter,
@@ -76,6 +79,7 @@ object BoardModule {
                 preferences
             },
             refreshBroadcaster = refreshBroadcaster,
+            formatHeaders = headerFormatter::headerStrings,
             refreshFlow = composeRefreshBroadcaster.refreshes,
         )
     }

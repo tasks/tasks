@@ -120,6 +120,7 @@ import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncSource
 import org.tasks.tags.TagPickerViewModel
 import org.tasks.tasklist.HeaderFormatter
+import org.tasks.tasklist.headerStrings
 import org.tasks.viewmodel.AppViewModel
 import org.tasks.viewmodel.DrawerViewModel
 import org.tasks.viewmodel.FilterPickerViewModel
@@ -773,6 +774,7 @@ val coreModule: Module = module {
             googleTaskDao = get(),
             queryPreferences = get(),
             refreshBroadcaster = get(),
+            formatHeaders = get<HeaderFormatter>()::headerStrings,
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
         )
     }
