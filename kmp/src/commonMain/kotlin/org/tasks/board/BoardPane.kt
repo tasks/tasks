@@ -77,7 +77,10 @@ fun BoardPane(
                         is DrawerItem.SignIn -> {}
                     }
                 },
-                onAddClick = onAddClick,
+                onAddClick = { header ->
+                    closePanel()
+                    onAddClick(header)
+                },
                 onErrorClick = {},
                 onSignIn = onSignIn,
                 listState = drawerListState,
