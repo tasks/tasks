@@ -79,11 +79,14 @@ import org.tasks.data.dao.TaskDao
 import org.tasks.data.dao.TaskListMetadataDao
 import org.tasks.data.dao.UserActivityDao
 import org.tasks.data.db.Database
+import org.tasks.etebase.EtebaseAttachments
 import org.tasks.etebase.EtebaseClientProvider
 import org.tasks.etebase.EtebaseSynchronizer
 import org.tasks.fcm.FcmTokenProvider
 import org.tasks.fcm.PushTokenManager
 import org.tasks.feed.BlogFeedChecker
+import org.tasks.files.AndroidAttachmentStore
+import org.tasks.files.AttachmentStore
 import org.tasks.filters.CaldavListCache
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.FilterProvider
@@ -422,6 +425,7 @@ class ApplicationModule {
         iCal: org.tasks.caldav.iCalendar,
         vtodoCache: VtodoCache,
         reporting: Reporting,
+        attachments: EtebaseAttachments,
     ): EtebaseSynchronizer = EtebaseSynchronizer(
         caldavDao = caldavDao,
         dirtyDao = dirtyDao,
@@ -431,7 +435,16 @@ class ApplicationModule {
         iCal = iCal,
         vtodoCache = vtodoCache,
         reporting = reporting,
+        attachments = attachments,
     )
+
+    @Provides
+    fun providesEtebaseAttachments(taskAttachmentDao: TaskAttachmentDao, attachmentStore: AttachmentStore) =
+        EtebaseAttachments(taskAttachmentDao, attachmentStore)
+
+    @Provides
+    fun providesAttachmentStore(@ApplicationContext context: Context, preferences: Preferences): AttachmentStore =
+        AndroidAttachmentStore(context, preferences)
 
     @Provides
     fun providesEtebaseClientProvider(
