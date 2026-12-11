@@ -787,4 +787,5 @@
     <string name="board_size_larger">Très grand</string>
     <string name="board_settings_preview">Arroser les plantes</string>
     <string name="board_home_space">Basculer à l\'espace d\'accueil</string>
+    <string name="board">Tableau</string>
 </resources>
