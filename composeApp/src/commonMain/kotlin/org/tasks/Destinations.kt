@@ -14,15 +14,6 @@ data object AddAccountDestination : NavKey
 data object TaskListDestination : NavKey
 
 @Serializable
-data class TaskEditDestination(
-    val taskId: Long,
-    val remoteId: String,
-    val listId: Long? = null,
-    val tagUuid: String? = null,
-    val isSubtaskDraft: Boolean = false,
-) : NavKey
-
-@Serializable
 data object CaldavSignInDestination : NavKey
 
 @Serializable

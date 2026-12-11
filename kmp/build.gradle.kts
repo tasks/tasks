@@ -152,6 +152,8 @@ kotlin {
             implementation(libs.confettikit)
             implementation(libs.androidx.datastore)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
+            api(libs.jetbrains.navigation3.ui)
+            implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
             implementation(libs.markdown.renderer.m3)
             implementation(libs.reorderable)
             implementation(libs.kermit)

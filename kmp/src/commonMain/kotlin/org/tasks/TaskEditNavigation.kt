@@ -3,7 +3,7 @@ package org.tasks
 import androidx.navigation3.runtime.NavKey
 import org.tasks.data.entity.Task
 
-internal sealed interface OpenTask {
+sealed interface OpenTask {
     data object Ignore : OpenTask
 
     data object Replace : OpenTask
@@ -13,7 +13,7 @@ internal sealed interface OpenTask {
     data class Resume(val index: Int) : OpenTask
 }
 
-internal fun openTaskFromList(
+fun openTaskFromList(
     backStack: List<NavKey>,
     destination: TaskEditDestination,
     heldByEditor: Boolean,
@@ -25,7 +25,7 @@ internal fun openTaskFromList(
     else -> OpenTask.Replace
 }
 
-internal fun openSubtask(backStack: List<NavKey>, destination: TaskEditDestination): OpenTask {
+fun openSubtask(backStack: List<NavKey>, destination: TaskEditDestination): OpenTask {
     if (backStack.lastOrNull() !is TaskEditDestination) {
         return OpenTask.Ignore
     }

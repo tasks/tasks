@@ -6,7 +6,7 @@ import org.junit.Test
 import org.tasks.data.entity.Task
 
 class TaskEditNavigationTest {
-    private val list: NavKey = TaskListDestination
+    private val list: NavKey = object : NavKey {}
     private fun editor(id: Long) = TaskEditDestination(taskId = id, remoteId = "uuid-$id")
 
     @Test
