@@ -42,7 +42,11 @@ class BoardEditorState internal constructor(
         get() = backStack.isNotEmpty()
 
     fun openFromBoard(taskId: Long, remoteId: String) {
-        val destination = TaskEditDestination(taskId, remoteId)
+        val destination = TaskEditDestination(
+            taskId = taskId,
+            remoteId = remoteId,
+            inheritParentStatus = true,
+        )
         open(
             openTaskFromList(
                 backStack = backStack,
@@ -59,6 +63,7 @@ class BoardEditorState internal constructor(
             taskId = taskId,
             remoteId = remoteId,
             isSubtaskDraft = isDraft,
+            inheritParentStatus = true,
         )
         open(openSubtask(backStack, destination), destination)
     }

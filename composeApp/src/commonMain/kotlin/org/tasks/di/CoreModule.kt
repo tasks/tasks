@@ -793,6 +793,7 @@ val coreModule: Module = module {
             listId = destination.listId,
             tagUuid = destination.tagUuid,
             isSubtaskDraft = destination.isSubtaskDraft,
+            inheritParentStatus = destination.inheritParentStatus,
             taskDao = get(),
             taskSaver = get(),
             caldavDao = get(),

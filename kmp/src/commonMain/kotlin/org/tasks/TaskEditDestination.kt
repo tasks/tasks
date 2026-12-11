@@ -10,4 +10,5 @@ data class TaskEditDestination(
     val listId: Long? = null,
     val tagUuid: String? = null,
     val isSubtaskDraft: Boolean = false,
+    val inheritParentStatus: Boolean = false,
 ) : NavKey
