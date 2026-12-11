@@ -71,6 +71,7 @@ fun BoardPane(
                                 editors.clear()
                                 onFilterChange(item.filter)
                             }
+                            onQueryChange("")
                             closePanel()
                         }
                         is DrawerItem.Header -> onToggleCollapsed(item.header)
@@ -78,6 +79,7 @@ fun BoardPane(
                     }
                 },
                 onAddClick = { header ->
+                    onQueryChange("")
                     closePanel()
                     onAddClick(header)
                 },
