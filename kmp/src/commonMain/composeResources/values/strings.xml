@@ -653,6 +653,8 @@
     <string name="completion_sound">Play completion sound</string>
     <string name="persistent_notifications">Persistent notifications</string>
     <string name="persistent_notifications_description">Keep reminders until you complete or snooze the task</string>
+    <string name="persistent_notifications_setup">Set up persistent notifications</string>
+    <string name="persistent_notifications_setup_summary">On Android 14 and later, Tasks needs an exemption to keep reminders from being swiped away</string>
     <string name="wearable_notifications">Wearable notifications</string>
     <string name="wearable_notifications_summary">Display notifications on your wearable</string>
     <string name="bundle_notifications">Bundle notifications</string>
