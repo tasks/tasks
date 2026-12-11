@@ -251,12 +251,9 @@ import org.tasks.filters.EmptyFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterProvider.Companion.REQUEST_NEW_TAGS
 import org.tasks.filters.key
-import org.tasks.board.BoardEditors
+import org.tasks.board.BoardPane
 import org.tasks.board.BoardViewModel
-import org.tasks.board.BoardViewModelStores
 import org.tasks.board.rememberBoardEditorState
-import org.tasks.compose.board.BoardScreen
-import org.tasks.compose.board.rememberBoardSettings
 import org.tasks.xr.LocalSpatialControls
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.MyTasksFilter
@@ -1084,84 +1081,46 @@ fun App(
                     entry<BoardDestination> {
                         val filter = currentTaskListState?.filter
                         if (filter != null && filter !is EmptyFilter) {
-                            val boardStores = viewModel { BoardViewModelStores() }
-                            val boardOwner = remember(filter) { boardStores.owner(filter) }
-                            val boardViewModel = koinViewModel<BoardViewModel>(
-                                viewModelStoreOwner = boardOwner,
-                                parameters = { org.koin.core.parameter.parametersOf(filter) },
-                            )
-                            val boardState by boardViewModel.state.collectAsState()
                             val editors = rememberBoardEditorState(subtaskTrees)
                             LaunchedEffect(Unit) {
                                 closeEditorsUnderBoard()
                             }
-                            LaunchedEffect(filter) {
-                                boardStores.retain(filter)
-                            }
-                            DisposableEffect(Unit) {
-                                onDispose { drawerViewModel?.setMenuQuery("") }
-                            }
-                            val boardDrawerListState = rememberLazyListState()
-                            val boardSettings = rememberBoardSettings(tasksPreferences)
-                            BoardScreen(
-                                state = boardState,
-                                onDrop = boardViewModel::onDrop,
+                            BoardPane(
+                                filter = filter,
+                                createViewModel = { koin.get<BoardViewModel> { org.koin.core.parameter.parametersOf(it) } },
+                                editors = editors,
+                                tasksPreferences = tasksPreferences,
+                                drawerState = currentDrawerState,
+                                onQueryChange = { drawerViewModel?.setMenuQuery(it) },
+                                onToggleCollapsed = { drawerViewModel?.toggleCollapsed(it) },
+                                onFilterChange = {
+                                    closeEditorsUnderBoard()
+                                    taskListViewModel?.setFilter(it)
+                                },
                                 onBack = {
                                     if (backStack.lastOrNull() is BoardDestination) {
                                         backStack.removeLastOrNull()
                                     }
                                 },
-                                onCardClick = { card ->
-                                    editors.openFromBoard(card.task.id, card.task.task.uuid)
-                                },
-                                onToggleSubtasks = boardViewModel::toggleSubtasks,
-                                settings = boardSettings.settings,
-                                onSettingsChange = boardSettings.onChange,
-                                startPanel = { closePanel ->
-                                    TaskListDrawer(
-                                        drawerOpen = true,
-                                        drawerState = currentDrawerState,
-                                        onQueryChange = { drawerViewModel?.setMenuQuery(it) },
-                                        onClick = { item ->
-                                            when (item) {
-                                                is DrawerItem.Filter -> {
-                                                    if (item.filter.key() != filter.key()) {
-                                                        editors.clear()
-                                                        closeEditorsUnderBoard()
-                                                        taskListViewModel?.setFilter(item.filter)
-                                                    }
-                                                    closePanel()
-                                                }
-                                                is DrawerItem.Header -> drawerViewModel?.toggleCollapsed(item.header)
-                                                is DrawerItem.SignIn -> {}
-                                            }
-                                        },
-                                        onAddClick = onAddClick,
-                                        onErrorClick = {},
-                                        onSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
-                                        listState = boardDrawerListState,
-                                    )
-                                },
-                                onDismissEditor = { editors.clear() },
-                                editor = currentListPickerViewModel?.takeIf { editors.isOpen }?.let { filterPickerViewModel ->
-                                    {
-                                        BoardEditors(editors) { destination ->
-                                            TaskEditEntry(
-                                                destination = destination,
-                                                celebrations = currentCelebrations,
-                                                coveredByPaywall = currentCoveredByPaywall,
-                                                filterPickerViewModel = filterPickerViewModel,
-                                                filterTint = filter.tint,
-                                                onOpenSubtask = editors::openSubtask,
-                                                backHandlerEnabled = true,
-                                                onAddAccount = { backStack.push(AddAccountDestination) },
-                                                onSubscribe = { source ->
-                                                    backStack.push(PricingDestination(source = source))
-                                                },
-                                                onListsChanged = { drawerViewModel?.updateFilters() },
-                                                onClose = { editors.close(destination) },
-                                            )
-                                        }
+                                onAddClick = onAddClick,
+                                onSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
+                                editor = currentListPickerViewModel?.let { filterPickerViewModel ->
+                                    { destination ->
+                                        TaskEditEntry(
+                                            destination = destination,
+                                            celebrations = currentCelebrations,
+                                            coveredByPaywall = currentCoveredByPaywall,
+                                            filterPickerViewModel = filterPickerViewModel,
+                                            filterTint = filter.tint,
+                                            onOpenSubtask = editors::openSubtask,
+                                            backHandlerEnabled = true,
+                                            onAddAccount = { backStack.push(AddAccountDestination) },
+                                            onSubscribe = { source ->
+                                                backStack.push(PricingDestination(source = source))
+                                            },
+                                            onListsChanged = { drawerViewModel?.updateFilters() },
+                                            onClose = { editors.close(destination) },
+                                        )
                                     }
                                 },
                             )
