@@ -214,12 +214,15 @@ import org.tasks.compose.settings.HelpAndFeedbackDetail
 import org.tasks.compose.settings.NavigationDrawerDetail
 import org.tasks.compose.settings.NotificationsDetail
 import org.tasks.compose.settings.TaskDefaultsDetail
+import org.tasks.compose.settings.DateAndTimeScreenCallbacks
+import org.tasks.compose.settings.DateAndTimeScreenState
 import org.tasks.compose.settings.LinkDesktopScreen
 import org.tasks.compose.settings.ListSettingsScreen
 import org.tasks.compose.settings.TagSettingsScreen
 import org.tasks.compose.settings.LocalAccountSettingsDetail
 import org.tasks.compose.settings.LocalAccountSettingsPane
 import org.tasks.compose.settings.LookAndFeelDetail
+import org.tasks.compose.settings.DateAndTimeScreen
 import org.tasks.compose.settings.MainSettingsScreen
 import org.tasks.compose.settings.ManageSubscriptionSheetContent
 import org.tasks.compose.settings.OpenTaskAccountSettingsDetail
@@ -288,6 +291,7 @@ import org.tasks.viewmodel.FilterPickerViewModel
 import org.tasks.viewmodel.ListSettingsViewModel
 import org.tasks.viewmodel.GoogleTaskListSettingsViewModel
 import org.tasks.viewmodel.MicrosoftListSettingsViewModel
+import org.tasks.viewmodel.DateAndTimeViewModel
 import org.tasks.viewmodel.MainSettingsViewModel
 import org.tasks.viewmodel.PendingTaskSaves
 import org.tasks.viewmodel.ProCardViewModel
@@ -3170,6 +3174,36 @@ private fun SettingsScreen(
                                 scope.launch { navigator.navigateBack() }
                             },
                             onSubscribe = { onUpgradeClick(AnalyticsEvents.SOURCE_THEMES) },
+                        )
+                    }
+                    is org.tasks.compose.settings.SettingsDestination.DateAndTime -> {
+                        val dateAndTimeVM = koinViewModel<DateAndTimeViewModel>()
+                        DateAndTimeScreen(
+                            state = DateAndTimeScreenState(
+                                fullDateEnabled = dateAndTimeVM.fullDateEnabled,
+                                morningSummary = dateAndTimeVM.morningSummary,
+                                afternoonSummary = dateAndTimeVM.afternoonSummary,
+                                eveningSummary = dateAndTimeVM.eveningSummary,
+                                nightSummary = dateAndTimeVM.nightSummary,
+                                autoDismissListEnabled = dateAndTimeVM.autoDismissListEnabled,
+                                autoDismissEditEnabled = dateAndTimeVM.autoDismissEditEnabled,
+                                autoDismissWidgetEnabled = dateAndTimeVM.autoDismissWidgetEnabled,
+                                showAutoDismissInfo = dateAndTimeVM.showAutoDismissInfo,
+                            ),
+                            callbacks = DateAndTimeScreenCallbacks(
+                                onFullDate = { dateAndTimeVM.updateFullDate(it) }, onMorning = { dateAndTimeVM.updateTime("morning", it) },
+                                onAfternoon = { dateAndTimeVM.updateTime("afternoon", it) },
+                                onEvening = { dateAndTimeVM.updateTime("evening", it) },
+                                onNight = { dateAndTimeVM.updateTime("night", it) },
+                                onAutoDismissList = { dateAndTimeVM.updateAutoDismissSetting("list", it) },
+                                onAutoDismissEdit = { dateAndTimeVM.updateAutoDismissSetting("edit", it) },
+                                onAutoDismissWidget = { dateAndTimeVM.updateAutoDismissSetting("widget", it) },
+                                onAutoDismissInfo = { dateAndTimeVM.openAutoDismissInfo() },
+                                onDismissAutoDismissInfo = { dateAndTimeVM.dismissAutoDismissInfo() },
+                                onNavigateBack = {
+                                    scope.launch { navigator.navigateBack() }
+                                },
+                            ),
                         )
                     }
                     is org.tasks.compose.settings.SettingsDestination.NavigationDrawer -> {
