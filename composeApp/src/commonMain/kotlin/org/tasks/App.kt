@@ -1949,34 +1949,26 @@ private fun TaskEditEntry(
         }
     }
     val isDark = isDarkTheme()
-    var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var newListOpenedAt by rememberSaveable { mutableIntStateOf(celebrations) }
-
-    TaskEditScreen(
+    TaskEditPane(
         viewModel = taskEditViewModel,
         filterPickerViewModel = filterPickerViewModel,
-        onCreateList = { accountId ->
-            newListAccountId = accountId
-            newListOpenedAt = celebrations
+        onOpenSubtask = onOpenSubtask,
+        onClose = onClose,
+        onListsChanged = onListsChanged,
+        newListDialog = { accountId, onDismiss ->
+            NewListDialogHost(
+                accountId = accountId,
+                isDark = isDark,
+                onDismiss = onDismiss,
+                onSubscribe = onSubscribe,
+                onAddAccount = onAddAccount,
+                visible = !coveredByPaywall,
+            )
         },
         onSignIn = onAddAccount,
         backHandlerEnabled = backHandlerEnabled,
         filterTint = filterTint,
-        onOpenSubtask = onOpenSubtask,
-        onClose = onClose,
-    )
-
-    NewListDialogHost(
-        accountId = newListAccountId?.takeIf { newListOpenedAt == celebrations },
-        isDark = isDark,
-        onDismiss = { created ->
-            newListAccountId = null
-            onListsChanged()
-            created?.let { taskEditViewModel.setList(it) }
-        },
-        onSubscribe = onSubscribe,
-        onAddAccount = onAddAccount,
-        visible = !coveredByPaywall,
+        celebrations = celebrations,
     )
 }
 
