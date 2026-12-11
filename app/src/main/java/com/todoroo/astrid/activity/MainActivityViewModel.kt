@@ -27,8 +27,7 @@ import org.tasks.compose.home.TasksNewListAccounts
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.Task
-import org.tasks.data.getAccountForNewList
-import org.tasks.data.getOrCreateLocalAccount
+import org.tasks.data.getOrCreateAccountForNewList
 import org.tasks.filters.Filter
 import org.tasks.filters.SearchFilter
 import org.tasks.preferences.DefaultFilterProvider
@@ -154,7 +153,7 @@ class MainActivityViewModel @Inject constructor(
     }
 
     suspend fun accountForNewList(): CaldavAccount =
-        caldavDao.getAccountForNewList(accountDataRepository) ?: caldavDao.getOrCreateLocalAccount()
+        caldavDao.getOrCreateAccountForNewList(accountDataRepository)
 
     fun openLastViewedFilter() = viewModelScope.launch {
         setFilter(defaultFilterProvider.getLastViewedFilter())

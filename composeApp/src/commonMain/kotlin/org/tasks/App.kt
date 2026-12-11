@@ -241,9 +241,8 @@ import org.tasks.data.dao.TagDataDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.TagData
-import org.tasks.data.getAccountForNewList
+import org.tasks.data.getOrCreateAccountForNewList
 import org.tasks.newTaskDestination
-import org.tasks.data.getLocalList
 import org.tasks.extensions.guarded
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.EmptyFilter
@@ -803,14 +802,9 @@ fun App(
                     if (currentHasWritableList) {
                         open()
                     } else {
-                        val account = chromeCaldavDao.getAccountForNewList(tasksAccountDataRepository)
-                        if (account != null) {
-                            createTaskAfterList = createAfterList
-                            newListAccountId = account.id
-                        } else {
-                            chromeCaldavDao.getLocalList()
-                            open()
-                        }
+                        val account = chromeCaldavDao.getOrCreateAccountForNewList(tasksAccountDataRepository)
+                        createTaskAfterList = createAfterList
+                        newListAccountId = account.id
                     }
                 }
             }

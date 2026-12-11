@@ -99,7 +99,6 @@ import org.tasks.activities.TagSettingsActivity
 import org.tasks.analytics.Firebase
 import org.tasks.billing.PurchaseActivity
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity
-import org.tasks.caldav.LocalListSettingsActivity
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.compose.AlarmsDisabledBanner
 import org.tasks.compose.AppUpdatedBanner
@@ -120,8 +119,7 @@ import org.tasks.data.db.Database
 import org.tasks.data.db.SuspendDbUtils.chunkedMap
 import org.tasks.data.entity.Task
 import org.tasks.data.fetchTasks
-import org.tasks.data.getAccountForNewList
-import org.tasks.data.getOrCreateLocalAccount
+import org.tasks.data.getOrCreateAccountForNewList
 import org.tasks.data.listSettingsClass
 import org.tasks.data.open
 import org.tasks.data.sql.QueryTemplate
@@ -925,19 +923,11 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             firebase.addTask("fab")
         } else {
             Timber.e("createNewTask(): No writable list")
-            val account = caldavDao.getAccountForNewList(tasksAccountDataRepository)
-            if (account != null) {
-                listSettingsRequest.launch(
-                    Intent(activity, account.listSettingsClass())
-                        .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, account)
-                )
-            } else {
-                val localAccount = caldavDao.getOrCreateLocalAccount()
-                listSettingsRequest.launch(
-                    Intent(activity, LocalListSettingsActivity::class.java)
-                        .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, localAccount)
-                )
-            }
+            val account = caldavDao.getOrCreateAccountForNewList(tasksAccountDataRepository)
+            listSettingsRequest.launch(
+                Intent(activity, account.listSettingsClass())
+                    .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, account)
+            )
         }
     }
 
