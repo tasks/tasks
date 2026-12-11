@@ -694,4 +694,5 @@
     <string name="expand_subtasks">Прошири подзадатке</string>
     <string name="collapse_subtasks">Споји подзадатке</string>
     <string name="lists">Листе</string>
+    <string name="guest_create_list_message">Тренутно имаш приступ дељеној листи као гост. За креирање и синхронизацију сопствених приватних листи у облаку, потребна је Tasks.org претплата. Или можеш креирати бесплатну локалну листу која ће остати само на овом уређају.</string>
 </resources>

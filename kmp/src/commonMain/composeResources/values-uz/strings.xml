@@ -237,4 +237,5 @@
     <string name="expand_subtasks">Ichki vazifalarni yoyish</string>
     <string name="collapse_subtasks">Ichki vazifalarni yig‘ish</string>
     <string name="lists">Roʻyhatlar</string>
+    <string name="guest_create_list_message">Hozirda siz umumiy ro‘yxatlardan mehmon sifatida foydalanmoqdasiz. O‘zingizning shaxsiy ro‘yxatlaringizni yaratib, bulut bilan sinxronlash uchun Tasks.org obunasi kerak. Yoki faqat shu qurilmada saqlanadigan bepul mahalliy ro‘yxat yaratishingiz mumkin.</string>
 </resources>

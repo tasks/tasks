@@ -771,4 +771,5 @@
     <string name="expand_subtasks">Expand subtasks</string>
     <string name="collapse_subtasks">Collapse subtasks</string>
     <string name="lists">Lists</string>
+    <string name="guest_create_list_message">You currently have guest access to shared lists. To create and sync your own private lists to the cloud, you'll need a Tasks.org subscription. Or, you can create a free local list that stays on this device.</string>
 </resources>

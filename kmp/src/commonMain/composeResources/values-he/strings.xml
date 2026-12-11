@@ -584,4 +584,5 @@
     <string name="expand_subtasks">הרחבת תתי־משימות</string>
     <string name="collapse_subtasks">כיווץ תתי־משימות</string>
     <string name="lists">רשימות</string>
+    <string name="guest_create_list_message">כרגע יש לך גישת אורח לרשימות משותפות. כדי ליצור ולסנכרן את הרשימות הפרטיות שלך לענן, יש צורך במינוי Tasks.org. או שבאפשרותך ליצור רשימה מקומית חינמית אשר נשארת במכשיר זה.</string>
 </resources>

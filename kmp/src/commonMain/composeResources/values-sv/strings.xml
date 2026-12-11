@@ -607,4 +607,5 @@
     <string name="expand_subtasks">Fäll ut deluppgifter</string>
     <string name="collapse_subtasks">Fäll in deluppgifter</string>
     <string name="lists">Listor</string>
+    <string name="guest_create_list_message">Du har för närvarande gäståtkomst till delade listor. För att skapa och synkronisera dina egna privata listor till molnet behöver du en Tasks.org-prenumeration. Eller så kan du skapa en gratis lokal lista som lagras på den här enheten.</string>
 </resources>

@@ -395,7 +395,6 @@
     <string name="banner_subscription_required_body">שלם כפי רצונך כדי לפתוח סנכרון %s</string>
     <string name="email_to_task">דוא\"ל למשימה</string>
     <string name="email_to_task_address">כתובת הדוא\"ל שלך</string>
-    <string name="guest_create_list_message">כרגע יש לך גישת אורח לרשימות משותפות. כדי ליצור ולסנכרן את הרשימות הפרטיות שלך לענן, יש צורך במינוי Tasks.org. או שבאפשרותך ליצור רשימה מקומית חינמית אשר נשארת במכשיר זה.</string>
     <string name="legal_disclosure_prefix_using">על ידי שימוש ב־Tasks.org</string>
     <string name="tos_updated_title">עדכנו את תנאי השירות שלנו</string>
     <string name="accept">הסכמה</string>

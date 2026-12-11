@@ -22,8 +22,7 @@ import kotlinx.coroutines.runBlocking
 import org.tasks.R
 import org.tasks.analytics.Firebase
 import org.tasks.caldav.TasksAccountDataRepository
-import org.tasks.compose.home.NewListAccounts
-import org.tasks.compose.home.TasksNewListAccounts
+import org.tasks.data.NewListAccounts
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.Task
@@ -47,7 +46,7 @@ class MainActivityViewModel @Inject constructor(
     private val firebase: Firebase,
     private val tasksPreferences: TasksPreferences,
     val drawerViewModel: DrawerViewModel,
-    newListAccounts: TasksNewListAccounts,
+    newListAccounts: NewListAccounts,
 ) : ViewModel(), NewListAccounts by newListAccounts {
 
     data class State(

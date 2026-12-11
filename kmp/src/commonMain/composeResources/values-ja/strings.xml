@@ -620,4 +620,5 @@
     <string name="expand_subtasks">サブタスクを展開する</string>
     <string name="collapse_subtasks">サブタスクを折りたたむ</string>
     <string name="lists">リスト</string>
+    <string name="guest_create_list_message">あなたは共有リストへのゲストアクセスがあります。自分の個人的なリストを作成してクラウドに同期するにはTasks.orgの購読が必要です。または、端末内に保存する無料のローカルリストを作成することができます。</string>
 </resources>

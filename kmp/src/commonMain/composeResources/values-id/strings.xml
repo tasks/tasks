@@ -659,4 +659,5 @@
     <string name="expand_subtasks">Lebarkan subtugas</string>
     <string name="collapse_subtasks">Ciutkan subtugas</string>
     <string name="lists">Daftar</string>
+    <string name="guest_create_list_message">Saat ini Anda memiliki akses tamu ke daftar bersama. Untuk membuat dan menyinkronkan daftar pribadi Anda sendiri ke cloud, Anda memerlukan langganan Tasks.org. Atau, Anda dapat membuat daftar lokal gratis yang tetap berada di perangkat ini.</string>
 </resources>

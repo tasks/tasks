@@ -393,7 +393,6 @@
     <string name="banner_subscription_required_body">Betala valfritt belopp för att låsa upp synkronisering med %s</string>
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="per_list_sort_summary">Kom ihåg sorterings- och grupperingsinställningarna separat för varje lista.</string>
-    <string name="guest_create_list_message">Du har för närvarande gäståtkomst till delade listor. För att skapa och synkronisera dina egna privata listor till molnet behöver du en Tasks.org-prenumeration. Eller så kan du skapa en gratis lokal lista som lagras på den här enheten.</string>
     <string name="read_more">Läs mer</string>
     <string name="per_list_sort_title">Sortering per lista</string>
     <string name="sort_options">Sorteringsalternativ</string>

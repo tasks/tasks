@@ -398,7 +398,6 @@
     <string name="banner_subscription_required_body">Paga quanto vuoi per sbloccare la sincronizzazione %s</string>
     <string name="email_to_task_address">Il tuo indirizzo email</string>
     <string name="email_to_task">Attività da email</string>
-    <string name="guest_create_list_message">Attualmente hai accesso come ospite alle liste condivise. Per creare e sincronizzare le tue liste private sul cloud, è necessario un abbonamento a Tasks.org. In alternativa, puoi creare gratuitamente una lista locale che resterà su questo dispositivo.</string>
     <string name="per_list_sort_title">Ordinamento per lista</string>
     <string name="per_list_sort_summary">Consente ordinamento e raggruppamento indipendenti per ogni lista</string>
     <string name="read_more">Leggi di più</string>

@@ -375,7 +375,6 @@
     <string name="price_per_year_with_currency">%s/tahun</string>
     <string name="email_to_task">Email ke tugas</string>
     <string name="email_to_task_address">Alamat email Anda</string>
-    <string name="guest_create_list_message">Saat ini Anda memiliki akses tamu ke daftar bersama. Untuk membuat dan menyinkronkan daftar pribadi Anda sendiri ke cloud, Anda memerlukan langganan Tasks.org. Atau, Anda dapat membuat daftar lokal gratis yang tetap berada di perangkat ini.</string>
     <string name="snackbar_tasks_completed">%d tugas diselesaikan</string>
     <string name="hint_customize_edit_title">Terlalu banyak informasi?</string>
     <string name="enable_alarms">Dapatkan notifikasi pada waktu yang tepat</string>

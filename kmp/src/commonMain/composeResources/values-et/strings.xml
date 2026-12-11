@@ -716,4 +716,5 @@
     <string name="expand_subtasks">Ava alamülesanded</string>
     <string name="collapse_subtasks">Sulge alamülesanded</string>
     <string name="lists">Loendid</string>
+    <string name="guest_create_list_message">Sul on praegu külaliskasutaja juurdepääs jagatud loenditele. Oma isiklike loendite loomiseks ja pilvega sünkroonimiseks on vaja Tasks.org-i tellimust. Või võid luua tasuta kohaliku nimekirja, mis jääb sellesse seadmesse.</string>
 </resources>

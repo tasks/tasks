@@ -582,4 +582,5 @@
     <string name="expand_subtasks">Espandi attività secondarie</string>
     <string name="collapse_subtasks">Comprimi attività secondarie</string>
     <string name="lists">Liste</string>
+    <string name="guest_create_list_message">Attualmente hai accesso come ospite alle liste condivise. Per creare e sincronizzare le tue liste private sul cloud, è necessario un abbonamento a Tasks.org. In alternativa, puoi creare gratuitamente una lista locale che resterà su questo dispositivo.</string>
 </resources>

@@ -391,7 +391,6 @@
     <string name="banner_subscription_required_body">Bezahle, was du möchtest, um die Synchronisierung von %s freizuschalten</string>
     <string name="email_to_task_address">Deine E-Mail-Adresse</string>
     <string name="email_to_task">E-Mail Aufgabenerstellung</string>
-    <string name="guest_create_list_message">Du hast derzeit Gastzugriff auf freigegebene Listen. Um deine eigenen privaten Listen zu erstellen und mit der Cloud zu synchronisieren, benötigst du ein Tasks.org-Abo. Alternativ kannst du kostenlos eine lokale Liste erstellen, die auf diesem Gerät gespeichert bleibt.</string>
     <string name="per_list_sort_summary">Sortier- und Gruppierungseinstellungen für jede Liste unabhängig speichern</string>
     <string name="per_list_sort_title">Individuelle Listen-Sortierung</string>
     <string name="read_more">Mehr anzeigen</string>

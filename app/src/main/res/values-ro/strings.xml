@@ -400,7 +400,6 @@
     <string name="per_list_sort_title">Sortare pe listă</string>
     <string name="per_list_sort_summary">Memorizează setările de sortare și grupare pentru fiecare listă în mod independent</string>
     <string name="email_to_task_address">Adresa ta de e-mail</string>
-    <string name="guest_create_list_message">În prezent, ai acces pentru invitați la listele partajate. Pentru a crea și sincroniza propriile liste private în cloud, vei avea nevoie de un abonament la Tasks.org. Sau poți crea o listă locală gratuită care rămâne pe acest dispozitiv.</string>
     <string name="legal_disclosure_prefix_using">Prin utilizarea Tasks.org</string>
     <string name="tos_updated_title">Am actualizat Termenii și condițiile</string>
     <string name="accept">Acceptă</string>

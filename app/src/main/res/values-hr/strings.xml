@@ -398,7 +398,6 @@
     <string name="exit">Zatvori</string>
     <string name="email_to_task">E-mail u zadatak</string>
     <string name="email_to_task_address">Tvoja e-mail adresa</string>
-    <string name="guest_create_list_message">Trenutačno imaš pristup dijeljenim popisima kao gost. Za izradu i sinkronizaciju vlastitih privatnih popisa s oblakom moraš se pretplatiti na Tasks.org. Ili stvori besplatan lokalni popis koji ostaje na ovom uređaju.</string>
     <string name="read_more">Čitaj više</string>
     <string name="per_list_sort_title">Razvrstanje po popisu</string>
     <string name="p_per_list_sort">razvrstanje_po_popisu</string>

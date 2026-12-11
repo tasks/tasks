@@ -242,7 +242,11 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.TagData
 import org.tasks.data.getOrCreateAccountForNewList
+import org.tasks.data.NewListAccounts
+import org.tasks.data.NewListAction
+import org.tasks.data.newListAction
 import org.tasks.newTaskDestination
+import org.tasks.compose.GuestCreateListDialog
 import org.tasks.extensions.guarded
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.EmptyFilter
@@ -1286,6 +1290,7 @@ fun App(
                         }
                         NewListDialogHost(
                             accountId = onboardingListAccountId,
+                            checkGuest = false,
                             isDark = isDarkTheme(),
                             onDismiss = { created ->
                                 onboardingListAccountId = null
@@ -1976,29 +1981,61 @@ internal fun NewListDialogHost(
     onSubscribe: (String) -> Unit,
     onAddAccount: () -> Unit,
     visible: Boolean = true,
+    checkGuest: Boolean = true,
 ) {
     accountId ?: return
-    val caldavDao = koinInject<CaldavDao>()
-    val account by produceState<CaldavAccount?>(null, accountId) {
-        value = caldavDao.getAccount(accountId) ?: run { onDismiss(null); return@produceState }
+    val newListAccounts = koinInject<NewListAccounts>()
+    val scope = rememberCoroutineScope()
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    var action by remember(accountId) { mutableStateOf<NewListAction?>(null) }
+    var localAccountId by rememberSaveable(accountId) { mutableStateOf<Long?>(null) }
+    LaunchedEffect(accountId, localAccountId) {
+        val account = newListAccounts.getAccount(localAccountId ?: accountId)
+        if (account == null) {
+            currentOnDismiss(null)
+            return@LaunchedEffect
+        }
+        action = if (checkGuest && localAccountId == null) {
+            newListAccounts.newListAction(account)
+        } else {
+            NewListAction.ListSettings(account)
+        }
     }
-    account?.let { resolved ->
-        val newCalendarUuid = rememberSaveable(accountId) { UUIDHelper.newUUID() }
-        val newCalendar = remember(newCalendarUuid) { CaldavCalendar(uuid = newCalendarUuid) }
-        if (!visible) return@let
-        ListSettingsDialog(
-            account = resolved,
-            calendar = newCalendar,
-            isDark = isDark,
-            onDismiss = { created ->
-                onDismiss(created?.let { CaldavFilter(calendar = it, account = resolved) })
-            },
-            onSubscribe = onSubscribe,
-            onAddAccount = {
-                onDismiss(null)
-                onAddAccount()
-            },
-        )
+    val newCalendarUuid = rememberSaveable(accountId) { UUIDHelper.newUUID() }
+    val newCalendar = remember(newCalendarUuid) { CaldavCalendar(uuid = newCalendarUuid) }
+    when (val current = action) {
+        null -> Unit
+        is NewListAction.OpenInTaskApp -> LaunchedEffect(current) { currentOnDismiss(null) }
+        is NewListAction.GuestUpgrade -> if (visible) {
+            GuestCreateListDialog(
+                onUpgrade = {
+                    currentOnDismiss(null)
+                    onSubscribe("guest_create_list")
+                },
+                onLocalLists = {
+                    scope.launch {
+                        localAccountId = newListAccounts.getOrCreateLocalAccount().id
+                    }
+                },
+                onDismiss = { currentOnDismiss(null) },
+            )
+        }
+        is NewListAction.ListSettings -> if (visible) {
+            val account = current.account
+            ListSettingsDialog(
+                account = account,
+                calendar = newCalendar,
+                isDark = isDark,
+                onDismiss = { created ->
+                    currentOnDismiss(created?.let { CaldavFilter(calendar = it, account = account) })
+                },
+                onSubscribe = onSubscribe,
+                onAddAccount = {
+                    currentOnDismiss(null)
+                    onAddAccount()
+                },
+            )
+        }
     }
 }
 

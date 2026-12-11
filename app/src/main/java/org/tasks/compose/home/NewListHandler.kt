@@ -4,7 +4,6 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity.RESULT_OK
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,32 +16,22 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.core.content.IntentCompat.getParcelableExtra
 import com.todoroo.astrid.activity.MainActivity.Companion.OPEN_FILTER
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource as composeStringResource
-import org.tasks.R
 import org.tasks.billing.PurchaseActivity
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_ACCOUNT
-import org.tasks.caldav.LocalListSettingsActivity
+import org.tasks.compose.GuestCreateListDialog
+import org.tasks.compose.TasksAlertDialog
+import org.tasks.data.NewListAccounts
+import org.tasks.data.NewListAction
 import org.tasks.data.OpenTaskApp
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_OPENTASKS
 import org.tasks.data.listSettingsClass
-import org.tasks.data.openTaskApp
+import org.tasks.data.newListAction
 import org.tasks.filters.Filter
-import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.upgrade
-
-interface NewListAccounts {
-    suspend fun getAccount(id: Long): CaldavAccount?
-    suspend fun isTasksGuest(): Boolean
-    suspend fun refreshTasksGuest(): Boolean?
-    suspend fun getOrCreateLocalAccount(): CaldavAccount
-}
 
 @Composable
 fun rememberNewListHandler(
@@ -92,7 +81,7 @@ fun rememberNewListHandler(
         }
 
     openTaskApp?.let { app ->
-        AlertDialog(
+        TasksAlertDialog(
             onDismissRequest = {
                 openTaskApp = null
                 currentOnResult(null)
@@ -126,52 +115,37 @@ fun rememberNewListHandler(
     }
 
     if (showGuestDialog) {
-        AlertDialog(
-            onDismissRequest = {
+        GuestCreateListDialog(
+            onUpgrade = {
+                showGuestDialog = false
+                guestPurchase.launch(
+                    Intent(context, PurchaseActivity::class.java)
+                        .putExtra(EXTRA_SOURCE, "guest_create_list")
+                        .putExtra(EXTRA_NAME_YOUR_PRICE, false)
+                )
+            },
+            onLocalLists = {
+                showGuestDialog = false
+                guestAccountId = null
+                scope.launch { launchListSettings(accounts.getOrCreateLocalAccount()) }
+            },
+            onDismiss = {
                 showGuestDialog = false
                 guestAccountId = null
                 currentOnResult(null)
-            },
-            title = { Text(composeStringResource(Res.string.upgrade)) },
-            text = { Text(stringResource(R.string.guest_create_list_message)) },
-            dismissButton = {
-                TextButton(onClick = {
-                    showGuestDialog = false
-                    guestAccountId = null
-                    scope.launch {
-                        val account = accounts.getOrCreateLocalAccount()
-                        newList.launch(
-                            Intent(context, LocalListSettingsActivity::class.java)
-                                .putExtra(EXTRA_CALDAV_ACCOUNT, account)
-                        )
-                    }
-                }) { Text(stringResource(R.string.local_lists)) }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showGuestDialog = false
-                    guestPurchase.launch(
-                        Intent(context, PurchaseActivity::class.java)
-                            .putExtra(EXTRA_SOURCE, "guest_create_list")
-                            .putExtra(EXTRA_NAME_YOUR_PRICE, false)
-                    )
-                }) { Text(composeStringResource(Res.string.upgrade)) }
             },
         )
     }
 
     return { account ->
-        val app = account.takeIf { it.accountType == TYPE_OPENTASKS }?.openTaskApp
-        if (app != null) {
-            openTaskApp = app
-        } else {
-            scope.launch {
-                if (account.isTasksOrg && accounts.isTasksGuest()) {
-                    guestAccountId = account.id
+        scope.launch {
+            when (val action = accounts.newListAction(account)) {
+                is NewListAction.OpenInTaskApp -> openTaskApp = action.app
+                is NewListAction.GuestUpgrade -> {
+                    guestAccountId = action.account.id
                     showGuestDialog = true
-                } else {
-                    launchListSettings(account)
                 }
+                is NewListAction.ListSettings -> launchListSettings(action.account)
             }
         }
     }

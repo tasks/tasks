@@ -61,9 +61,11 @@ import org.tasks.compose.accounts.Platform
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.drawer.DrawerConfiguration
 import org.tasks.data.OpenTaskDao
+import org.tasks.data.NewListAccounts
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.SubtaskTreeWriter
 import org.tasks.data.TaskSaver
+import org.tasks.data.TasksNewListAccounts
 import org.tasks.data.dao.AlarmDao
 import org.tasks.data.dao.Astrid2ContentProviderDao
 import org.tasks.data.dao.CaldavDao
@@ -354,6 +356,12 @@ class ApplicationModule {
     @Provides
     @Singleton
     fun providesSubtaskTreeRegistry() = SubtaskTreeRegistry()
+
+    @Provides
+    fun providesNewListAccounts(
+        caldavDao: CaldavDao,
+        accountDataRepository: TasksAccountDataRepository,
+    ): NewListAccounts = TasksNewListAccounts(caldavDao, accountDataRepository)
 
     @Provides
     fun providesSubtaskTreeWriter(

@@ -376,7 +376,6 @@
     <string name="email_to_task">Е-пошта во задача</string>
     <string name="email_to_task_address">Вашата адреса за е-пошта</string>
     <string name="tasks_org_account_required">Потребна е сметка на Tasks.org</string>
-    <string name="guest_create_list_message">Моментално имате гостински пристап до споделени списоци. За да создавате и синхронизирате сопствени приватни списоци во облакот, ви треба претплата на Tasks.org. Или, можете да создадете бесплатен локален список што останува на овој уред.</string>
     <string name="completed">Завршени</string>
     <string name="snackbar_task_completed">Задачата е завршена</string>
     <string name="snackbar_tasks_completed">Завршени задачи: %d</string>

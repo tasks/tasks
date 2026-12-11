@@ -139,6 +139,8 @@ import org.tasks.viewmodel.TaskEditViewModel
 import org.tasks.viewmodel.TaskListViewModel
 import org.tasks.board.BoardViewModel
 import org.tasks.filters.Filter
+import org.tasks.data.NewListAccounts
+import org.tasks.data.TasksNewListAccounts
 
 val coreModule: Module = module {
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
@@ -760,6 +762,7 @@ val coreModule: Module = module {
         )
     }
     single<QueryPreferences> { DataStoreQueryPreferences(get()) }
+    single<NewListAccounts> { TasksNewListAccounts(get(), get()) }
     viewModel { params ->
         BoardViewModel(
             filter = params.get<Filter>(),

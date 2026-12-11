@@ -606,4 +606,5 @@
     <string name="expand_subtasks">Rasklopi podzadatke</string>
     <string name="collapse_subtasks">Sklopi podzadatke</string>
     <string name="lists">Popisi</string>
+    <string name="guest_create_list_message">Trenutačno imaš pristup dijeljenim popisima kao gost. Za izradu i sinkronizaciju vlastitih privatnih popisa s oblakom moraš se pretplatiti na Tasks.org. Ili stvori besplatan lokalni popis koji ostaje na ovom uređaju.</string>
 </resources>

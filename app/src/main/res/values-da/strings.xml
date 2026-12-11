@@ -394,7 +394,6 @@
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="per_list_sort_title">Per-list sortering</string>
     <string name="per_list_sort_summary">Husk indstillingerne for sortering og gruppering for hver liste separat</string>
-    <string name="guest_create_list_message">Du har i øjeblikket gæsteadgang til delte lister. For at oprette og synkronisere dine egne private lister til skyen skal du have et Tasks.org-abonnement. Du kan også oprette en gratis lokal liste, der forbliver på denne enhed.</string>
     <string name="read_more">Læs mere</string>
     <string name="sort_options">Sorteringsmuligheder</string>
     <string name="write_permission_label">Redigér opgaver</string>

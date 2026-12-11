@@ -751,4 +751,5 @@
     <string name="board_font_system">Sistema</string>
     <string name="board_text_size">Tekstogrando</string>
     <string name="board_settings_preview">Akvumi la plantojn</string>
+    <string name="guest_create_list_message">Vi nun havas aliron kiel gasto al komunaj listoj. Por krei kaj sinkronigi proprajn privatajn listojn al la nubo, vi bezonas abonon de Tasks.org. Vi povas ankaŭ krei senpagan lokan liston kiu restas en ĉi tiu aparato.</string>
 </resources>

@@ -760,4 +760,5 @@
     <string name="board_size_larger">更大</string>
     <string name="board_settings_preview">给植物浇水</string>
     <string name="board_home_space">切换到主页空间</string>
+    <string name="guest_create_list_message">你当前有共享清单的来宾权限。要创建并同步自己的私人清单到云端需要 Tasks.org 订阅。也可以创建保留在此设备上的免费本地清单。</string>
 </resources>

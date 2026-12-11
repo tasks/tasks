@@ -553,4 +553,5 @@
     <string name="expand_subtasks">Expandir subtareas</string>
     <string name="collapse_subtasks">Contraer subtareas</string>
     <string name="lists">Listas</string>
+    <string name="guest_create_list_message">Actualmente tienes acceso de invitado a las listas compartidas. Para crear y sincronizar tus propias listas privadas en la nube, necesitarás una suscripción en Tasks.org. Alternativamente, puedes crear una lista local gratuita que se quedará en este dispositivo.</string>
 </resources>

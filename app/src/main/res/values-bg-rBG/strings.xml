@@ -394,7 +394,6 @@
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="per_list_sort_title">Запомняне на сортирането по списък</string>
     <string name="per_list_sort_summary">Запазване на настройките на сортиране и групиране за всеки списък поотделно</string>
-    <string name="guest_create_list_message">В момента имате достъп като гост до споделените списъци. За да създавате и синхронизирате свои списъци в облака, ще ви е необходим абонамент за Tasks.org. Можете и да създадете безплатен местен списък, който остава на това устройство. Периодичните обновявания на местоположението подобряват надеждността на ограниченията по местоположение.</string>
     <string name="read_more">Прочетете повече</string>
     <string name="sort_options">Настройки на сортиране</string>
     <string name="write_permission_label">Променяне на задачи</string>

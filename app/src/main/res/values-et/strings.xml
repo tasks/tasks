@@ -392,7 +392,6 @@
     <string name="email_to_task_address">Sinu e-posti aadress</string>
     <string name="per_list_sort_title">Loendikohane järjestus</string>
     <string name="per_list_sort_summary">Järjestuse ja rühmitamise seadistused jäävad salvestuvad iga loendi puhul eraldi</string>
-    <string name="guest_create_list_message">Sul on praegu külaliskasutaja juurdepääs jagatud loenditele. Oma isiklike loendite loomiseks ja pilvega sünkroonimiseks on vaja Tasks.org-i tellimust. Või võid luua tasuta kohaliku nimekirja, mis jääb sellesse seadmesse.</string>
     <string name="read_more">Loe lisaks</string>
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="legal_disclosure_prefix_using">Tasks.org-i kasutamisel</string>

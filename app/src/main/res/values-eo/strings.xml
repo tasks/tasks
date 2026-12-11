@@ -393,7 +393,6 @@
     <string name="per_list_sort_summary">Sendepende konservi ordigajn kaj grupajn agordojn de ĉiu listo</string>
     <string name="email_to_task_address">Via retpoŝtadreso</string>
     <string name="email_to_task">Retpoŝto al tasko</string>
-    <string name="guest_create_list_message">Vi nun havas aliron kiel gasto al komunaj listoj. Por krei kaj sinkronigi proprajn privatajn listojn al la nubo, vi bezonas abonon de Tasks.org. Vi povas ankaŭ krei senpagan lokan liston kiu restas en ĉi tiu aparato.</string>
     <string name="p_per_list_sort">ordigi_laŭ_listo</string>
     <string name="read_more">Legi pli</string>
     <string name="sort_options">Agordoj de ordigo</string>

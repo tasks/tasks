@@ -397,7 +397,6 @@
     <string name="banner_subscription_required_body">Betaal wat je wilt om de synchronisatie met %s vrij te geven</string>
     <string name="p_per_list_sort">sortering_op_lijst</string>
     <string name="permission_write_tasks">Taken, lijsten, labels en plaatsen toevoegen, wijzigen en verwijderen</string>
-    <string name="guest_create_list_message">Je hebt momenteel gasttoegang tot gedeelde lijsten. Om je eigen privélijsten te maken en te synchroniseren met de cloud, heb je een Tasks.org-abonnement nodig. Of je kunt een gratis lokale lijst maken die op dit apparaat blijft staan.</string>
     <string name="read_more">Meer informatie</string>
     <string name="syncing_tasks">Taken synchroniseren</string>
     <string name="shortcut_creation_failed">Snelkoppeling toevoegen mislukt</string>

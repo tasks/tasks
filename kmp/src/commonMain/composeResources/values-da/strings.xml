@@ -734,4 +734,5 @@
     <string name="expand_subtasks">Udvid underopgaver</string>
     <string name="collapse_subtasks">Skjul underopgaver</string>
     <string name="lists">Lister</string>
+    <string name="guest_create_list_message">Du har i øjeblikket gæsteadgang til delte lister. For at oprette og synkronisere dine egne private lister til skyen skal du have et Tasks.org-abonnement. Du kan også oprette en gratis lokal liste, der forbliver på denne enhed.</string>
 </resources>

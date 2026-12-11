@@ -403,7 +403,6 @@
     <string name="per_list_sort_title">Ordenamiento por lista</string>
     <string name="per_list_sort_summary">Recuerda el ordenamiento y agrupamiento para cada lista de manera independiente</string>
     <string name="permission_write_tasks">Añade, cambia y elimina tus tareas, listas, etiquetas y lugares</string>
-    <string name="guest_create_list_message">Actualmente tienes acceso de invitado a las listas compartidas. Para crear y sincronizar tus propias listas privadas en la nube, necesitarás una suscripción en Tasks.org. Alternativamente, puedes crear una lista local gratuita que se quedará en este dispositivo.</string>
     <string name="exit">Salir</string>
     <string name="write_permission_label">Modificar tareas</string>
 </resources>

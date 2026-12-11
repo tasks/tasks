@@ -390,7 +390,6 @@
     <string name="read_more">더 알아보기</string>
     <string name="write_permission_label">할일 편집</string>
     <string name="widget_view_more_tasks">할일 더보기</string>
-    <string name="guest_create_list_message">현재 공유 목록에 게스트 접근 권한이 있습니다. 내 개인 목록을 만들고 클라우드에 동기화하려면 Tasks.org 구독 서비스를 이용해야 합니다. 아니면 무료로 이 기기에만 저장되는 로컬 목록을 만들 수 있습니다.</string>
     <string name="email_to_task">이메일을 할일로</string>
     <string name="email_to_task_address">내 이메일 주소</string>
     <string name="permission_write_tasks">할일, 목록, 태그, 장소를 추가, 변경, 삭제</string>

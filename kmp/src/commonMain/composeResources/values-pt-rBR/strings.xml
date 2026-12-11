@@ -697,4 +697,5 @@
     <string name="expand_subtasks">Expandir sub-tarefas</string>
     <string name="collapse_subtasks">Recolher sub-tarefas</string>
     <string name="lists">Listas</string>
+    <string name="guest_create_list_message">Você tem acesso de convidado a listas compartilhadas. Para criar e compartilhar suas próprias listas privadas na nuvem, é necessário uma inscrição Tasks.org. Ou, você pode criar uma lista local de graça que fica nesse dispositivo.</string>
 </resources>

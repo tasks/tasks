@@ -502,4 +502,5 @@
     <string name="expand_subtasks">Extinde sub-sarcinile</string>
     <string name="collapse_subtasks">Restrânge sub-sarcinile</string>
     <string name="lists">Liste</string>
+    <string name="guest_create_list_message">În prezent, ai acces pentru invitați la listele partajate. Pentru a crea și sincroniza propriile liste private în cloud, vei avea nevoie de un abonament la Tasks.org. Sau poți crea o listă locală gratuită care rămâne pe acest dispozitiv.</string>
 </resources>

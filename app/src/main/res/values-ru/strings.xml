@@ -395,7 +395,6 @@
     <string name="sort_options">Параметры сортировки</string>
     <string name="banner_subscription_required_body">Заплатите любую сумму, чтобы разблокировать синхронизацию %s</string>
     <string name="email_to_task_address">Ваш адрес электронной почты</string>
-    <string name="guest_create_list_message">У вас гостевой доступ к общим спискам. Чтобы создавать и синхронизировать свои приватные списки с облаком, нужна подписка Tasks.org. Также вы можете создать бесплатный локальный список — он будет храниться только на этом устройстве.</string>
     <string name="write_permission_label">Изменение задач</string>
     <string name="p_per_list_sort">индивидуальная_сортировка_списков</string>
     <string name="per_list_sort_title">Индивидуальная сортировка списков</string>

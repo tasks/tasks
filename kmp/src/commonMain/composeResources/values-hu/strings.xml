@@ -519,4 +519,5 @@
     <string name="expand_subtasks">Részfeladatok kibontása</string>
     <string name="collapse_subtasks">Részfeladatok összecsukása</string>
     <string name="lists">Listák</string>
+    <string name="guest_create_list_message">A megosztott listához jelenleg vendég hozzáféréssel rendelkezel. Saját privát listák létrehozásához és felhős szinkronizálásához Tasks.org előfizetésre van szükséged. Alternatívaként létrehozhatsz egy ingyenes helyi listát, ami ezen a készüléken tárolódik.</string>
 </resources>

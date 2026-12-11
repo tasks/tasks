@@ -399,7 +399,6 @@
     <string name="email_to_task_address">Твоја мејл адреса</string>
     <string name="email_to_task">Мејл у задатак</string>
     <string name="per_list_sort_summary">Памти сортирање и групна подешавања за сваку листу независно</string>
-    <string name="guest_create_list_message">Тренутно имаш приступ дељеној листи као гост. За креирање и синхронизацију сопствених приватних листи у облаку, потребна је Tasks.org претплата. Или можеш креирати бесплатну локалну листу која ће остати само на овом уређају.</string>
     <string name="read_more">Сазнај више</string>
     <string name="sort_options">Опције сортирања</string>
     <string name="p_per_list_sort">Сортирање по листи</string>

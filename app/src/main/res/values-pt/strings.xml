@@ -391,7 +391,6 @@
     <string name="per_list_sort_summary">Lembrar configurações de classificação e grupo para cada lista independentemente</string>
     <string name="email_to_task">Email para tarefa</string>
     <string name="email_to_task_address">O seu email</string>
-    <string name="guest_create_list_message">Tem acesso de convidado a listas partilhadas. Para criar e partilhar as suas próprias listas privadas na nuvem, é necessário uma inscrição Tasks.org. Ou então, pode criar uma lista local de graça que fica nesse dispositivo.</string>
     <string name="legal_disclosure_prefix_using">A usar Tasks.org</string>
     <string name="tos_updated_title">Atualizamos os nossos Termos de serviço</string>
     <string name="accept">Aceitar</string>

@@ -31,7 +31,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.auth.SignInActivity
-import org.tasks.compose.home.TasksNewListAccounts
+import org.tasks.data.NewListAccounts
 import org.tasks.compose.home.rememberNewListHandler
 import org.tasks.compose.pickers.SearchableFilterPicker
 import org.tasks.dialogs.FilterPickerHiltViewModel
@@ -46,7 +46,7 @@ import javax.inject.Inject
 class FilterSelectionActivity : AppCompatActivity() {
 
     @Inject lateinit var theme: Theme
-    @Inject lateinit var newListAccounts: TasksNewListAccounts
+    @Inject lateinit var newListAccounts: NewListAccounts
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {

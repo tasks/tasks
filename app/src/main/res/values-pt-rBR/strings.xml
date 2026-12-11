@@ -399,7 +399,6 @@
     <string name="p_per_list_sort">classificacao_por_lista</string>
     <string name="per_list_sort_title">Classificação por lista</string>
     <string name="per_list_sort_summary">Lembrar configurações de classificação e grupo para cada lista independentemente</string>
-    <string name="guest_create_list_message">Você tem acesso de convidado a listas compartilhadas. Para criar e compartilhar suas próprias listas privadas na nuvem, é necessário uma inscrição Tasks.org. Ou, você pode criar uma lista local de graça que fica nesse dispositivo.</string>
     <string name="exit">Sair</string>
     <string name="widget_view_more_tasks">Ver mais tarefas</string>
     <string name="read_more">Ler mais</string>

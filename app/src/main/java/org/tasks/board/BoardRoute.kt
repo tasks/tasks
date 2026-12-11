@@ -47,7 +47,7 @@ import org.tasks.compose.SaveFailureSnackbar
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.edit.LocalTaskEditDependencies
 import org.tasks.compose.edit.TaskEditDependencies
-import org.tasks.compose.home.NewListAccounts
+import org.tasks.data.NewListAccounts
 import org.tasks.compose.home.rememberNewListHandler
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.dao.CaldavDao

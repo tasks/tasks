@@ -374,7 +374,6 @@
     <string name="email_to_task">Ստեղծել անելիք Email-ով</string>
     <string name="email_to_task_address">Ձեր էլ․ հասցեն</string>
     <string name="tasks_org_account_required">Պետք է հաշիվ Tasks.org-ում</string>
-    <string name="guest_create_list_message">Ներկայումս դուք ունեք հյուրի հասանելիություն ընդհանուր ցուցակներին։ Սեփական անձնական ցուցակներ ստեղծելու և դրանք ամպային պահոցի հետ սինխրոնիզացնելու համար պետք է Tasks.org-ի բաժանորդագրություն։ Կամ կարող եք ստեղծել անվճար տեղային ցուցակ, որը կպահվի միայն այս սարքում։</string>
     <string name="completed">Ավարտված</string>
     <string name="snackbar_task_completed">Անելիքը ավարտվեց</string>
     <string name="snackbar_tasks_completed">%d անելիք ավարտվեց</string>

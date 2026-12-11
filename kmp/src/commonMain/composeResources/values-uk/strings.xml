@@ -502,4 +502,5 @@
     <string name="expand_subtasks">Розгорнути підзавдання</string>
     <string name="collapse_subtasks">Згорнути підзавдання</string>
     <string name="lists">Списки</string>
+    <string name="guest_create_list_message">Наразі ви маєте доступ до спільних списків як гість. Щоб створювати власні приватні списки та синхронізувати їх із хмарою, вам знадобиться передплата на Tasks.org. Або ви можете створити безплатний локальний список, який зберігатиметься на цьому пристрої.</string>
 </resources>
