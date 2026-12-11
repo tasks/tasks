@@ -4,6 +4,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -44,6 +45,10 @@ fun BoardPane(
     LaunchedEffect(filter) {
         boardStores.retain(filter)
     }
+    val filterKey = filter.key()
+    SideEffect {
+        editors.showingFilter(filterKey)
+    }
     val currentOnQueryChange by rememberUpdatedState(onQueryChange)
     DisposableEffect(Unit) {
         onDispose { currentOnQueryChange("") }
@@ -68,7 +73,6 @@ fun BoardPane(
                     when (item) {
                         is DrawerItem.Filter -> {
                             if (item.filter.key() != filter.key()) {
-                                editors.clear()
                                 onFilterChange(item.filter)
                             }
                             onQueryChange("")

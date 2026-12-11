@@ -2,11 +2,14 @@ package org.tasks.board
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.SaveableStateHolder
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModel
@@ -37,6 +40,7 @@ class BoardEditorState internal constructor(
     internal val stores: ViewModelStoreProvider,
     internal val states: SaveableStateHolder,
     private val subtaskTrees: SubtaskTreeRegistry,
+    private val filterKey: MutableState<String?>,
 ) {
     val isOpen: Boolean
         get() = backStack.isNotEmpty()
@@ -78,6 +82,14 @@ class BoardEditorState internal constructor(
         backStack.clear()
     }
 
+    fun showingFilter(key: String) {
+        val previous = filterKey.value
+        filterKey.value = key
+        if (previous != null && previous != key) {
+            clear()
+        }
+    }
+
     private fun open(action: OpenTask, destination: TaskEditDestination) {
         Snapshot.withMutableSnapshot {
             when (action) {
@@ -103,8 +115,9 @@ fun rememberBoardEditorState(subtaskTrees: SubtaskTreeRegistry): BoardEditorStat
         ViewModelStoreProvider(owner, parentKey = "board_editors")
     }
     val states = rememberSaveableStateHolder()
-    return remember(backStack, stores, states, subtaskTrees) {
-        BoardEditorState(backStack, stores, states, subtaskTrees)
+    val filterKey = rememberSaveable { mutableStateOf<String?>(null) }
+    return remember(backStack, stores, states, subtaskTrees, filterKey) {
+        BoardEditorState(backStack, stores, states, subtaskTrees, filterKey)
     }
 }
 
