@@ -68,16 +68,4 @@ class PendingTaskSavesTest {
         release.complete(Unit)
         contender.await()
     }
-
-    @Test
-    fun aSaveIsReportedPendingUntilItFinishes() = runTest(testDispatcher) {
-        assertFalse(pendingSaves.hasPending("key"))
-
-        pendingSaves.enqueueLocked("key") {}
-
-        assertTrue(pendingSaves.hasPending("key"))
-        assertFalse(pendingSaves.hasPending("other"))
-        advanceUntilIdle()
-        assertFalse(pendingSaves.hasPending("key"))
-    }
 }

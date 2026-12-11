@@ -150,8 +150,6 @@ class PendingTaskSaves(private val scope: CoroutineScope) {
         inFlight.first { it == 0 }
     }
 
-    fun hasPending(key: String): Boolean = (inFlightByKey.value[key] ?: 0) > 0
-
     suspend fun awaitPending(key: String) {
         inFlightByKey.first { (it[key] ?: 0) == 0 }
     }
