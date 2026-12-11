@@ -742,4 +742,13 @@
     <string name="delete_account_subscription_app_store">Via abonaĵo de App Store restas. Nuligu ĝin en la App Store aŭ vi daŭre pagos.</string>
     <string name="delete_account_subscription_google_play">Via abonaĵo de Google Play restas. Nuligu ĝin en Google Play aŭ vi daŭre pagos.</string>
     <string name="lists">Listoj</string>
+    <string name="app_store_subscription">Abonaĵo de App Store</string>
+    <string name="error_no_app_store_subscription">Ni ne povis trovi abonaĵon de App Store por ĉi tiu Apple konto.</string>
+    <string name="subscription_active_app_store">Vi jam havas aktivan abonaĵon de App Store.</string>
+    <string name="close">Fermi</string>
+    <string name="board_font">Tiparo</string>
+    <string name="board_font_handwriting">Manskribo</string>
+    <string name="board_font_system">Sistema</string>
+    <string name="board_text_size">Tekstogrando</string>
+    <string name="board_settings_preview">Akvumi la plantojn</string>
 </resources>
