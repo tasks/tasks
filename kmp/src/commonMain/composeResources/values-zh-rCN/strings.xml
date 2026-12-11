@@ -759,4 +759,5 @@
     <string name="board_size_large">大</string>
     <string name="board_size_larger">更大</string>
     <string name="board_settings_preview">给植物浇水</string>
+    <string name="board_home_space">切换到主页空间</string>
 </resources>
