@@ -150,14 +150,8 @@ class PendingTaskSaves(private val scope: CoroutineScope) {
         inFlight.first { it == 0 }
     }
 
-    /**
-     * Suspends until every save enqueued for [key] before this call has finished.
-     *
-     * This, not the lock, is what orders a loading editor behind a departing one's save.
-     * [enqueueLocked] increments the counter synchronously, so a [flushPending] immediately followed
-     * by this provably waits for whatever that flush enqueued - however the enqueued save then
-     * fares in the race for the mutex.
-     */
+    fun hasPending(key: String): Boolean = (inFlightByKey.value[key] ?: 0) > 0
+
     suspend fun awaitPending(key: String) {
         inFlightByKey.first { (it[key] ?: 0) == 0 }
     }
