@@ -26,11 +26,11 @@ import org.tasks.data.db.SuspendDbUtils.chunkedMap
 import org.tasks.data.entity.Task
 import org.tasks.data.fetchTasks
 import org.tasks.db.QueryUtils
-import org.tasks.filters.AstridOrderingFilter
 import org.tasks.filters.EmptyFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterImpl
 import org.tasks.filters.MyTasksFilter
+import org.tasks.filters.showsSortGroups
 import org.tasks.filters.SearchFilter
 import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.time.DateFormatter
@@ -190,9 +190,7 @@ open class TaskListViewModel(
             .onEach { (tasks, prefs, queriedState) ->
                 val dataSource = SectionedDataSource(
                     tasks = tasks,
-                    disableHeaders = queriedState.filter.disableHeaders()
-                            || (queriedState.filter.supportsManualSort() && prefs.isManualSort)
-                            || (queriedState.filter is AstridOrderingFilter && prefs.isAstridSort),
+                    disableHeaders = !queriedState.filter.showsSortGroups(prefs),
                     groupMode = prefs.groupMode,
                     subtaskMode = prefs.subtaskMode,
                     collapsed = queriedState.collapsed,

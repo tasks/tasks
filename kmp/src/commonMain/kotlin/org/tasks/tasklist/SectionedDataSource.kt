@@ -105,20 +105,8 @@ class SectionedDataSource(
                 HEADER_COMPLETED
             } else if (sortGroup == null) {
                 continue
-            } else if (
-                groupMode == SortHelper.SORT_LIST ||
-                groupMode == SortHelper.SORT_IMPORTANCE ||
-                sortGroup == 0L
-            ) {
-                sortGroup
-            } else if (groupMode == SortHelper.SORT_DUE) {
-                when {
-                    sortGroup == 0L -> 0
-                    sortGroup < startOfToday -> HEADER_OVERDUE
-                    else -> sortGroup.startOfDay()
-                }
             } else {
-                sortGroup.startOfDay()
+                sectionHeader(sortGroup, groupMode, startOfToday)
             }
             val isCollapsed = collapsed.contains(header)
             if (i == 0) {
@@ -212,5 +200,12 @@ class SectionedDataSource(
     companion object {
         const val HEADER_OVERDUE = -1L
         const val HEADER_COMPLETED = -2L
+
+        fun sectionHeader(sortGroup: Long, groupMode: Int, startOfToday: Long): Long = when {
+            groupMode == SortHelper.SORT_LIST || groupMode == SortHelper.SORT_IMPORTANCE || sortGroup == 0L ->
+                sortGroup
+            groupMode == SortHelper.SORT_DUE && sortGroup < startOfToday -> HEADER_OVERDUE
+            else -> sortGroup.startOfDay()
+        }
     }
 }
