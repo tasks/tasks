@@ -37,6 +37,7 @@ fun BoardPane(
     modifier: Modifier = Modifier,
     onAddClick: (DrawerItem.Header) -> Unit = {},
     onSignIn: () -> Unit = {},
+    onErrorClick: () -> Unit = {},
 ) {
     val boardStores = viewModel { BoardViewModelStores() }
     val boardOwner = remember(filter) { boardStores.owner(filter) }
@@ -87,7 +88,7 @@ fun BoardPane(
                     closePanel()
                     onAddClick(header)
                 },
-                onErrorClick = {},
+                onErrorClick = onErrorClick,
                 onSignIn = onSignIn,
                 listState = drawerListState,
             )
