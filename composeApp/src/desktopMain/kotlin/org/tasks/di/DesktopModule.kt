@@ -6,7 +6,6 @@ import at.bitfire.cert4android.DesktopCertStore
 import at.bitfire.cert4android.DesktopUserDecisionRegistry
 import com.todoroo.astrid.alarms.AlarmService
 import com.todoroo.astrid.service.CommonUpgrades
-import java.io.File
 import kotlinx.coroutines.flow.Flow
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
@@ -36,7 +35,6 @@ import org.tasks.billing.SubscriptionProvider
 import org.tasks.billing.debugProFlow
 import org.tasks.caldav.FileStorage
 import org.tasks.caldav.VtodoCache
-import org.tasks.compose.accounts.Platform as AccountPlatform
 import org.tasks.data.TaskCreator
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.db.CommonMigrations
@@ -79,6 +77,8 @@ import org.tasks.sse.SseTokenProvider
 import org.tasks.sync.microsoft.MicrosoftClientProvider
 import org.tasks.sync.microsoft.OkHttpMicrosoftClientProvider
 import org.tasks.sync.microsoft.asMicrosoftTokenSource
+import java.io.File
+import org.tasks.compose.accounts.Platform as AccountPlatform
 
 internal val appName: String =
     if (JvmBuildConfig.DEBUG) "Tasks.org.debug" else "Tasks.org"
@@ -102,26 +102,29 @@ private var cachedDataDir: File? = null
 private var cachedCookieDir: File? = null
 private var cachedLogDir: File? = null
 
-internal fun resetDirectories() = synchronized(directoryLock) {
-    overrideResolved = false
-    cachedOverrideDir = null
-    cachedDataDir = null
-    cachedCookieDir = null
-    cachedLogDir = null
-}
-
-private val overrideDir: File?
-    get() = synchronized(directoryLock) {
-        if (!overrideResolved) {
-            cachedOverrideDir = resolveOverrideDir()
-            overrideResolved = true
-        }
-        cachedOverrideDir
+internal fun resetDirectories() =
+    synchronized(directoryLock) {
+        overrideResolved = false
+        cachedOverrideDir = null
+        cachedDataDir = null
+        cachedCookieDir = null
+        cachedLogDir = null
     }
 
+private val overrideDir: File?
+    get() =
+        synchronized(directoryLock) {
+            if (!overrideResolved) {
+                cachedOverrideDir = resolveOverrideDir()
+                overrideResolved = true
+            }
+            cachedOverrideDir
+        }
+
 private fun resolveOverrideDir(): File? {
-    val path = System.getProperty("tasks.dataDir")?.takeIf { it.isNotBlank() }
-        ?: System.getenv("TASKS_DATA_DIR")?.takeIf { it.isNotBlank() }
+    val path =
+        System.getProperty("tasks.dataDir")?.takeIf { it.isNotBlank() }
+            ?: System.getenv("TASKS_DATA_DIR")?.takeIf { it.isNotBlank() }
     return path?.let { File(it) }?.also {
         require(it.exists() || it.mkdirs()) { "Failed to create data directory: $it" }
         require(it.isDirectory) { "Data directory path is not a directory: $it" }
@@ -129,53 +132,86 @@ private fun resolveOverrideDir(): File? {
 }
 
 val dataDir: File
-    get() = synchronized(directoryLock) {
-        cachedDataDir ?: resolveDataDir().also { cachedDataDir = it }
-    }
+    get() =
+        synchronized(directoryLock) {
+            cachedDataDir ?: resolveDataDir().also { cachedDataDir = it }
+        }
 
 private fun resolveDataDir(): File {
     overrideDir?.let { return it }
     val home = System.getProperty("user.home")
     val legacyDir = File(home, ".tasks.org")
     if (legacyDir.exists()) return legacyDir
-    val dir = when (platform()) {
-        Platform.MAC -> File(home, "Library/Application Support/$appName")
-        Platform.WINDOWS ->
-            File(System.getenv("LOCALAPPDATA") ?: "$home/AppData/Local", appName)
-        Platform.LINUX -> {
-            val xdgData = System.getenv("XDG_DATA_HOME") ?: "$home/.local/share"
-            File(xdgData, appName.lowercase())
+    val dir =
+        when (platform()) {
+            Platform.MAC -> {
+                File(home, "Library/Application Support/$appName")
+            }
+
+            Platform.WINDOWS -> {
+                File(System.getenv("LOCALAPPDATA") ?: "$home/AppData/Local", appName)
+            }
+
+            Platform.LINUX -> {
+                val xdgData = System.getenv("XDG_DATA_HOME") ?: "$home/.local/share"
+                File(xdgData, appName.lowercase())
+            }
         }
-    }
     return dir.also { it.mkdirs() }
 }
 
 val cookieDir: File
-    get() = synchronized(directoryLock) {
-        cachedCookieDir ?: File(dataDir, "cookies").also { cachedCookieDir = it }
-    }
+    get() =
+        synchronized(directoryLock) {
+            cachedCookieDir ?: File(dataDir, "cookies").also { cachedCookieDir = it }
+        }
 
 val logDir: File
-    get() = synchronized(directoryLock) {
-        cachedLogDir ?: resolveLogDir().also { cachedLogDir = it }
-    }
+    get() =
+        synchronized(directoryLock) {
+            cachedLogDir ?: resolveLogDir().also { cachedLogDir = it }
+        }
 
 private fun resolveLogDir(): File {
     overrideDir?.let { return File(it, "logs").also { d -> d.mkdirs() } }
     val home = System.getProperty("user.home")
-    val dir = when (platform()) {
-        Platform.MAC -> File(home, "Library/Logs/$appName")
-        Platform.WINDOWS -> File(dataDir, "logs")
-        Platform.LINUX -> {
-            val xdgState = System.getenv("XDG_STATE_HOME") ?: "$home/.local/state"
-            File(xdgState, "${appName.lowercase()}/logs")
+    val dir =
+        when (platform()) {
+            Platform.MAC -> {
+                File(home, "Library/Logs/$appName")
+            }
+
+            Platform.WINDOWS -> {
+                File(dataDir, "logs")
+            }
+
+            Platform.LINUX -> {
+                val xdgState = System.getenv("XDG_STATE_HOME") ?: "$home/.local/state"
+                File(xdgState, "${appName.lowercase()}/logs")
+            }
         }
-    }
     return dir.also { it.mkdirs() }
 }
 
-actual fun platformModule(): Module = module {
+actual fun platformModule(): Module =
+    module {
+        providePlatformConfiguration()
+        provideReporting()
+        provideAuth()
+        provideMicrosoft()
+        provideApiQuery()
+        provideApiTaskFactory()
+        provideListManager()
+        provideApiWriter()
+        provideMcp()
+        provideStorage()
+        provideSync()
+        provideBilling()
+        provideSse()
+        provideNotifications()
+    }
 
+private fun Module.providePlatformConfiguration() {
     single {
         PlatformConfiguration(
             versionCode = JvmBuildConfig.VERSION_CODE,
@@ -194,6 +230,9 @@ actual fun platformModule(): Module = module {
             supportsMcpServer = true,
         )
     }
+}
+
+private fun Module.provideReporting() {
     single<org.tasks.analytics.Analytics> { get<Reporting>() }
     single<Reporting> {
         PostHogReporting(
@@ -204,6 +243,9 @@ actual fun platformModule(): Module = module {
     }
     single { DesktopUserDecisionRegistry() }
     single<CertStore> { DesktopCertStore(dataDir = dataDir, userDecisionRegistry = get()) }
+}
+
+private fun Module.provideAuth() {
     factory<OkHttpClientFactory> {
         DesktopOkHttpClientFactory(
             certStore = get(),
@@ -216,7 +258,12 @@ actual fun platformModule(): Module = module {
         val proxyAuthProvider = get<ProxyAuthProvider>()
         OAuthSignInHandler(
             signIn = get<TasksOAuthSignIn>(),
-            oauthPlatforms = setOf(AccountPlatform.TASKS_ORG, AccountPlatform.GOOGLE_TASKS, AccountPlatform.MICROSOFT),
+            oauthPlatforms =
+                setOf(
+                    AccountPlatform.TASKS_ORG,
+                    AccountPlatform.GOOGLE_TASKS,
+                    AccountPlatform.MICROSOFT,
+                ),
             openUrl = ::desktopOpenUrl,
             authHeader = { platform ->
                 if (platform == AccountPlatform.GOOGLE_TASKS) {
@@ -229,6 +276,9 @@ actual fun platformModule(): Module = module {
             afterAuthorized = ::bringAppToForeground,
         )
     }
+}
+
+private fun Module.provideMicrosoft() {
     single<MicrosoftClientProvider> {
         val encryption = get<KeyStoreEncryption>()
         val caldavDao = get<CaldavDao>()
@@ -246,9 +296,14 @@ actual fun platformModule(): Module = module {
             jwtProvider = { get<PurchaseEntitlement>().getJwt() },
         )
     }
+}
 
+private fun Module.provideApiQuery() {
     single { get<Database>().apiDao() }
     single { ApiQueryEngine(get()) }
+}
+
+private fun Module.provideApiTaskFactory() {
     single<ApiTaskFactory> {
         DatabaseApiTaskFactory(
             taskDao = get(),
@@ -260,14 +315,9 @@ actual fun platformModule(): Module = module {
             appPreferences = get(),
         )
     }
-    single<GoogleTasksCredentialsProvider> {
-        GoogleTasksCredentials(
-            encryption = get<KeyStoreEncryption>(),
-            proxyAuthProvider = get(),
-            caldavDao = get(),
-            oauthClient = get(),
-        )
-    }
+}
+
+private fun Module.provideListManager() {
     single<ListManager> {
         ApiListManager(
             caldavDao = get(),
@@ -277,11 +327,14 @@ actual fun platformModule(): Module = module {
             microsoftClientProvider = get(),
             gtasksInvoker = { account ->
                 org.tasks.googleapis.GtasksInvoker(
-                    get<GoogleTasksCredentialsProvider>().adapter(account)
+                    get<org.tasks.googleapis.GoogleTasksCredentials>().adapter(account),
                 )
             },
         )
     }
+}
+
+private fun Module.provideApiWriter() {
     single {
         ApiWriter(
             apiDao = get(),
@@ -302,6 +355,9 @@ actual fun platformModule(): Module = module {
             tagMetadataEditor = get(),
         )
     }
+}
+
+private fun Module.provideMcp() {
     single { DatabaseTasksApi(engine = get(), writer = get()) }
     single {
         DesktopMcpServerController(
@@ -313,6 +369,9 @@ actual fun platformModule(): Module = module {
         )
     }
     single<McpServerController> { get<DesktopMcpServerController>() }
+}
+
+private fun Module.provideStorage() {
     single {
         KeyStoreEncryption(
             DesktopKeyProvider(
@@ -320,12 +379,13 @@ actual fun platformModule(): Module = module {
                 accountName = "encryption-key",
                 fallbackKeyFile = File(dataDir, ".key"),
                 hasEncryptedData = { File(dataDir, PurchaseEntitlement.FILE_NAME).exists() },
-            )
+            ),
         )
     }
     single<Database> {
         val dbFile = File(dataDir, Database.NAME)
-        Room.databaseBuilder<Database>(name = dbFile.absolutePath)
+        Room
+            .databaseBuilder<Database>(name = dbFile.absolutePath)
             .setBundledDriver()
             .addMigrations(*CommonMigrations.all)
             .addCallback(Database.CALLBACK)
@@ -336,9 +396,7 @@ actual fun platformModule(): Module = module {
         TasksPreferences(createDataStore { dataStoreFile.absolutePath })
     }
     factory { Upgrader(get(), get(), CommonUpgrades.all(get(), get<KeyStoreEncryption>(), get())) }
-    factory {
-        FileStorage(dataDir.absolutePath)
-    }
+    factory { FileStorage(dataDir.absolutePath) }
     factory {
         EtebaseClientProvider(
             filesDir = dataDir.absolutePath,
@@ -347,20 +405,28 @@ actual fun platformModule(): Module = module {
             httpClientFactory = get(),
         )
     }
+}
+
+private fun Module.provideSync() {
     factory<OpenTasksSyncer> {
         val caldavDao = get<org.tasks.data.dao.CaldavDao>()
         val refreshBroadcaster = get<org.tasks.broadcast.RefreshBroadcaster>()
         object : OpenTasksSyncer {
             override suspend fun sync(hasPro: Boolean) {
-                caldavDao.getAccounts(org.tasks.data.entity.CaldavAccount.TYPE_OPENTASKS).forEach { account ->
-                    account.error = "OpenTasks sync is not supported on desktop"
-                    caldavDao.update(account)
-                    refreshBroadcaster.broadcastRefresh()
-                }
+                caldavDao
+                    .getAccounts(org.tasks.data.entity.CaldavAccount.TYPE_OPENTASKS)
+                    .forEach { account ->
+                        account.error = "OpenTasks sync is not supported on desktop"
+                        caldavDao.update(account)
+                        refreshBroadcaster.broadcastRefresh()
+                    }
             }
         }
     }
     factoryOf(::VtodoCache)
+}
+
+private fun Module.provideBilling() {
     single {
         PurchaseEntitlement(
             dataDir = dataDir.path,
@@ -380,6 +446,9 @@ actual fun platformModule(): Module = module {
             verifyBeforeSync = true,
         )
     }
+}
+
+private fun Module.provideSse() {
     single { SseTokenProvider(get()) } bind FcmTokenProvider::class
     single {
         SseClient(
@@ -392,6 +461,15 @@ actual fun platformModule(): Module = module {
             token = { get<SseTokenProvider>().getToken() },
         )
     }
+}
+
+private fun Module.provideNotifications() {
+    provideNotificationActionHandler()
+    provideDesktopNotifier()
+    provideScheduler()
+}
+
+private fun Module.provideNotificationActionHandler() {
     single {
         NotificationActionHandler(
             scope = get(),
@@ -402,6 +480,9 @@ actual fun platformModule(): Module = module {
             taskRequests = get(),
         )
     }
+}
+
+private fun Module.provideDesktopNotifier() {
     single {
         DesktopNotifier(
             taskDao = get(),
@@ -435,6 +516,9 @@ actual fun platformModule(): Module = module {
             },
         )
     }
+}
+
+private fun Module.provideScheduler() {
     factory<Notifier> { get<DesktopNotifier>() }
     factory<TaskCleanup> { DesktopCleanup(notifier = get<DesktopNotifier>()) }
     single {
