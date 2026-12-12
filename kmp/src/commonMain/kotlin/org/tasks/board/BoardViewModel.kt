@@ -57,6 +57,21 @@ data class BoardCard(
     val subtasksExpanded: Boolean get() = subtaskCount > 0 && !task.isCollapsed
 }
 
+internal fun Task.sortGroup(groupMode: Int): Long? = when (groupMode) {
+    SortHelper.SORT_DUE -> dueDate
+    SortHelper.SORT_START -> hideUntil
+    SortHelper.SORT_IMPORTANCE -> priority.toLong()
+    SortHelper.SORT_MODIFIED -> modificationDate
+    SortHelper.SORT_CREATED -> creationDate
+    else -> null
+}
+
+private fun groupOrder(header: Long, groupMode: Int): Long = when {
+    header == SectionedDataSource.HEADER_OVERDUE -> Long.MIN_VALUE
+    header == 0L && (groupMode == SortHelper.SORT_DUE || groupMode == SortHelper.SORT_START) -> Long.MAX_VALUE
+    else -> header
+}
+
 data class BoardDrop(
     val card: BoardCard,
     val column: BoardColumn,
@@ -97,6 +112,7 @@ class BoardViewModel(
         val order: Map<Long, Int> = emptyMap(),
         val loading: Boolean = true,
         val groupMode: Int? = null,
+        val groupAscending: Boolean = true,
         val startOfToday: Long = 0L,
         val headers: Map<Long, String> = emptyMap(),
         val collapsed: Set<Pair<BoardColumn, Long>> = emptySet(),
@@ -105,8 +121,23 @@ class BoardViewModel(
 
         fun header(card: BoardCard, column: BoardColumn): Long? {
             val mode = groupMode?.takeIf { column != BoardColumn.DONE } ?: return null
-            val sortGroup = card.task.sortGroup ?: return null
+            val sortGroup = card.task.task.takeIf { card.isSubtask }?.sortGroup(mode)
+                ?: card.task.sortGroup
+                ?: return null
             return SectionedDataSource.sectionHeader(sortGroup, mode, startOfToday)
+        }
+
+        fun groups(column: BoardColumn, cards: List<BoardCard> = cards(column)): List<Pair<Long?, List<BoardCard>>> {
+            val mode = groupMode?.takeIf { column != BoardColumn.DONE } ?: return listOf(null to cards)
+            val groups = cards
+                .groupBy { header(it, column) }
+                .map { (header, group) ->
+                    val (lifted, nested) = group.partition { it.isSubtask }
+                    header to nested + lifted
+                }
+            if (mode == SortHelper.SORT_LIST) return groups
+            val order = if (groupAscending) naturalOrder<Long>() else reverseOrder()
+            return groups.sortedWith(compareBy(nullsLast(order)) { (header, _) -> header?.let { groupOrder(it, mode) } })
         }
 
         fun isCollapsed(column: BoardColumn, header: Long): Boolean = column to header in collapsed
@@ -195,9 +226,9 @@ class BoardViewModel(
         val headers = groupMode
             ?.let { mode ->
                 formatHeaders(
-                    tasks.mapNotNullTo(LinkedHashSet()) { task ->
-                        task.sortGroup?.let { SectionedDataSource.sectionHeader(it, mode, startOfToday) }
-                    },
+                    tasks
+                        .flatMap { listOfNotNull(it.sortGroup, it.task.sortGroup(mode)) }
+                        .mapTo(LinkedHashSet()) { SectionedDataSource.sectionHeader(it, mode, startOfToday) },
                     mode,
                 )
             }
@@ -212,6 +243,7 @@ class BoardViewModel(
                     order = tasks.withIndex().associate { (index, task) -> task.id to index },
                     loading = false,
                     groupMode = groupMode,
+                    groupAscending = preferences.groupAscending,
                     startOfToday = startOfToday,
                     headers = headers,
                     collapsed = if (it.groupMode == groupMode) it.collapsed else emptySet(),

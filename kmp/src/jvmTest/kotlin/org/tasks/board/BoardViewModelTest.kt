@@ -24,6 +24,9 @@ import androidx.lifecycle.ViewModelStore
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
+import org.tasks.time.startOfDay
+import org.tasks.tasklist.SectionedDataSource
+import org.tasks.data.TaskContainer
 import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -225,6 +228,61 @@ class BoardViewModelTest : TaskListTest() {
 
         assertTrue(viewModel.await { it.groupMode == SortHelper.SORT_IMPORTANCE }.collapsed.isEmpty())
         viewModel.viewModelScope.cancel()
+    }
+
+    @Test
+    fun liftedSubtaskUsesItsOwnGroup() = runBlocking {
+        val nextWeek = createDueDate(Task.URGENCY_SPECIFIC_DAY, currentTimeMillis() + 7 * DAY)
+        val tomorrow = createDueDate(Task.URGENCY_SPECIFIC_DAY, currentTimeMillis() + DAY)
+        val parent = newTask("parent", dueDate = nextWeek)
+        setStatus(newTask("child", parent = parent.id, dueDate = tomorrow), Task.Status.IN_PROCESS)
+        setStatus(newTask("doing", dueDate = nextWeek), Task.Status.IN_PROCESS)
+
+        val state = viewModel().await { it.cards(BoardColumn.IN_PROGRESS).size == 2 }
+
+        assertEquals(
+            listOf(
+                SectionedDataSource.sectionHeader(tomorrow, SortHelper.SORT_DUE, state.startOfToday) to listOf("child"),
+                SectionedDataSource.sectionHeader(nextWeek, SortHelper.SORT_DUE, state.startOfToday) to listOf("doing"),
+            ),
+            state.groups(BoardColumn.IN_PROGRESS).map { (header, cards) -> header to cards.map { it.task.title } },
+        )
+        state.groups(BoardColumn.IN_PROGRESS).forEach { (header, _) -> assertNotNull(state.headers[header]) }
+    }
+
+    @Test
+    fun liftedSubtaskGoesToEndOfItsGroup() = runBlocking {
+        val tomorrow = currentTimeMillis().startOfDay() + DAY
+        val morning = createDueDate(Task.URGENCY_SPECIFIC_DAY_TIME, tomorrow + 9 * HOUR)
+        val evening = createDueDate(Task.URGENCY_SPECIFIC_DAY_TIME, tomorrow + 17 * HOUR)
+        val parent = newTask("parent", dueDate = morning)
+        setStatus(newTask("child", parent = parent.id, dueDate = evening), Task.Status.IN_PROCESS)
+        setStatus(newTask("doing", dueDate = evening), Task.Status.IN_PROCESS)
+
+        val state = viewModel().await { it.cards(BoardColumn.IN_PROGRESS).size == 2 }
+
+        assertEquals(
+            listOf(listOf("doing", "child")),
+            state.groups(BoardColumn.IN_PROGRESS).map { (_, cards) -> cards.map { it.task.title } },
+        )
+    }
+
+    @Test
+    fun groupsFollowGroupDirection() {
+        fun card(id: Long, sortGroup: Long) =
+            BoardCard(TaskContainer(task = Task(id = id, title = "$id"), sortGroup = sortGroup), color = 0)
+        val today = currentTimeMillis().startOfDay()
+        val state = BoardViewModel.State(
+            title = "",
+            columns = mapOf(BoardColumn.TODO to listOf(card(1, 0), card(2, today + DAY), card(3, today - DAY))),
+            groupMode = SortHelper.SORT_DUE,
+            startOfToday = today,
+        )
+        fun BoardViewModel.State.ids() = groups(BoardColumn.TODO).map { (_, cards) -> cards.single().id }
+
+        assertEquals(listOf(3L, 2L, 1L), state.ids())
+        assertEquals(listOf(1L, 2L, 3L), state.copy(groupAscending = false).ids())
+        assertEquals(listOf(null to state.cards(BoardColumn.TODO)), state.copy(groupMode = null).groups(BoardColumn.TODO))
     }
 
     @Test
@@ -974,5 +1032,6 @@ class BoardViewModelTest : TaskListTest() {
         private const val GOOGLE_ACCOUNT = "google-account"
         private const val GOOGLE_LIST = "google-list"
         private const val DAY = 86_400_000L
+        private const val HOUR = 3_600_000L
     }
 }

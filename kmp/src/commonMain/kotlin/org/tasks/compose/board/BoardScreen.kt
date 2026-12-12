@@ -889,12 +889,11 @@ private fun Whiteboard(
                 val gridState = gridStates.getValue(column)
                 val label = columnTitle(column)
                 NoteColumn(
-                    cards = columns[column].orEmpty(),
+                    groups = state.groups(column, columns[column].orEmpty()),
                     geometry = geometry,
                     state = gridState,
                     raised = raised,
                     moving = { it in movingIds },
-                    header = { state.header(it, column) },
                     headerTitle = { state.headers[it] },
                     isCollapsed = { state.isCollapsed(column, it) },
                     onToggleGroup = { onToggleGroup(column, it) },
@@ -1043,12 +1042,11 @@ private fun Whiteboard(
 
 @Composable
 private fun NoteColumn(
-    cards: List<BoardCard>,
+    groups: List<Pair<Long?, List<BoardCard>>>,
     geometry: BoardGeometry,
     state: LazyStaggeredGridState,
     raised: () -> Long?,
     moving: (Long) -> Boolean,
-    header: (BoardCard) -> Long?,
     headerTitle: (Long) -> String?,
     isCollapsed: (Long) -> Boolean,
     onToggleGroup: (Long) -> Unit,
@@ -1069,7 +1067,7 @@ private fun NoteColumn(
         horizontalArrangement = Arrangement.spacedBy(spacing.toDp()),
         modifier = modifier,
     ) {
-        cards.groupBy(header).entries.forEachIndexed { index, (value, group) ->
+        groups.forEachIndexed { index, (value, group) ->
             val title = value?.let(headerTitle)
             val collapsed = value != null && title != null && isCollapsed(value)
             if (value != null && title != null) {
