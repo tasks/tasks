@@ -273,10 +273,6 @@
         <item quantity="one">நேரம்</item>
         <item quantity="other">நேரங்கள்</item>
     </plurals>
-    <plurals name="task_count">
-        <item quantity="one">%d பணி</item>
-        <item quantity="other">%d பணிகள்</item>
-    </plurals>
     <string name="EPr_manage_delete_gcal_status">%d நாள்காட்டி நிகழ்வுகள் நீக்கப்பட்டன!</string>
     <string name="TEA_timer_elap">கழிந்தது %s</string>
     <string name="TEA_timer_est">எஸ்டி. %s</string>

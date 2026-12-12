@@ -108,10 +108,6 @@
     <string name="ring_nonstop">Անդադար զանգել</string>
     <string name="snooze_all">Հետաձգել բոլորը</string>
     <string name="repeat_option_custom">Այլ․․․</string>
-    <plurals name="task_count">
-        <item quantity="one">%d անելիք</item>
-        <item quantity="other">%d անելիք</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">անգամ</item>
         <item quantity="other">անգամ</item>

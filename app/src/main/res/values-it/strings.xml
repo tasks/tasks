@@ -92,11 +92,6 @@
     <string name="ring_nonstop">Suona ininterrottamente</string>
     <string name="snooze_all">Posticipa tutti</string>
     <string name="repeat_option_custom">Personalizzato…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d attività</item>
-        <item quantity="many">%d attività</item>
-        <item quantity="other">%d attività</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">volta</item>
         <item quantity="many">volte</item>

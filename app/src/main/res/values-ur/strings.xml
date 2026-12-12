@@ -140,10 +140,6 @@
         <item quantity="one">وقت</item>
         <item quantity="other">اوقات</item>
     </plurals>
-    <plurals name="task_count">
-        <item quantity="one">%d ٹاسک</item>
-        <item quantity="other">%d ٹاسکس</item>
-    </plurals>
     <string name="tomorrow">آنے والا کل</string>
     <string name="today">آج</string>
     <plurals name="Ntasks">

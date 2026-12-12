@@ -91,11 +91,6 @@
     <string name="ring_nonstop">Sonar sin parar</string>
     <string name="snooze_all">Posponer todo</string>
     <string name="repeat_option_custom">Personalizado…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d tarea</item>
-        <item quantity="many">%d tareas</item>
-        <item quantity="other">%d tareas</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">vez</item>
         <item quantity="many">veces</item>

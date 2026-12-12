@@ -242,10 +242,6 @@
         <item quantity="one">gang</item>
         <item quantity="other">gange</item>
     </plurals>
-    <plurals name="task_count">
-        <item quantity="one">%d opgave</item>
-        <item quantity="other">%d opgaver</item>
-    </plurals>
     <string name="repeat_option_custom">Tilpas…</string>
     <string name="snooze_all">Udsæt alle</string>
     <string name="ring_nonstop">Ring uafbrudt</string>

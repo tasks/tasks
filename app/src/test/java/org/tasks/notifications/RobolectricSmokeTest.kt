@@ -21,7 +21,7 @@ class RobolectricSmokeTest {
 
         assertEquals("org.tasks", context.packageName)
         assertTrue(context.getString(R.string.TAd_actionEditTask).isNotBlank())
-        assertTrue(context.resources.getQuantityString(R.plurals.task_count, 2, 2).isNotBlank())
+        assertTrue(context.resources.getQuantityString(R.plurals.repeat_times, 2, 2).isNotBlank())
     }
 
     @Test

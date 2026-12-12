@@ -92,10 +92,6 @@
     <string name="ring_nonstop">Folyamatos csengés</string>
     <string name="snooze_all">Szundi mind</string>
     <string name="repeat_option_custom">Egyéni…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d feladat</item>
-        <item quantity="other">%d feladat</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">alkalommal</item>
         <item quantity="other">alkalommal</item>

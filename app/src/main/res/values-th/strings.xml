@@ -221,9 +221,6 @@
     <plurals name="repeat_times">
         <item quantity="other">เวลา</item>
     </plurals>
-    <plurals name="task_count">
-        <item quantity="other">%d งาน</item>
-    </plurals>
     <string name="snooze_all">ปิดเสียงเตือนทั้งหมด</string>
     <string name="ring_nonstop">แหวนไม่หยุดนิ่ง</string>
     <string name="ring_five_times">แหวนห้าครั้ง</string>

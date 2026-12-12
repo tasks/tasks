@@ -92,10 +92,6 @@
     <string name="ring_nonstop">계속 울림</string>
     <string name="snooze_all">모든 알람 잠시 미루기</string>
     <string name="repeat_option_custom">사용자설정…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d 할일</item>
-        <item quantity="other">%d 할일들</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">회</item>
         <item quantity="other">회</item>

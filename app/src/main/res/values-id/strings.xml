@@ -70,9 +70,6 @@
     <string name="ring_nonstop">Dering nonstop</string>
     <string name="snooze_all">Tunda semua</string>
     <string name="repeat_option_custom">Khusus…</string>
-    <plurals name="task_count">
-        <item quantity="other">%d tugas</item>
-    </plurals>
     <plurals name="repeat_n_minutes">
         <item quantity="other">%d menit</item>
     </plurals>

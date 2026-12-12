@@ -96,10 +96,6 @@
     <string name="ring_nonstop">Звънене без прекъсване</string>
     <string name="snooze_all">Отлагане на всички</string>
     <string name="repeat_option_custom">По избор…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d задача</item>
-        <item quantity="other">%d задачи</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">път</item>
         <item quantity="other">пъти</item>

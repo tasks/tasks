@@ -89,11 +89,6 @@
     <string name="ring_nonstop">Sonner en continu</string>
     <string name="snooze_all">Tout reporter</string>
     <string name="repeat_option_custom">Personnalisé…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d tâche</item>
-        <item quantity="many">%d tâches</item>
-        <item quantity="other">%d tâches</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">fois</item>
         <item quantity="many">fois</item>

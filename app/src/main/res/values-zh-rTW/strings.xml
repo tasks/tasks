@@ -276,9 +276,6 @@
     <string name="back_button_saves_task">返回鈕儲存工作</string>
     <string name="filter_criteria_unstarted">尚未開始</string>
     <string name="widget_show_title">顯示標題</string>
-    <plurals name="task_count">
-        <item quantity="other">%d 個工作</item>
-    </plurals>
     <plurals name="repeat_n_weeks">
         <item quantity="other">%d 週</item>
     </plurals>

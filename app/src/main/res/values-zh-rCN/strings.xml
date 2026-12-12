@@ -91,9 +91,6 @@
     <string name="ring_nonstop">响个不停</string>
     <string name="snooze_all">全都稍后提醒</string>
     <string name="repeat_option_custom">自定义…</string>
-    <plurals name="task_count">
-        <item quantity="other">%d 个任务</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="other">次</item>
     </plurals>

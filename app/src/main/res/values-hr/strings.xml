@@ -229,11 +229,6 @@
     <string name="widget_show_menu">Pokaži izbornik</string>
     <string name="widget_show_title">Pokaži naslov</string>
     <string name="widget_show_settings">Pokaži postavke</string>
-    <plurals name="task_count">
-        <item quantity="one">%d zadatak</item>
-        <item quantity="few">%d zadatka</item>
-        <item quantity="other">%d zadataka</item>
-    </plurals>
     <string name="snooze_all">Odgodi sve</string>
     <string name="ring_nonstop">Zvoni neprekidno</string>
     <string name="ring_five_times">Zvoni pet puta</string>

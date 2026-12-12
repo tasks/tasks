@@ -277,9 +277,6 @@
     <plurals name="repeat_times">
         <item quantity="other">lần</item>
     </plurals>
-    <plurals name="task_count">
-        <item quantity="other">%d công việc</item>
-    </plurals>
     <string name="repeat_option_custom">Tuỳ chỉnh…</string>
     <string name="snooze_all">Báo lại tất cả</string>
     <string name="CFC_startBefore_name">Bắt đầu trước…</string>

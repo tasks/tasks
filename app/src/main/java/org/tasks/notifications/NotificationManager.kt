@@ -50,6 +50,8 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.min
+import tasks.kmp.generated.resources.task_count
+import org.tasks.resources.getPluralString
 
 @Singleton
 class NotificationManager @Inject constructor(
@@ -379,8 +381,7 @@ class NotificationManager @Inject constructor(
         val taskIds = tasks.map { it.id }
         var maxPriority = 3
         val localized = localeContext
-        val summaryTitle =
-            localized.resources.getQuantityString(R.plurals.task_count, taskCount, taskCount)
+        val summaryTitle = getPluralString(Res.plurals.task_count, taskCount, taskCount)
         val style = NotificationCompat.InboxStyle().setBigContentTitle(summaryTitle)
         val titles: MutableList<String?> = ArrayList()
         val ticker: MutableList<String?> = ArrayList()

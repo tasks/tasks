@@ -96,11 +96,6 @@
     <string name="ring_nonstop">Zvoniť neustále</string>
     <string name="snooze_all">Uspi všetko</string>
     <string name="repeat_option_custom">Vlastné…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d úloha</item>
-        <item quantity="few">%d úlohy</item>
-        <item quantity="other">%d úloh</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">raz</item>
         <item quantity="few">krát</item>

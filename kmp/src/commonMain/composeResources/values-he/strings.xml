@@ -162,7 +162,7 @@
     <string name="about">אודות</string>
     <string name="widget_settings">הגדרות יישומון</string>
     <plurals name="task_count">
-        <item quantity="one">משימה %1$d</item>
+        <item quantity="one">משימה אחת</item>
         <item quantity="two">%1$d משימות</item>
         <item quantity="other">%1$d משימות</item>
     </plurals>

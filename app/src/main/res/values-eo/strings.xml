@@ -16,10 +16,6 @@
         <item quantity="one">fojo</item>
         <item quantity="other">fojoj</item>
     </plurals>
-    <plurals name="task_count">
-        <item quantity="one">%d tasko</item>
-        <item quantity="other">%d taskoj</item>
-    </plurals>
     <string name="repeat_option_custom">Propra…</string>
     <string name="no_start_date">Sen komencdato</string>
     <string name="custom_filter_and">KAJ</string>

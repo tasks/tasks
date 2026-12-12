@@ -97,10 +97,6 @@
     <string name="ring_nonstop">Doinua etengabe</string>
     <string name="snooze_all">Atzeratu denak</string>
     <string name="repeat_option_custom">Pertsonalizatua…</string>
-    <plurals name="task_count">
-        <item quantity="one">Zeregin %d</item>
-        <item quantity="other">%d zeregin</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">aldiz</item>
         <item quantity="other">aldiz</item>

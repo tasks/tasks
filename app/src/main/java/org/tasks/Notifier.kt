@@ -24,6 +24,9 @@ import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.math.min
+import tasks.kmp.generated.resources.task_count
+import tasks.kmp.generated.resources.Res
+import org.tasks.resources.getPluralString
 
 class Notifier @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -49,7 +52,7 @@ class Notifier @Inject constructor(
             intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val summaryTitle = context.resources.getQuantityString(R.plurals.task_count, count, count)
+        val summaryTitle = getPluralString(Res.plurals.task_count, count, count)
         val style = NotificationCompat.InboxStyle().setBigContentTitle(summaryTitle)
         var maxPriority = 3
         for (task in tasks) {

@@ -154,11 +154,6 @@
         <item quantity="few">ori</item>
         <item quantity="other">ori</item>
     </plurals>
-    <plurals name="task_count">
-        <item quantity="one">%d sarcină</item>
-        <item quantity="few">%d sarcini</item>
-        <item quantity="other">%d sarcini</item>
-    </plurals>
     <string name="repeat_option_custom">Personalizat…</string>
     <string name="snooze_all">Amână tot</string>
     <string name="ring_nonstop">Sună non-stop</string>

@@ -113,14 +113,6 @@
     <string name="action_new_task">مهمة جديدة</string>
     <string name="help">مساعدة</string>
     <string name="take_a_picture">التقط صورة</string>
-    <plurals name="task_count">
-        <item quantity="zero">%d مهمة</item>
-        <item quantity="one">%d مهمة</item>
-        <item quantity="two">مهمتين</item>
-        <item quantity="few">%d مهام</item>
-        <item quantity="many">%d مهمة</item>
-        <item quantity="other">%d مهمة</item>
-    </plurals>
     <string name="icon">الأيقونة</string>
     <string name="copy">نسخ</string>
     <string name="date_shortcut_night">ليلًا</string>

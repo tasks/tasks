@@ -21,6 +21,9 @@ import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
 import timber.log.Timber
 import javax.inject.Inject
+import tasks.kmp.generated.resources.task_count
+import tasks.kmp.generated.resources.Res
+import org.tasks.resources.getPluralString
 
 @AndroidEntryPoint
 class DashClockExtension : DashClockExtension() {
@@ -67,7 +70,7 @@ class DashClockExtension : DashClockExtension() {
                     .visible(true)
                     .icon(R.drawable.ic_check_white_24dp)
                     .status(count.toString())
-                    .expandedTitle(resources.getQuantityString(R.plurals.task_count, count, count))
+                    .expandedTitle(getPluralString(Res.plurals.task_count, count, count))
                     .expandedBody(filter.title)
                     .clickIntent(clickIntent)
             if (count == 1) {

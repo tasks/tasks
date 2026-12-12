@@ -115,10 +115,6 @@
     <string name="ring_nonstop">To\'xtovsiz jiringlash</string>
     <string name="snooze_all">Hammasini keyinroqqa qoldirish</string>
     <string name="repeat_option_custom">Boshqa…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d ta vazifa</item>
-        <item quantity="other">%d ta vazifa</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">vaqt</item>
         <item quantity="other">vaqtlar</item>

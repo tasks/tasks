@@ -204,4 +204,8 @@
     <string name="mcp_copy">کپی</string>
     <string name="more_options">سایر گزینه‌ها</string>
     <string name="dialog_pane_title">کادر گفتگو</string>
+    <plurals name="task_count">
+        <item quantity="one">%1$d کار</item>
+        <item quantity="other">%1$d کارها</item>
+    </plurals>
 </resources>

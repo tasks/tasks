@@ -90,11 +90,6 @@
     <string name="ring_nonstop">Reproduzir sem parar</string>
     <string name="snooze_all">Adiar todos</string>
     <string name="repeat_option_custom">Personalizado…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d tarefa</item>
-        <item quantity="many">%d tarefas</item>
-        <item quantity="other">%d tarefas</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">vez</item>
         <item quantity="many">vezes</item>

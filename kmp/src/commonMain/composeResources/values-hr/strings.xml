@@ -164,7 +164,7 @@
     <plurals name="task_count">
         <item quantity="one">%1$d zadatak</item>
         <item quantity="few">%1$d zadatka</item>
-        <item quantity="other">%1$d zadatka</item>
+        <item quantity="other">%1$d zadataka</item>
     </plurals>
     <string name="delete_tasks_warning">%1$s će se izbrisati. Ovo se ne može opozvati!</string>
     <string name="name_cannot_be_empty">Ime ne smije biti prazno</string>

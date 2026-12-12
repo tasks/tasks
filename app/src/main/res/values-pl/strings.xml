@@ -91,11 +91,6 @@
     <string name="ring_nonstop">Dzwoń nonstop</string>
     <string name="snooze_all">Uśpij wszystkie</string>
     <string name="repeat_option_custom">Własne ustawienie…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d zadań</item>
-        <item quantity="few">%d zadania</item>
-        <item quantity="many">%d zadań</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">raz</item>
         <item quantity="few">razy</item>

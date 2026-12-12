@@ -124,10 +124,6 @@
     <string name="ring_nonstop">Ring konstant</string>
     <string name="snooze_all">Slumre alle</string>
     <string name="repeat_option_custom">Egendefinert…</string>
-    <plurals name="task_count">
-        <item quantity="one">%d gjøremål</item>
-        <item quantity="other">%d gjøremål</item>
-    </plurals>
     <plurals name="repeat_times">
         <item quantity="one">gang</item>
         <item quantity="other">ganger</item>

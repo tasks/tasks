@@ -145,4 +145,8 @@
     <string name="collapse_subtasks">Ծալել ենթաանելիքները</string>
     <string name="lists">Ցուցակներ</string>
     <string name="guest_create_list_message">Ներկայումս դուք ունեք հյուրի հասանելիություն ընդհանուր ցուցակներին։ Սեփական անձնական ցուցակներ ստեղծելու և դրանք ամպային պահոցի հետ սինխրոնիզացնելու համար պետք է Tasks.org-ի բաժանորդագրություն։ Կամ կարող եք ստեղծել անվճար տեղային ցուցակ, որը կպահվի միայն այս սարքում։</string>
+    <plurals name="task_count">
+        <item quantity="one">%1$d անելիք</item>
+        <item quantity="other">%1$d անելիք</item>
+    </plurals>
 </resources>
