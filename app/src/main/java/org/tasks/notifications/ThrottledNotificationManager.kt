@@ -3,6 +3,7 @@ package org.tasks.notifications
 import android.app.Notification
 import android.content.Context
 import androidx.annotation.RequiresPermission
+import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.NotificationManagerCompat.InterruptionFilter
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -30,6 +31,25 @@ class ThrottledNotificationManager @Inject constructor(
     fun notify(id: Int, notification: Notification) {
         throttle.run {
             notificationManagerCompat.notify(id, notification)
+        }
+    }
+
+    @RequiresPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+    fun update(id: Int, builder: NotificationCompat.Builder) {
+        throttle.run {
+            // A reminder can be dismissed or replaced while waiting in the queue.
+            val current = notificationManagerCompat.activeNotifications
+                .firstOrNull { it.id == id && it.tag == null }?.notification ?: return@run
+            val updated = builder
+                .setGroup(current.group)
+                .setDeleteIntent(current.deleteIntent)
+                .setOnlyAlertOnce(true)
+                .build()
+            if (updated.`when` != current.`when`) return@run
+            val preserved = Notification.FLAG_ONGOING_EVENT or Notification.FLAG_NO_CLEAR or
+                    Notification.FLAG_LOCAL_ONLY
+            updated.flags = updated.flags or (current.flags and preserved)
+            notificationManagerCompat.notify(id, updated)
         }
     }
 

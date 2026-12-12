@@ -124,6 +124,19 @@ class NotificationManager @Inject constructor(
     override suspend fun cancelAll(reason: CancelReason) =
         cancel(SUMMARY_NOTIFICATION_ID.toLong(), reason)
 
+    @SuppressLint("MissingPermission")
+    override suspend fun refreshNotification(taskId: Long) {
+        val reminder = notificationDao.get(taskId) ?: return
+        if (!permissionChecker.canNotify()) return
+        val builder = getTaskNotification(reminder) ?: return
+        builder.setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
+        notificationManager.update(taskId.toInt(), builder)
+        if (preferences.bundleNotifications()) {
+            val summary = buildSummary(notify = false, newNotifications = emptyList()) ?: return
+            notificationManager.update(SUMMARY_NOTIFICATION_ID, summary)
+        }
+    }
+
     override fun triggerNotifications() {
         workManager.triggerNotifications()
     }
@@ -369,13 +382,22 @@ class NotificationManager @Inject constructor(
             fiveTimes: Boolean,
             newNotifications: List<Notification>,
     ) {
-        val tasks = taskDao.activeNotifications()
-        val taskCount = tasks.size
-        if (taskCount == 0) {
+        val builder = buildSummary(notify, newNotifications)
+        if (builder == null) {
             cancelSummaryNotification()
             return
         }
-        Timber.d("Updating summary taskCount=$taskCount notify=$notify nonStop=$nonStop fiveTimes=$fiveTimes newNotifications=$newNotifications")
+        notify(SUMMARY_NOTIFICATION_ID.toLong(), builder, notify, nonStop, fiveTimes)
+    }
+
+    private suspend fun buildSummary(
+        notify: Boolean,
+        newNotifications: List<Notification>,
+    ): NotificationCompat.Builder? {
+        val tasks = taskDao.activeNotifications()
+        val taskCount = tasks.size
+        if (taskCount == 0) return null
+        Timber.d("Updating summary taskCount=$taskCount notify=$notify newNotifications=$newNotifications")
         val taskIds = tasks.map { it.id }
         var maxPriority = 3
         val localized = localeContext
@@ -425,10 +447,10 @@ class NotificationManager @Inject constructor(
                     context,
                     0,
                     snoozeIntent,
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
                 )
         )
-        notify(SUMMARY_NOTIFICATION_ID.toLong(), builder, notify, nonStop, fiveTimes)
+        return builder
     }
 
     data class ActionLabels(

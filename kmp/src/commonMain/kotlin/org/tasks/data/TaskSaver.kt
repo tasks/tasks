@@ -96,6 +96,10 @@ class TaskSaver(
         }
         if (task.dueDate != original?.dueDate && task.dueDate > currentTimeMillis()) {
             notifier.cancel(task.id, CancelReason.DUE_DATE_CHANGE)
+        } else if (original != null && !task.isCompleted && !task.isDeleted &&
+            (task.priority != original.priority || task.title != original.title)
+        ) {
+            notifier.refreshNotification(task.id)
         }
         if (completionDateModified || deletionDateModified) {
             locationService.updateGeofences(task.id)
