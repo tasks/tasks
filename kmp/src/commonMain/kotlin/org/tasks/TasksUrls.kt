@@ -4,6 +4,7 @@ object TasksUrls {
     const val CHANGELOG = "https://tasks.org/changelog"
     const val DOCUMENTATION = "https://tasks.org/"
     const val NOTIFICATIONS = "https://tasks.org/notifications"
+    const val PERSISTENT_NOTIFICATIONS = "https://tasks.org/docs/notifications#persistent-notifications"
     const val ISSUE_TRACKER = "https://github.com/tasks/tasks/issues"
     const val REDDIT = "https://reddit.com/r/tasks"
     const val SOURCE_CODE = "https://tasks.org/source"
