@@ -45,6 +45,8 @@ class Preferences @JvmOverloads constructor(
 
     private val notificationDefaults = NotificationSettings()
 
+    private val persistentReminderSupport = PersistentReminderSupport(context)
+
     private val drawerDefaults = DrawerSettings()
 
     private val lookAndFeelDefaults = LookAndFeelSettings()
@@ -97,10 +99,7 @@ class Preferences @JvmOverloads constructor(
         get() = getMillisOfDayPref(R.string.p_rmd_quietEnd, notificationDefaults.quietHoursEnd)
 
     override suspend fun notificationSettings() = NotificationSettings(
-        persistentNotifications = getBoolean(
-            R.string.p_rmd_persistent,
-            notificationDefaults.persistentNotifications
-        ),
+        persistentNotifications = usePersistentReminders(),
         wearableNotifications = getBoolean(
             R.string.p_wearable_notifications,
             notificationDefaults.wearableNotifications
@@ -706,8 +705,10 @@ class Preferences @JvmOverloads constructor(
 
     fun bundleNotifications(): Boolean = getBoolean(R.string.p_bundle_notifications, true)
 
+    fun persistentRemindersAvailable(): Boolean = persistentReminderSupport.isAvailable()
+
     fun usePersistentReminders(): Boolean =
-            AndroidUtilities.preUpsideDownCake() && getBoolean(R.string.p_rmd_persistent, true)
+        getBoolean(R.string.p_rmd_persistent, true) && persistentRemindersAvailable()
 
     fun useSwipeToSnooze(): Boolean =
             getBoolean(R.string.p_rmd_swipe_to_snooze_enabled, false) && !usePersistentReminders()
