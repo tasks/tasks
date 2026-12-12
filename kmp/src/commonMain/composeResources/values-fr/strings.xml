@@ -789,4 +789,5 @@
     <string name="board_home_space">Basculer à l\'espace d\'accueil</string>
     <string name="board">Tableau</string>
     <string name="guest_create_list_message">Vous disposez actuellement d'un accès invité aux listes partagées. Pour créer et synchroniser vos propres listes privées sur le cloud, vous devez souscrire un abonnement à Tasks.org. Vous pouvez également créer une liste locale gratuite qui restera sur cet appareil.</string>
+    <string name="works_with_xr_description">Épinglez des tableaux de type Kanban sur vos murs</string>
 </resources>
