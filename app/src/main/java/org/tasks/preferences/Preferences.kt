@@ -14,7 +14,6 @@ import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import androidx.preference.PreferenceManager
 import androidx.datastore.preferences.core.Preferences
-import com.todoroo.andlib.utility.AndroidUtilities
 import com.todoroo.astrid.activity.BeastModePreferences
 import com.todoroo.astrid.core.SortHelper
 import org.tasks.BuildConfig
@@ -40,6 +39,8 @@ class Preferences @JvmOverloads constructor(
     private val prefs: SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     private val notificationDefaults = NotificationSettings()
+
+    private val persistentReminderSupport = PersistentReminderSupport(context)
 
     private val drawerDefaults = DrawerSettings()
 
@@ -93,10 +94,7 @@ class Preferences @JvmOverloads constructor(
         get() = getMillisOfDayPref(R.string.p_rmd_quietEnd, notificationDefaults.quietHoursEnd)
 
     override suspend fun notificationSettings() = NotificationSettings(
-        persistentNotifications = getBoolean(
-            R.string.p_rmd_persistent,
-            notificationDefaults.persistentNotifications
-        ),
+        persistentNotifications = usePersistentReminders(),
         wearableNotifications = getBoolean(
             R.string.p_wearable_notifications,
             notificationDefaults.wearableNotifications
@@ -681,8 +679,10 @@ class Preferences @JvmOverloads constructor(
 
     fun bundleNotifications(): Boolean = getBoolean(R.string.p_bundle_notifications, true)
 
+    fun persistentRemindersAvailable(): Boolean = persistentReminderSupport.isAvailable()
+
     fun usePersistentReminders(): Boolean =
-            AndroidUtilities.preUpsideDownCake() && getBoolean(R.string.p_rmd_persistent, true)
+        getBoolean(R.string.p_rmd_persistent, true) && persistentRemindersAvailable()
 
     fun useSwipeToSnooze(): Boolean =
             getBoolean(R.string.p_rmd_swipe_to_snooze_enabled, false)
