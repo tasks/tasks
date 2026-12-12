@@ -763,4 +763,6 @@
     <string name="guest_create_list_message">你当前有共享清单的来宾权限。要创建并同步自己的私人清单到云端需要 Tasks.org 订阅。也可以创建保留在此设备上的免费本地清单。</string>
     <string name="works_with_xr_description">固定看板式样的板到你的墙上</string>
     <string name="board">板</string>
+    <string name="expand_group">展开组</string>
+    <string name="collapse_group">折叠组</string>
 </resources>
