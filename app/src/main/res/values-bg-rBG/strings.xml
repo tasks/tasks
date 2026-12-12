@@ -394,4 +394,6 @@
     <string name="sort_options">Настройки на сортиране</string>
     <string name="write_permission_label">Променяне на задачи</string>
     <string name="permission_write_tasks">Добавяне, промяна и премахване на задачи, списъци, етикети и места</string>
+    <string name="syncing_tasks">Синхронизиране на задачите</string>
+    <string name="shortcut_creation_failed">Грешка при добавяне на бърз достъп</string>
 </resources>
