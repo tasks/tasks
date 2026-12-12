@@ -60,6 +60,14 @@ data class TasksAccountState(
     val deleteAccount: DeleteAccountState = DeleteAccountState.Idle,
 )
 
+val CaldavAccount.hasCredentials: Boolean
+    get() = !username.isNullOrBlank() && !password.isNullOrBlank()
+
+val TasksAccountState.canDeleteAccount: Boolean
+    get() = account?.let {
+        it.accountType == CaldavAccount.TYPE_TASKS && it.hasCredentials && !it.isLoggedOut()
+    } == true
+
 enum class DeleteAccountState {
     Idle,
     Deleting,
@@ -304,14 +312,13 @@ open class TasksAccountViewModel(
         if (_deleteAccount.value == DeleteAccountState.Deleting) return
         val uuid = accountUuid.value
         val account = account.value ?: uuid?.let { caldavDao.getAccountByUuid(it) }
-        val username = account?.username?.takeIf(String::isNotBlank)
-        if (username == null) {
+        if (account?.hasCredentials != true) {
             Logger.w { "Nothing to delete: uuid=$uuid account=${account != null}" }
             return
         }
         _deleteAccount.value = DeleteAccountState.Deleting
         val deleted = try {
-            provider.forTasksAccount(account).use { it.deleteAccount(username) }
+            provider.forTasksAccount(account).use { it.deleteAccount() }
         } catch (e: CancellationException) {
             _deleteAccount.value = DeleteAccountState.Idle
             throw e

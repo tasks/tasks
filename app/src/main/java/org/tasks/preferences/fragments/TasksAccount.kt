@@ -6,10 +6,15 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
 import android.view.ViewGroup
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -25,8 +30,12 @@ import org.tasks.LocalBroadcastManager
 import org.tasks.R
 import org.tasks.TasksUrls
 import org.tasks.analytics.AnalyticsEvents
+import org.jetbrains.compose.resources.stringResource
+import org.tasks.preferences.BasePreferences
 import org.tasks.resources.getString
+import org.tasks.viewmodel.canDeleteAccount
 import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.delete_account
 import tasks.kmp.generated.resources.url_app_passwords
 import tasks.kmp.generated.resources.url_sponsor
 import org.tasks.analytics.Firebase
@@ -87,6 +96,22 @@ class TasksAccount : Fragment() {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val account = state.account
             val subscription by inventory.subscription.collectAsStateWithLifecycle()
+            var showDeleteAccountDialog by rememberSaveable { mutableStateOf(false) }
+            val canDeleteAccount = state.canDeleteAccount
+            val deleteAccountTitle = stringResource(Res.string.delete_account)
+
+            DisposableEffect(canDeleteAccount, deleteAccountTitle) {
+                val menu = (activity as? BasePreferences)?.toolbar?.menu
+                if (canDeleteAccount) {
+                    menu?.add(Menu.NONE, R.id.menu_delete_account, Menu.NONE, deleteAccountTitle)
+                        ?.setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_NEVER)
+                        ?.setOnMenuItemClickListener {
+                            showDeleteAccountDialog = true
+                            true
+                        }
+                }
+                onDispose { menu?.removeItem(R.id.menu_delete_account) }
+            }
 
             // Trigger re-reads on refresh events
             val trigger by refreshTrigger
@@ -192,8 +217,15 @@ class TasksAccount : Fragment() {
                         }
                     }
                 },
-                onDismissDeleteAccount = { viewModel.dismissDeleteAccount() },
-                onAccountDeleted = { activity?.onBackPressedDispatcher?.onBackPressed() },
+                showDeleteAccountDialog = showDeleteAccountDialog,
+                onDismissDeleteAccount = {
+                    showDeleteAccountDialog = false
+                    viewModel.dismissDeleteAccount()
+                },
+                onAccountDeleted = {
+                    showDeleteAccountDialog = false
+                    activity?.onBackPressedDispatcher?.onBackPressed()
+                },
                 onAcceptTos = {
                     viewModel.acceptTos(firebase.getTosVersion())
                 },

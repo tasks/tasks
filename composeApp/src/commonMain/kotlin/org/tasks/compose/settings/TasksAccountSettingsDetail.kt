@@ -16,6 +16,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
@@ -37,6 +40,7 @@ import org.tasks.TasksUrls
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.viewmodel.TasksAccountViewModel
 import org.tasks.viewmodel.TasksAccountViewModel.Companion.DEFAULT_TOS_VERSION
+import org.tasks.viewmodel.canDeleteAccount
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.tasks_org
@@ -72,6 +76,7 @@ fun TasksAccountSettingsDetail(
     }
 
     val state by viewModel.state.collectAsState()
+    var showDeleteAccountDialog by rememberSaveable(pane.uuid) { mutableStateOf(false) }
     val account = state.account?.takeIf { it.uuid == pane.uuid }
     LaunchedEffect(account?.uuid, account?.password) {
         if (account != null) {
@@ -97,6 +102,11 @@ fun TasksAccountSettingsDetail(
                             name = TasksIcons.ARROW_BACK,
                             contentDescription = stringResource(Res.string.back),
                         )
+                    }
+                },
+                actions = {
+                    if (state.canDeleteAccount) {
+                        AccountOverflowMenu(onDeleteAccount = { showDeleteAccountDialog = true })
                     }
                 },
             )
@@ -182,8 +192,15 @@ fun TasksAccountSettingsDetail(
                         }
                     }
                 },
-                onDismissDeleteAccount = { viewModel.dismissDeleteAccount() },
-                onAccountDeleted = onNavigateBack,
+                showDeleteAccountDialog = showDeleteAccountDialog,
+                onDismissDeleteAccount = {
+                    showDeleteAccountDialog = false
+                    viewModel.dismissDeleteAccount()
+                },
+                onAccountDeleted = {
+                    showDeleteAccountDialog = false
+                    onNavigateBack()
+                },
                 onAcceptTos = { viewModel.acceptTos(DEFAULT_TOS_VERSION) },
                 onViewTos = {
                     uriHandler.openUri(TasksUrls.TOS)

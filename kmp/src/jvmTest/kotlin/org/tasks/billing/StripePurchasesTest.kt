@@ -137,7 +137,7 @@ class StripePurchasesTest {
             claims++
             return claimResult
         }
-        override suspend fun deleteAccount(confirm: String) = false
+        override suspend fun deleteAccount() = false
         override suspend fun claimAppleSubscription(signedTransaction: String) =
             AppleSubscriptionResult.Failed
         override fun close() = Unit

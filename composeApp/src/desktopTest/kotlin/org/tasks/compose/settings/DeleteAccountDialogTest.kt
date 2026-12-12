@@ -9,9 +9,9 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -30,6 +30,7 @@ class DeleteAccountDialogTest {
         uuid = "uuid",
         name = "user@example.org",
         username = "google_1",
+        password = "secret",
         accountType = CaldavAccount.TYPE_TASKS,
     )
 
@@ -135,16 +136,17 @@ class DeleteAccountDialogTest {
     }
 
     @Test
-    fun aCaldavAccountCannotBeDeletedHere() = runComposeUiTest {
-        setContent { Screen(account = tasksAccount.copy(accountType = CaldavAccount.TYPE_CALDAV)) }
-        awaitText("Log out")
+    fun theOverflowMenuOpensTheDialog() = runComposeUiTest {
+        var opened = 0
+        setContent { AccountOverflowMenu(onDeleteAccount = { opened++ }) }
 
-        assertMissing("Delete account")
+        onNodeWithContentDescription("More options").performClick()
+        onNodeWithText("Delete account").performClick()
+
+        assertEquals(1, opened)
     }
 
     private fun androidx.compose.ui.test.ComposeUiTest.openDialog() {
-        awaitText("Delete account")
-        onNodeWithText("Delete account").performScrollTo().performClick()
         awaitText(
             "Your Tasks.org account will be permanently deleted. This cannot be undone!"
         )
@@ -192,6 +194,7 @@ class DeleteAccountDialogTest {
             onModifySubscription = {},
             onCancelSubscription = {},
             onLogout = {},
+            showDeleteAccountDialog = true,
             onDeleteAccount = { deletes++ },
             onDismissDeleteAccount = { dismissals++ },
             onAccountDeleted = { leaves++ },

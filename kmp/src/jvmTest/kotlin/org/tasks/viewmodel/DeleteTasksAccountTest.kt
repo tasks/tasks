@@ -42,6 +42,7 @@ class DeleteTasksAccountTest {
         uuid = "uuid",
         name = "user@example.org",
         username = "google_1",
+        password = "secret",
         accountType = CaldavAccount.TYPE_TASKS,
     )
     private val client: TasksAccountClient = mock()
@@ -59,7 +60,7 @@ class DeleteTasksAccountTest {
         whenever(caldavDao.getAccountByUuid(any())).thenReturn(account)
         whenever(caldavDao.subscribeToCalendars()).thenReturn(flowOf(emptyList()))
         whenever(clientFactory.forTasksAccount(any())).thenReturn(client)
-        whenever(client.deleteAccount(any())).thenReturn(true)
+        whenever(client.deleteAccount()).thenReturn(true)
         whenever(subscriptionProvider.subscription).thenReturn(flowOf(null))
         Unit
     }
@@ -73,7 +74,7 @@ class DeleteTasksAccountTest {
 
         viewModel.deleteAccount()
 
-        verify(client).deleteAccount("google_1")
+        verify(client).deleteAccount()
         verify(taskDeleter).delete(account)
         verify(accountDataRepository).clear()
         verify(subscriptionProvider).checkTier()
@@ -91,7 +92,7 @@ class DeleteTasksAccountTest {
 
     @Test
     fun aFailureKeepsEverythingToRetry() = runBlocking {
-        client.stub { onBlocking { deleteAccount(any()) } doThrow RuntimeException("nope") }
+        client.stub { onBlocking { deleteAccount() } doThrow RuntimeException("nope") }
         val viewModel = viewModel()
 
         viewModel.deleteAccount()
@@ -115,7 +116,7 @@ class DeleteTasksAccountTest {
 
     @Test
     fun aCancelledDeleteCanBeDismissedAndRetried() = runBlocking {
-        client.stub { onBlocking { deleteAccount(any()) } doThrow CancellationException("gone") }
+        client.stub { onBlocking { deleteAccount() } doThrow CancellationException("gone") }
         val viewModel = viewModel()
 
         try {
@@ -142,14 +143,35 @@ class DeleteTasksAccountTest {
     }
 
     @Test
-    fun anAccountWithoutAUsernameHasNothingToConfirmWith() = runBlocking {
-        val blank = account.copy(username = "")
-        whenever(caldavDao.watchAccounts()).thenReturn(flowOf(listOf(blank)))
-        whenever(caldavDao.getAccountByUuid(any())).thenReturn(blank)
+    fun anAccountWithoutAUsernameIsNotDeleted() = runBlocking {
+        withAccount(account.copy(username = ""))
 
         viewModel().deleteAccount()
 
-        verify(client, never()).deleteAccount(any())
+        verify(client, never()).deleteAccount()
+        verify(taskDeleter, never()).delete(any<CaldavAccount>())
+        Unit
+    }
+
+    @Test
+    fun anAccountWithoutAPasswordIsNotDeleted() = runBlocking {
+        withAccount(account.copy(password = ""))
+
+        viewModel().deleteAccount()
+
+        verify(client, never()).deleteAccount()
+        verify(taskDeleter, never()).delete(any<CaldavAccount>())
+        Unit
+    }
+
+    @Test
+    fun aMissingAccountHasNothingToDelete() = runBlocking {
+        whenever(caldavDao.watchAccounts()).thenReturn(flowOf(emptyList()))
+        whenever(caldavDao.getAccountByUuid(any())).thenReturn(null)
+
+        viewModel().deleteAccount()
+
+        verify(client, never()).deleteAccount()
         Unit
     }
 
@@ -159,13 +181,13 @@ class DeleteTasksAccountTest {
 
         viewModel().deleteAccount()
 
-        verify(client).deleteAccount("google_1")
+        verify(client).deleteAccount()
         Unit
     }
 
     @Test
     fun openingAnotherAccountStartsFresh() = runBlocking {
-        whenever(client.deleteAccount(any())).thenReturn(false)
+        whenever(client.deleteAccount()).thenReturn(false)
         val viewModel = viewModel()
         viewModel.deleteAccount()
         viewModel.awaitDeleteState(DeleteAccountState.Failed)
@@ -208,6 +230,11 @@ class DeleteTasksAccountTest {
 
         viewModel().awaitPaidProvider(null)
         Unit
+    }
+
+    private suspend fun withAccount(account: CaldavAccount) {
+        whenever(caldavDao.watchAccounts()).thenReturn(flowOf(listOf(account)))
+        whenever(caldavDao.getAccountByUuid(any())).thenReturn(account)
     }
 
     private fun sponsoring(product: String?) {

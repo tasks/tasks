@@ -163,6 +163,7 @@ fun TasksAccountScreen(
     onModifySubscription: () -> Unit,
     onCancelSubscription: () -> Unit,
     onLogout: () -> Unit,
+    showDeleteAccountDialog: Boolean,
     onDeleteAccount: () -> Unit,
     onDismissDeleteAccount: () -> Unit,
     onAccountDeleted: () -> Unit,
@@ -171,15 +172,12 @@ fun TasksAccountScreen(
     onDismissTos: () -> Unit,
 ) {
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
-    var showDeleteAccountDialog by rememberSaveable { mutableStateOf(false) }
     var showRegenerateDialog by rememberSaveable { mutableStateOf(false) }
     var deletePasswordId by rememberSaveable { mutableStateOf<Int?>(null) }
     var deletePasswordDescription by rememberSaveable { mutableStateOf<String?>(null) }
     var showDescriptionDialog by rememberSaveable { mutableStateOf(false) }
     var showCalendarDialog by rememberSaveable { mutableStateOf(false) }
     var showManageSheet by rememberSaveable { mutableStateOf(false) }
-    val canDeleteAccount = state.account?.accountType == CaldavAccount.TYPE_TASKS &&
-        !state.account.username.isNullOrBlank()
 
     Column(
         modifier = Modifier
@@ -412,17 +410,6 @@ fun TasksAccountScreen(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
         )
 
-        if (canDeleteAccount) {
-            Spacer(modifier = Modifier.height(SettingsCardGap))
-            DangerCard(
-                icon = TasksIcons.DELETE,
-                title = stringResource(Res.string.delete_account),
-                tint = MaterialTheme.colorScheme.error,
-                onClick = { showDeleteAccountDialog = true },
-                modifier = Modifier.padding(horizontal = SettingsContentPadding),
-            )
-        }
-
         Spacer(modifier = Modifier.height(SettingsContentPadding))
         Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
@@ -456,7 +443,6 @@ fun TasksAccountScreen(
             onDelete = onDeleteAccount,
             onOpenSponsor = onOpenSponsor,
             onDismiss = {
-                showDeleteAccountDialog = false
                 if (state.deleteAccount == DeleteAccountState.Deleted) {
                     onAccountDeleted()
                 } else {

@@ -12,7 +12,6 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
-import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
@@ -152,21 +151,14 @@ class TasksClient(
             }
         }
 
-    override suspend fun deleteAccount(confirm: String): Boolean = translateExceptions {
+    override suspend fun deleteAccount(): Boolean = translateExceptions {
         withContext(Dispatchers.IO) {
             val url = httpUrl?.resolve(ENDPOINT_ACCOUNT) ?: return@withContext false
-            val response = httpClient.delete(url) {
-                contentType(ContentType.Application.Json)
-                setBody(JsonObject(mapOf("confirm" to JsonPrimitive(confirm))).toString())
-            }
+            val response = httpClient.delete(url)
             val status = response.status.value
             when {
                 response.status.isSuccess() -> {
                     Logger.i(tag = TAG) { "Deleted account: HTTP $status" }
-                    true
-                }
-                response.status == HttpStatusCode.Unauthorized -> {
-                    Logger.i(tag = TAG) { "Delete account got HTTP 401, treating the account as already deleted" }
                     true
                 }
                 else -> {

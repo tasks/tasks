@@ -73,7 +73,7 @@ class AppStorePurchasesTest {
         override suspend fun setInboundCalendar(calendar: String?) = null
         override suspend fun claimStripeSubscription(purchaseJwt: String) =
             StripeSubscriptionResult.Failed
-        override suspend fun deleteAccount(confirm: String) = false
+        override suspend fun deleteAccount() = false
         override suspend fun claimAppleSubscription(signedTransaction: String): AppleSubscriptionResult {
             claimed.add(signedTransaction)
             return claimResult
