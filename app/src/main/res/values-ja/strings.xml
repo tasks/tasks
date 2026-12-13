@@ -390,4 +390,9 @@
     <string name="per_list_sort_title">リストごとの並べ替え設定</string>
     <string name="p_per_list_sort">リストごとの並べ替え設定</string>
     <string name="read_more">より詳しく</string>
+    <string name="write_permission_label">タスクを編集</string>
+    <string name="sort_options">オプションを並べ替え</string>
+    <string name="syncing_tasks">タスクを同期中</string>
+    <string name="permission_write_tasks">タスク、リスト、タグ、places を追加、編集、削除する</string>
+    <string name="shortcut_creation_failed">ショートカットを追加できません</string>
 </resources>
