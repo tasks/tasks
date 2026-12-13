@@ -324,7 +324,7 @@
     <string name="your_subscription_expired">Votre abonnement a expiré. Veuillez vous réabonnez dès maintenant pour reprendre le service.</string>
     <string name="background_location_permission_required">Tasks collecte des données de localisation pour permettre des rappels basés sur les emplacements, même lorsque l\'application est fermée ou non utilisée.</string>
     <string name="authorization_cancelled">Autorisation annulée</string>
-    <string name="sign_in_with_google">Connectez-vous avec « Google »</string>
+    <string name="sign_in_with_google">Connectez-vous avec Google</string>
     <string name="authentication_required">Authentification requise</string>
     <string name="migrate_count">Déplacer %s vers Tasks.org</string>
     <string name="migrating_tasks">Migration de tâches</string>
