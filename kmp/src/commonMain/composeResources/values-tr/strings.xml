@@ -493,7 +493,7 @@
     <string name="notification_disable_battery_optimizations_description">Pil optimizasyonları bildirimleri geciktirebilir</string>
     <string name="completion_sound">Tamamlandığında ses çal</string>
     <string name="persistent_notifications">Kalıcı bildirimler</string>
-    <string name="persistent_notifications_description">Kalıcı bildirimler temizlenemez</string>
+    <string name="persistent_notifications_description">Görevi bitirene ya da erteleyene dek anımsatıcıları tut</string>
     <string name="wearable_notifications">Giyilebilir bildirimleri</string>
     <string name="wearable_notifications_summary">Giyilebilirinizde bildirim gösterin</string>
     <string name="bundle_notifications">Bildirimleri sepetle</string>
@@ -751,4 +751,26 @@
     <string name="collapse_subtasks">Alt görevleri gizle</string>
     <string name="lists">Listeler</string>
     <string name="guest_create_list_message">Bu paylaşılan listeye konuk erişiminiz var. Kendi özel listelerinizi oluşturmak ve buluta eşzamanlamak için Tasks.org aboneliğine gereksineceksiniz. Ya da bu aygıtta kalacak ücretsiz yerel liste oluştuabilirsiniz.</string>
+    <string name="works_with_xr_description">Duvarlarınıza Kanban biçimi panolar imleyin</string>
+    <string name="error_no_app_store_subscription">Bu Apple hesabı için App Store aboneliği bulamadık.</string>
+    <string name="pricing_starts_at_renewal">Yenilemede başlar</string>
+    <string name="pricing_keep_plan">Bu planı tut</string>
+    <string name="pricing_renewal_disclosure">Abonelikler, siz iptal edene dek her faturalandırma dönemi için gösterilen fiyattan kendiliğinden yenilenir. Ücretsiz denemeler, bittiklerinde ödemeli aboneliğe döner. Sonraki dönemde ücretlendirilmeyi önlemek için yenileme tarihinizden en az 24 saat önce iptal edin.</string>
+    <string name="board">Pano</string>
+    <string name="board_full_space">Tüm Alana Geç</string>
+    <string name="board_home_space">Ana Alana Geç</string>
+    <string name="board_settings">Pano ayarları</string>
+    <string name="board_font">Yazı tipi</string>
+    <string name="board_font_handwriting">El yazısı</string>
+    <string name="board_font_system">Sistem</string>
+    <string name="board_text_size">Metin boyutu</string>
+    <string name="board_note_size">Yapışkan not boyutu</string>
+    <string name="board_size_smaller">Daha küçük</string>
+    <string name="board_size_small">Küçük</string>
+    <string name="board_size_regular">Sıradan</string>
+    <string name="board_size_large">Büyük</string>
+    <string name="board_size_larger">Daha büyük</string>
+    <string name="board_settings_preview">Çiçekleri sula</string>
+    <string name="expand_group">Kümeyi genişlet</string>
+    <string name="collapse_group">Kümeyi daralt</string>
 </resources>
