@@ -71,7 +71,7 @@
     <string name="etesync_selection_description">Synchronisation du chiffrement de bout en bout</string>
     <string name="decsync_selection_description">Synchronisation basée sur les fichiers</string>
     <string name="sign_in_to_tasks">Connectez-vous à « Tasks.org »</string>
-    <string name="sign_in_with_google">Connectez-vous avec « Google »</string>
+    <string name="sign_in_with_google">Connectez-vous avec Google</string>
     <string name="sign_in_with_github">Connectez-vous avec « GitHub »</string>
     <string name="completed">Terminé</string>
     <string name="filter_overdue">En retard</string>
@@ -790,4 +790,6 @@
     <string name="board">Tableau</string>
     <string name="guest_create_list_message">Vous disposez actuellement d'un accès invité aux listes partagées. Pour créer et synchroniser vos propres listes privées sur le cloud, vous devez souscrire un abonnement à Tasks.org. Vous pouvez également créer une liste locale gratuite qui restera sur cet appareil.</string>
     <string name="works_with_xr_description">Épinglez des tableaux de type Kanban sur vos murs</string>
+    <string name="collapse_group">Réduire le groupe</string>
+    <string name="expand_group">Étendre le groupe</string>
 </resources>
