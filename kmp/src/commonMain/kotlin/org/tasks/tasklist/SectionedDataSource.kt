@@ -12,21 +12,38 @@ class SectionedDataSource(
     val subtaskMode: Int = SortHelper.SORT_MANUAL,
     private val collapsed: Set<Long> = emptySet(),
     private val completedAtBottom: Boolean = true,
+    /**
+     * Manual (or astrid) order: no group headers, only the "Completed" section at the bottom
+     * when completed tasks sort to the bottom. Group mode is ignored for the headers.
+     */
+    val completedSectionOnly: Boolean = false,
 ): List<UiItem> {
     private val tasks = tasks.toMutableList()
 
-    private val sections = if (disableHeaders || groupMode == SortHelper.GROUP_NONE) {
-        mutableMapOf<Int, AdapterSection>()
-    } else {
-        getSections()
+    private val sections = when {
+        disableHeaders -> mutableMapOf()
+        completedSectionOnly -> if (completedAtBottom) getSections() else mutableMapOf()
+        groupMode == SortHelper.GROUP_NONE -> mutableMapOf()
+        else -> getSections()
     }
 
     fun getItem(position: Int): TaskContainer = tasks[sectionedPositionToPosition(position)]
 
     fun getHeaderValue(position: Int): Long = getSection(position).value
 
+    /** True when there are group headers; the completed-only section does not count. */
     val groupsEnabled: Boolean
-        get() = sections.isNotEmpty()
+        get() = sections.isNotEmpty() && !completedSectionOnly
+
+    /**
+     * Drag and drop in manual order may not cross the "Completed" header: open tasks stay
+     * above it, completed tasks (and the rows under it) cannot be dragged at all.
+     */
+    fun isInCompletedSection(position: Int): Boolean =
+        completedSectionOnly &&
+                position in 0..<size &&
+                !isHeader(position) &&
+                getItem(position).parentComplete
 
     fun isHeader(position: Int) = sections[position] != null
 
@@ -100,6 +117,14 @@ class SectionedDataSource(
         val startOfToday = currentTimeMillis().startOfDay()
         for (i in tasks.indices) {
             val task = tasks[i]
+            if (completedSectionOnly) {
+                if (task.parentComplete && (i == 0 || !tasks[i - 1].parentComplete)) {
+                    sections.add(
+                        AdapterSection(i, HEADER_COMPLETED, 0, collapsed.contains(HEADER_COMPLETED))
+                    )
+                }
+                continue
+            }
             val sortGroup = task.sortGroup
             val header = if (completedAtBottom && task.parentComplete) {
                 HEADER_COMPLETED
