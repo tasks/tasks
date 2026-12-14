@@ -397,6 +397,92 @@ class BoardViewModelTest : TaskListTest() {
         awaitSaved(BoardColumn.TODO, listOf("c", "a", "b"))
     }
 
+    private fun manualSubtasks() = DefaultQueryPreferences().apply {
+        subtaskMode = SortHelper.SORT_MANUAL
+        showCompleted = false
+    }
+
+    private fun BoardViewModel.State.subtask(title: String) =
+        columns.values.flatten().flatMap { it.subtasks }.first { it.task.title == title }
+
+    private fun BoardViewModel.State.subtaskTitles(parent: String) =
+        card(parent).subtasks.map { it.task.title }
+
+    @Test
+    fun reordersSubtasksWhenSubtaskSortIsManual() = runBlocking {
+        val parent = newTask("parent")
+        newTask("a", parent = parent.id)
+        newTask("b", parent = parent.id)
+        newTask("c", parent = parent.id)
+        val viewModel = viewModel(preferences = manualSubtasks())
+        val state = viewModel.await { it.subtaskTitles("parent") == listOf("a", "b", "c") }
+        assertTrue(state.canReorderSubtasks)
+
+        viewModel.onDrop(
+            BoardDrop(state.subtask("c"), BoardColumn.TODO, null, null, subtaskSlot = SubtaskSlot(state.subtask("a").id))
+        )
+
+        val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        val reloaded = viewModel(preferences = manualSubtasks(), refreshFlow = refreshes)
+        try {
+            withTimeout(5_000) {
+                while (reloaded.state.value.let { it.loading || it.subtaskTitles("parent") != listOf("c", "a", "b") }) {
+                    refreshes.tryEmit(Unit)
+                    delay(50)
+                }
+            }
+        } finally {
+            reloaded.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun subtaskDropIsIgnoredWithoutManualSubtaskSort() = runBlocking {
+        val parent = newTask("parent")
+        val a = newTask("a", parent = parent.id)
+        newTask("b", parent = parent.id)
+        val viewModel = viewModel(
+            preferences = DefaultQueryPreferences().apply {
+                subtaskMode = SortHelper.SORT_ALPHA
+                showCompleted = false
+            },
+        )
+        val state = viewModel.await { it.subtaskTitles("parent").size == 2 }
+        assertFalse(state.canReorderSubtasks)
+        val shown = state.subtaskTitles("parent")
+        val order = taskDao.fetch(a.id)!!.order
+
+        viewModel.onDrop(
+            BoardDrop(state.subtask("b"), BoardColumn.TODO, null, null, subtaskSlot = SubtaskSlot(a.id))
+        )
+        viewModel.awaitIdle()
+
+        assertEquals(order, taskDao.fetch(a.id)!!.order)
+        assertEquals(shown, viewModel.state.value.subtaskTitles("parent"))
+    }
+
+    @Test
+    fun siblingsAroundSkipDeeperSubtasksAndCousins() {
+        fun card(id: Long, level: Int) = BoardCard(TaskContainer(task = Task(id = id)), color = 0, level = level)
+        val root = card(1, 0).copy(
+            subtasks = listOf(card(2, 1), card(3, 2), card(4, 1), card(5, 2), card(6, 1)),
+        )
+
+        assertEquals(listOf(2L) to listOf(6L), listOf(root).siblingsAround(4))
+        assertEquals(listOf(4L, 2L) to emptyList<Long>(), listOf(root).siblingsAround(6))
+        assertEquals(emptyList<Long>() to emptyList<Long>(), listOf(root).siblingsAround(3))
+        assertEquals(null, listOf(root).siblingsAround(99))
+    }
+
+    @Test
+    fun googlePositionMatchesItsNeighbors() {
+        assertEquals(5L, googlePosition(current = 2, previous = 5, next = 6))
+        assertEquals(3L, googlePosition(current = 7, previous = 2, next = 3))
+        assertEquals(0L, googlePosition(current = 3, previous = null, next = 0))
+        assertEquals(null, googlePosition(current = 3, previous = 2, next = 4))
+        assertEquals(null, googlePosition(current = 3, previous = null, next = null))
+    }
+
     @Test
     fun reorderingParentLeavesSubtasksInOtherColumns() = runBlocking {
         newTask("a")

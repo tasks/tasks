@@ -152,7 +152,9 @@ import org.tasks.board.BoardCard
 import org.tasks.board.BoardColumn
 import org.tasks.board.BoardDrop
 import org.tasks.board.BoardViewModel
+import org.tasks.board.SubtaskSlot
 import org.tasks.board.carriedBy
+import org.tasks.board.siblingsAround
 import org.tasks.compose.TasksDialog
 import org.tasks.compose.components.SymbolIcon
 import org.tasks.data.TaskContainer
@@ -438,6 +440,7 @@ private fun OrbiterButton(icon: String, contentDescription: String, onClick: () 
 private data class Move(
     val column: BoardColumn,
     val next: Long?,
+    val subtask: SubtaskSlot? = null,
 )
 
 private fun Move.index(cards: List<BoardCard>) =
@@ -736,7 +739,21 @@ private fun Whiteboard(
             val state = latestState
             val center = board(active.center(pointer.value, geometry))
             val column = geometry.column(center.x)
-            if (active.card.isSubtask && column == active.from) return null
+            if (active.card.isSubtask && column == active.from) {
+                if (!state.canReorderSubtasks || column == BoardColumn.DONE) return null
+                val root = latestColumns[column].orEmpty()
+                    .firstOrNull { root -> root.subtasks.any { it.id == active.card.id } }
+                    ?: return null
+                val info = gridStates.getValue(column).layoutInfo
+                val item = info.visibleItemsInfo.firstOrNull { it.key == root.id } ?: return null
+                val x = center.x - geometry.columnX(column.ordinal)
+                val y = center.y - geometry.clipTop + info.viewportStartOffset - item.offset.y
+                if (geometry.lane(x) != item.lane || y < 0 || y > item.size.height + geometry.subtaskStep) {
+                    return null
+                }
+                val next = root.subtaskSlot(active, ghostTop = y - geometry.stickyHeight / 2, step = geometry.subtaskStep)
+                return Move(column, null, SubtaskSlot(next))
+            }
             val index = when {
                 column == active.from && (!state.canReorder || column == BoardColumn.DONE) -> state.indexOf(active)
                 column == BoardColumn.DONE -> 0
@@ -797,7 +814,9 @@ private fun Whiteboard(
             val fromIndex = state.indexOf(finished)
             if (target == null || (!finished.card.isSubtask && fromIndex < 0)) return
             val drop = state.drop(finished, target)
-            if (target.column == finished.from && drop.next?.id == state.cards(finished.from).getOrNull(fromIndex + 1)?.id) {
+            if (target.subtask != null) {
+                if (state.cards(finished.from).siblingsAround(finished.card.id)?.second?.firstOrNull() == target.subtask.next) return
+            } else if (target.column == finished.from && drop.next?.id == state.cards(finished.from).getOrNull(fromIndex + 1)?.id) {
                 return
             }
             latestOnDrop(drop)
@@ -1244,7 +1263,22 @@ private fun NoteStack(
 private fun Drag.center(pointer: Offset, geometry: BoardGeometry) =
     pointer - grab + Offset(geometry.stickyWidth / 2, geometry.stickyHeight / 2)
 
+private fun BoardCard.subtaskSlot(drag: Drag, ghostTop: Float, step: Float): Long? {
+    val index = subtasks.indexOfFirst { it.id == drag.card.id }
+    val level = subtasks[index].level
+    val moving = (listOf(drag.card) + drag.carried).mapTo(HashSet()) { it.id }
+    val start = (index - 1 downTo 0).firstOrNull { subtasks[it].level < level }?.plus(1) ?: 0
+    val end = (index + 1 until subtasks.size).firstOrNull { subtasks[it].level < level } ?: subtasks.size
+    return (start until end)
+        .filter { subtasks[it].level == level && subtasks[it].id !in moving }
+        .firstOrNull { (it + 1) * step + step / 2 > ghostTop }
+        ?.let { subtasks[it].id }
+}
+
 private fun BoardViewModel.State.drop(drag: Drag, move: Move): BoardDrop {
+    if (move.subtask != null) {
+        return BoardDrop(drag.card, move.column, null, null, drag.carried, move.subtask)
+    }
     val others = cards(move.column).filterNot { it.id == drag.card.id }
     val index = move.index(others)
     return BoardDrop(drag.card, move.column, others.getOrNull(index - 1), others.getOrNull(index), drag.carried)

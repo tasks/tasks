@@ -56,6 +56,7 @@ import org.tasks.board.BoardCard
 import org.tasks.board.BoardColumn
 import org.tasks.board.BoardDrop
 import org.tasks.board.BoardViewModel
+import org.tasks.board.SubtaskSlot
 import org.tasks.data.TaskContainer
 import com.todoroo.astrid.core.SortHelper
 import org.tasks.data.entity.Task
@@ -168,6 +169,58 @@ class BoardScreenTest {
             waitForIdle()
         }
         assertEquals(parent, result!!.card)
+    }
+
+    private fun dragSubtaskWithinStack(canReorderSubtasks: Boolean, by: Float): BoardDrop? {
+        val subtasks = (1L..3L).map {
+            BoardCard(TaskContainer(task = Task(id = 90 + it, title = "s$it", parent = 90)), 0, level = 1)
+        }
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 90, title = "parent"), children = 3),
+            color = 0,
+            subtasks = subtasks,
+            subtaskCount = 3,
+        )
+        var result: BoardDrop? = null
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            showBoard(
+                BoardViewModel.State(
+                    title = "Board",
+                    columns = mapOf(BoardColumn.TODO to listOf(parent)),
+                    loading = false,
+                    canReorderSubtasks = canReorderSubtasks,
+                ),
+                onDrop = { result = it },
+            )
+            onNodeWithText("s1", useUnmergedTree = true).performMouseInput {
+                moveTo(center)
+                press()
+                repeat(20) { moveBy(Offset(0f, by / 20f)) }
+                release()
+            }
+            waitForIdle()
+        }
+        return result
+    }
+
+    @Test
+    fun draggingSubtaskWithinItsStackReordersIt() {
+        val drop = dragSubtaskWithinStack(canReorderSubtasks = true, by = 96f)!!
+
+        assertEquals(91L, drop.card.id)
+        assertEquals(SubtaskSlot(93L), drop.subtaskSlot)
+    }
+
+    @Test
+    fun draggingSubtaskToTheEndOfItsStack() {
+        val drop = dragSubtaskWithinStack(canReorderSubtasks = true, by = 130f)!!
+
+        assertEquals(SubtaskSlot(null), drop.subtaskSlot)
+    }
+
+    @Test
+    fun subtaskStaysPutWithoutManualSubtaskSort() {
+        assertNull(dragSubtaskWithinStack(canReorderSubtasks = false, by = 96f))
     }
 
     @Test

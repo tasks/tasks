@@ -78,7 +78,30 @@ data class BoardDrop(
     val previous: BoardCard?,
     val next: BoardCard?,
     val carried: List<BoardCard> = emptyList(),
+    val subtaskSlot: SubtaskSlot? = null,
 )
+
+data class SubtaskSlot(val next: Long?)
+
+fun List<BoardCard>.siblingsAround(id: Long): Pair<List<Long>, List<Long>>? {
+    for (root in this) {
+        val index = root.subtasks.indexOfFirst { it.id == id }
+        if (index < 0) continue
+        val level = root.subtasks[index].level
+        fun List<BoardCard>.siblings() = takeWhile { it.level >= level }.filter { it.level == level }.map { it.id }
+        return root.subtasks.subList(0, index).asReversed().siblings() to
+            root.subtasks.subList(index + 1, root.subtasks.size).siblings()
+    }
+    return null
+}
+
+internal fun googlePosition(current: Long, previous: Long?, next: Long?): Long? = when {
+    previous != null && previous > current -> previous
+    previous != null -> previous + 1
+    next != null && next > current -> next - 1
+    next != null -> next
+    else -> null
+}?.takeIf { it != current }
 
 fun List<BoardCard>.carriedBy(index: Int): List<BoardCard> {
     val level = get(index).level
@@ -109,6 +132,7 @@ class BoardViewModel(
         val key: String = "",
         val columns: Map<BoardColumn, List<BoardCard>> = emptyMap(),
         val canReorder: Boolean = false,
+        val canReorderSubtasks: Boolean = false,
         val order: Map<Long, Int> = emptyMap(),
         val loading: Boolean = true,
         val groupMode: Int? = null,
@@ -142,9 +166,12 @@ class BoardViewModel(
 
         fun isCollapsed(column: BoardColumn, header: Long): Boolean = column to header in collapsed
 
-        fun ignores(drop: BoardDrop): Boolean =
-            drop.card.task.task.boardColumn() == drop.column &&
-                (drop.card.isSubtask || !canReorder || drop.column == BoardColumn.DONE)
+        fun ignores(drop: BoardDrop): Boolean = when {
+            drop.card.task.task.boardColumn() != drop.column -> false
+            drop.column == BoardColumn.DONE -> true
+            drop.card.isSubtask -> drop.subtaskSlot == null || !canReorderSubtasks
+            else -> !canReorder
+        }
 
         fun afterDrop(drop: BoardDrop): Map<BoardColumn, List<BoardCard>> =
             if (ignores(drop)) columns else columns.withDrop(drop, order)
@@ -240,6 +267,8 @@ class BoardViewModel(
                 it.copy(
                     columns = columns,
                     canReorder = filter.supportsManualSort() && preferences.isManualSort,
+                    canReorderSubtasks = filter.supportsManualSort() &&
+                        (preferences.isManualSort || preferences.subtaskMode == SortHelper.SORT_MANUAL),
                     order = tasks.withIndex().associate { (index, task) -> task.id to index },
                     loading = false,
                     groupMode = groupMode,
@@ -270,17 +299,20 @@ class BoardViewModel(
         val target = _state.updateAndGet { it.copy(columns = it.afterDrop(drop)) }.columns
             .getValue(drop.column)
         val index = target.indexOfFirst { it.id == card.id }
-        val shouldReorder = index >= 0 && current.canReorder && !card.isSubtask && drop.column != BoardColumn.DONE
-        val before = if (shouldReorder) target.subList(0, index).asReversed().map { it.id } else emptyList()
-        val after = if (shouldReorder) target.subList(index + 1, target.size).map { it.id } else emptyList()
+        val neighbors = when {
+            drop.subtaskSlot != null -> target.siblingsAround(card.id)
+            index >= 0 && current.canReorder && !card.isSubtask && drop.column != BoardColumn.DONE ->
+                target.subList(0, index).asReversed().map { it.id } to target.subList(index + 1, target.size).map { it.id }
+            else -> null
+        }
         viewModelScope.launch {
             withContext(NonCancellable) {
                 try {
                     val refresh = mutex.withLock {
                         val moved = !sameColumn &&
                             attempt("move ${card.id} to ${drop.column}") { moveToColumn(card.id, drop.column) } == true
-                        val reordered = shouldReorder &&
-                            attempt("reorder ${card.id}") { reorder(card.id, before, after) } == true
+                        val reordered = neighbors != null &&
+                            attempt("reorder ${card.id}") { reorder(card.id, neighbors.first, neighbors.second) } == true
                         moved || reordered
                     }
                     if (refresh) {
@@ -316,34 +348,24 @@ class BoardViewModel(
 
     private suspend fun reorder(taskId: Long, before: List<Long>, after: List<Long>): Boolean {
         val rows = fetchTasks().associateBy { it.id }
-        fun List<Long>.nearestRoot() = firstNotNullOfOrNull { id -> rows[id]?.takeIf { !it.hasParent() } }
-        val task = rows[taskId]?.takeIf { !it.hasParent() } ?: return false
-        val previous = before.nearestRoot()
-        val next = after.nearestRoot()
-        when {
+        val task = rows[taskId] ?: return false
+        fun List<Long>.nearestSibling() = firstNotNullOfOrNull { id -> rows[id]?.takeIf { it.parent == task.parent } }
+        val previous = before.nearestSibling()
+        val next = after.nearestSibling()
+        if (previous == null && next == null) {
+            return false
+        }
+        return when {
             task.isGoogleTask -> {
                 val list = task.caldav ?: return false
-                val position = when {
-                    previous != null && previous.primarySort > task.primarySort -> previous.primarySort
-                    previous != null -> previous.primarySort + 1
-                    next != null && next.primarySort > task.primarySort -> next.primarySort - 1
-                    next != null -> next.primarySort
-                    else -> return false
-                }
-                if (position == task.primarySort) {
-                    return false
-                }
-                googleTaskDao.move(task.task, list, 0, position)
+                val current = task.task.order ?: return false
+                val position = googlePosition(current, previous?.task?.order, next?.task?.order) ?: return false
+                googleTaskDao.move(task.task, list, task.parent, position)
+                true
             }
-            task.isCaldavTask() -> {
-                if (previous == null && next == null) {
-                    return false
-                }
-                return caldavDao.move(task, newParent = 0, after = previous?.id, before = next?.id)
-            }
-            else -> return false
+            task.isCaldavTask() -> caldavDao.move(task, newParent = task.parent, after = previous?.id, before = next?.id)
+            else -> false
         }
-        return true
     }
 
     private suspend fun <T> attempt(description: String, block: suspend () -> T): T? =
@@ -410,7 +432,11 @@ internal fun BoardCard.without(moved: BoardCard, movedIds: Set<Long>): BoardCard
     return copy(subtasks = remaining, subtaskCount = subtaskCount - removedFrom(subtasks))
 }
 
-internal fun List<BoardCard>.nested(group: BoardCard, order: Map<Long, Int>): List<BoardCard>? {
+internal fun List<BoardCard>.nested(
+    group: BoardCard,
+    order: Map<Long, Int>,
+    slot: SubtaskSlot? = null,
+): List<BoardCard>? {
     val parentId = group.task.parent
     if (parentId <= 0) return null
     for ((rootIndex, root) in withIndex()) {
@@ -422,7 +448,9 @@ internal fun List<BoardCard>.nested(group: BoardCard, order: Map<Long, Int>): Li
         val start = parentIndex + 1
         val end = if (parentIndex < 0) root.subtasks.size else start + root.subtasks.carriedBy(parentIndex).size
         val position = order[group.id]
-        val index = position?.let { p ->
+        val index = if (slot != null) {
+            slot.next?.let { next -> (start until end).firstOrNull { root.subtasks[it].id == next } } ?: end
+        } else position?.let { p ->
             (start until end).firstOrNull { i ->
                 root.subtasks[i].level == level && (order[root.subtasks[i].id] ?: Int.MAX_VALUE) > p
             }
@@ -476,7 +504,7 @@ internal fun Map<BoardColumn, List<BoardCard>>.withDrop(
             .filterNot { it.id in movedIds }
             .map { it.without(drop.card, movedIds) }
     }.toMutableMap()
-    result.getValue(drop.column).nested(moved, order)?.let {
+    result.getValue(drop.column).nested(moved, order, drop.subtaskSlot)?.let {
         result[drop.column] = it
         return result
     }
