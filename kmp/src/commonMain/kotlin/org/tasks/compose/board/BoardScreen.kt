@@ -79,6 +79,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -487,7 +488,15 @@ private class BoardGeometry(
     val areaTop = headerTop + 54.dp.toPx() + 34.sp.toPx() * textScale
     private val margin = 22.dp.toPx()
     val underline = areaTop - margin
-    val clipTop = underline + 6.dp.toPx()
+    val markerWidth = 5.dp.toPx()
+    private val markerInset = 8.dp.toPx()
+    val underlineStroke = markerPoints(
+        start = Offset(padding - markerInset, underline),
+        end = Offset(width - padding + markerInset, underline + 3.dp.toPx()),
+        seed = UNDERLINE_SEED,
+    )
+    private val underlineEdge = underlineStroke.map { it + Offset(0f, markerWidth / 2) }
+    val clipTop = floor(underlineEdge.minOf { it.y } - 1.dp.toPx())
     private val columnInset = min(margin, columnWidth / 10)
     val lanes = max(1, floor((columnWidth - 2 * columnInset + spacing) / (minStickyWidth + spacing)).toInt())
     val stickyWidth = min((columnWidth - 2 * columnInset - (lanes - 1) * spacing) / lanes, maxStickyWidth)
@@ -499,6 +508,20 @@ private class BoardGeometry(
     private val pileStep = Offset(PILE_STEP_X.toPx(), PILE_STEP_Y.toPx())
 
     fun columnX(index: Int) = padding + index * columnWidth
+
+    val columnClips = COLUMNS.indices.map { index ->
+        GenericShape { size, layoutDirection ->
+            val left = columnX(index)
+            val edge = underlineEdge.map {
+                val x = if (layoutDirection == LayoutDirection.Rtl) left + columnWidth - it.x else it.x - left
+                Offset(x, it.y - clipTop)
+            }
+            smoothTo(edge)
+            lineTo(edge.last().x, size.height)
+            lineTo(edge.first().x, size.height)
+            close()
+        }
+    }
 
     fun column(x: Float) =
         COLUMNS[floor((x - padding) / columnWidth).toInt().coerceIn(0, COLUMNS.lastIndex)]
@@ -558,6 +581,7 @@ private val GROUP_HEADER_SIZE = 24.sp
 private val GROUP_HEADER_GAP = 8.dp
 private val GROUP_HEADER_INSET = 8.dp
 private const val HIDDEN_ALPHA = 0.7f
+private const val UNDERLINE_SEED = 11
 
 private val LONG_PRESS_TYPES = setOf(PointerType.Touch, PointerType.Stylus, PointerType.Eraser)
 
@@ -921,6 +945,7 @@ private fun Whiteboard(
                     modifier = Modifier
                         .offset { IntOffset(geometry.columnX(column.ordinal).roundToInt(), geometry.clipTop.roundToInt()) }
                         .size(viewportWidth, viewportHeight)
+                        .clip(geometry.columnClips[column.ordinal])
                         .semantics { contentDescription = label },
                 ) { item ->
                     when (item.id) {
@@ -1555,59 +1580,57 @@ private fun Placeholder(width: Dp, height: Dp, palette: BoardPalette, modifier: 
 }
 
 private fun DrawScope.drawMarkerLines(geometry: BoardGeometry, marker: Color) {
-    val width = 5.dp.toPx()
+    val width = geometry.markerWidth
     val inset = 8.dp.toPx()
-    val underline = geometry.underline
-    drawMarkerStroke(
-        start = Offset(geometry.padding - inset, underline),
-        end = Offset(geometry.width - geometry.padding + inset, underline + 3.dp.toPx()),
-        color = marker,
-        width = width,
-        seed = 11,
-    )
+    drawMarkerStroke(geometry.underlineStroke, marker, width)
     for (i in 1 until COLUMNS.size) {
         val x = geometry.columnX(i)
         drawMarkerStroke(
-            start = Offset(x + (i - 2) * 2.dp.toPx(), geometry.headerTop - inset),
-            end = Offset(x + i * 3.dp.toPx(), geometry.height - geometry.padding + inset),
-            color = marker,
-            width = width,
-            seed = 17 * i,
+            markerPoints(
+                start = Offset(x + (i - 2) * 2.dp.toPx(), geometry.headerTop - inset),
+                end = Offset(x + i * 3.dp.toPx(), geometry.height - geometry.padding + inset),
+                seed = 17 * i,
+            ),
+            marker,
+            width,
         )
     }
 }
 
-private fun DrawScope.drawMarkerStroke(
-    start: Offset,
-    end: Offset,
-    color: Color,
-    width: Float,
-    seed: Int,
-) {
+private fun Density.markerPoints(start: Offset, end: Offset, seed: Int): List<Offset> {
     val random = Random(seed)
     val delta = end - start
     val length = delta.getDistance()
-    if (length <= 0f) return
+    if (length <= 0f) return emptyList()
     val direction = delta / length
     val normal = Offset(-direction.y, direction.x)
     val count = max(2, (length / 32.dp.toPx()).toInt())
     val wobble = 1.3.dp.toPx()
     var drift = 0f
-    val points = (0..count).map { i ->
+    return (0..count).map { i ->
         if (i > 0) {
             drift = drift * 0.55f + (random.nextFloat() * 2 - 1) * wobble
         }
         start + direction * (length * i / count) + normal * drift
     }
-    val path = Path().apply {
-        moveTo(points[0].x, points[0].y)
-        for (i in 1 until points.size) {
-            val mid = (points[i - 1] + points[i]) / 2f
-            quadraticTo(points[i - 1].x, points[i - 1].y, mid.x, mid.y)
-        }
-        lineTo(points.last().x, points.last().y)
+}
+
+private fun Path.smoothTo(points: List<Offset>) {
+    moveTo(points[0].x, points[0].y)
+    for (i in 1 until points.size) {
+        val mid = (points[i - 1] + points[i]) / 2f
+        quadraticTo(points[i - 1].x, points[i - 1].y, mid.x, mid.y)
     }
-    drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    lineTo(points.last().x, points.last().y)
+}
+
+private fun DrawScope.drawMarkerStroke(points: List<Offset>, color: Color, width: Float) {
+    if (points.isEmpty()) return
+    drawPath(
+        Path().apply { smoothTo(points) },
+        color,
+        style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round),
+    )
 }
 
 internal fun stickyColor(color: Int, dark: Boolean): Color = when {
