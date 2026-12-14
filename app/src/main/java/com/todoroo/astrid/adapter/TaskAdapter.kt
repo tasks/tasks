@@ -403,18 +403,18 @@ open class TaskAdapter(
         val previous = if (to > 0) getTask(to - 1) else null
         val next = if (to < count) getTask(to) else null
 
-        val newPosition = when {
-            previous == null -> next!!.caldavSortOrder - 1
-            indent > previous.indent && next?.indent == indent -> next.caldavSortOrder - 1
-            indent > previous.indent -> null
-            indent == previous.indent -> previous.caldavSortOrder + 1
-            else -> getTask((to - 1 downTo 0).find { getTask(it).indent == indent }!!).caldavSortOrder + 1
+        val (after, before) = when {
+            previous == null -> null to next!!.id
+            indent > previous.indent && next?.indent == indent -> null to next.id
+            indent > previous.indent -> null to null
+            indent == previous.indent -> previous.id to null
+            else -> getTask((to - 1 downTo 0).find { getTask(it).indent == indent }!!).id to null
         }
         caldavDao.move(
             task = task,
-            previousParent = oldParent,
             newParent = newParent,
-            newPosition = newPosition,
+            after = after,
+            before = before,
         )
         refreshBroadcaster.broadcastRefresh()
     }

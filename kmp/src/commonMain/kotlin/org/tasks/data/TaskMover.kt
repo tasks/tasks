@@ -80,6 +80,11 @@ class TaskMover(
     }
 
     private suspend fun nestUnderParent(roots: List<Long>, newParent: Long, selectedList: CaldavFilter) {
+        if (!selectedList.isGoogleTasks) {
+            caldavDao.findLastTask(selectedList.uuid, newParent)?.let { last ->
+                roots.forEachIndexed { index, root -> caldavDao.setTaskOrder(root, last + 1 + index) }
+            }
+        }
         if (selectedList.isIcalendar) {
             val parentRemoteId = caldavDao.getTask(newParent)?.remoteId
             roots.forEach { root ->

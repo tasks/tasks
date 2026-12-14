@@ -336,13 +336,10 @@ class BoardViewModel(
                 googleTaskDao.move(task.task, list, 0, position)
             }
             task.isCaldavTask() -> {
-                val position = previous?.caldavSortOrder?.plus(1)
-                    ?: next?.caldavSortOrder?.minus(1)
-                    ?: return false
-                if (position == task.caldavSortOrder) {
+                if (previous == null && next == null) {
                     return false
                 }
-                caldavDao.move(task, previousParent = 0, newParent = 0, newPosition = position)
+                return caldavDao.move(task, newParent = 0, after = previous?.id, before = next?.id)
             }
             else -> return false
         }

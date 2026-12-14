@@ -186,7 +186,7 @@ class CaldavManualSortTaskAdapterTest : InjectingTestCase() {
     }
 
     @Test
-    fun moveToTopOfExistingSubtasks() {
+    fun moveToTopOfExistingSubtasksKeepsAKeyThatAlreadyFits() {
         val created = DateTime(2020, 5, 17, 9, 53, 17)
         val parent = addTask(with(CREATION_TIME, created))
         addTask(with(CREATION_TIME, created.plusSeconds(5)), with(PARENT, parent))
@@ -195,7 +195,7 @@ class CaldavManualSortTaskAdapterTest : InjectingTestCase() {
         move(2, 1, 1)
 
         checkOrder(null, 0)
-        checkOrder(created.plusSeconds(4), 2)
+        checkOrder(null, 2)
         checkOrder(null, 1)
     }
 

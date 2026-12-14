@@ -11,6 +11,7 @@ import org.tasks.api.TasksContract.Places
 import org.tasks.api.TasksContract.Tags
 import org.tasks.api.TasksContract.TaskTags
 import org.tasks.api.TasksContract.Tasks
+import org.tasks.data.dao.CaldavDao.Companion.toAppleEpoch
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.startOfDay
@@ -235,6 +236,23 @@ class TasksApiWriteTest : ApiTestCase() {
     @Test
     fun updatingAMissingTaskReturnsZero() {
         assertEquals(0, update(Tasks.PATH, 9999, Tasks.TITLE to "nope"))
+    }
+
+    @Test
+    fun reparentedTaskGoesAfterItsNewSiblings() {
+        val first = newTask("first")
+        val kept = listOf(newTask("a", Tasks.PARENT_ID to first), newTask("b", Tasks.PARENT_ID to first))
+        val second = newTask("second")
+        val moved = newTask("c", Tasks.PARENT_ID to second)
+        newTask("d", Tasks.PARENT_ID to second)
+
+        update(Tasks.PATH, moved, Tasks.PARENT_ID to first)
+
+        val keys = runBlocking {
+            (kept + moved).map { id -> db.taskDao().fetch(id)!!.let { it.order ?: it.creationDate.toAppleEpoch() } }
+        }
+        assertEquals(keys.distinct(), keys)
+        assertEquals(keys.sorted(), keys)
     }
 
     @Test

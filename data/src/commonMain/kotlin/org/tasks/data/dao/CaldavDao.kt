@@ -477,59 +477,42 @@ GROUP BY caldav_lists.cdl_uuid
     @Transaction
     open suspend fun move(
         task: TaskContainer,
-        previousParent: Long,
         newParent: Long,
-        newPosition: Long?,
-    ) {
-        Logger.d("CaldavDao") { "move task=$task previousParent=$previousParent newParent=$newParent newPosition=$newPosition" }
-        val previousPosition = task.caldavSortOrder
-        if (newPosition != null) {
-            if (newParent == previousParent && newPosition < previousPosition) {
-                shiftDown(task.caldav!!, newParent, newPosition, previousPosition)
-            } else {
-                val list =
-                    newParent.takeIf { it > 0 }?.let { getTask(it)?.calendar } ?: task.caldav!!
-                shiftDown(list, newParent, newPosition)
-            }
+        after: Long? = null,
+        before: Long? = null,
+    ): Boolean {
+        Logger.d("CaldavDao") { "move task=$task newParent=$newParent after=$after before=$before" }
+        val list = newParent.takeIf { it > 0 }?.let { getTask(it)?.calendar } ?: task.caldav!!
+        val siblings = getSiblings(list, newParent).filter { it.id != task.id }
+        val index = siblings.insertionIndex(after, before)
+        val current = task.task.order ?: task.task.creationDate.toAppleEpoch()
+        val keys = siblings.map { it.sortOrder }.strictlyIncreasing()
+        val position = slot(current, keys.getOrNull(index - 1), keys.getOrNull(index)) ?: return false
+        val placed = (keys.take(index) + position + keys.drop(index)).strictlyIncreasing()
+        val shifted = siblings.zip(placed.take(index) + placed.drop(index + 1))
+            .filter { (sibling, key) -> sibling.sortOrder != key }
+            .map { (sibling, key) -> sibling.task.apply { order = key } }
+        if (shifted.isEmpty() && position == current) {
+            return false
         }
-        task.task.order = newPosition
-        setTaskOrder(task.id, newPosition)
-        database.dirtyDao().setDirty(listOf(task.id))
-    }
-
-    @Transaction
-    open suspend fun shiftDown(calendar: String, parent: Long, from: Long, to: Long? = null) {
-        Logger.d("CaldavDao") { "shiftDown calendar=$calendar parent=$parent from=$from to=$to" }
-        val updated = ArrayList<Task>()
-        val tasks = getTasksToShift(calendar, parent, from, to)
-        for (i in tasks.indices) {
-            val task = tasks[i]
-            val current = from + i
-            if (task.sortOrder == current) {
-                val task = task.task
-                task.order = current + 1
-                updated.add(task)
-            } else if (task.sortOrder > current) {
-                break
-            }
-        }
-        updateTasks(updated)
-        database.dirtyDao().setDirty(updated.map(Task::id))
+        updateTasks(shifted)
+        task.task.order = position
+        setTaskOrder(task.id, position)
+        database.dirtyDao().setDirty(shifted.map(Task::id) + task.id)
+        return true
     }
 
     @Query("""
-SELECT tasks.*, caldav_tasks.*, $ORDER_BY_MANUAL AS primary_sort
+SELECT tasks.*, caldav_tasks.*
 FROM caldav_tasks
          INNER JOIN tasks ON _id = cd_task
 WHERE cd_calendar = :calendar
   AND parent = :parent
   AND cd_deleted = 0
   AND deleted = 0
-  AND primary_sort >= :from
-  AND primary_sort < IFNULL(:to, ${Long.MAX_VALUE})
-ORDER BY primary_sort
+ORDER BY $ORDER_BY_MANUAL, UPPER(tasks.title)
     """)
-    internal abstract suspend fun getTasksToShift(calendar: String, parent: Long, from: Long, to: Long?): List<CaldavTaskContainer>
+    internal abstract suspend fun getSiblings(calendar: String, parent: Long): List<CaldavTaskContainer>
 
     @Query("UPDATE caldav_lists SET cdl_order = $NO_ORDER")
     abstract suspend fun resetOrders()
