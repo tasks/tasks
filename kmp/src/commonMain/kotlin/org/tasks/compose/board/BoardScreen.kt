@@ -550,6 +550,7 @@ private data class NoteArea(
 private val COLUMNS = BoardColumn.entries
 
 private const val HEADER_CONTENT_TYPE = "header"
+private const val FILLER_CONTENT_TYPE = "filler"
 private val GROUP_HEADER_SIZE = 24.sp
 private val GROUP_HEADER_GAP = 8.dp
 private val GROUP_HEADER_INSET = 8.dp
@@ -748,7 +749,7 @@ private fun Whiteboard(
                     val x = center.x - geometry.columnX(column.ordinal)
                     val y = center.y - geometry.clipTop + info.viewportStartOffset
                     val lane = geometry.lane(x)
-                    val items = info.visibleItemsInfo.filter { it.lane == lane }
+                    val items = info.visibleItemsInfo.filter { it.lane == lane && it.contentType != FILLER_CONTENT_TYPE }
                     val under = items.firstOrNull { y >= it.offset.y && y < it.offset.y + it.size.height }
                     if (under?.key == active.card.id) return previous?.takeIf { it.column == column }
                     if (under != null) {
@@ -1088,8 +1089,8 @@ private fun NoteColumn(
                     )
                 }
             }
-            group.forEach { card ->
-                if (collapsed && !moving(card.id)) return@forEach
+            val shown = group.filterNot { collapsed && !moving(it.id) }
+            shown.forEach { card ->
                 item(key = card.id) {
                     val isRaised by remember(card.id) { derivedStateOf { raised() == card.id } }
                     var settling by remember(card.id) { mutableStateOf(false) }
@@ -1107,6 +1108,11 @@ private fun NoteColumn(
                         else -> 0f
                     }
                     Box(Modifier.zIndex(z).animateItem()) { content(card) }
+                }
+            }
+            if (index == groups.lastIndex && value != null && title != null && shown.size in 1 until lanes) {
+                repeat(lanes - shown.size) {
+                    item(key = "filler-$it", contentType = FILLER_CONTENT_TYPE) { Spacer(Modifier.fillMaxWidth()) }
                 }
             }
         }

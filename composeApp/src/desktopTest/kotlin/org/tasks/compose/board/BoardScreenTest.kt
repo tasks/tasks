@@ -1448,6 +1448,33 @@ class BoardScreenTest {
     }
 
     @Test
+    fun loneCardUnderHeaderScrollsToLastSubtask() = runDesktopComposeUiTest(width = 1800, height = 700) {
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 200, title = "parent", status = Task.Status.IN_PROCESS), sortGroup = 0, children = 40),
+            color = 0,
+            subtasks = (1..40).map { i ->
+                BoardCard(
+                    TaskContainer(task = Task(id = 200L + i, title = "sub $i", parent = 200, status = Task.Status.IN_PROCESS)),
+                    color = 0,
+                    level = 1,
+                )
+            },
+            subtaskCount = 40,
+        )
+        showBoard(groupedState(mapOf(BoardColumn.IN_PROGRESS to listOf(parent))))
+        val spot = onNodeWithText("parent", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center
+        repeat(30) {
+            onRoot().performMouseInput {
+                moveTo(spot)
+                scroll(10f)
+            }
+            waitForIdle()
+        }
+        val last = onNodeWithText("sub 40", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("last subtask not scrolled into view: $last", last.bottom in 0f..700f)
+    }
+
+    @Test
     fun scatteredSortGroupShowsOneHeader() = runDesktopComposeUiTest(width = 2000, height = 700) {
         showBoard(
             groupedState(
