@@ -22,6 +22,7 @@ class TaskSaverNotificationTest {
         caldavDao = mock(),
     )
     private val task = Task(id = 42L, title = "Buy milk", priority = Task.Priority.LOW)
+    private val renamedTask = task.copy(title = "Buy bread")
 
     @Test
     fun priorityChangeRefreshesTheReminderAndStillChecksForDueAlarms() = runTest {
@@ -33,14 +34,14 @@ class TaskSaverNotificationTest {
 
     @Test
     fun titleChangeRefreshesTheReminder() = runTest {
-        taskSaver.afterSave(task.copy(title = "Buy bread"), task)
+        taskSaver.afterSave(renamedTask, task)
 
         verify(notifier).refreshNotification(task.id)
     }
 
     @Test
     fun changingBothTitleAndPriorityRefreshesOnlyOnce() = runTest {
-        taskSaver.afterSave(task.copy(title = "Buy bread", priority = Task.Priority.HIGH), task)
+        taskSaver.afterSave(renamedTask.copy(priority = Task.Priority.HIGH), task)
 
         verify(notifier).refreshNotification(task.id)
     }
@@ -55,7 +56,7 @@ class TaskSaverNotificationTest {
 
     @Test
     fun completedAndDeletedTasksDoNotRefreshReminders() = runTest {
-        taskSaver.afterSave(task.copy(title = "Buy bread", completionDate = 1L), task)
+        taskSaver.afterSave(renamedTask.copy(completionDate = 1L), task)
         taskSaver.afterSave(task.copy(priority = Task.Priority.HIGH, deletionDate = 1L), task)
 
         verify(notifier, never()).refreshNotification(any())

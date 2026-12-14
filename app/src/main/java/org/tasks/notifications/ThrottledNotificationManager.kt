@@ -37,20 +37,25 @@ class ThrottledNotificationManager @Inject constructor(
     @RequiresPermission(android.Manifest.permission.POST_NOTIFICATIONS)
     fun update(id: Int, builder: NotificationCompat.Builder) {
         throttle.run {
-            // A reminder can be dismissed or replaced while waiting in the queue.
-            val current = notificationManagerCompat.activeNotifications
-                .firstOrNull { it.id == id && it.tag == null }?.notification ?: return@run
-            val updated = builder
-                .setGroup(current.group)
-                .setDeleteIntent(current.deleteIntent)
-                .setOnlyAlertOnce(true)
-                .build()
-            if (updated.`when` != current.`when`) return@run
-            val preserved = Notification.FLAG_ONGOING_EVENT or Notification.FLAG_NO_CLEAR or
-                    Notification.FLAG_LOCAL_ONLY
-            updated.flags = updated.flags or (current.flags and preserved)
-            notificationManagerCompat.notify(id, updated)
+            updateIfActive(id, builder)
         }
+    }
+
+    @RequiresPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+    private fun updateIfActive(id: Int, builder: NotificationCompat.Builder) {
+        // A reminder can be dismissed or replaced while waiting in the queue.
+        val current = notificationManagerCompat.activeNotifications
+            .firstOrNull { it.id == id && it.tag == null }?.notification ?: return
+        val updated = builder
+            .setGroup(current.group)
+            .setDeleteIntent(current.deleteIntent)
+            .setOnlyAlertOnce(true)
+            .build()
+        if (updated.`when` != current.`when`) return
+        val preserved = Notification.FLAG_ONGOING_EVENT or Notification.FLAG_NO_CLEAR or
+                Notification.FLAG_LOCAL_ONLY
+        updated.flags = updated.flags or (current.flags and preserved)
+        notificationManagerCompat.notify(id, updated)
     }
 
     fun pause(millis: Long) = throttle.pause(millis)
