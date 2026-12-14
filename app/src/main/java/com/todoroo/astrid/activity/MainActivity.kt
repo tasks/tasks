@@ -121,6 +121,7 @@ import org.tasks.extensions.flagsToString
 import org.tasks.extensions.isFromHistory
 import org.tasks.files.FileHelper
 import org.tasks.filters.Filter
+import org.tasks.filters.FilterProvider.Companion.REQUEST_NEW_LIST
 import org.tasks.injection.upgradeState
 import org.tasks.jobs.WorkManager
 import org.tasks.preferences.DefaultFilterProvider
@@ -677,6 +678,19 @@ class MainActivity : AppCompatActivity() {
             supportFragmentManager,
             SubheaderClickHandler.FRAG_TAG_NEW_FILTER
         )
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQUEST_NEW_LIST) {
+            if (resultCode == RESULT_OK) {
+                data
+                    ?.let { getParcelableExtra(it, OPEN_FILTER, Filter::class.java) }
+                    ?.let { viewModel.setFilter(it) }
+            }
+        } else {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
