@@ -380,7 +380,7 @@
     <string name="notification_disable_battery_optimizations_description">Optimalisatie kan meldingen vertragen</string>
     <string name="completion_sound">Geluid afspelen bij afronden</string>
     <string name="persistent_notifications">Permanente meldingen</string>
-    <string name="persistent_notifications_description">Permanente meldingen kunnen niet gewist worden</string>
+    <string name="persistent_notifications_description">Herinneringen bewaren totdat je de taak voltooit of uitstelt</string>
     <string name="wearable_notifications">Meldingen op 'Wearables'</string>
     <string name="wearable_notifications_summary">Laat meldingen zien op 'Wearables'</string>
     <string name="bundle_notifications">Meldingen samenvoegen</string>
@@ -755,4 +755,22 @@
     <string name="pricing_keep_plan">Dit abonnement behouden</string>
     <string name="pricing_renewal_disclosure">Abonnementen worden automatisch verlengd tegen de getoonde prijs voor elke factureringsperiode, totdat je ze opzegt. Gratis proefperiodes worden na afloop omgezet in een betaald abonnement. Zeg ten minste 24 uur vóór de verlengingsdatum op om te voorkomen dat de volgende periode in rekening wordt gebracht.</string>
     <string name="guest_create_list_message">Je hebt momenteel gasttoegang tot gedeelde lijsten. Om je eigen privélijsten te maken en te synchroniseren met de cloud, heb je een Tasks.org-abonnement nodig. Of je kunt een gratis lokale lijst maken die op dit apparaat blijft staan.</string>
+    <string name="board">Bord</string>
+    <string name="board_full_space">Omschakelen naar volledige ruimte</string>
+    <string name="board_home_space">Omschakelen naar Start ruimte</string>
+    <string name="board_settings">Bordinstellingen</string>
+    <string name="board_font">Lettertype</string>
+    <string name="board_font_handwriting">Handschrift</string>
+    <string name="board_font_system">Systeem</string>
+    <string name="board_text_size">Tekstgrootte</string>
+    <string name="board_note_size">Plaknotitie grootte</string>
+    <string name="board_size_smaller">Kleiner</string>
+    <string name="board_size_small">Klein</string>
+    <string name="board_size_regular">Normaal</string>
+    <string name="board_size_large">Groot</string>
+    <string name="board_size_larger">Groter</string>
+    <string name="expand_group">Groep uitklappen</string>
+    <string name="collapse_group">Groep inklappen</string>
+    <string name="works_with_xr_description">Kanban-achtige borden vastzetten</string>
+    <string name="board_settings_preview">Geef de planten water</string>
 </resources>
