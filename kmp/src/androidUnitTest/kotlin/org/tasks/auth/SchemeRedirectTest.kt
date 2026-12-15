@@ -199,6 +199,40 @@ class SchemeRedirectTest {
     }
 
     @Test
+    fun aSignInReturnsToTheTaskItStartedFromAfterSwitchingApps() = runTest {
+        val origin = task(base = APP_ACTIVITY)
+        appTasks(origin)
+        val authorization = authorize(OAuthProvider.GOOGLE)
+        val other = task(base = WIDGET_CONFIG)
+        appTasks(task(base = OAuthRedirectActivity::class.java.name, top = CUSTOM_TAB), other, origin)
+        val activity = launchRedirectActivity()
+        shadowOf(activity.get()).nextStartedActivity
+
+        activity.redirectBack("$GOOGLE_SCHEME:/oauth2redirect?code=c0de&state=st%2Fate")
+
+        assertEquals("c0de", authorization.result.await().code)
+        assertTrue(shadowOf(origin).hasMovedToFront())
+        assertFalse(shadowOf(other).hasMovedToFront())
+        assertTrue(activity.get().isFinishing)
+    }
+
+    @Test
+    fun closingTheBrowserReturnsToTheTaskTheSignInStartedFrom() = runTest {
+        val origin = task(base = APP_ACTIVITY)
+        appTasks(origin)
+        val authorization = authorize(OAuthProvider.GOOGLE)
+        appTasks(task(base = OAuthRedirectActivity::class.java.name, top = CUSTOM_TAB), origin)
+        val activity = launchRedirectActivity()
+        shadowOf(activity.get()).nextStartedActivity
+
+        activity.pause().resume()
+
+        assertTrue(authorization.result.isCancelled)
+        assertTrue(shadowOf(origin).hasMovedToFront())
+        assertTrue(activity.get().isFinishing)
+    }
+
+    @Test
     fun withoutAKnownOriginALateRedirectPrefersTheLauncherTask() = runTest {
         appTasks()
         authorize(OAuthProvider.GOOGLE).result.cancelAndJoin()

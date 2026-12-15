@@ -64,8 +64,8 @@ class OAuthRedirectActivity : Activity() {
         }
         if (!delivered) {
             logger.w { "Nothing was waiting for the redirect" }
-            returnToApp()
         }
+        returnToApp()
         finish()
     }
 
