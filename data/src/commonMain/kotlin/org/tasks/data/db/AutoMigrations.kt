@@ -3,6 +3,8 @@ package org.tasks.data.db
 import androidx.room3.DeleteColumn
 import androidx.room3.RenameColumn
 import androidx.room3.migration.AutoMigrationSpec
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 @DeleteColumn(tableName = "caldav_accounts", columnName = "cda_encryption_key")
 @DeleteColumn(tableName = "caldav_accounts", columnName = "cda_repeat")
@@ -16,3 +18,11 @@ class AutoMigrate88to89: AutoMigrationSpec
 
 @DeleteColumn(tableName = "caldav_tasks", columnName = "cd_last_sync")
 class AutoMigrate93to94: AutoMigrationSpec
+
+class AutoMigrate99to100 : AutoMigrationSpec {
+    override suspend fun onPostMigrate(connection: SQLiteConnection) {
+        listOf("task_fts", "comment_fts", "attachment_fts", "tag_fts", "place_fts", "list_fts", "filter_fts").forEach {
+            connection.execSQL("INSERT INTO `$it` (`$it`) VALUES ('rebuild')")
+        }
+    }
+}

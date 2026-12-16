@@ -5,6 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import org.tasks.data.db.Table
 import org.tasks.CommonParcelable
 import org.tasks.CommonParcelize
 import org.tasks.data.Redacted
@@ -27,6 +28,10 @@ data class TaskAttachment(
     val uri: String,
 ) : CommonParcelable {
     companion object {
+        val TABLE = Table("attachment_file")
+        val ID = TABLE.column("file_id")
+        val UUID = TABLE.column("file_uuid")
+        val NAME = TABLE.column("filename")
         const val KEY = "attachment"
         const val FILES_DIRECTORY_DEFAULT = "attachments"
     }

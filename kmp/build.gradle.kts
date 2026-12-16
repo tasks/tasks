@@ -300,3 +300,10 @@ android {
         debugImplementation(compose.uiTooling)
     }
 }
+
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("androidx.sqlite:sqlite-bundled"))
+            .using(module("androidx.sqlite:sqlite-bundled-jvm:${libs.androidx.sqlite.get().version}"))
+    }
+}

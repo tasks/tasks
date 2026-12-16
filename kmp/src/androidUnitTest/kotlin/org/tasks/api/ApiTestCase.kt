@@ -35,6 +35,7 @@ import org.tasks.data.TaskSaver
 import org.tasks.data.UUIDHelper
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.db.Database
+import org.tasks.data.db.setBundledDriver
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavTask
@@ -55,6 +56,7 @@ import org.tasks.time.DateTimeUtils2.currentTimeMillis
 abstract class ApiTestCase {
     protected val db: Database = Room
         .inMemoryDatabaseBuilder<Database>(RuntimeEnvironment.getApplication())
+        .setBundledDriver()
         .addCallback(Database.CALLBACK)
         .allowMainThreadQueries()
         .build()

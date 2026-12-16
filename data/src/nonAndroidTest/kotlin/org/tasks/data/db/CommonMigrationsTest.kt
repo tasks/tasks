@@ -2,6 +2,7 @@ package org.tasks.data.db
 
 import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.runBlocking
 import org.tasks.data.SCHEMA_DIR
@@ -12,7 +13,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CommonMigrationsTest {
-    private val helper = migrationTestHelper(SCHEMA_DIR)
+    private val path = tempDatabasePath()
+    private val helper = migrationTestHelper(SCHEMA_DIR, path)
 
     private fun migrate(
         from: Int,
@@ -25,6 +27,23 @@ class CommonMigrationsTest {
             db.seed()
         }
         helper.runMigrationsAndValidate(to, listOf(migration))
+    }
+
+    private fun upgrade(
+        from: Int,
+        seed: SQLiteConnection.() -> Unit,
+    ): SQLiteConnection = runBlocking {
+        helper.createDatabase(from).use { db ->
+            db.execSQL("PRAGMA foreign_keys = OFF")
+            db.seed()
+        }
+        val database = databaseBuilder(path)
+            .setDriver(BundledSQLiteDriver())
+            .addMigrations(*CommonMigrations.all)
+            .build()
+        database.taskDao().fetch(0)
+        database.close()
+        BundledSQLiteDriver().open(path)
     }
 
     @Test
@@ -195,6 +214,70 @@ class CommonMigrationsTest {
             }
         }
     }
+
+    @Test
+    fun indexesExistingTasksForSearch() {
+        upgrade(99) {
+            insertTask(1)
+            execSQL("UPDATE `tasks` SET `title` = 'Buy milk' WHERE `_id` = 1")
+            insertTask(2)
+            execSQL("UPDATE `tasks` SET `notes` = 'oat milk' WHERE `_id` = 2")
+            insertTask(3)
+            execSQL("UPDATE `tasks` SET `title` = 'bread' WHERE `_id` = 3")
+        }.use { db ->
+            assertEquals(listOf(1L, 2L), db.searchIds("milk"))
+        }
+    }
+
+    @Test
+    fun keepsSearchIndexInStepWithTasksAfterMigrating() {
+        upgrade(99) {
+            insertTask(1)
+            execSQL("UPDATE `tasks` SET `title` = 'Buy milk' WHERE `_id` = 1")
+        }.use { db ->
+            db.execSQL("UPDATE `tasks` SET `title` = 'Buy bread' WHERE `_id` = 1")
+            db.insertTask(2)
+            db.execSQL("UPDATE `tasks` SET `title` = 'more milk' WHERE `_id` = 2")
+            assertEquals(listOf(2L), db.searchIds("milk"))
+            assertEquals(listOf(1L), db.searchIds("bread"))
+
+            db.execSQL("DELETE FROM `tasks` WHERE `_id` = 2")
+            assertEquals(emptyList(), db.searchIds("milk"))
+            db.execSQL("INSERT INTO `task_fts` (`task_fts`) VALUES ('integrity-check')")
+        }
+    }
+
+    @Test
+    fun indexesExistingListsTagsPlacesAndFilters() {
+        upgrade(99) {
+            execSQL("INSERT INTO `tagdata` (`_id`, `name`, `td_order`) VALUES (1, 'Groceries', 0)")
+            execSQL("INSERT INTO `places` (`place_id`, `name`, `address`, `latitude`, `longitude`, `place_color`, `place_order`) VALUES (2, 'Home', '1 Elm Street', 0, 0, 0, 0)")
+            execSQL("INSERT INTO `caldav_lists` (`cdl_id`, `cdl_name`, `cdl_color`, `cdl_order`, `cdl_access`, `cdl_last_sync`) VALUES (3, 'Shopping', 0, 0, 0, 0)")
+            execSQL("INSERT INTO `filters` (`_id`, `title`, `f_order`) VALUES (4, 'Urgent stuff', 0)")
+        }.use { db ->
+            assertEquals(listOf(1L), db.searchIds("cerie", "tag_fts"))
+            assertEquals(listOf(2L), db.searchIds("elm st", "place_fts"))
+            assertEquals(listOf(3L), db.searchIds("hopp", "list_fts"))
+            assertEquals(listOf(4L), db.searchIds("gent", "filter_fts"))
+        }
+    }
+
+    @Test
+    fun indexesExistingCommentsAndAttachments() {
+        upgrade(99) {
+            execSQL("INSERT INTO `userActivity` (`_id`, `message`) VALUES (1, 'bring a passport')")
+            execSQL("INSERT INTO `attachment_file` (`file_id`, `file_uuid`, `filename`, `uri`) VALUES (2, 'f', 'W2 statement.pdf', 'file:///w2')")
+        }.use { db ->
+            assertEquals(listOf(1L), db.searchIds("passp", "comment_fts"))
+            assertEquals(listOf(2L), db.searchIds("statem", "attachment_fts"))
+        }
+    }
+
+    private fun SQLiteConnection.searchIds(query: String, table: String = "task_fts"): List<Long> =
+        prepare("SELECT rowid FROM `$table` WHERE `$table` MATCH ? ORDER BY rowid").use {
+            it.bindText(1, "\"$query\"")
+            buildList { while (it.step()) add(it.getLong(0)) }
+        }
 
     private fun SQLiteConnection.insertTask(id: Long, modified: Long = 0) {
         execSQL(

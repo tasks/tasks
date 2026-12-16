@@ -40,5 +40,17 @@ open class UnaryCriterion private constructor(private val expression: Field, ope
                 override fun populateOperator() = " $operator "
             }
         }
+
+        fun glob(field: Field, value: String): Criterion {
+            return object : UnaryCriterion(field, Operator.glob, value) {
+                override fun populateOperator() = " $operator "
+            }
+        }
+
+        fun match(field: Field, value: String): Criterion {
+            return object : UnaryCriterion(field, Operator.match, value) {
+                override fun populateOperator() = " $operator "
+            }
+        }
     }
 }

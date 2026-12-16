@@ -1,13 +1,13 @@
 package org.tasks.filters
 
 import org.tasks.CommonParcelize
+import org.tasks.data.db.SearchIndexes
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.Geofence
 import org.tasks.data.entity.Place
 import org.tasks.data.entity.Tag
 import org.tasks.data.entity.Task
-import org.tasks.data.entity.UserActivity
 import org.tasks.data.sql.Criterion
 import org.tasks.data.sql.Join
 import org.tasks.data.sql.Query
@@ -26,17 +26,11 @@ data class SearchFilter(
                     Criterion.and(
                         Task.DELETION_DATE.eq(0),
                         Criterion.or(
-                            Task.NOTES.like(matcher),
-                            Task.TITLE.like(matcher),
+                            SearchIndexes.matches(query),
                             Task.ID.`in`(
                                 Query.select(Tag.TASK)
                                     .from(Tag.TABLE)
                                     .where(Tag.NAME.like(matcher))
-                            ),
-                            Task.UUID.`in`(
-                                Query.select(UserActivity.TASK)
-                                    .from(UserActivity.TABLE)
-                                    .where(UserActivity.MESSAGE.like(matcher))
                             ),
                             Task.ID.`in`(
                                 Query.select(Geofence.TASK)
