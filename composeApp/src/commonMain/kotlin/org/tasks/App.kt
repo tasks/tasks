@@ -5,6 +5,7 @@ import org.tasks.compose.edit.FloatingToolbarBottomMargin
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
 import org.tasks.compose.components.SymbolIcon
+import org.tasks.compose.components.TooltipIconButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -2361,8 +2362,9 @@ private fun TaskListPane(
             },
             actions = {
                 if (showBoardButton(spatial = LocalSpatialControls.current != null)) {
-                    IconButton(onClick = onBoardClick) {
-                        SymbolIcon(TasksIcons.VIEW_KANBAN, contentDescription = stringResource(Res.string.board))
+                    val board = stringResource(Res.string.board)
+                    TooltipIconButton(tooltip = board, onClick = onBoardClick) {
+                        SymbolIcon(TasksIcons.VIEW_KANBAN, contentDescription = board)
                     }
                 }
                 SettingsMenuButton(
