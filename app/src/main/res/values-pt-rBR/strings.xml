@@ -143,7 +143,7 @@
     <string name="google_drive_backup">Backup no Google Drive</string>
     <string name="miscellaneous">Miscelânea</string>
     <string name="enabled">Ativado</string>
-    <string name="font_size">Tamanho do texto</string>
+    <string name="font_size">Tamanho da fonte</string>
     <string name="row_spacing">Espaçamento da linha</string>
     <string name="customize_edit_screen">Personalizar tela de edição</string>
     <string name="add_location">Adicionar localização</string>
@@ -400,4 +400,6 @@
     <string name="sort_options">Opções de ordem</string>
     <string name="permission_write_tasks">Adicionar, alterar e excluir suas tarefas, listas, etiquetas e locais</string>
     <string name="write_permission_label">Modificar tarefas</string>
+    <string name="shortcut_creation_failed">Não foi possível adicionar o atalho</string>
+    <string name="syncing_tasks">Sincronização de tarefaa</string>
 </resources>
