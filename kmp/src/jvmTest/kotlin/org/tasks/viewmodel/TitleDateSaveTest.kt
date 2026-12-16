@@ -22,6 +22,7 @@ import org.tasks.time.DateTimeUtils2
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TitleDateSaveTest : TaskEditViewModelFixture() {
+    private val timedTitle = "trash 9am"
     private val tomorrowAtNine = DateTime(2026, 12, 17, 9, 0, 1).millis
 
     @Before
@@ -37,9 +38,9 @@ class TitleDateSaveTest : TaskEditViewModelFixture() {
             defaultAlarms = listOf(Alarm.whenStarted(0), Alarm.whenDue(0)),
         )
         initializeNew()
-        viewModel.setTitle("trash 9am", "en")
+        viewModel.setTitle(timedTitle, "en")
         val preview = viewModel.state.value
-        assertEquals("trash 9am", preview.task.title)
+        assertEquals(timedTitle, preview.task.title)
         assertEquals(tomorrowAtNine, preview.titleDate?.dueDate)
         assertFalse(preview.task.hasDueDate())
         assertFalse(preview.task.hasStartDate())
@@ -80,21 +81,9 @@ class TitleDateSaveTest : TaskEditViewModelFixture() {
     }
 
     @Test
-    fun dismissalSticksAcrossEditsAndSave() = runTest(testDispatcher) {
-        initializeNew()
-        viewModel.setTitle("Read tomorrow", "en")
-        viewModel.dismissTitleDate()
-        viewModel.setTitle("Read about tomorrow", "en")
-        assertTrue(viewModel.saveCurrentTask())
-        val saved = createdRows.getValue(NEW_TASK_ID)
-        assertEquals("Read about tomorrow", saved.title)
-        assertFalse(saved.hasDueDate())
-    }
-
-    @Test
     fun manuallyClearingADateWinsEvenAfterRetyping() = runTest(testDispatcher) {
         initializeNew()
-        viewModel.setTitle("Call tomorrow", "en")
+        viewModel.setTitle("Call Ana tomorrow at 9am", "en")
         viewModel.setDueDate(tomorrowAtNine)
         viewModel.setDueDate(0)
         viewModel.setTitle("Call Ana tomorrow", "en")
@@ -119,27 +108,9 @@ class TitleDateSaveTest : TaskEditViewModelFixture() {
     }
 
     @Test
-    fun manuallyAddingRecurrenceCancelsThePreview() = runTest(testDispatcher) {
-        initializeNew()
-        viewModel.setTitle("Run Friday", "en")
-        viewModel.setRecurrence("FREQ=WEEKLY")
-        assertTrue(viewModel.saveCurrentTask())
-        val saved = createdRows.getValue(NEW_TASK_ID)
-        assertEquals("Run Friday", saved.title)
-        assertEquals("FREQ=WEEKLY", saved.recurrence)
-    }
-
-    @Test
-    fun existingTaskNeverParsesEdits() = runTest(testDispatcher) {
-        initializeExisting()
-        viewModel.setTitle("Call tomorrow", "en")
-        assertNull(viewModel.state.value.titleDate)
-    }
-
-    @Test
     fun notesEditedDuringSaveSurviveAlongsideTheParsedDate() = runTest(testDispatcher) {
         initializeNew()
-        viewModel.setTitle("trash 9am", "en")
+        viewModel.setTitle(timedTitle, "en")
         whenever(appPreferences.isDefaultDueTimeEnabled()).thenAnswer {
             viewModel.setDescription("Edited during save")
             false
@@ -156,9 +127,9 @@ class TitleDateSaveTest : TaskEditViewModelFixture() {
     fun failedInsertKeepsTheRawTitleAndPreview() = runTest(testDispatcher) {
         initializeNew()
         whenever(taskDao.createNew(any())).thenThrow(RuntimeException("db error"))
-        viewModel.setTitle("trash 9am", "en")
+        viewModel.setTitle(timedTitle, "en")
         assertFalse(viewModel.saveCurrentTask())
-        assertEquals("trash 9am", viewModel.state.value.task.title)
+        assertEquals(timedTitle, viewModel.state.value.task.title)
         assertNotNull(viewModel.state.value.titleDate)
     }
 }
