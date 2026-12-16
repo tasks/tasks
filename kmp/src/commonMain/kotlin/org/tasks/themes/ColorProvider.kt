@@ -101,15 +101,16 @@ object ColorProvider {
         else -> color
     }
 
+    fun prioritySeedColor(priority: Int): Int = when (priority) {
+        in Int.MIN_VALUE..Task.Priority.HIGH -> RED_500
+        Task.Priority.MEDIUM -> AMBER_500
+        Task.Priority.LOW -> BLUE_500
+        else -> GREY_500
+    }
+
     fun priorityColor(priority: Int, isDarkMode: Boolean = false): Int {
-        val color = when (priority) {
-            in Int.MIN_VALUE..Task.Priority.HIGH -> RED_500
-            Task.Priority.MEDIUM -> AMBER_500
-            Task.Priority.LOW -> BLUE_500
-            else -> GREY_500
-        }
         return tonalColor(
-            seedColor = color,
+            seedColor = prioritySeedColor(priority),
             tone = if (isDarkMode) ColorTone.DARK_CHECKBOX else ColorTone.LIGHT_CHECKBOX
         )
     }

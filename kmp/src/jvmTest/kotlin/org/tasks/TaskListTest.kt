@@ -33,6 +33,7 @@ abstract class TaskListTest : DatabaseTest() {
         completed: Boolean = false,
         dueDate: Long = 0,
         hideUntil: Long = 0,
+        priority: Int = Task.Priority.NONE,
     ): Task {
         val task = Task(
             title = title,
@@ -40,6 +41,7 @@ abstract class TaskListTest : DatabaseTest() {
             remoteId = "uuid-$title",
             dueDate = dueDate,
             hideUntil = hideUntil,
+            priority = priority,
             completionDate = if (completed) COMPLETED_AT else 0,
         )
         taskDao.createNew(task)

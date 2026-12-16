@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import org.tasks.kmp.formatNumber
+import org.tasks.kmp.org.tasks.themes.ColorProvider
 import androidx.compose.foundation.border
 import org.tasks.themes.contentColor
 import androidx.compose.ui.window.DialogProperties
@@ -150,6 +151,7 @@ import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.zIndex
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.board.BoardCard
+import org.tasks.board.MAX_PILE_LAYERS
 import org.tasks.board.BoardColumn
 import org.tasks.board.BoardDrop
 import org.tasks.board.BoardViewModel
@@ -929,6 +931,8 @@ private fun Whiteboard(
                     }
                 }
         ) {
+            val dark = isDarkBoard()
+            val headerInk = MaterialTheme.colorScheme.onSurface
             COLUMNS.forEach { column ->
                 val gridState = gridStates.getValue(column)
                 val label = columnTitle(column)
@@ -939,9 +943,13 @@ private fun Whiteboard(
                     raised = raised,
                     moving = { it in movingIds },
                     headerTitle = { state.headers[it] },
+                    headerInk = { header ->
+                        state.headerColors[header]
+                            ?.let { Color(ColorProvider.getColor(it, isDark = dark, adjust = true)) }
+                            ?: headerInk
+                    },
                     isCollapsed = { state.isCollapsed(column, it) },
                     onToggleGroup = { onToggleGroup(column, it) },
-                    ink = palette.ink(column),
                     modifier = Modifier
                         .offset { IntOffset(geometry.columnX(column.ordinal).roundToInt(), geometry.clipTop.roundToInt()) }
                         .size(viewportWidth, viewportHeight)
@@ -1093,9 +1101,9 @@ private fun NoteColumn(
     raised: () -> Long?,
     moving: (Long) -> Boolean,
     headerTitle: (Long) -> String?,
+    headerInk: (Long) -> Color,
     isCollapsed: (Long) -> Boolean,
     onToggleGroup: (Long) -> Unit,
-    ink: Color,
     modifier: Modifier,
     content: @Composable (BoardCard) -> Unit,
 ) = with(geometry) {
@@ -1123,7 +1131,7 @@ private fun NoteColumn(
                 ) {
                     SortGroupHeader(
                         title = title,
-                        ink = ink,
+                        ink = headerInk(value),
                         collapsed = collapsed,
                         hidden = if (collapsed) group.filterNot { moving(it.id) }.sumOf { 1 + it.subtaskCount } else 0,
                         onClick = { onToggleGroup(value) },
@@ -1484,7 +1492,11 @@ private fun StickyNote(
                 clip = false
             },
     ) {
+        val dark = isDarkBoard()
         for (depth in layers downTo 1) {
+            val layer = (card.pileColors.getOrNull(depth - 1) ?: card.pileColors.lastOrNull())
+                ?.let { stickyColor(it, dark) }
+                ?: paper
             Box(
                 Modifier
                     .size(width, height)
@@ -1495,7 +1507,7 @@ private fun StickyNote(
                         shadowElevation = 3.dp.toPx()
                         shape = RectangleShape
                     }
-                    .background(paper.paperBrush()),
+                    .background(layer.paperBrush()),
             )
         }
         Box(
@@ -1660,8 +1672,7 @@ private val PILE_STEP_Y = 6.dp
 
 private fun BoardCard.pileLayers() = when {
     subtasksExpanded || subtaskCount <= 0 -> 0
-    subtaskCount == 1 -> 1
-    else -> 2
+    else -> subtaskCount.coerceAtMost(MAX_PILE_LAYERS)
 }
 
 private val STICKY_PADDING_X = 12.dp

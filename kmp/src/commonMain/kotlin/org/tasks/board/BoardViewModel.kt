@@ -28,8 +28,10 @@ import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.GoogleTaskDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.entity.Task
+import org.tasks.kmp.org.tasks.themes.ColorProvider
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.data.TaskListQuery
+import org.tasks.filters.CaldavFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.key
 import org.tasks.filters.showsSortGroups
@@ -51,6 +53,7 @@ data class BoardCard(
     val subtasks: List<BoardCard> = emptyList(),
     val level: Int = 0,
     val subtaskCount: Int = 0,
+    val pileColors: List<Int> = emptyList(),
 ) {
     val id: Long get() = task.id
     val isSubtask: Boolean get() = task.parent > 0
@@ -139,6 +142,7 @@ class BoardViewModel(
         val groupAscending: Boolean = true,
         val startOfToday: Long = 0L,
         val headers: Map<Long, String> = emptyMap(),
+        val headerColors: Map<Long, Int> = emptyMap(),
         val collapsed: Set<Pair<BoardColumn, Long>> = emptySet(),
     ) {
         fun cards(column: BoardColumn): List<BoardCard> = columns[column].orEmpty()
@@ -207,7 +211,11 @@ class BoardViewModel(
 
     private suspend fun loadLocked() {
         val preferences = queryPreferences.showingEveryCompletedTask()
-        val colors = caldavDao.getCalendars().associate { it.uuid to it.color }
+        val calendars = caldavDao.getCalendars()
+        val colors = calendars.associate { it.uuid to it.color }
+        val groupMode = preferences.groupMode
+            .takeIf { it != SortHelper.GROUP_NONE && filter.showsSortGroups(preferences) }
+        val byPriority = filter is CaldavFilter || groupMode == SortHelper.SORT_LIST
         class Group(val column: BoardColumn, val root: BoardCard, val rootIndent: Int) {
             val subtasks = mutableListOf<BoardCard>()
         }
@@ -215,13 +223,20 @@ class BoardViewModel(
         val groups = mutableListOf<Group>()
         val stack = ArrayDeque<Entry>()
         val descendants = mutableMapOf<Long, MutableList<Long>>()
+        val cardsById = mutableMapOf<Long, BoardCard>()
         val tasks = fetchTasks(preferences)
         tasks.forEach { container ->
             while (stack.isNotEmpty() && stack.last().indent >= container.indent) {
                 stack.removeLast()
             }
             val column = container.task.boardColumn()
-            val card = BoardCard(task = container, color = colors[container.caldav] ?: 0)
+            val color = if (byPriority) {
+                ColorProvider.prioritySeedColor(container.task.priority)
+            } else {
+                colors[container.caldav] ?: 0
+            }
+            val card = BoardCard(task = container, color = color)
+            cardsById[container.id] = card
             val enclosing = stack.lastOrNull()
             val group = enclosing?.group?.takeIf { it.column == column }
             if (group != null) {
@@ -240,15 +255,19 @@ class BoardViewModel(
                 stack.addLast(Entry(container.indent, container.id, root, container.isCollapsed))
             }
         }
-        fun BoardCard.counted() = copy(subtaskCount = descendants[id]?.size ?: 0)
+        fun BoardCard.counted(): BoardCard {
+            val hidden = descendants[id].orEmpty().mapNotNull { cardsById[it] }
+            return copy(
+                subtaskCount = hidden.size,
+                pileColors = hidden.sortedBy { it.task.task.priority }.map { it.color }.distinct().take(MAX_PILE_LAYERS),
+            )
+        }
         val columns = groups
             .map { group -> group.column to group.root.counted().copy(subtasks = group.subtasks.map { it.counted() }) }
             .groupBy({ it.first }, { it.second })
             .mapValues { (column, cards) ->
                 if (column == BoardColumn.DONE) cards.sortedByDescending { it.task.task.completionDate } else cards
             }
-        val groupMode = preferences.groupMode
-            .takeIf { it != SortHelper.GROUP_NONE && filter.showsSortGroups(preferences) }
         val startOfToday = currentTimeMillis().startOfDay()
         val headers = groupMode
             ?.let { mode ->
@@ -275,6 +294,11 @@ class BoardViewModel(
                     groupAscending = preferences.groupAscending,
                     startOfToday = startOfToday,
                     headers = headers,
+                    headerColors = if (groupMode == SortHelper.SORT_LIST) {
+                        calendars.filter { it.color != 0 }.associate { it.id to it.color }
+                    } else {
+                        emptyMap()
+                    },
                     collapsed = if (it.groupMode == groupMode) it.collapsed else emptySet(),
                 )
             }
@@ -418,6 +442,8 @@ class BoardViewModel(
         private const val REFRESH_THROTTLE_MS = 333L
     }
 }
+
+internal const val MAX_PILE_LAYERS = 2
 
 internal fun BoardCard.without(moved: BoardCard, movedIds: Set<Long>): BoardCard {
     fun removedFrom(cards: List<BoardCard>) =

@@ -44,6 +44,8 @@ import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.Task
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.Filter
+import org.tasks.filters.SearchFilter
+import org.tasks.kmp.org.tasks.themes.ColorProvider
 import org.tasks.preferences.DefaultQueryPreferences
 import org.tasks.service.TaskCompleter
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
@@ -176,6 +178,105 @@ class BoardViewModelTest : TaskListTest() {
 
     private suspend fun setStatus(task: Task, status: Int) {
         taskDao.update(task.copy(status = status), task)
+    }
+
+    @Test
+    fun aListBoardColorsStickiesByPriority() = runBlocking {
+        caldavDao.update(caldavDao.getCalendarByUuid(CALENDAR)!!.copy(color = LIST_COLOR))
+        newTask("high", priority = Task.Priority.HIGH)
+        newTask("none")
+
+        val state = viewModel().await { it.columns.isNotEmpty() }
+
+        assertEquals(ColorProvider.prioritySeedColor(Task.Priority.HIGH), state.card("high").color)
+        assertEquals(ColorProvider.prioritySeedColor(Task.Priority.NONE), state.card("none").color)
+    }
+
+    @Test
+    fun aBoardGroupedByListColorsStickiesByPriority() = runBlocking {
+        caldavDao.update(caldavDao.getCalendarByUuid(CALENDAR)!!.copy(color = LIST_COLOR))
+        newTask("high", priority = Task.Priority.HIGH)
+        val preferences = DefaultQueryPreferences().apply {
+            showCompleted = false
+            groupMode = SortHelper.SORT_LIST
+        }
+
+        val state = viewModel(filter = SearchFilter("search", "high"), preferences = preferences)
+            .await { it.columns.isNotEmpty() }
+
+        assertEquals(SortHelper.SORT_LIST, state.groupMode)
+        assertEquals(ColorProvider.prioritySeedColor(Task.Priority.HIGH), state.card("high").color)
+    }
+
+    @Test
+    fun groupingByListColorsTheHeadersByList() = runBlocking {
+        val calendar = caldavDao.getCalendarByUuid(CALENDAR)!!
+        caldavDao.update(calendar.copy(color = LIST_COLOR))
+        newTask("task")
+        val preferences = DefaultQueryPreferences().apply {
+            showCompleted = false
+            groupMode = SortHelper.SORT_LIST
+        }
+
+        val state = viewModel(filter = SearchFilter("search", "task"), preferences = preferences)
+            .await { it.columns.isNotEmpty() }
+
+        assertEquals(mapOf(calendar.id to LIST_COLOR), state.headerColors)
+        assertEquals(calendar.id, state.header(state.card("task"), BoardColumn.TODO))
+    }
+
+    @Test
+    fun otherGroupingsDoNotColorTheHeaders() = runBlocking {
+        caldavDao.update(caldavDao.getCalendarByUuid(CALENDAR)!!.copy(color = LIST_COLOR))
+        newTask("task")
+
+        val state = viewModel().await { it.columns.isNotEmpty() }
+
+        assertTrue(state.headerColors.isEmpty())
+    }
+
+    @Test
+    fun aCollapsedPileShowsTheTwoHighestHiddenPriorities() = runBlocking {
+        val parent = newTask("parent", priority = Task.Priority.LOW)
+        repeat(3) { newTask("high $it", parent = parent.id, priority = Task.Priority.HIGH) }
+        repeat(5) { newTask("low $it", parent = parent.id, priority = Task.Priority.LOW) }
+        val medium = newTask("medium", parent = parent.id, priority = Task.Priority.MEDIUM)
+        newTask("nested medium", parent = medium.id, priority = Task.Priority.MEDIUM)
+        repeat(3) { newTask("none $it", parent = parent.id) }
+        taskDao.setCollapsed(listOf(parent.id), true)
+
+        val state = viewModel().await { it.columns.isNotEmpty() }
+
+        assertEquals(
+            listOf(Task.Priority.HIGH, Task.Priority.MEDIUM).map { ColorProvider.prioritySeedColor(it) },
+            state.card("parent").pileColors,
+        )
+    }
+
+    @Test
+    fun aPileWithTwoPrioritiesShowsBoth() = runBlocking {
+        val parent = newTask("parent")
+        newTask("none", parent = parent.id)
+        newTask("high", parent = parent.id, priority = Task.Priority.HIGH)
+        newTask("another high", parent = parent.id, priority = Task.Priority.HIGH)
+        taskDao.setCollapsed(listOf(parent.id), true)
+
+        val state = viewModel().await { it.columns.isNotEmpty() }
+
+        assertEquals(
+            listOf(Task.Priority.HIGH, Task.Priority.NONE).map { ColorProvider.prioritySeedColor(it) },
+            state.card("parent").pileColors,
+        )
+    }
+
+    @Test
+    fun otherBoardsColorStickiesByList() = runBlocking {
+        caldavDao.update(caldavDao.getCalendarByUuid(CALENDAR)!!.copy(color = LIST_COLOR))
+        newTask("high", priority = Task.Priority.HIGH)
+
+        val state = viewModel(filter = SearchFilter("search", "high")).await { it.columns.isNotEmpty() }
+
+        assertEquals(LIST_COLOR, state.card("high").color)
     }
 
     @Test
@@ -1119,5 +1220,6 @@ class BoardViewModelTest : TaskListTest() {
         private const val GOOGLE_LIST = "google-list"
         private const val DAY = 86_400_000L
         private const val HOUR = 3_600_000L
+        private const val LIST_COLOR = -16738680
     }
 }
