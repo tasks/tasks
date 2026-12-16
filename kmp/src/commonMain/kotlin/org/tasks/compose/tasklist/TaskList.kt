@@ -18,32 +18,25 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.koin.compose.koinInject
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.rememberDateFormatter
-import org.tasks.compose.tasklist.RowState
-import org.tasks.compose.tasklist.TaskRow
-import org.tasks.compose.tasklist.rowState
-import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.TaskContainer
-import org.tasks.data.deletions
 import org.tasks.filters.Filter
 import org.tasks.filters.key
 import org.tasks.tasklist.SectionedDataSource
 
 @Composable
-internal fun TaskList(
+fun TaskList(
     tasks: SectionedDataSource,
     filter: Filter,
     chipDataProvider: ChipDataProvider,
+    deletions: Map<String, Boolean>,
     listState: LazyListState = rememberLazyListState(),
     topPadding: Dp = 0.dp,
     onTaskClick: (TaskContainer) -> Unit,
@@ -54,9 +47,6 @@ internal fun TaskList(
     is24Hour: Boolean = false,
 ) {
     val dateFormatter = rememberDateFormatter(is24Hour)
-    val subtaskTrees = koinInject<SubtaskTreeRegistry>()
-    val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
-        .collectAsState(initial = emptyMap())
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = listState,

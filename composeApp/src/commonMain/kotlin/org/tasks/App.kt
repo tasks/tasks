@@ -2230,6 +2230,9 @@ private fun TaskListPane(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val subtaskTrees = koinInject<SubtaskTreeRegistry>()
+    val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
+        .collectAsState(initial = emptyMap())
     val floatingToolbarScrollBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(
         exitDirection = androidx.compose.material3.FloatingToolbarExitDirection.Bottom,
     )
@@ -2318,6 +2321,7 @@ private fun TaskListPane(
                 tasks = results.tasks,
                 filter = state.filter,
                 chipDataProvider = chipDataProvider,
+                deletions = deletions,
                 listState = listState,
                 topPadding = topBarHeight,
                 onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },

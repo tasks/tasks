@@ -56,7 +56,7 @@ import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.show_less
 import tasks.kmp.generated.resources.show_more
 
-internal enum class RowState {
+enum class RowState {
     Draw,
 
     Doomed,
@@ -64,17 +64,17 @@ internal enum class RowState {
     Hidden,
 }
 
-internal fun rowState(deletions: Map<String, Boolean>, task: TaskContainer): RowState =
+fun rowState(deletions: Map<String, Boolean>, task: TaskContainer): RowState =
     when (deletions[subtaskKey(task.id, task.task.remoteId)]) {
         null -> RowState.Draw
         true -> RowState.Doomed
         false -> RowState.Hidden
     }
 
-internal const val COMPLETE_BUTTON_TAG = "task-row-complete"
+const val COMPLETE_BUTTON_TAG = "task-row-complete"
 
 @Composable
-internal fun TaskRow(
+fun TaskRow(
     task: TaskContainer,
     doomed: Boolean,
     filter: Filter,
