@@ -1,5 +1,6 @@
 package org.tasks
 
+import org.tasks.compose.showBoardButton
 import org.tasks.compose.edit.FloatingToolbarBottomMargin
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
@@ -2348,7 +2349,7 @@ private fun TaskListPane(
                 )
             },
             actions = {
-                if (LocalSpatialControls.current != null) {
+                if (showBoardButton(spatial = LocalSpatialControls.current != null)) {
                     IconButton(onClick = onBoardClick) {
                         SymbolIcon(TasksIcons.VIEW_KANBAN, contentDescription = stringResource(Res.string.board))
                     }
