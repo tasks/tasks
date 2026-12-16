@@ -139,7 +139,7 @@ class EtebaseSynchronizer(
         collection: Collection
     ) {
         if (caldavCalendar.ctag?.equals(collection.stoken) == true) {
-            Logger.d("EtebaseSynchronizer") { "${caldavCalendar.name} up to date" }
+            Logger.d("EtebaseSynchronizer") { "$caldavCalendar up to date" }
             return
         }
         Logger.d("EtebaseSynchronizer") { "updating $caldavCalendar" }
