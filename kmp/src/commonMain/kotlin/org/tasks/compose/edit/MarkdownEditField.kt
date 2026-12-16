@@ -115,11 +115,13 @@ fun MarkdownEditField(
         modifier = modifier
             .focusRequester(focusRequester)
             .onPreviewKeyEvent { event ->
-                if (onSubmit == null || event.isShiftPressed || textFieldValue.composition != null ||
-                    (event.key != Key.Enter && event.key != Key.NumPadEnter)
-                ) return@onPreviewKeyEvent false
-                if (event.type == KeyEventType.KeyDown) onSubmit()
-                true
+                val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
+                if (onSubmit != null && enter && !event.isShiftPressed && textFieldValue.composition == null) {
+                    if (event.type == KeyEventType.KeyDown) onSubmit()
+                    true
+                } else {
+                    false
+                }
             }
             .onFocusChanged { state ->
                 val wasFocused = focused

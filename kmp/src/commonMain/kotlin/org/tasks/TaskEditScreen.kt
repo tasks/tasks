@@ -216,7 +216,7 @@ fun TaskEditScreen(
                             title = state.task.title.orEmpty(),
                             onTitleChange = { viewModel.setTitle(it, language) },
                             highlight = preview?.range,
-                            onSubmit = if (state.isNew && !state.isDraft) saveAndClose else null,
+                            onSubmit = if (state.isNewTopLevelTask) saveAndClose else null,
                             focusRequester = titleFocusRequester,
                         )
                         if (preview != null) {
