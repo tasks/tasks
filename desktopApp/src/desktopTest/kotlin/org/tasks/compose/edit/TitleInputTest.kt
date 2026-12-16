@@ -21,6 +21,7 @@ import org.junit.Test
 class TitleInputTest {
     @Test
     fun enterSubmitsTheOriginalHighlightedTextOnce() = runComposeUiTest {
+        val input = "trash 9am"
         var title by mutableStateOf("")
         val submitted = mutableListOf<String>()
         setContent {
@@ -37,18 +38,18 @@ class TitleInputTest {
         }
         val field = onNode(hasSetTextAction())
         field.performClick()
-        field.performTextInput("trash 9am")
+        field.performTextInput(input)
         field.performKeyInput { pressKey(Key.Enter) }
         waitForIdle()
-        assertEquals(listOf("trash 9am"), submitted)
+        assertEquals(listOf(input), submitted)
 
         field.performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Enter) } }
         waitForIdle()
-        assertEquals("trash 9am\n", title)
+        assertEquals("$input\n", title)
         assertEquals(1, submitted.size)
 
         field.performImeAction()
         waitForIdle()
-        assertEquals(listOf("trash 9am", "trash 9am\n"), submitted)
+        assertEquals(listOf(input, "$input\n"), submitted)
     }
 }

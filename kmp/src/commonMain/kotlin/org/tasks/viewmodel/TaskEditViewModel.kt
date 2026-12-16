@@ -209,6 +209,10 @@ class TaskEditViewModel(
         val pendingSideEffects: Boolean = false,
     ) {
         val isNew: Boolean get() = originalTask.isNew
+        val isNewTopLevelTask: Boolean get() = isNew && !isDraft
+        internal val canPreviewTitleDate: Boolean
+            get() = isNewTopLevelTask && !titleDateDisabled && !task.hasDueDate() && !task.isRecurring
+
         val hasChanges: Boolean
             get() = list != originalList ||
                     tags.toHashSet() != originalTags.toHashSet() ||
@@ -898,13 +902,14 @@ class TaskEditViewModel(
 
     fun setTitle(title: String, language: String = currentLocaleTag().substringBefore('-')) {
         _state.update { state ->
-            if (state.task.title == title) return@update state
-            val preview = if (state.isNew && !state.isDraft && !state.titleDateDisabled &&
-                !state.task.hasDueDate() && !state.task.isRecurring
-            ) {
-                previewTitleDate(title, language)
-            } else null
-            state.copy(task = state.task.copy(title = title), titleDate = preview)
+            if (state.task.title == title) {
+                state
+            } else {
+                state.copy(
+                    task = state.task.copy(title = title),
+                    titleDate = if (state.canPreviewTitleDate) previewTitleDate(title, language) else null,
+                )
+            }
         }
     }
 
@@ -933,6 +938,19 @@ class TaskEditViewModel(
             task = dated.task.copy(title = task.title.orEmpty().take(preview.range.first).trimEnd()),
             alarms = (alarms + defaults).toPersistentSet(),
             titleDate = null,
+        )
+    }
+
+    // Keep edits made during the insert. Only consume the title we actually saved.
+    private fun State.mergeSavedTitleDate(submitted: State, saved: State): State {
+        if (submitted.titleDate == null || titleDate != submitted.titleDate || task.title != submitted.task.title) {
+            return this
+        }
+        val dated = withStartSelection(startDay, startTime, saved.task.dueDate)
+        val addedAlarms = saved.alarms - submitted.alarms
+        return dated.copy(
+            task = dated.task.copy(title = saved.task.title),
+            alarms = (alarms + addedAlarms).toPersistentSet(),
         )
     }
 
@@ -1266,16 +1284,7 @@ class TaskEditViewModel(
             }
             applyAlarmsIfNeeded(snapshot, task)
             _state.update {
-                // Keep edits made during the insert. Only consume the title we actually saved.
-                val current = if (submitted.titleDate != null && it.titleDate == submitted.titleDate &&
-                    it.task.title == submitted.task.title
-                ) {
-                    val dated = it.withStartSelection(it.startDay, it.startTime, task.dueDate)
-                    dated.copy(
-                        task = dated.task.copy(title = task.title),
-                        alarms = (it.alarms + (snapshot.alarms - submitted.alarms)).toPersistentSet(),
-                    )
-                } else it
+                val current = it.mergeSavedTitleDate(submitted, snapshot)
                 current.copy(
                     titleDate = null,
                     task = current.task.copy(

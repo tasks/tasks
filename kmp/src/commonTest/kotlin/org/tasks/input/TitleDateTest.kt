@@ -47,8 +47,8 @@ class TitleDateTest {
         checkDate("en", "Jog", "Friday 5pm", 18, LocalTime(17, 0))
         checkDate("en", "Jog", "on Friday at 5pm", 18, LocalTime(17, 0))
         checkDate("es", "Correr", "el viernes a las 17:00", 18, LocalTime(17, 0))
-        checkDate("es", "Correr", "MIÉRCOLES", 16)
-        checkDate("es", "Correr", "miércoles a las 9", 23, LocalTime(9, 0))
+        checkDate("es", "Nadar", "MIÉRCOLES", 16)
+        checkDate("es", "Entrenar", "miércoles a las 9", 23, LocalTime(9, 0))
         checkDate("en", "Run", "Wednesday", 16)
     }
 
