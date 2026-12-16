@@ -30,31 +30,72 @@ import tasks.kmp.generated.resources.board_size_small
 import tasks.kmp.generated.resources.board_size_smaller
 
 enum class BoardFont(
-    val googleFont: String?,
-    val titleRes: StringResource?,
-    private val systemFamily: FontFamily,
+    val googleFont: String? = null,
+    val titleRes: StringResource? = null,
+    private val systemFamily: FontFamily = FontFamily.SansSerif,
+    val installedNames: List<String> = emptyList(),
 ) {
-    HANDWRITING(Res.string.board_font_handwriting, FontFamily.Cursive),
-    CAVEAT("Caveat"),
-    PATRICK_HAND("Patrick Hand"),
-    PERMANENT_MARKER("Permanent Marker"),
-    INDIE_FLOWER("Indie Flower"),
-    KALAM("Kalam"),
-    ARCHITECTS_DAUGHTER("Architects Daughter"),
-    GOCHI_HAND("Gochi Hand"),
-    SHADOWS_INTO_LIGHT("Shadows Into Light"),
-    GLORIA_HALLELUJAH("Gloria Hallelujah"),
-    SYSTEM(Res.string.board_font_system, FontFamily.SansSerif),
+    HANDWRITING(titleRes = Res.string.board_font_handwriting, systemFamily = FontFamily.Cursive),
+    CAVEAT(googleFont = "Caveat"),
+    PATRICK_HAND(googleFont = "Patrick Hand"),
+    PERMANENT_MARKER(googleFont = "Permanent Marker"),
+    INDIE_FLOWER(googleFont = "Indie Flower"),
+    KALAM(googleFont = "Kalam"),
+    ARCHITECTS_DAUGHTER(googleFont = "Architects Daughter"),
+    GOCHI_HAND(googleFont = "Gochi Hand"),
+    SHADOWS_INTO_LIGHT(googleFont = "Shadows Into Light"),
+    GLORIA_HALLELUJAH(googleFont = "Gloria Hallelujah"),
+    COMING_SOON(googleFont = "Coming Soon", installedNames = listOf("Coming Soon", "casual")),
+    COMIC_NEUE(googleFont = "Comic Neue", installedNames = listOf("Comic Neue")),
+    COMIC_SANS(installedNames = listOf("Comic Sans MS")),
+    CHALKBOARD(installedNames = listOf("Chalkboard SE", "Chalkboard")),
+    MARKER_FELT(installedNames = listOf("Marker Felt")),
+    NOTEWORTHY(installedNames = listOf("Noteworthy")),
+    BRADLEY_HAND(installedNames = listOf("Bradley Hand")),
+    SEGOE_PRINT(installedNames = listOf("Segoe Print")),
+    SEGOE_SCRIPT(installedNames = listOf("Segoe Script")),
+    INK_FREE(installedNames = listOf("Ink Free")),
+    SPECIAL_ELITE(googleFont = "Special Elite"),
+    COURIER_PRIME(googleFont = "Courier Prime", installedNames = listOf("Courier Prime")),
+    CUTIVE_MONO(googleFont = "Cutive Mono", installedNames = listOf("Cutive Mono", "serif-monospace")),
+    AMERICAN_TYPEWRITER(installedNames = listOf("American Typewriter")),
+    COURIER_NEW(installedNames = listOf("Courier New", "Courier")),
+    SYSTEM(titleRes = Res.string.board_font_system),
     ;
 
-    constructor(googleFont: String) : this(googleFont, null, FontFamily.SansSerif)
+    val displayName: String?
+        get() = googleFont ?: installedNames.firstOrNull()
 
-    constructor(titleRes: StringResource, systemFamily: FontFamily) : this(null, titleRes, systemFamily)
+    private val installedFamily: FontFamily? by lazy {
+        installedNames.takeIf { it.isNotEmpty() }?.let { installedFontFamily(it) }
+    }
+
+    val installed: Boolean
+        get() = installedFamily != null
 
     val family: FontFamily by lazy {
-        googleFont?.let { googleFontFamily(it) } ?: systemFamily
+        installedFamily ?: googleFont?.let { googleFontFamily(it) } ?: systemFamily
     }
 }
+
+data class BoardFontSources(
+    val googleFonts: Boolean,
+    val installedFonts: Boolean,
+)
+
+internal fun boardFontChoices(
+    sources: BoardFontSources,
+    installed: (BoardFont) -> Boolean = { it.installed },
+): List<BoardFont> =
+    BoardFont.entries.filter { font ->
+        val google = font.googleFont != null
+        val local = font.installedNames.isNotEmpty()
+        when {
+            !google && !local -> true
+            google && sources.googleFonts -> true
+            else -> local && sources.installedFonts && installed(font)
+        }
+    }
 
 enum class BoardSize(val scale: Float, val title: StringResource) {
     SMALLER(0.8f, Res.string.board_size_smaller),
@@ -65,7 +106,7 @@ enum class BoardSize(val scale: Float, val title: StringResource) {
 }
 
 data class BoardSettings(
-    val font: BoardFont = BoardFont.HANDWRITING,
+    val font: BoardFont = BoardFont.SYSTEM,
     val textSize: BoardSize = BoardSize.REGULAR,
     val noteSize: BoardSize = BoardSize.REGULAR,
 )
@@ -81,12 +122,12 @@ private fun boardSize(offset: Int) =
 
 fun TasksPreferences.boardSettings(): Flow<BoardSettings> =
     combine(
-        flow(boardFont, BoardFont.HANDWRITING.name),
+        flow(boardFont, BoardFont.SYSTEM.name),
         flow(boardTextSize, 0),
         flow(boardNoteSize, 0),
     ) { font, text, note ->
         BoardSettings(
-            font = BoardFont.entries.firstOrNull { it.name == font } ?: BoardFont.HANDWRITING,
+            font = BoardFont.entries.firstOrNull { it.name == font } ?: BoardFont.SYSTEM,
             textSize = boardSize(text),
             noteSize = boardSize(note),
         )

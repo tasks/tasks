@@ -20,6 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -79,20 +80,20 @@ internal fun BoardSettingsContent(
                     )
                 }
                 Section(stringResource(Res.string.board_font)) {
-                    val downloadable = downloadableFontsSupported()
+                    val sources = boardFontSources()
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        BoardFont.entries
-                            .filter { downloadable || it.googleFont == null }
+                        val choices = remember(sources) { boardFontChoices(sources) }
+                        choices
                             .forEach { font ->
                                 FilterChip(
                                     selected = font == settings.font ||
-                                        (font == BoardFont.SYSTEM && !downloadable && settings.font.googleFont != null),
+                                        (font == BoardFont.SYSTEM && settings.font !in choices),
                                     onClick = { onChange { it.copy(font = font) } },
                                     label = {
                                         Text(
-                                            text = font.googleFont ?: stringResource(font.titleRes!!),
+                                            text = font.displayName ?: stringResource(font.titleRes!!),
                                             fontFamily = font.family,
                                             fontSize = 18.sp,
                                         )

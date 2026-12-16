@@ -1,9 +1,11 @@
 package org.tasks.compose.board
 
+import android.graphics.Typeface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.Typeface as ComposeTypeface
 import androidx.compose.ui.text.googlefonts.Font
 import androidx.compose.ui.text.googlefonts.GoogleFont
 import org.tasks.kmp.R
@@ -19,11 +21,12 @@ private val provider = GoogleFont.Provider(
 private var providerAvailable: Boolean? = null
 
 @Composable
-internal actual fun downloadableFontsSupported(): Boolean {
+internal actual fun boardFontSources(): BoardFontSources {
     val context = LocalContext.current
-    return providerAvailable
+    val downloadable = providerAvailable
         ?: (context.packageManager.resolveContentProvider(AUTHORITY, 0) != null)
             .also { providerAvailable = it }
+    return BoardFontSources(googleFonts = downloadable, installedFonts = !downloadable)
 }
 
 internal actual fun googleFontFamily(name: String): FontFamily? {
@@ -32,4 +35,13 @@ internal actual fun googleFontFamily(name: String): FontFamily? {
         Font(googleFont = font, fontProvider = provider, weight = FontWeight.Normal),
         Font(googleFont = font, fontProvider = provider, weight = FontWeight.Bold),
     )
+}
+
+internal actual fun installedFontFamily(names: List<String>): FontFamily? {
+    val fallback = Typeface.create(null as String?, Typeface.NORMAL)
+    return names
+        .firstNotNullOfOrNull { name ->
+            Typeface.create(name, Typeface.NORMAL).takeIf { it != fallback }
+        }
+        ?.let { FontFamily(ComposeTypeface(it)) }
 }
