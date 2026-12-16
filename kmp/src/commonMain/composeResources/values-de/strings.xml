@@ -751,4 +751,14 @@
     <string name="collapse_subtasks">Teilaufgaben einklappen</string>
     <string name="lists">Listen</string>
     <string name="guest_create_list_message">Du hast derzeit Gastzugriff auf freigegebene Listen. Um deine eigenen privaten Listen zu erstellen und mit der Cloud zu synchronisieren, benötigst du ein Tasks.org-Abo. Alternativ kannst du kostenlos eine lokale Liste erstellen, die auf diesem Gerät gespeichert bleibt.</string>
+    <string name="pricing_starts_at_renewal">Beginnt bei Verlängerung</string>
+    <string name="pricing_keep_plan">Diesen Tarif behalten</string>
+    <string name="error_no_app_store_subscription">Für diesen Apple Account wurde kein App-Store-Abonnement gefunden.</string>
+    <string name="board_full_space">Zu Full Space wechseln</string>
+    <string name="board_home_space">Zu Home Space wechseln</string>
+    <string name="board_settings">Board-Einstellungen</string>
+    <string name="board_font">Schriftart</string>
+    <string name="board_font_handwriting">Handschrift</string>
+    <string name="board_font_system">System</string>
+    <string name="board_text_size">Textgröße</string>
 </resources>
