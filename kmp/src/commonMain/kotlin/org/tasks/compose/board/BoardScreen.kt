@@ -37,6 +37,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import tasks.kmp.generated.resources.close
 import tasks.kmp.generated.resources.new_task
 import tasks.kmp.generated.resources.settings
+import tasks.kmp.generated.resources.sort_mode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -196,12 +197,13 @@ fun BoardScreen(
     settings: BoardSettings? = BoardSettings(),
     onSettingsChange: ((update: (BoardSettings) -> BoardSettings) -> Unit)? = null,
     onNewTask: (() -> Unit)? = null,
+    onSort: (() -> Unit)? = null,
 ) {
     val spatial = LocalSpatialControls.current
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings: (() -> Unit)? = onSettingsChange?.takeIf { settings != null }?.let { { showSettings = true } }
     val actions: @Composable () -> Unit = {
-        BoardActions(spatial = spatial, onNewTask = onNewTask, onSettings = openSettings, onClose = onBack)
+        BoardActions(spatial = spatial, onNewTask = onNewTask, onSort = onSort, onSettings = openSettings, onClose = onBack)
     }
     val fullSpace = spatial?.isFullSpace == true
     DisposableEffect(spatial) {
@@ -261,6 +263,7 @@ fun BoardScreen(
                             null
                         },
                         onNewTask = onNewTask,
+                        onSort = onSort,
                         onSettings = openSettings,
                         onClose = onBack,
                     )
@@ -344,6 +347,7 @@ private fun ControlBar(
     spatial: SpatialControls,
     onMenu: (() -> Unit)?,
     onNewTask: (() -> Unit)?,
+    onSort: (() -> Unit)?,
     onSettings: (() -> Unit)?,
     onClose: () -> Unit,
 ) {
@@ -377,6 +381,11 @@ private fun ControlBar(
                     SymbolIcon(TasksIcons.ADD, contentDescription = stringResource(Res.string.new_task))
                 }
             }
+            if (onSort != null) {
+                IconButton(onClick = onSort) {
+                    SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = stringResource(Res.string.sort_mode))
+                }
+            }
             IconButton(onClick = spatial::requestHomeSpace) {
                 SymbolIcon(TasksIcons.CLOSE_FULLSCREEN, contentDescription = stringResource(Res.string.board_home_space))
             }
@@ -396,6 +405,7 @@ private fun ControlBar(
 private fun BoardActions(
     spatial: SpatialControls?,
     onNewTask: (() -> Unit)?,
+    onSort: (() -> Unit)?,
     onSettings: (() -> Unit)?,
     onClose: () -> Unit,
 ) {
@@ -405,6 +415,13 @@ private fun BoardActions(
                 icon = TasksIcons.ADD,
                 contentDescription = stringResource(Res.string.new_task),
                 onClick = onNewTask,
+            )
+        }
+        if (onSort != null) {
+            OrbiterButton(
+                icon = TasksIcons.SWAP_VERT,
+                contentDescription = stringResource(Res.string.sort_mode),
+                onClick = onSort,
             )
         }
         if (spatial != null) {

@@ -204,6 +204,28 @@ class BoardScreenTest {
     }
 
     @Test
+    fun theSortButtonOpensSorting() {
+        var sorts = 0
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                MaterialTheme {
+                    BoardScreen(
+                        state = state(canReorder = false),
+                        onDrop = {},
+                        onBack = {},
+                        onDismissEditor = {},
+                        onSort = { sorts++ },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            onNodeWithContentDescription("Sort").performClick()
+            waitForIdle()
+        }
+        assertEquals(1, sorts)
+    }
+
+    @Test
     fun draggingSubtaskWithinItsStackReordersIt() {
         val drop = dragSubtaskWithinStack(canReorderSubtasks = true, by = 96f)!!
 

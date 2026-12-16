@@ -1078,7 +1078,18 @@ fun App(
                             LaunchedEffect(Unit) {
                                 closeEditorsUnderBoard()
                             }
+                            val sortViewModel = koinViewModel<SortSettingsViewModel>()
+                            val sortState by sortViewModel.state.collectAsState()
+                            var showSortSheet by remember { mutableStateOf(false) }
+                            SortSheetHost(
+                                showSortSheet = showSortSheet,
+                                onDismiss = { showSortSheet = false },
+                                sortState = sortState,
+                                sortViewModel = sortViewModel,
+                                completedAndHiddenEnabled = filter.supportsHiddenTasks(),
+                            )
                             BoardPane(
+                                onSort = { showSortSheet = true },
                                 filter = filter,
                                 createViewModel = { koin.get<BoardViewModel> { org.koin.core.parameter.parametersOf(it) } },
                                 editors = editors,

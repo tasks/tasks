@@ -1,5 +1,7 @@
 package org.tasks.board
 
+import org.tasks.filters.key
+import org.tasks.dialogs.SortSettingsActivity
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -146,6 +148,17 @@ fun BoardRoute(
             onAddClick = onAddClick,
             onSignIn = onSignIn,
             onErrorClick = onErrorClick,
+            onSort = {
+                context.startActivity(
+                    SortSettingsActivity.getIntent(
+                        context,
+                        manualOrderEnabled = filter.supportsManualSort(),
+                        astridOrderEnabled = false,
+                        filterKey = filter.key(),
+                        completedAndHiddenEnabled = filter.supportsHiddenTasks(),
+                    )
+                )
+            },
             onNewTask = {
                 if (hasWritableList) {
                     onNewTask()
