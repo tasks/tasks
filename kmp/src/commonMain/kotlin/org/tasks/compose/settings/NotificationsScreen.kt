@@ -175,10 +175,6 @@ fun NotificationsScreen(
             listOfNotNull(
                 NotificationRow.ENABLED.takeIf { showNotificationsEnabled },
                 NotificationRow.COMPLETION_SOUND.takeIf { showCompletionSound },
-                NotificationRow.PERSISTENT.takeIf { showPersistentNotifications },
-                NotificationRow.PERSISTENT_SETUP.takeIf {
-                    showPersistentNotifications && !canUsePersistentNotifications
-                },
                 NotificationRow.WEARABLE.takeIf { showOngoingNotifications },
                 NotificationRow.BUNDLE.takeIf { showBundleNotifications },
                 NotificationRow.VOICE.takeIf { showVoiceReminders },
@@ -196,24 +192,6 @@ fun NotificationsScreen(
                         title = stringResource(Res.string.completion_sound),
                         summary = completionSoundName,
                         onClick = onCompletionSound,
-                    )
-                NotificationRow.PERSISTENT ->
-                    SwitchPreferenceRow(
-                        title = stringResource(Res.string.persistent_notifications),
-                        summary = if (canUsePersistentNotifications) {
-                            stringResource(Res.string.persistent_notifications_description)
-                        } else null,
-                        checked = canUsePersistentNotifications && persistentEnabled,
-                        enabled = canUsePersistentNotifications,
-                        onCheckedChange = onPersistent,
-                    )
-                NotificationRow.PERSISTENT_SETUP ->
-                    PreferenceRow(
-                        title = stringResource(Res.string.persistent_notifications_setup),
-                        summary = stringResource(Res.string.persistent_notifications_setup_summary),
-                        icon = TasksIcons.OPEN_IN_NEW,
-                        titleMaxLines = 2,
-                        onClick = onPersistentSetup,
                     )
                 NotificationRow.WEARABLE ->
                     SwitchPreferenceRow(
@@ -278,6 +256,48 @@ fun NotificationsScreen(
             }
         }
 
+        val persistentActive = canUsePersistentNotifications && persistentEnabled
+
+        if (showPersistentNotifications) {
+            SectionHeader(
+                stringResource(Res.string.persistent_notifications),
+                modifier = Modifier.padding(horizontal = SettingsContentPadding),
+            )
+            val rows = listOfNotNull(
+                PersistentRow.ENABLED,
+                PersistentRow.SETUP.takeIf { !canUsePersistentNotifications },
+            )
+            Column(
+                modifier = Modifier.padding(horizontal = SettingsContentPadding),
+                verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
+            ) {
+                rows.forEachIndexed { index, row ->
+                    key(row) {
+                        SettingsItemCard(position = CardPosition.forIndex(index, rows.size)) {
+                            when (row) {
+                                PersistentRow.ENABLED ->
+                                    SwitchPreferenceRow(
+                                        title = stringResource(Res.string.enabled),
+                                        summary = stringResource(Res.string.persistent_notifications_description),
+                                        checked = persistentActive,
+                                        enabled = canUsePersistentNotifications,
+                                        onCheckedChange = onPersistent,
+                                    )
+                                PersistentRow.SETUP ->
+                                    PreferenceRow(
+                                        title = stringResource(Res.string.persistent_notifications_setup),
+                                        summary = stringResource(Res.string.persistent_notifications_setup_summary),
+                                        icon = TasksIcons.OPEN_IN_NEW,
+                                        titleMaxLines = 2,
+                                        onClick = onPersistentSetup,
+                                    )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         if (showSwipeToSnooze) {
             SectionHeader(
                 stringResource(Res.string.swipe_to_snooze_title),
@@ -290,7 +310,7 @@ fun NotificationsScreen(
                 SettingsItemCard(position = CardPosition.First) {
                     SwitchPreferenceRow(
                         title = stringResource(Res.string.enabled),
-                        checked = swipeToSnoozeEnabled,
+                        checked = swipeToSnoozeEnabled && !persistentActive,
                         onCheckedChange = onSwipeToSnooze,
                     )
                 }
@@ -301,7 +321,7 @@ fun NotificationsScreen(
                             Res.string.swipe_to_snooze_time_description,
                             stringResource(snoozeLabel(swipeToSnoozeMinutes)),
                         ),
-                        enabled = swipeToSnoozeEnabled,
+                        enabled = swipeToSnoozeEnabled && !persistentActive,
                         onClick = onSnoozeTime,
                     )
                 }
@@ -352,11 +372,14 @@ private enum class TroubleshootingRow {
     BATTERY_OPTIMIZATION,
 }
 
+private enum class PersistentRow {
+    ENABLED,
+    SETUP,
+}
+
 private enum class NotificationRow {
     ENABLED,
     COMPLETION_SOUND,
-    PERSISTENT,
-    PERSISTENT_SETUP,
     WEARABLE,
     BUNDLE,
     VOICE,

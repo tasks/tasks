@@ -677,7 +677,7 @@ class Preferences @JvmOverloads constructor(
         getBoolean(R.string.p_rmd_persistent, true) && persistentRemindersAvailable()
 
     fun useSwipeToSnooze(): Boolean =
-            getBoolean(R.string.p_rmd_swipe_to_snooze_enabled, false)
+            getBoolean(R.string.p_rmd_swipe_to_snooze_enabled, false) && !usePersistentReminders()
 
     fun swipeToSnoozeIntervalMS(): Long =
         TimeUnit.MINUTES.toMillis(
