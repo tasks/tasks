@@ -5,6 +5,8 @@ import com.todoroo.astrid.activity.TaskEditFragment
 import com.todoroo.astrid.alarms.AlarmService
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.TaskSaver
+import org.tasks.etebase.EtebaseAttachments
+import org.tasks.files.AttachmentStore
 import com.todoroo.astrid.gcal.GCalHelper
 import org.tasks.injection.ApplicationScope
 import org.tasks.service.TaskCompleter
@@ -95,6 +97,7 @@ open class BaseTaskEditViewModelTest : InjectingTestCase() {
             alarmDao = db.alarmDao(),
             defaultFilterProvider = defaultFilterProvider,
             appScope = appScope,
+            etebaseAttachments = EtebaseAttachments(db.taskAttachmentDao(), AttachmentStore.None),
         )
     }
 
