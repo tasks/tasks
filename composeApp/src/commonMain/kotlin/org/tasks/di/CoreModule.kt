@@ -774,6 +774,7 @@ val coreModule: Module = module {
             googleTaskDao = get(),
             queryPreferences = get(),
             refreshBroadcaster = get(),
+            purchaseState = get(),
             formatHeaders = get<HeaderFormatter>()::headerStrings,
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
         )

@@ -49,6 +49,7 @@ import org.tasks.kmp.org.tasks.themes.ColorProvider
 import org.tasks.preferences.DefaultQueryPreferences
 import org.tasks.service.TaskCompleter
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
+import org.tasks.viewmodel.FakePurchaseState
 import com.todoroo.astrid.core.SortHelper
 
 class BoardViewModelTest : TaskListTest() {
@@ -77,6 +78,7 @@ class BoardViewModelTest : TaskListTest() {
     )
 
     private val refreshBroadcaster: RefreshBroadcaster = mock()
+    private val purchaseState = FakePurchaseState()
 
     private val googleFilter = CaldavFilter(
         calendar = CaldavCalendar(uuid = GOOGLE_LIST, account = GOOGLE_ACCOUNT),
@@ -113,6 +115,7 @@ class BoardViewModelTest : TaskListTest() {
         googleTaskDao = db.googleTaskDao(),
         queryPreferences = preferences,
         refreshBroadcaster = refreshBroadcaster,
+        purchaseState = purchaseState,
         formatHeaders = { values, _ -> values.associateWith { "header $it" } },
         refreshFlow = refreshFlow,
     ).also {
@@ -181,6 +184,41 @@ class BoardViewModelTest : TaskListTest() {
     }
 
     @Test
+    fun theTitleShowsTheListColorWithPro() = runBlocking {
+        purchaseState.hasPro = true
+        val filter = CaldavFilter(
+            calendar = CaldavCalendar(uuid = CALENDAR, color = LIST_COLOR),
+            account = CaldavAccount(uuid = "account"),
+        )
+
+        val state = viewModel(filter = filter).state.value
+
+        assertEquals(LIST_COLOR, state.tint)
+    }
+
+    @Test
+    fun theTitleShowsNoColorWithoutPro() = runBlocking {
+        val filter = CaldavFilter(
+            calendar = CaldavCalendar(uuid = CALENDAR, color = LIST_COLOR),
+            account = CaldavAccount(uuid = "account"),
+        )
+
+        val state = viewModel(filter = filter).state.value
+
+        assertEquals(0, state.tint)
+    }
+
+    @Test
+    fun theTitleShowsAFreeColorWithoutPro() = runBlocking {
+        val filter = CaldavFilter(
+            calendar = CaldavCalendar(uuid = CALENDAR, color = ColorProvider.BLUE_500),
+            account = CaldavAccount(uuid = "account"),
+        )
+
+        assertEquals(ColorProvider.BLUE_500, viewModel(filter = filter).state.value.tint)
+    }
+
+    @Test
     fun aListBoardColorsStickiesByPriority() = runBlocking {
         caldavDao.update(caldavDao.getCalendarByUuid(CALENDAR)!!.copy(color = LIST_COLOR))
         newTask("high", priority = Task.Priority.HIGH)
@@ -210,6 +248,7 @@ class BoardViewModelTest : TaskListTest() {
 
     @Test
     fun groupingByListColorsTheHeadersByList() = runBlocking {
+        purchaseState.hasPro = true
         val calendar = caldavDao.getCalendarByUuid(CALENDAR)!!
         caldavDao.update(calendar.copy(color = LIST_COLOR))
         newTask("task")
@@ -226,7 +265,40 @@ class BoardViewModelTest : TaskListTest() {
     }
 
     @Test
+    fun groupingByListWithoutProLeavesPaidColorsOffTheHeaders() = runBlocking {
+        val calendar = caldavDao.getCalendarByUuid(CALENDAR)!!
+        caldavDao.update(calendar.copy(color = LIST_COLOR))
+        newTask("task")
+        val preferences = DefaultQueryPreferences().apply {
+            showCompleted = false
+            groupMode = SortHelper.SORT_LIST
+        }
+
+        val state = viewModel(filter = SearchFilter("search", "task"), preferences = preferences)
+            .await { it.columns.isNotEmpty() }
+
+        assertTrue(state.headerColors.isEmpty())
+    }
+
+    @Test
+    fun groupingByListWithoutProKeepsFreeColorsOnTheHeaders() = runBlocking {
+        val calendar = caldavDao.getCalendarByUuid(CALENDAR)!!
+        caldavDao.update(calendar.copy(color = ColorProvider.BLUE_500))
+        newTask("task")
+        val preferences = DefaultQueryPreferences().apply {
+            showCompleted = false
+            groupMode = SortHelper.SORT_LIST
+        }
+
+        val state = viewModel(filter = SearchFilter("search", "task"), preferences = preferences)
+            .await { it.columns.isNotEmpty() }
+
+        assertEquals(mapOf(calendar.id to ColorProvider.BLUE_500), state.headerColors)
+    }
+
+    @Test
     fun otherGroupingsDoNotColorTheHeaders() = runBlocking {
+        purchaseState.hasPro = true
         caldavDao.update(caldavDao.getCalendarByUuid(CALENDAR)!!.copy(color = LIST_COLOR))
         newTask("task")
 
@@ -271,12 +343,23 @@ class BoardViewModelTest : TaskListTest() {
 
     @Test
     fun otherBoardsColorStickiesByList() = runBlocking {
+        purchaseState.hasPro = true
         caldavDao.update(caldavDao.getCalendarByUuid(CALENDAR)!!.copy(color = LIST_COLOR))
         newTask("high", priority = Task.Priority.HIGH)
 
         val state = viewModel(filter = SearchFilter("search", "high")).await { it.columns.isNotEmpty() }
 
         assertEquals(LIST_COLOR, state.card("high").color)
+    }
+
+    @Test
+    fun otherBoardsColorStickiesByPriorityWithoutPro() = runBlocking {
+        caldavDao.update(caldavDao.getCalendarByUuid(CALENDAR)!!.copy(color = ColorProvider.BLUE_500))
+        newTask("high", priority = Task.Priority.HIGH)
+
+        val state = viewModel(filter = SearchFilter("search", "high")).await { it.columns.isNotEmpty() }
+
+        assertEquals(ColorProvider.prioritySeedColor(Task.Priority.HIGH), state.card("high").color)
     }
 
     @Test

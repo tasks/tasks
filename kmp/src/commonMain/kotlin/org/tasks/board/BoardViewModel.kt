@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.tasks.billing.PurchaseState
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.compose.throttleLatest
 import org.tasks.data.TaskContainer
@@ -126,12 +127,14 @@ class BoardViewModel(
     private val googleTaskDao: GoogleTaskDao,
     private val queryPreferences: QueryPreferences,
     private val refreshBroadcaster: RefreshBroadcaster,
+    private val purchaseState: PurchaseState,
     private val formatHeaders: suspend (values: Set<Long>, groupMode: Int) -> Map<Long, String>,
     refreshFlow: Flow<Unit> = emptyFlow(),
 ) : ViewModel() {
 
     data class State(
         val title: String,
+        val tint: Int = 0,
         val key: String = "",
         val columns: Map<BoardColumn, List<BoardCard>> = emptyMap(),
         val canReorder: Boolean = false,
@@ -185,7 +188,13 @@ class BoardViewModel(
                 !(card.isSubtask && card.task.isCompleted && cards(BoardColumn.DONE).none { it.id == card.id })
     }
 
-    private val _state = MutableStateFlow(State(title = filter.title, key = filter.key()))
+    private val _state = MutableStateFlow(
+        State(
+            title = filter.title,
+            tint = filter.tint.takeIf { ColorProvider.isFreeColor(it) || purchaseState.purchasedThemes() } ?: 0,
+            key = filter.key(),
+        )
+    )
     val state = _state.asStateFlow()
     private val mutex = Mutex()
     private val pendingDrops = AtomicInt(0)
@@ -215,7 +224,8 @@ class BoardViewModel(
         val colors = calendars.associate { it.uuid to it.color }
         val groupMode = preferences.groupMode
             .takeIf { it != SortHelper.GROUP_NONE && filter.showsSortGroups(preferences) }
-        val byPriority = filter is CaldavFilter || groupMode == SortHelper.SORT_LIST
+        val hasPro = purchaseState.purchasedThemes()
+        val byPriority = !hasPro || filter is CaldavFilter || groupMode == SortHelper.SORT_LIST
         class Group(val column: BoardColumn, val root: BoardCard, val rootIndent: Int) {
             val subtasks = mutableListOf<BoardCard>()
         }
@@ -295,7 +305,9 @@ class BoardViewModel(
                     startOfToday = startOfToday,
                     headers = headers,
                     headerColors = if (groupMode == SortHelper.SORT_LIST) {
-                        calendars.filter { it.color != 0 }.associate { it.id to it.color }
+                        calendars
+                            .filter { it.color != 0 && (hasPro || ColorProvider.isFreeColor(it.color)) }
+                            .associate { it.id to it.color }
                     } else {
                         emptyMap()
                     },

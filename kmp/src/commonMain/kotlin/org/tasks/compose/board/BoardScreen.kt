@@ -280,6 +280,7 @@ fun BoardScreen(
             onToggleSubtasks = onToggleSubtasks,
             onToggleGroup = onToggleGroup,
             title = if (fullSpace) null else state.title,
+            titleTint = state.tint,
             onTitleClick = if (startPanel != null) {
                 { showPicker = true }
             } else {
@@ -619,6 +620,7 @@ private fun Whiteboard(
     onToggleSubtasks: ((BoardCard) -> Unit)?,
     onToggleGroup: (BoardColumn, Long) -> Unit,
     title: String?,
+    titleTint: Int,
     onTitleClick: (() -> Unit)?,
     actions: (@Composable () -> Unit)?,
     onBoardTap: (() -> Unit)? = null,
@@ -660,6 +662,9 @@ private fun Whiteboard(
             val actionsInset = with(LocalDensity.current) { actionsWidth.toDp() } + 8.dp
             val centered = maxWidth - actionsInset * 2 >= MIN_TITLE_WIDTH
             val titleInteraction = remember { MutableInteractionSource() }
+            val titleInk = titleTint.takeIf { it != 0 }
+                ?.let { Color(ColorProvider.getColor(it, isDark = isDarkBoard(), adjust = true)) }
+                ?: palette.marker
             Box(
                 modifier = Modifier
                     .align(if (centered) Alignment.TopCenter else Alignment.TopStart)
@@ -699,7 +704,7 @@ private fun Whiteboard(
                     }
                     Text(
                         text = title,
-                        color = palette.marker,
+                        color = titleInk,
                         fontFamily = boardSettings.font.family,
                         fontWeight = FontWeight.Bold,
                         fontSize = 40.sp * boardSettings.textSize.scale,
@@ -901,7 +906,6 @@ private fun Whiteboard(
                 column = column,
                 geometry = geometry,
                 density = density,
-                palette = palette,
             )
         }
 
@@ -1352,7 +1356,6 @@ private fun ColumnHeader(
     column: BoardColumn,
     geometry: BoardGeometry,
     density: Density,
-    palette: BoardPalette,
 ) {
     val title = columnTitle(column)
     val x = geometry.columnX(column.ordinal)
@@ -1371,7 +1374,7 @@ private fun ColumnHeader(
     ) {
         Text(
             text = title,
-            color = palette.ink(column),
+            color = MaterialTheme.colorScheme.onSurface,
             fontFamily = fontFamily,
             fontWeight = FontWeight.Bold,
             lineHeight = HEADER_LINE_HEIGHT,
@@ -1699,27 +1702,14 @@ private const val MAX_INDENT_LEVELS = 3
 private data class BoardPalette(
     val board: Color,
     val marker: Color,
-    val todo: Color,
-    val inProgress: Color,
-    val done: Color,
-) {
-    fun ink(column: BoardColumn) = when (column) {
-        BoardColumn.TODO -> todo
-        BoardColumn.IN_PROGRESS -> inProgress
-        BoardColumn.DONE -> done
-    }
-}
+)
 
 @Composable
 private fun boardPalette(): BoardPalette {
     val colors = MaterialTheme.colorScheme
-    val dark = isDarkBoard()
     return BoardPalette(
         board = colors.surfaceContainerLow,
         marker = colors.onSurface.copy(alpha = 0.85f),
-        todo = if (dark) Color(0xFF8AB4F8) else Color(0xFF1F4FB8),
-        inProgress = if (dark) Color(0xFFF28B82) else Color(0xFFC0392B),
-        done = if (dark) Color(0xFF81C995) else Color(0xFF2E7D32),
     )
 }
 
