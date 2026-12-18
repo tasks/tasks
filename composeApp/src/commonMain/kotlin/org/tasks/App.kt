@@ -4,6 +4,7 @@ import org.tasks.compose.showBoardButton
 import org.tasks.compose.edit.FloatingToolbarBottomMargin
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
+import org.tasks.compose.LoadingPane
 import org.tasks.compose.NoTaskSelected
 import org.tasks.compose.components.SymbolIcon
 import org.tasks.compose.components.TooltipIconButton
@@ -1787,14 +1788,6 @@ private class AccountViewModelStoreOwner : ViewModel(), ViewModelStoreOwner {
 
     override fun onCleared() {
         viewModelStore.clear()
-    }
-}
-
-/** Placeholder for a pane whose view models are momentarily gone, so it never renders nothing. */
-@Composable
-private fun LoadingPane() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
     }
 }
 
