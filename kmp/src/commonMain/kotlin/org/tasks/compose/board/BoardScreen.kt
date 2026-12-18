@@ -2,6 +2,7 @@ package org.tasks.compose.board
 
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import org.tasks.themes.rememberThemeColor
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
@@ -680,6 +681,7 @@ private fun Whiteboard(
     var actionsWidth by remember { mutableIntStateOf(0) }
     val gridStates = COLUMNS.associateWith { rememberLazyStaggeredGridState() }
     val palette = boardPalette()
+    val themeColor = rememberThemeColor(titleTint)
     val boardSettings = LocalBoardSettings.current
     val textScale = boardSettings.textSize.scale
     val noteScale = boardSettings.noteSize.scale
@@ -702,9 +704,7 @@ private fun Whiteboard(
             val actionsInset = with(LocalDensity.current) { actionsWidth.toDp() } + 8.dp
             val centered = maxWidth - actionsInset * 2 >= MIN_TITLE_WIDTH
             val titleInteraction = remember { MutableInteractionSource() }
-            val titleInk = titleTint.takeIf { it != 0 }
-                ?.let { Color(ColorProvider.getColor(it, isDark = isDarkBoard(), adjust = true)) }
-                ?: palette.marker
+            val titleInk = Color(themeColor.primaryColor)
             Box(
                 modifier = Modifier
                     .align(if (centered) Alignment.TopCenter else Alignment.TopStart)
