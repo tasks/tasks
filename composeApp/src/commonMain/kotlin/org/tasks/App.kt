@@ -2,6 +2,7 @@ package org.tasks
 
 import org.tasks.compose.showBoardButton
 import org.tasks.compose.edit.FloatingToolbarBottomMargin
+import org.tasks.compose.FloatingToolbar
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
 import org.tasks.viewmodel.rememberAccountViewModelStoreOwner
@@ -40,9 +41,7 @@ import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
@@ -88,7 +87,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
@@ -255,7 +253,6 @@ import org.tasks.tasklist.TasksResults
 import org.tasks.kmp.org.tasks.themes.ColorProvider.BLUE_500
 import org.tasks.themes.BaseTheme
 import org.tasks.themes.ThemeColorSpring
-import org.tasks.themes.floatingBarColors
 import org.tasks.themes.rememberThemeColor
 import org.tasks.themes.isDarkTheme
 import org.tasks.themes.TasksTheme
@@ -2671,59 +2668,6 @@ private fun TagSettingsDialog(
                 onSubscribe(AnalyticsEvents.SOURCE_COLORS)
             },
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun FloatingToolbar(
-    showMenuButton: Boolean = true,
-    onMenuClick: () -> Unit,
-    onSortClick: () -> Unit,
-    onAddClick: () -> Unit,
-    scrollBehavior: androidx.compose.material3.FloatingToolbarScrollBehavior? = null,
-    fabContainerColor: Color = Color.Unspecified,
-    fabContentColor: Color = Color.Unspecified,
-    filterTint: Int = 0,
-    modifier: Modifier = Modifier,
-) {
-    val barColors = floatingBarColors(filterTint)
-    val resolvedFabContainer by animateColorAsState(
-        targetValue = fabContainerColor.takeOrElse { MaterialTheme.colorScheme.primaryContainer },
-        animationSpec = ThemeColorSpring,
-        label = "fabContainerColor",
-    )
-    val resolvedFabContent by animateColorAsState(
-        targetValue = fabContentColor.takeOrElse { MaterialTheme.colorScheme.onPrimaryContainer },
-        animationSpec = ThemeColorSpring,
-        label = "fabContentColor",
-    )
-    HorizontalFloatingToolbar(
-        expanded = true,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddClick,
-                containerColor = resolvedFabContainer,
-                contentColor = resolvedFabContent,
-            ) {
-                SymbolIcon(TasksIcons.ADD, contentDescription = "New task")
-            }
-        },
-        colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-            toolbarContainerColor = barColors.container,
-            toolbarContentColor = barColors.content,
-        ),
-        scrollBehavior = scrollBehavior,
-        modifier = modifier,
-    ) {
-        if (showMenuButton) {
-            IconButton(onClick = onMenuClick) {
-                SymbolIcon(TasksIcons.MENU, contentDescription = "Menu")
-            }
-        }
-        IconButton(onClick = onSortClick) {
-            SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = "Sort")
-        }
     }
 }
 
