@@ -73,6 +73,8 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -260,7 +262,7 @@ fun BoardScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
     ) {
         if (fullSpace) {
             DockedPanel(spatial = spatial, side = PanelSide.BOTTOM, width = 560.dp, background = false) {
@@ -528,6 +530,7 @@ private data class StackHit(
 private class BoardGeometry(
     val width: Float,
     val height: Float,
+    val bottomInset: Float,
     hasTitle: Boolean,
     textScale: Float,
     noteScale: Float,
@@ -766,10 +769,12 @@ private fun Whiteboard(
             return@BoxWithConstraints
         }
         val density = LocalDensity.current
-        val geometry = remember(constraints.maxWidth, constraints.maxHeight, title != null, textScale, noteScale, density) {
+        val bottomInset = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).getBottom(density)
+        val geometry = remember(constraints.maxWidth, constraints.maxHeight, bottomInset, title != null, textScale, noteScale, density) {
             BoardGeometry(
                 width = constraints.maxWidth.toFloat(),
                 height = constraints.maxHeight.toFloat(),
+                bottomInset = bottomInset.toFloat(),
                 hasTitle = title != null,
                 textScale = textScale,
                 noteScale = noteScale,
@@ -925,7 +930,7 @@ private fun Whiteboard(
                 val position = pointer.value
                 val column = geometry.column(board(active.center(position, geometry)).x)
                 val nearTop = position.y < geometry.clipTop + edge
-                val nearBottom = position.y > geometry.height - edge
+                val nearBottom = position.y > geometry.height - geometry.bottomInset - edge
                 when {
                     nearTop && topArmed -> gridStates.getValue(column).dispatchRawDelta(-delta)
                     nearBottom && bottomArmed -> gridStates.getValue(column).dispatchRawDelta(delta)
@@ -1172,7 +1177,7 @@ private fun NoteColumn(
             start = laneStart.toDp(),
             end = laneStart.toDp(),
             top = (areaTop - clipTop).toDp(),
-            bottom = padding.toDp(),
+            bottom = (padding + bottomInset).toDp(),
         ),
         verticalItemSpacing = spacing.toDp(),
         horizontalArrangement = Arrangement.spacedBy(spacing.toDp()),
