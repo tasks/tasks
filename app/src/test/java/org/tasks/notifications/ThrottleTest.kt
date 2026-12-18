@@ -8,6 +8,7 @@ import org.junit.Before
 import org.junit.Test
 import org.tasks.Freeze
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
+import java.util.concurrent.Executor
 
 @ExperimentalCoroutinesApi
 class ThrottleTest {
@@ -63,6 +64,74 @@ class ThrottleTest {
         assertEquals(arrayListOf(300L), sleep)
         runAt(now + 750)
         assertEquals(arrayListOf(300L, 450L), sleep)
+    }
+
+    @Test
+    fun waitingDuplicatesRunOnceWithTheLatestRequest() {
+        val executor = QueuedExecutor()
+        throttle = Throttle(3, executor = executor) { sleep.add(it) }
+        val ran = ArrayList<Int>()
+
+        (1..5).forEach { i -> throttle.run("key") { ran.add(i) } }
+        executor.drain()
+
+        assertEquals(listOf(5), ran)
+    }
+
+    @Test
+    fun droppedDuplicatesDontCountAgainstTheRate() {
+        val executor = QueuedExecutor()
+        throttle = Throttle(2, executor = executor) { sleep.add(it) }
+        val now = currentTimeMillis()
+
+        Freeze.freezeAt(now) {
+            repeat(100) { throttle.run("key") {} }
+            throttle.run("other") {}
+            executor.drain()
+        }
+
+        assertTrue(sleep.isEmpty())
+    }
+
+    @Test
+    fun aRequestAfterTheLastOneRanIsNotDropped() {
+        val executor = QueuedExecutor()
+        throttle = Throttle(3, executor = executor) { sleep.add(it) }
+        val ran = ArrayList<Int>()
+
+        throttle.run("key") { ran.add(1) }
+        executor.drain()
+        throttle.run("key") { ran.add(2) }
+        executor.drain()
+
+        assertEquals(listOf(1, 2), ran)
+    }
+
+    @Test
+    fun differentKeysAreNotMerged() {
+        val executor = QueuedExecutor()
+        throttle = Throttle(3, executor = executor) { sleep.add(it) }
+        val ran = ArrayList<String>()
+
+        throttle.run("a") { ran.add("a") }
+        throttle.run("b") { ran.add("b") }
+        executor.drain()
+
+        assertEquals(listOf("a", "b"), ran)
+    }
+
+    private class QueuedExecutor : Executor {
+        private val queue = ArrayDeque<Runnable>()
+
+        override fun execute(command: Runnable) {
+            queue.addLast(command)
+        }
+
+        fun drain() {
+            while (queue.isNotEmpty()) {
+                queue.removeFirst().run()
+            }
+        }
     }
 
     private fun runAt(millis: Long) {
