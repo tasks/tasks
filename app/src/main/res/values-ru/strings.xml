@@ -401,4 +401,5 @@
     <string name="accept">Принять</string>
     <string name="exit">Выход</string>
     <string name="read_more">Читать далее</string>
+    <string name="syncing_tasks">Синхронизация задач</string>
 </resources>
