@@ -4,6 +4,7 @@ import org.tasks.compose.showBoardButton
 import org.tasks.compose.edit.FloatingToolbarBottomMargin
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
+import org.tasks.compose.resolvePersistedWidth
 import org.tasks.compose.LoadingPane
 import org.tasks.compose.NoTaskSelected
 import org.tasks.compose.components.SymbolIcon
@@ -2150,16 +2151,6 @@ private fun TaskListPaneDragHandle(
         endInset = TaskEditIslandInset,
     )
 }
-
-/**
- * Picks the width to persist after a resize.
- *
- * A drag that ends pinned against [maxWidth] is the window running out of room, not a request to
- * shrink the preference, so a larger [stored] value survives. Without this a single nudge of a
- * divider in a small window permanently overwrites a preference the window can't currently honour.
- */
-private fun resolvePersistedWidth(dragged: Dp, stored: Dp, maxWidth: Dp): Dp =
-    if (dragged >= maxWidth && stored > dragged) stored else dragged
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
