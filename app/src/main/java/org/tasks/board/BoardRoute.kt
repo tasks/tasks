@@ -2,6 +2,8 @@ package org.tasks.board
 
 import org.tasks.filters.key
 import org.tasks.dialogs.SortSettingsActivity.Companion.EXTRA_FILTER_KEY
+import org.tasks.dialogs.SortSettingsActivity.Companion.EXTRA_SOURCE
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.dialogs.SortSettingsViewModel
 import org.tasks.compose.sort.SortSheetHost
 import android.app.Activity
@@ -141,7 +143,7 @@ fun BoardRoute(
         key = "board_sort_${filter.key()}",
         factory = rememberHiltViewModelFactory(owner.defaultViewModelProviderFactory),
         extras = MutableCreationExtras(owner.defaultViewModelCreationExtras)
-            .apply { set(DEFAULT_ARGS_KEY, bundleOf(EXTRA_FILTER_KEY to filter.key())) },
+            .apply { set(DEFAULT_ARGS_KEY, bundleOf(EXTRA_FILTER_KEY to filter.key(), EXTRA_SOURCE to AnalyticsEvents.SOURCE_BOARD)) },
     )
     SortSheetHost(
         showSortSheet = showSortSheet,

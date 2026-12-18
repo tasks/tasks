@@ -99,6 +99,7 @@ fun BoardPane(
         onDismissEditor = { editors.clear() },
         onNewTask = onNewTask?.takeIf { filter.isWritable },
         onSort = onSort,
+        onFullSpaceRequested = boardViewModel::onFullSpaceRequested,
         editor = editor?.takeIf { editors.isOpen }?.let { content ->
             { BoardEditors(editors, content) }
         },

@@ -90,6 +90,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tasks.LocalBroadcastManager
 import org.tasks.R
+import org.tasks.board.boardOpened
 import org.tasks.board.isBoardSupported
 import org.tasks.ShortcutManager
 import org.tasks.TasksUrls
@@ -97,6 +98,8 @@ import org.tasks.activities.FilterSettingsActivity
 import org.tasks.activities.PlaceSettingsActivity
 import org.tasks.activities.TagSettingsActivity
 import org.tasks.analytics.Firebase
+import org.tasks.xr.isXrSupported
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.billing.PurchaseActivity
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity
 import org.tasks.caldav.TasksAccountDataRepository
@@ -774,6 +777,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         Timber.d("onMenuItemClick($item)")
         return when (item.itemId) {
             R.id.menu_board -> {
+                firebase.boardOpened(filter, AnalyticsEvents.SOURCE_MENU, xr = isXrSupported(requireContext()))
                 lifecycleScope.launch {
                     parentFragmentManager.fragments
                         .filterIsInstance<TaskEditFragment>()

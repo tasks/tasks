@@ -198,12 +198,13 @@ fun BoardScreen(
     onSettingsChange: ((update: (BoardSettings) -> BoardSettings) -> Unit)? = null,
     onNewTask: (() -> Unit)? = null,
     onSort: (() -> Unit)? = null,
+    onFullSpaceRequested: (Boolean) -> Unit = {},
 ) {
     val spatial = LocalSpatialControls.current
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings: (() -> Unit)? = onSettingsChange?.takeIf { settings != null }?.let { { showSettings = true } }
     val actions: @Composable () -> Unit = {
-        BoardActions(spatial = spatial, onNewTask = onNewTask, onSort = onSort, onSettings = openSettings, onClose = onBack)
+        BoardActions(spatial = spatial, onNewTask = onNewTask, onSort = onSort, onSettings = openSettings, onClose = onBack, onFullSpaceRequested = onFullSpaceRequested)
     }
     val fullSpace = spatial?.isFullSpace == true
     DisposableEffect(spatial) {
@@ -274,6 +275,7 @@ fun BoardScreen(
                         onSort = onSort,
                         onSettings = openSettings,
                         onClose = onBack,
+                        onFullSpaceRequested = onFullSpaceRequested,
                     )
                 }
             }
@@ -368,6 +370,7 @@ private fun ControlBar(
     onSort: (() -> Unit)?,
     onSettings: (() -> Unit)?,
     onClose: () -> Unit,
+    onFullSpaceRequested: (Boolean) -> Unit,
 ) {
     Surface(
         shape = CircleShape,
@@ -404,7 +407,10 @@ private fun ControlBar(
                     SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = stringResource(Res.string.sort_mode))
                 }
             }
-            IconButton(onClick = spatial::requestHomeSpace) {
+            IconButton(onClick = {
+                onFullSpaceRequested(false)
+                spatial.requestHomeSpace()
+            }) {
                 SymbolIcon(TasksIcons.CLOSE_FULLSCREEN, contentDescription = stringResource(Res.string.board_home_space))
             }
             if (onSettings != null) {
@@ -426,6 +432,7 @@ private fun BoardActions(
     onSort: (() -> Unit)?,
     onSettings: (() -> Unit)?,
     onClose: () -> Unit,
+    onFullSpaceRequested: (Boolean) -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (onNewTask != null) {
@@ -446,7 +453,10 @@ private fun BoardActions(
             OrbiterButton(
                 icon = TasksIcons.OPEN_IN_FULL,
                 contentDescription = stringResource(Res.string.board_full_space),
-                onClick = spatial::requestFullSpace,
+                onClick = {
+                    onFullSpaceRequested(true)
+                    spatial.requestFullSpace()
+                },
             )
         }
         if (onSettings != null) {

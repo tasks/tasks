@@ -2,6 +2,10 @@ package org.tasks.board
 
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import org.tasks.preferences.TasksPreferences
+import org.tasks.analytics.Reporting
+import org.tasks.analytics.AnalyticsEvents
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -79,6 +83,7 @@ class BoardViewModelTest : TaskListTest() {
 
     private val refreshBroadcaster: RefreshBroadcaster = mock()
     private val purchaseState = FakePurchaseState()
+    private val reporting = RecordingReporting()
 
     private val googleFilter = CaldavFilter(
         calendar = CaldavCalendar(uuid = GOOGLE_LIST, account = GOOGLE_ACCOUNT),
@@ -116,6 +121,7 @@ class BoardViewModelTest : TaskListTest() {
         queryPreferences = preferences,
         refreshBroadcaster = refreshBroadcaster,
         purchaseState = purchaseState,
+        reporting = reporting,
         formatHeaders = { values, _ -> values.associateWith { "header $it" } },
         refreshFlow = refreshFlow,
     ).also {
@@ -553,6 +559,47 @@ class BoardViewModelTest : TaskListTest() {
         val updated = awaitTask(task.id) { it.isCompleted }
         assertTrue(updated.isCompleted)
         assertEquals(Task.Status.IN_PROCESS, updated.status)
+    }
+
+    @Test
+    fun droppingIntoDoneReportsACompletionFromTheBoard() = runBlocking {
+        val task = newTask("doing")
+        val viewModel = viewModel()
+        val state = viewModel.await { it.columns.isNotEmpty() }
+
+        viewModel.onDrop(BoardDrop(state.card("doing"), BoardColumn.DONE, null, null))
+
+        awaitTask(task.id) { it.isCompleted }
+        withTimeout(5_000) { while (reporting.completed.isEmpty()) delay(10) }
+        assertEquals(listOf(AnalyticsEvents.SOURCE_BOARD), reporting.completed.toList())
+    }
+
+    @Test
+    fun droppingIntoInProgressReportsNoCompletion() = runBlocking {
+        val task = newTask("todo")
+        val viewModel = viewModel()
+        val state = viewModel.await { it.columns.isNotEmpty() }
+
+        viewModel.onDrop(BoardDrop(state.card("todo"), BoardColumn.IN_PROGRESS, null, null))
+
+        awaitTask(task.id) { it.status == Task.Status.IN_PROCESS }
+        assertTrue(reporting.completed.isEmpty())
+    }
+
+    @Test
+    fun fullSpaceRequestsAreReported() {
+        val viewModel = viewModel()
+
+        viewModel.onFullSpaceRequested(true)
+        viewModel.onFullSpaceRequested(false)
+
+        assertEquals(
+            listOf(
+                AnalyticsEvents.BOARD_FULL_SPACE to mapOf<String, Any>(AnalyticsEvents.PARAM_STATE to AnalyticsEvents.STATE_ENTER),
+                AnalyticsEvents.BOARD_FULL_SPACE to mapOf<String, Any>(AnalyticsEvents.PARAM_STATE to AnalyticsEvents.STATE_EXIT),
+            ),
+            reporting.events.toList(),
+        )
     }
 
     @Test
@@ -1305,4 +1352,20 @@ class BoardViewModelTest : TaskListTest() {
         private const val HOUR = 3_600_000L
         private const val LIST_COLOR = -16738680
     }
+}
+
+private class RecordingReporting : Reporting {
+    val events = CopyOnWriteArrayList<Pair<String, Map<String, Any>>>()
+    val completed = CopyOnWriteArrayList<String>()
+    override val tasksPreferences: TasksPreferences get() = throw UnsupportedOperationException()
+    override val analyticsEnabled = true
+    override fun logEvent(event: String, vararg params: Pair<String, Any>) {
+        events.add(event to params.toMap())
+    }
+    override fun addTask(source: String) = Unit
+    override fun completeTask(source: String) {
+        completed.add(source)
+    }
+    override fun setSku(sku: String?) = Unit
+    override fun reportException(t: Throwable, fatal: Boolean) = Unit
 }

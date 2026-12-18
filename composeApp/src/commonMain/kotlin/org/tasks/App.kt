@@ -6,6 +6,8 @@ import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
 import org.tasks.viewmodel.rememberAccountViewModelStoreOwner
 import org.tasks.compose.resolvePersistedWidth
+import org.koin.core.parameter.parametersOf
+import org.tasks.board.boardOpened
 import org.tasks.compose.LoadingPane
 import org.tasks.compose.NoTaskSelected
 import org.tasks.compose.components.SymbolIcon
@@ -495,7 +497,7 @@ fun App(
                 koinViewModel<FilterPickerViewModel>(
                     viewModelStoreOwner = accountScope,
                     key = "list_picker",
-                    parameters = { org.koin.core.parameter.parametersOf(true) },
+                    parameters = { parametersOf(true) },
                 )
             } else {
                 null
@@ -1058,7 +1060,9 @@ fun App(
                             LaunchedEffect(Unit) {
                                 closeEditorsUnderBoard()
                             }
-                            val sortViewModel = koinViewModel<SortSettingsViewModel>()
+                            val sortViewModel = koinViewModel<SortSettingsViewModel>(key = AnalyticsEvents.SOURCE_BOARD) {
+                                parametersOf(AnalyticsEvents.SOURCE_BOARD)
+                            }
                             val sortState by sortViewModel.state.collectAsState()
                             var showSortSheet by remember { mutableStateOf(false) }
                             SortSheetHost(
@@ -1071,7 +1075,7 @@ fun App(
                             BoardPane(
                                 onSort = { showSortSheet = true },
                                 filter = filter,
-                                createViewModel = { koin.get<BoardViewModel> { org.koin.core.parameter.parametersOf(it) } },
+                                createViewModel = { koin.get<BoardViewModel> { parametersOf(it) } },
                                 editors = editors,
                                 tasksPreferences = tasksPreferences,
                                 drawerState = currentDrawerState,
@@ -1775,6 +1779,7 @@ private fun TaskListScreen(
     val state by viewModel.state.collectAsState()
     val chipDataProvider = koinInject<ChipDataProvider>()
     val reporting = koinInject<Reporting>()
+    val spatial = LocalSpatialControls.current
     val sortViewModel = koinViewModel<SortSettingsViewModel>()
     val sortState by sortViewModel.state.collectAsState()
     var showSortSheet by remember { mutableStateOf(false) }
@@ -1807,7 +1812,10 @@ private fun TaskListScreen(
         showTagSettings = editableTagFilter != null,
         onTagSettingsClick = { editableTagFilter?.let { editTagUuid = it.uuid } },
         onCreateTask = onCreateTask,
-        onBoardClick = onBoardClick,
+        onBoardClick = {
+            reporting.boardOpened(state.filter, AnalyticsEvents.SOURCE_TOOLBAR, xr = spatial != null)
+            onBoardClick()
+        },
         modifier = Modifier.fillMaxSize(),
     )
 
@@ -1892,11 +1900,11 @@ private fun TaskEditEntry(
 ) {
     val taskEditViewModel = if (viewModelStoreOwner != null) {
         koinViewModel<TaskEditViewModel>(viewModelStoreOwner = viewModelStoreOwner) {
-            org.koin.core.parameter.parametersOf(destination)
+            parametersOf(destination)
         }
     } else {
         koinViewModel<TaskEditViewModel> {
-            org.koin.core.parameter.parametersOf(destination)
+            parametersOf(destination)
         }
     }
     val isDark = isDarkTheme()
@@ -2393,7 +2401,7 @@ private fun CaldavListSettingsDialog(
 ) {
     val viewModel = koinViewModel<CaldavCalendarSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
+        parameters = { parametersOf(isDark, account, calendar) },
     )
     val state by viewModel.state.collectAsState()
 
@@ -2440,7 +2448,7 @@ private fun LocalListSettingsDialog(
 ) {
     val viewModel = koinViewModel<LocalListSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
+        parameters = { parametersOf(isDark, account, calendar) },
     )
     val state by viewModel.state.collectAsState()
     val showBanner by viewModel.showBanner.collectAsState()
@@ -2506,7 +2514,7 @@ private fun GoogleTaskListSettingsDialog(
 ) {
     val viewModel = koinViewModel<GoogleTaskListSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
+        parameters = { parametersOf(isDark, account, calendar) },
     )
     CaldavListSettingsDialog(viewModel, onDismiss, onDeleted, onSubscribe)
 }
@@ -2524,7 +2532,7 @@ private fun MicrosoftListSettingsDialog(
 ) {
     val viewModel = koinViewModel<MicrosoftListSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
+        parameters = { parametersOf(isDark, account, calendar) },
     )
     CaldavListSettingsDialog(viewModel, onDismiss, onDeleted, onSubscribe)
 }
@@ -2586,7 +2594,7 @@ private fun EtebaseListSettingsDialog(
 ) {
     val viewModel = koinViewModel<EtebaseCalendarSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
+        parameters = { parametersOf(isDark, account, calendar) },
     )
     val state by viewModel.state.collectAsState()
 
@@ -2631,7 +2639,7 @@ private fun TagSettingsDialog(
 ) {
     val viewModel = koinViewModel<TagSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, tagData) },
+        parameters = { parametersOf(isDark, tagData) },
     )
     val state by viewModel.viewState.collectAsState()
 

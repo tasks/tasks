@@ -299,6 +299,7 @@ class SortSettingsActivity : ComponentActivity() {
         const val EXTRA_COMPLETED_AND_HIDDEN_ENABLED = "extra_completed_and_hidden_enabled"
         const val EXTRA_WIDGET_ID = "extra_widget_id"
         const val EXTRA_FILTER_KEY = "extra_filter_key"
+        const val EXTRA_SOURCE = "extra_source"
         const val EXTRA_FORCE_RELOAD = "extra_force_reload"
         const val EXTRA_CHANGED_GROUP = "extra_changed_group"
         const val WIDGET_NONE = -1

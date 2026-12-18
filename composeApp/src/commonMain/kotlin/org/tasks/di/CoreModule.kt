@@ -775,6 +775,7 @@ val coreModule: Module = module {
             queryPreferences = get(),
             refreshBroadcaster = get(),
             purchaseState = get(),
+            reporting = get(),
             formatHeaders = get<HeaderFormatter>()::headerStrings,
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
         )
@@ -829,11 +830,12 @@ val coreModule: Module = module {
             syncAdapters = get(),
         )
     }
-    viewModel {
+    viewModel { params ->
         SortSettingsViewModel(
             preferences = get(),
             reporting = get(),
             refreshBroadcaster = get(),
+            source = params.getOrNull<String>(),
         )
     }
     viewModel {
