@@ -33,6 +33,9 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
@@ -1131,6 +1134,60 @@ class BoardScreenTest {
         @Composable
         override fun Dialog(onDismiss: () -> Unit, options: SpatialDialogOptions, content: @Composable () -> Unit) =
             content()
+    }
+
+    private class PanelHostingSpatialControls : SpatialControls {
+        override var isFullSpace by mutableStateOf(true)
+        private val panels = mutableStateListOf<SidePanel>()
+        override fun requestFullSpace() { isFullSpace = true }
+        override fun requestHomeSpace() { isFullSpace = false }
+        override fun holdFullSpace() = PanelRegistration {}
+        override fun showSidePanel(side: PanelSide, panel: SidePanel): PanelRegistration {
+            panels.add(panel)
+            return PanelRegistration { panels.remove(panel) }
+        }
+
+        @Composable
+        fun Panels() {
+            panels.toList().forEach { key(it) { it.content() } }
+        }
+
+        @Composable
+        override fun Orbiter(anchor: OrbiterAnchor, content: @Composable () -> Unit) = content()
+
+        @Composable
+        override fun Dialog(onDismiss: () -> Unit, options: SpatialDialogOptions, content: @Composable () -> Unit) =
+            content()
+    }
+
+    @Test
+    fun switchingSpacesWithAnEditorOpenKeepsOneEditor() {
+        val spatial = PanelHostingSpatialControls()
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                val states = rememberSaveableStateHolder()
+                CompositionLocalProvider(LocalDensity provides Density(1f), LocalSpatialControls provides spatial) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state(canReorder = false),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            editor = { states.SaveableStateProvider("editor") { Text("editor") } },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        spatial.Panels()
+                    }
+                }
+            }
+            onAllNodesWithText("editor", useUnmergedTree = true).assertCountEquals(1)
+            spatial.requestHomeSpace()
+            waitForIdle()
+            onAllNodesWithText("editor", useUnmergedTree = true).assertCountEquals(1)
+            spatial.requestFullSpace()
+            waitForIdle()
+            onAllNodesWithText("editor", useUnmergedTree = true).assertCountEquals(1)
+        }
     }
 
     private fun fullSpaceEditorTaps(tap: androidx.compose.ui.test.ComposeUiTest.() -> Unit): Pair<Int, List<BoardCard>> {

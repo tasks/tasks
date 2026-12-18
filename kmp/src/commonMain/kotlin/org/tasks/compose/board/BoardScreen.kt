@@ -238,11 +238,19 @@ fun BoardScreen(
         }
     }
     val dockEditor = fullSpace && remember(editor != null) { fullSpace }
-    if (editor != null && dockEditor) {
-        DockedPanel(spatial = spatial, side = PanelSide.END, width = 480.dp) { editor() }
-    } else if (editor != null) {
+    var dockedEditorComposed by remember { mutableStateOf(false) }
+    var dialogEditorComposed by remember { mutableStateOf(false) }
+    if (editor != null && dockEditor && !dialogEditorComposed) {
+        DockedPanel(spatial = spatial, side = PanelSide.END, width = 480.dp) {
+            TrackComposed { dockedEditorComposed = it }
+            editor()
+        }
+    } else if (editor != null && !dockEditor && !dockedEditorComposed) {
         BoardDialog(onDismiss = onDismissEditor) {
-            DialogSurface(width = dialogWidth(600.dp), height = dialogHeight) { editor() }
+            DialogSurface(width = dialogWidth(600.dp), height = dialogHeight) {
+                TrackComposed { dialogEditorComposed = it }
+                editor()
+            }
         }
     }
     Row(
@@ -307,6 +315,15 @@ private fun BoardDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) 
         properties = DialogProperties(usePlatformDefaultWidth = false),
         content = content,
     )
+}
+
+@Composable
+private fun TrackComposed(onChange: (Boolean) -> Unit) {
+    val current by rememberUpdatedState(onChange)
+    DisposableEffect(Unit) {
+        current(true)
+        onDispose { current(false) }
+    }
 }
 
 @Composable
