@@ -14,6 +14,10 @@
       android:required="false" />
 
     <meta-data
+      android:name="com.google.ar.core"
+      android:value="optional" />
+
+    <meta-data
       android:name="com.google.android.geo.API_KEY"
       android:value="@string/google_key" />
 
