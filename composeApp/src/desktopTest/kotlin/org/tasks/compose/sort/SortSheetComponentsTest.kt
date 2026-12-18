@@ -8,6 +8,15 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
+import org.mockito.kotlin.mock
+import org.tasks.preferences.DefaultQueryPreferences
+import org.tasks.viewmodel.SortSettingsViewModel
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -121,6 +130,43 @@ class SortSheetComponentsTest {
             (top("Show completed subtasks") - bottom("Show completed")).value,
             0.5f,
         )
+    }
+
+    @Test
+    fun openPickerSurvivesStateRestoration() = runDesktopComposeUiTest(width = 600, height = 1200) {
+        val viewModel = SortSettingsViewModel(
+            preferences = DefaultQueryPreferences(),
+            reporting = mock(),
+            refreshBroadcaster = mock(),
+        )
+        var composed by mutableStateOf(true)
+        setContent {
+            MaterialTheme {
+                val holder = rememberSaveableStateHolder()
+                if (composed) {
+                    holder.SaveableStateProvider("sort") {
+                        SortSheetHost(
+                            showSortSheet = true,
+                            onDismiss = {},
+                            sortState = viewModel.state.collectAsState().value,
+                            sortViewModel = viewModel,
+                            completedAndHiddenEnabled = true,
+                        )
+                    }
+                }
+            }
+        }
+        val radios = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+        onNodeWithText("Grouping").performClick()
+        onAllNodes(radios).assertCountEquals(groupOptions.size)
+
+        composed = false
+        waitForIdle()
+        onAllNodes(radios).assertCountEquals(0)
+        composed = true
+        waitForIdle()
+
+        onAllNodes(radios).assertCountEquals(groupOptions.size)
     }
 
     @Test

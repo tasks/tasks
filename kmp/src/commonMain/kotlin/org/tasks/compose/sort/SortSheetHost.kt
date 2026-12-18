@@ -10,7 +10,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import org.tasks.compose.TasksModalBottomSheet
@@ -33,10 +33,10 @@ fun SortSheetHost(
 ) {
     if (!showSortSheet) return
 
-    var showGroupPicker by remember { mutableStateOf(false) }
-    var showSortPicker by remember { mutableStateOf(false) }
-    var showCompletedPicker by remember { mutableStateOf(false) }
-    var showSubtaskPicker by remember { mutableStateOf(false) }
+    var showGroupPicker by rememberSaveable { mutableStateOf(false) }
+    var showSortPicker by rememberSaveable { mutableStateOf(false) }
+    var showCompletedPicker by rememberSaveable { mutableStateOf(false) }
+    var showSubtaskPicker by rememberSaveable { mutableStateOf(false) }
     TasksModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),

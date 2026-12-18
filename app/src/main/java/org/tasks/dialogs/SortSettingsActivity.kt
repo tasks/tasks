@@ -22,7 +22,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -68,10 +68,10 @@ class SortSettingsActivity : ComponentActivity() {
                     MaterialTheme.colorScheme.onSurface.copy(.5f)
                 val state = viewModel.state.collectAsStateWithLifecycle().value
                 val mainSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                var showGroupPicker by remember { mutableStateOf(false) }
-                var showSortPicker by remember { mutableStateOf(false) }
-                var showCompletedPicker by remember { mutableStateOf(false) }
-                var showSubtaskPicker by remember { mutableStateOf(false) }
+                var showGroupPicker by rememberSaveable { mutableStateOf(false) }
+                var showSortPicker by rememberSaveable { mutableStateOf(false) }
+                var showCompletedPicker by rememberSaveable { mutableStateOf(false) }
+                var showSubtaskPicker by rememberSaveable { mutableStateOf(false) }
                 ModalBottomSheet(
                     modifier = Modifier.statusBarsPadding(),
                     onDismissRequest = {
