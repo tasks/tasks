@@ -19,6 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimeInputDefaults
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerLayoutType
@@ -76,9 +77,11 @@ fun TimePickerDialog(
                     if (displayMode == DisplayMode.Input) {
                         TimeInput(
                             state = state,
-                            colors = TimePickerDefaults.colors(
-                                timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary,
-                                timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            colors = TimeInputDefaults.colors(
+                                timeTextFieldColors = TimeInputDefaults.colors().timeTextFieldColors.copy(
+                                    focusedContainerColor = MaterialTheme.colorScheme.primary,
+                                    focusedTextColor = MaterialTheme.colorScheme.onPrimary,
+                                ),
                             ),
                         )
                     } else {

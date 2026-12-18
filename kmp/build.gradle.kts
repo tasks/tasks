@@ -146,7 +146,7 @@ kotlin {
             implementation(libs.ktor.serialization)
             api(compose.components.resources)
             implementation(compose.foundation)
-            implementation(compose.material3)
+            implementation(libs.jetbrains.material3)
             implementation(compose.runtime)
             implementation(libs.jetbrains.compose.ui.tooling.preview)
             implementation(libs.confettikit)

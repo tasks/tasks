@@ -35,16 +35,16 @@
 +|    +--- androidx.compose.ui:ui-unit-android:1.13.1 (c)
 +|    +--- androidx.compose.runtime:runtime-retain:1.13.1 (c)
 +|    +--- androidx.compose.ui:ui-geometry:1.13.1 (c)
++|    +--- androidx.compose.material3:material3:1.5.0 (c)
 +|    +--- androidx.compose.animation:animation-core:1.13.1 (c)
 +|    +--- androidx.compose.runtime:runtime-annotation:1.13.1 (c)
-+|    +--- androidx.compose.material3:material3:1.5.0 (c)
 +|    +--- androidx.compose.ui:ui-tooling-data:1.13.1 (c)
 +|    +--- androidx.compose.ui:ui-geometry-android:1.13.1 (c)
 +|    +--- androidx.compose.animation:animation-core-android:1.13.1 (c)
 +|    +--- androidx.compose.runtime:runtime-annotation-android:1.13.1 (c)
 +|    +--- androidx.compose.runtime:runtime-retain-android:1.13.1 (c)
-+|    +--- androidx.compose.ui:ui-tooling-data-android:1.13.1 (c)
 +|    +--- androidx.compose.material3:material3-android:1.5.0 (c)
++|    +--- androidx.compose.ui:ui-tooling-data-android:1.13.1 (c)
 +|    +--- androidx.compose.material3:material3-ripple:1.5.0 (c)
 +|    \--- androidx.compose.material3:material3-ripple-android:1.5.0 (c)
 ++--- org.jetbrains.compose.components:components-resources:1.13.0
@@ -1218,13 +1218,10 @@
 +|    |    +--- org.jetbrains.compose.components:components-resources:1.13.0 (*)
 +|    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.4.10 -> 2.4.21 (*)
 +|    |    +--- org.jetbrains.compose.foundation:foundation:1.13.0 (*)
-+|    |    +--- org.jetbrains.compose.material3:material3:1.9.0 -> 1.12.0-alpha03
-+|    |    |    \--- org.jetbrains.compose.material3:material3-android:1.12.0-alpha03
-+|    |    |         +--- androidx.activity:activity-compose:1.8.2 -> 1.13.0 (*)
-+|    |    |         +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
-+|    |    |         +--- androidx.annotation:annotation-experimental:1.4.1 -> 1.5.0 (*)
++|    |    +--- org.jetbrains.compose.material3:material3:1.9.0 -> 1.13.0
++|    |    |    \--- org.jetbrains.compose.material3:material3-android:1.13.0
 +|    |    |         +--- androidx.collection:collection:1.5.0 -> 1.6.0 (*)
-+|    |    |         +--- androidx.compose.material3:material3:1.5.0-alpha22 -> 1.5.0
++|    |    |         +--- androidx.compose.material3:material3:1.5.0
 +|    |    |         |    \--- androidx.compose.material3:material3-android:1.5.0
 +|    |    |         |         +--- androidx.activity:activity-compose:1.8.2 -> 1.13.0 (*)
 +|    |    |         |         +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
@@ -1277,22 +1274,31 @@
 +|    |    |         |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> 2.4.21 (*)
 +|    |    |         |         \--- androidx.compose.material3:material3-ripple:1.5.0 (c)
 +|    |    |         +--- androidx.graphics:graphics-shapes:1.1.0 (*)
-+|    |    |         +--- androidx.lifecycle:lifecycle-common-java8:2.6.1 -> 2.11.0 (*)
-+|    |    |         +--- org.jetbrains.compose.animation:animation-core:1.12.0-beta01 -> 1.13.0 (*)
-+|    |    |         +--- org.jetbrains.compose.foundation:foundation:1.12.0-beta01 -> 1.13.0 (*)
-+|    |    |         +--- org.jetbrains.compose.foundation:foundation-layout:1.12.0-beta01 -> 1.13.0 (*)
-+|    |    |         +--- org.jetbrains.compose.material:material-ripple:1.12.0-beta01
-+|    |    |         |    \--- org.jetbrains.compose.material:material-ripple-android:1.12.0-beta01
++|    |    |         +--- org.jetbrains.compose.animation:animation-core:1.13.0 (*)
++|    |    |         +--- org.jetbrains.compose.foundation:foundation:1.13.0 (*)
++|    |    |         +--- org.jetbrains.compose.foundation:foundation-layout:1.13.0 (*)
++|    |    |         +--- org.jetbrains.compose.material:material-ripple:1.13.0
++|    |    |         |    \--- org.jetbrains.compose.material:material-ripple-android:1.13.0
 +|    |    |         |         +--- androidx.collection:collection:1.5.0 -> 1.6.0 (*)
-+|    |    |         |         +--- androidx.compose.material:material-ripple:1.12.0-beta01 -> 1.13.1 (*)
-+|    |    |         |         +--- org.jetbrains.compose.animation:animation:1.12.0-beta01 -> 1.13.0 (*)
-+|    |    |         |         +--- org.jetbrains.compose.foundation:foundation:1.12.0-beta01 -> 1.13.0 (*)
-+|    |    |         |         +--- org.jetbrains.compose.runtime:runtime:1.12.0-beta01 -> 1.13.0 (*)
-+|    |    |         |         \--- org.jetbrains.compose.ui:ui-util:1.12.0-beta01 -> 1.13.0 (*)
-+|    |    |         +--- org.jetbrains.compose.runtime:runtime:1.12.0-beta01 -> 1.13.0 (*)
-+|    |    |         +--- org.jetbrains.compose.ui:ui:1.12.0-beta01 -> 1.13.0 (*)
-+|    |    |         +--- org.jetbrains.compose.ui:ui-text:1.12.0-beta01 -> 1.13.0 (*)
-+|    |    |         \--- org.jetbrains.compose.ui:ui-util:1.12.0-beta01 -> 1.13.0 (*)
++|    |    |         |         +--- androidx.compose.material:material-ripple:1.13.0 -> 1.13.1 (*)
++|    |    |         |         +--- org.jetbrains.compose.animation:animation:1.13.0 (*)
++|    |    |         |         +--- org.jetbrains.compose.foundation:foundation:1.13.0 (*)
++|    |    |         |         +--- org.jetbrains.compose.runtime:runtime:1.13.0 (*)
++|    |    |         |         \--- org.jetbrains.compose.ui:ui-util:1.13.0 (*)
++|    |    |         +--- org.jetbrains.compose.material3:material3-ripple:1.13.0
++|    |    |         |    \--- org.jetbrains.compose.material3:material3-ripple-android:1.13.0
++|    |    |         |         +--- androidx.collection:collection:1.5.0 -> 1.6.0 (*)
++|    |    |         |         +--- androidx.compose.material3:material3-ripple:1.5.0 (*)
++|    |    |         |         +--- androidx.lifecycle:lifecycle-runtime:2.10.0 -> 2.11.0 (*)
++|    |    |         |         +--- org.jetbrains.compose.animation:animation:1.13.0 (*)
++|    |    |         |         +--- org.jetbrains.compose.foundation:foundation:1.13.0 (*)
++|    |    |         |         +--- org.jetbrains.compose.runtime:runtime:1.13.0 (*)
++|    |    |         |         +--- org.jetbrains.compose.ui:ui-util:1.13.0 (*)
++|    |    |         |         \--- org.jetbrains.compose.material3:material3:1.13.0 (c)
++|    |    |         +--- org.jetbrains.compose.runtime:runtime:1.13.0 (*)
++|    |    |         +--- org.jetbrains.compose.ui:ui:1.13.0 (*)
++|    |    |         +--- org.jetbrains.compose.ui:ui-text:1.13.0 (*)
++|    |    |         \--- org.jetbrains.compose.ui:ui-util:1.13.0 (*)
 +|    |    +--- org.jetbrains.compose.runtime:runtime:1.13.0 (*)
 +|    |    \--- org.jetbrains.compose.ui:ui-tooling-preview:1.13.0
 +|    |         \--- org.jetbrains.compose.ui:ui-tooling-preview-android:1.13.0
@@ -1553,7 +1559,7 @@
 +|    |         |         \--- org.jetbrains.kotlinx:kotlinx-io-core:0.6.0 -> 0.9.1 (*)
 +|    |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.3.21 -> 2.4.21 (*)
 +|    +--- org.jetbrains.compose.foundation:foundation:1.13.0 (*)
-+|    +--- org.jetbrains.compose.material3:material3:1.9.0 -> 1.12.0-alpha03 (*)
++|    +--- org.jetbrains.compose.material3:material3:1.13.0 (*)
 +|    +--- org.jetbrains.compose.runtime:runtime:1.13.0 (*)
 +|    +--- org.jetbrains.compose.ui:ui-tooling-preview:1.13.0 (*)
 +|    +--- io.github.vinceglb:confettikit:0.9.0
@@ -1677,7 +1683,7 @@
 +|    |         |              \--- dev.drewhamilton.poko:poko-annotations-jvm:0.23.1
 +|    |         |                   \--- org.jetbrains.kotlin:kotlin-stdlib:2.4.0 -> 2.4.21 (*)
 +|    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.4.10 -> 2.4.21 (*)
-+|    |         +--- org.jetbrains.compose.material3:material3:1.12.0-alpha03 (*)
++|    |         +--- org.jetbrains.compose.material3:material3:1.12.0-alpha03 -> 1.13.0 (*)
 +|    |         +--- org.jetbrains.compose.foundation:foundation:1.12.0 -> 1.13.0 (*)
 +|    |         +--- org.jetbrains.compose.runtime:runtime:1.12.0 -> 1.13.0 (*)
 +|    |         +--- org.jetbrains.compose.ui:ui:1.12.0 -> 1.13.0 (*)
