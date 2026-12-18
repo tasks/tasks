@@ -1,5 +1,7 @@
 package org.tasks.compose.board
 
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
@@ -502,6 +504,14 @@ private data class Drag(
     val pointerId: PointerId,
 )
 
+private suspend fun AwaitPointerEventScope.awaitReleaseOnFinalPass(id: PointerId): PointerInputChange? {
+    while (true) {
+        val change = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == id } ?: return null
+        if (change.isConsumed) return null
+        if (!change.pressed) return change
+    }
+}
+
 private data class Hover(
     val stack: Long,
     val note: Long,
@@ -969,7 +979,7 @@ private fun Whiteboard(
                         if (down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) {
                             return@awaitEachGesture
                         }
-                        val up = waitForUpOrCancellation(PointerEventPass.Final) ?: return@awaitEachGesture
+                        val up = awaitReleaseOnFinalPass(down.id) ?: return@awaitEachGesture
                         if (!blocked &&
                             (up.position - down.position).getDistance() <= viewConfiguration.touchSlop &&
                             up.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis
