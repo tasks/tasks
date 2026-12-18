@@ -561,7 +561,7 @@
     <string name="mcp_access_read_write">Чтение и запись</string>
     <string name="mcp_access_read_write_summary">Ассистенты также могут создавать, изменять и удалять задачи, списки, теги, места и напоминания.</string>
     <string name="gplv3_license">Лицензия GPLv3</string>
-    <string name="tasks_org_description">Включает функции «Общий доступ для друзей и семьи» и «Создание задач по электронной почте».</string>
+    <string name="tasks_org_description">Включает функции «Общий доступ для друзей и семьи» и «Создание задач по электронной почте»</string>
     <string name="supporter_summary">%1$s • Спасибо!</string>
     <string name="sign_in_to_connect">Войдите, чтобы подключить свою учетную запись Tasks.org</string>
     <string name="guest">Гость</string>
