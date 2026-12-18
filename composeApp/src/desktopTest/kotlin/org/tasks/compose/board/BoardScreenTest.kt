@@ -21,6 +21,9 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.onRoot
@@ -218,6 +221,7 @@ class BoardScreenTest {
                         onBack = {},
                         onDismissEditor = {},
                         onSort = { sorts++ },
+                        onNewTask = {},
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -763,6 +767,7 @@ class BoardScreenTest {
                                     androidx.compose.material3.Text("pick me")
                                 }
                             },
+                            onNewTask = {},
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -771,9 +776,66 @@ class BoardScreenTest {
             onNodeWithText("pick me", useUnmergedTree = true).assertDoesNotExist()
             onNodeWithText("Board", useUnmergedTree = true).performTouchInput { click(center) }
             waitForIdle()
+            onNodeWithText("pick me", useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithContentDescription("Navigation drawer").performClick()
+            waitForIdle()
             onNodeWithText("pick me", useUnmergedTree = true).performTouchInput { click(center) }
             waitForIdle()
             onNodeWithText("pick me", useUnmergedTree = true).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun theToolbarSitsInTheBottomCenterOfTheBoard() {
+        var newTasks = 0
+        var sorts = 0
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent { NewTaskBoard(onNewTask = { newTasks++ }, onSort = { sorts++ }) }
+            val fab = onNodeWithContentDescription("New task").getBoundsInRoot()
+            val sort = onNodeWithContentDescription("Sort").getBoundsInRoot()
+            assertEquals(500f, ((sort.left + fab.right) / 2).value, 12f)
+            assertTrue(fab.bottom.value in 670f..684f)
+            onNodeWithContentDescription("New task").performClick()
+            onNodeWithContentDescription("Sort").performClick()
+            waitForIdle()
+        }
+        assertEquals(1, newTasks)
+        assertEquals(1, sorts)
+    }
+
+    @Test
+    fun theLastToDoNoteScrollsClearOfTheToolbar() {
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent { NewTaskBoard(onNewTask = {}) }
+            onNodeWithContentDescription("To do").performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 5000f) }
+            waitForIdle()
+            val last = onNodeWithText("task 12", useUnmergedTree = true).getBoundsInRoot()
+            assertTrue(last.bottom.value <= 700f - 16f - 64f)
+        }
+    }
+
+    @Test
+    fun theBoardHasNoSeparateSortButtonOutsideTheToolbar() {
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent { NewTaskBoard(onNewTask = {}, onSort = {}) }
+            onAllNodesWithContentDescription("Sort").assertCountEquals(1)
+        }
+    }
+
+    @Composable
+    private fun NewTaskBoard(onNewTask: () -> Unit, onSort: (() -> Unit)? = null) {
+        CompositionLocalProvider(LocalDensity provides Density(1f)) {
+            MaterialTheme {
+                BoardScreen(
+                    state = BoardViewModel.State(title = "Board", key = "one", columns = mapOf(BoardColumn.TODO to many()), loading = false),
+                    onDrop = {},
+                    onBack = {},
+                    onDismissEditor = {},
+                    onNewTask = onNewTask,
+                    onSort = onSort,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
 
@@ -1256,12 +1318,13 @@ class BoardScreenTest {
                             onBack = {},
                             onDismissEditor = {},
                             startPanel = { Text("picker") },
+                            onNewTask = {},
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
             }
-            onNodeWithText("Board", useUnmergedTree = true).performClick()
+            onNodeWithContentDescription("Navigation drawer").performClick()
             waitForIdle()
             onNodeWithText("picker", useUnmergedTree = true).assertExists()
             spatial.requestFullSpace()

@@ -29,6 +29,7 @@ fun FloatingToolbar(
     showMenuButton: Boolean = true,
     onMenuClick: () -> Unit,
     onSortClick: () -> Unit,
+    showSortButton: Boolean = true,
     onAddClick: () -> Unit,
     scrollBehavior: FloatingToolbarScrollBehavior? = null,
     fabContainerColor: Color = Color.Unspecified,
@@ -70,8 +71,10 @@ fun FloatingToolbar(
                 SymbolIcon(TasksIcons.MENU, contentDescription = stringResource(Res.string.navigation_drawer))
             }
         }
-        IconButton(onClick = onSortClick) {
-            SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = stringResource(Res.string.sort_mode))
+        if (showSortButton) {
+            IconButton(onClick = onSortClick) {
+                SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = stringResource(Res.string.sort_mode))
+            }
         }
     }
 }

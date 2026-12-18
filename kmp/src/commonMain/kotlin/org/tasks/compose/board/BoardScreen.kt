@@ -2,6 +2,8 @@ package org.tasks.compose.board
 
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import org.tasks.compose.FloatingToolbar
+import androidx.compose.material3.FloatingToolbarDefaults
 import org.tasks.themes.rememberThemeColor
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -63,8 +65,6 @@ import tasks.kmp.generated.resources.collapse_group
 import tasks.kmp.generated.resources.expand_group
 import tasks.kmp.generated.resources.task_count
 import org.jetbrains.compose.resources.pluralStringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
@@ -99,7 +99,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -209,7 +208,7 @@ fun BoardScreen(
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings: (() -> Unit)? = onSettingsChange?.takeIf { settings != null }?.let { { showSettings = true } }
     val actions: @Composable () -> Unit = {
-        BoardActions(spatial = spatial, onNewTask = onNewTask, onSort = onSort, onSettings = openSettings, onClose = onBack, onFullSpaceRequested = onFullSpaceRequested)
+        BoardActions(spatial = spatial, onSettings = openSettings, onClose = onBack, onFullSpaceRequested = onFullSpaceRequested)
     }
     val fullSpace = spatial?.isFullSpace == true
     DisposableEffect(spatial) {
@@ -262,7 +261,7 @@ fun BoardScreen(
     Row(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(boardPalette().board)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
     ) {
         if (fullSpace) {
@@ -296,12 +295,14 @@ fun BoardScreen(
             onToggleGroup = onToggleGroup,
             title = if (fullSpace) null else state.title,
             titleTint = state.tint,
-            onTitleClick = if (startPanel != null) {
+            onMenuClick = if (startPanel != null) {
                 { showPicker = true }
             } else {
                 null
             },
             actions = if (fullSpace) null else actions,
+            onNewTask = if (fullSpace) null else onNewTask,
+            onSort = if (fullSpace) null else onSort,
             onBoardTap = if (dockEditor && editor != null) onDismissEditor else null,
             openWhileDragging = fullSpace,
             modifier = Modifier
@@ -433,27 +434,11 @@ private fun ControlBar(
 @Composable
 private fun BoardActions(
     spatial: SpatialControls?,
-    onNewTask: (() -> Unit)?,
-    onSort: (() -> Unit)?,
     onSettings: (() -> Unit)?,
     onClose: () -> Unit,
     onFullSpaceRequested: (Boolean) -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (onNewTask != null) {
-            OrbiterButton(
-                icon = TasksIcons.ADD,
-                contentDescription = stringResource(Res.string.new_task),
-                onClick = onNewTask,
-            )
-        }
-        if (onSort != null) {
-            OrbiterButton(
-                icon = TasksIcons.SWAP_VERT,
-                contentDescription = stringResource(Res.string.sort_mode),
-                onClick = onSort,
-            )
-        }
         if (spatial != null) {
             OrbiterButton(
                 icon = TasksIcons.OPEN_IN_FULL,
@@ -647,10 +632,7 @@ private const val UNDERLINE_SEED = 11
 private val LONG_PRESS_TYPES = setOf(PointerType.Touch, PointerType.Stylus, PointerType.Eraser)
 
 private val MIN_TITLE_WIDTH = 160.dp
-private val TITLE_SHAPE = RoundedCornerShape(16.dp)
-private val TITLE_ICON_GAP = 4.dp
-private val TITLE_ICON_SIZE = 32.dp
-private val TITLE_ICON_SPACE = TITLE_ICON_GAP + TITLE_ICON_SIZE
+private val TOOLBAR_MARGIN = 16.dp
 
 @Composable
 private fun Whiteboard(
@@ -662,8 +644,10 @@ private fun Whiteboard(
     onToggleGroup: (BoardColumn, Long) -> Unit,
     title: String?,
     titleTint: Int,
-    onTitleClick: (() -> Unit)?,
+    onMenuClick: (() -> Unit)?,
     actions: (@Composable () -> Unit)?,
+    onNewTask: (() -> Unit)? = null,
+    onSort: (() -> Unit)? = null,
     onBoardTap: (() -> Unit)? = null,
     openWhileDragging: Boolean = false,
     modifier: Modifier = Modifier,
@@ -703,7 +687,6 @@ private fun Whiteboard(
         if (title != null && settingsLoaded) {
             val actionsInset = with(LocalDensity.current) { actionsWidth.toDp() } + 8.dp
             val centered = maxWidth - actionsInset * 2 >= MIN_TITLE_WIDTH
-            val titleInteraction = remember { MutableInteractionSource() }
             val titleInk = Color(themeColor.primaryColor)
             Box(
                 modifier = Modifier
@@ -713,35 +696,12 @@ private fun Whiteboard(
                         top = 12.dp,
                         start = if (centered) actionsInset else 12.dp,
                         end = actionsInset,
-                    )
-                    .then(
-                        if (onTitleClick != null) {
-                            Modifier.clickable(
-                                interactionSource = titleInteraction,
-                                indication = null,
-                                role = Role.Button,
-                                onClick = onTitleClick,
-                            )
-                        } else {
-                            Modifier
-                        }
                     ),
             ) {
-                if (onTitleClick != null) {
-                    Box(
-                        Modifier
-                            .matchParentSize()
-                            .clip(TITLE_SHAPE)
-                            .indication(titleInteraction, ripple())
-                    )
-                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
-                    if (onTitleClick != null && centered) {
-                        Spacer(Modifier.width(TITLE_ICON_SPACE))
-                    }
                     Text(
                         text = title,
                         color = titleInk,
@@ -753,14 +713,6 @@ private fun Whiteboard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (onTitleClick != null) {
-                        SymbolIcon(
-                            TasksIcons.ARROW_DROP_DOWN,
-                            contentDescription = null,
-                            tint = palette.marker,
-                            modifier = Modifier.padding(start = TITLE_ICON_GAP).size(TITLE_ICON_SIZE),
-                        )
-                    }
                 }
             }
         }
@@ -1013,6 +965,7 @@ private fun Whiteboard(
                     },
                     isCollapsed = { state.isCollapsed(column, it) },
                     onToggleGroup = { onToggleGroup(column, it) },
+                    extraBottom = if (onNewTask != null) FloatingToolbarDefaults.ContainerSize + TOOLBAR_MARGIN else 0.dp,
                     modifier = Modifier
                         .offset { IntOffset(geometry.columnX(column.ordinal).roundToInt(), geometry.clipTop.roundToInt()) }
                         .size(viewportWidth, viewportHeight)
@@ -1132,6 +1085,22 @@ private fun Whiteboard(
                 }
             }
         }
+        if (onNewTask != null) {
+            FloatingToolbar(
+                showMenuButton = onMenuClick != null,
+                onMenuClick = { onMenuClick?.invoke() },
+                onSortClick = { onSort?.invoke() },
+                showSortButton = onSort != null,
+                onAddClick = onNewTask,
+                fabContainerColor = Color(themeColor.primaryColor),
+                fabContentColor = Color(themeColor.onPrimaryColor),
+                filterTint = titleTint,
+                modifier = Modifier
+                    .zIndex(3f)
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = with(density) { geometry.bottomInset.toDp() } + TOOLBAR_MARGIN),
+            )
+        }
         if (current != null) {
             val group = current.group()
             val height = geometry.height(group)
@@ -1168,6 +1137,7 @@ private fun NoteColumn(
     isCollapsed: (Long) -> Boolean,
     onToggleGroup: (Long) -> Unit,
     modifier: Modifier,
+    extraBottom: Dp = 0.dp,
     content: @Composable (BoardCard) -> Unit,
 ) = with(geometry) {
     LazyVerticalStaggeredGrid(
@@ -1177,7 +1147,7 @@ private fun NoteColumn(
             start = laneStart.toDp(),
             end = laneStart.toDp(),
             top = (areaTop - clipTop).toDp(),
-            bottom = (padding + bottomInset).toDp(),
+            bottom = (padding + bottomInset).toDp() + extraBottom,
         ),
         verticalItemSpacing = spacing.toDp(),
         horizontalArrangement = Arrangement.spacedBy(spacing.toDp()),
