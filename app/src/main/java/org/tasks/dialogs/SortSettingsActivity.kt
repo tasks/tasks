@@ -23,16 +23,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import org.tasks.compose.sort.BottomSheetContent
 import org.tasks.compose.sort.SortPicker
+import org.tasks.compose.sort.SortSheetMaxWidth
+import org.tasks.compose.sort.SortPickerDialog
 import org.tasks.compose.sort.SortSheetContent
 import org.tasks.compose.sort.completedOptions
 import org.tasks.compose.sort.groupOptions
@@ -40,6 +40,11 @@ import org.tasks.compose.sort.subtaskOptions
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
+import tasks.kmp.generated.resources.subtasks
+import tasks.kmp.generated.resources.sort_sorting
+import tasks.kmp.generated.resources.sort_grouping
+import tasks.kmp.generated.resources.completed
+import tasks.kmp.generated.resources.Res
 
 @AndroidEntryPoint
 class SortSettingsActivity : ComponentActivity() {
@@ -63,7 +68,6 @@ class SortSettingsActivity : ComponentActivity() {
                     MaterialTheme.colorScheme.onSurface.copy(.5f)
                 val state = viewModel.state.collectAsStateWithLifecycle().value
                 val mainSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                val scope = rememberCoroutineScope()
                 var showGroupPicker by remember { mutableStateOf(false) }
                 var showSortPicker by remember { mutableStateOf(false) }
                 var showCompletedPicker by remember { mutableStateOf(false) }
@@ -83,6 +87,7 @@ class SortSettingsActivity : ComponentActivity() {
                         overridePendingTransition(0, 0)
                     },
                     sheetState = mainSheetState,
+                    sheetMaxWidth = SortSheetMaxWidth,
                     containerColor = MaterialTheme.colorScheme.surface,
                     scrimColor = scrimColor,
                     shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
@@ -126,147 +131,73 @@ class SortSettingsActivity : ComponentActivity() {
                     }
                 )
                 if (showGroupPicker) {
-                    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                    val closePicker: () -> Unit = {
-                        scope.launch {
-                            sheetState.hide()
-                            showGroupPicker = false
-                        }
-                    }
-                    ModalBottomSheet(
-                        onDismissRequest = closePicker,
-                        sheetState = sheetState,
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrimColor = Color.Transparent,
-                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                        content = {
-                            Column(
-                                modifier = Modifier
-                                    .verticalScroll(rememberScrollState())
-                                    .fillMaxWidth()
-                            ) {
-                                SortPicker(
-                                    selected = state.groupMode,
-                                    options = groupOptions,
-                                    onClick = {
-                                        viewModel.setGroupMode(it)
-                                        closePicker()
-                                    }
-                                )
+                    SortPickerDialog(
+                        title = Res.string.sort_grouping,
+                        onDismiss = { showGroupPicker = false },
+                    ) {
+                        SortPicker(
+                            selected = state.groupMode,
+                            options = groupOptions,
+                            onClick = {
+                                viewModel.setGroupMode(it)
+                                showGroupPicker = false
                             }
-                        }
-                    )
-                    LaunchedEffect(Unit) {
-                        sheetState.show()
+                        )
                     }
                 }
                 if (showSortPicker) {
-                    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                    val closePicker: () -> Unit = {
-                        scope.launch {
-                            sheetState.hide()
-                            showSortPicker = false
-                        }
-                    }
-                    ModalBottomSheet(
-                        onDismissRequest = closePicker,
-                        sheetState = sheetState,
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrimColor = Color.Transparent,
-                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                        content = {
-                            SortSheetContent(
-                                manualSortEnabled = manualEnabled,
-                                astridSortEnabled = astridEnabled,
-                                setManualSort = {
-                                    viewModel.setManual(true)
-                                    closePicker()
-                                },
-                                setAstridSort = {
-                                    viewModel.setAstrid(true)
-                                    closePicker()
-                                },
-                                manualSortSelected = (manualEnabled && state.manualSort) || (astridEnabled && state.astridSort),
-                                selected = state.sortMode,
-                                onSelected = {
-                                    viewModel.setSortMode(it)
-                                    closePicker()
-                                }
-                            )
-                        }
-                    )
-                    LaunchedEffect(Unit) {
-                        sheetState.show()
+                    SortPickerDialog(
+                        title = Res.string.sort_sorting,
+                        onDismiss = { showSortPicker = false },
+                    ) {
+                        SortSheetContent(
+                            manualSortEnabled = manualEnabled,
+                            astridSortEnabled = astridEnabled,
+                            setManualSort = {
+                                viewModel.setManual(true)
+                                showSortPicker = false
+                            },
+                            setAstridSort = {
+                                viewModel.setAstrid(true)
+                                showSortPicker = false
+                            },
+                            manualSortSelected = (manualEnabled && state.manualSort) || (astridEnabled && state.astridSort),
+                            selected = state.sortMode,
+                            onSelected = {
+                                viewModel.setSortMode(it)
+                                showSortPicker = false
+                            }
+                        )
                     }
                 }
                 if (showCompletedPicker) {
-                    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                    val closePicker: () -> Unit = {
-                        scope.launch {
-                            sheetState.hide()
-                            showCompletedPicker = false
-                        }
-                    }
-                    ModalBottomSheet(
-                        onDismissRequest = closePicker,
-                        sheetState = sheetState,
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrimColor = Color.Transparent,
-                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                        content = {
-                            Column(
-                                modifier = Modifier
-                                    .verticalScroll(rememberScrollState())
-                                    .fillMaxWidth()
-                            ) {
-                                SortPicker(
-                                    selected = state.completedMode,
-                                    options = completedOptions,
-                                    onClick = {
-                                        viewModel.setCompletedMode(it)
-                                        closePicker()
-                                    }
-                                )
+                    SortPickerDialog(
+                        title = Res.string.completed,
+                        onDismiss = { showCompletedPicker = false },
+                    ) {
+                        SortPicker(
+                            selected = state.completedMode,
+                            options = completedOptions,
+                            onClick = {
+                                viewModel.setCompletedMode(it)
+                                showCompletedPicker = false
                             }
-                        }
-                    )
-                    LaunchedEffect(Unit) {
-                        sheetState.show()
+                        )
                     }
                 }
                 if (showSubtaskPicker) {
-                    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                    val closePicker: () -> Unit = {
-                        scope.launch {
-                            sheetState.hide()
-                            showSubtaskPicker = false
-                        }
-                    }
-                    ModalBottomSheet(
-                        onDismissRequest = closePicker,
-                        sheetState = sheetState,
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrimColor = Color.Transparent,
-                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                        content = {
-                            Column(
-                                modifier = Modifier
-                                    .verticalScroll(rememberScrollState())
-                                    .fillMaxWidth()
-                            ) {
-                                SortPicker(
-                                    selected = state.subtaskMode,
-                                    options = subtaskOptions,
-                                    onClick = {
-                                        viewModel.setSubtaskMode(it)
-                                        closePicker()
-                                    }
-                                )
+                    SortPickerDialog(
+                        title = Res.string.subtasks,
+                        onDismiss = { showSubtaskPicker = false },
+                    ) {
+                        SortPicker(
+                            selected = state.subtaskMode,
+                            options = subtaskOptions,
+                            onClick = {
+                                viewModel.setSubtaskMode(it)
+                                showSubtaskPicker = false
                             }
-                        }
-                    )
-                    LaunchedEffect(Unit) {
-                        sheetState.show()
+                        )
                     }
                 }
                 LaunchedEffect(Unit) {

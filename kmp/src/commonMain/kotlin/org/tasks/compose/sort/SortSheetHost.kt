@@ -13,9 +13,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import org.tasks.compose.TasksModalBottomSheet
 import org.tasks.viewmodel.SortSettingsViewModel
+import tasks.kmp.generated.resources.subtasks
+import tasks.kmp.generated.resources.sort_sorting
+import tasks.kmp.generated.resources.sort_grouping
+import tasks.kmp.generated.resources.completed
+import tasks.kmp.generated.resources.Res
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,6 +41,7 @@ fun SortSheetHost(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
+        sheetMaxWidth = SortSheetMaxWidth,
     ) {
         Column(
             modifier = Modifier
@@ -76,32 +81,24 @@ fun SortSheetHost(
         }
     }
     if (showGroupPicker) {
-        TasksModalBottomSheet(
-            onDismissRequest = { showGroupPicker = false },
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrimColor = Color.Transparent,
+        SortPickerDialog(
+            title = Res.string.sort_grouping,
+            onDismiss = { showGroupPicker = false },
         ) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth()
-            ) {
-                SortPicker(
-                    selected = sortState.groupMode,
-                    options = groupOptions,
-                    onClick = {
-                        sortViewModel.setGroupMode(it)
-                        showGroupPicker = false
-                    }
-                )
-            }
+            SortPicker(
+                selected = sortState.groupMode,
+                options = groupOptions,
+                onClick = {
+                    sortViewModel.setGroupMode(it)
+                    showGroupPicker = false
+                }
+            )
         }
     }
     if (showSortPicker) {
-        TasksModalBottomSheet(
-            onDismissRequest = { showSortPicker = false },
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrimColor = Color.Transparent,
+        SortPickerDialog(
+            title = Res.string.sort_sorting,
+            onDismiss = { showSortPicker = false },
         ) {
             SortSheetContent(
                 manualSortEnabled = manualSortEnabled,
@@ -121,47 +118,33 @@ fun SortSheetHost(
         }
     }
     if (showCompletedPicker) {
-        TasksModalBottomSheet(
-            onDismissRequest = { showCompletedPicker = false },
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrimColor = Color.Transparent,
+        SortPickerDialog(
+            title = Res.string.completed,
+            onDismiss = { showCompletedPicker = false },
         ) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth()
-            ) {
-                SortPicker(
-                    selected = sortState.completedMode,
-                    options = completedOptions,
-                    onClick = {
-                        sortViewModel.setCompletedMode(it)
-                        showCompletedPicker = false
-                    }
-                )
-            }
+            SortPicker(
+                selected = sortState.completedMode,
+                options = completedOptions,
+                onClick = {
+                    sortViewModel.setCompletedMode(it)
+                    showCompletedPicker = false
+                }
+            )
         }
     }
     if (showSubtaskPicker) {
-        TasksModalBottomSheet(
-            onDismissRequest = { showSubtaskPicker = false },
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrimColor = Color.Transparent,
+        SortPickerDialog(
+            title = Res.string.subtasks,
+            onDismiss = { showSubtaskPicker = false },
         ) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth()
-            ) {
-                SortPicker(
-                    selected = sortState.subtaskMode,
-                    options = subtaskOptions,
-                    onClick = {
-                        sortViewModel.setSubtaskMode(it)
-                        showSubtaskPicker = false
-                    }
-                )
-            }
+            SortPicker(
+                selected = sortState.subtaskMode,
+                options = subtaskOptions,
+                onClick = {
+                    sortViewModel.setSubtaskMode(it)
+                    showSubtaskPicker = false
+                }
+            )
         }
     }
 }

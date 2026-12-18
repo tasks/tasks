@@ -6,20 +6,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -121,30 +120,24 @@ fun SortSheetContent(
     setAstridSort: (Boolean) -> Unit,
     onSelected: (Int) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .verticalScroll(rememberScrollState())
-            .fillMaxWidth()
-    ) {
-        SortPicker(
-            selected = if (manualSortSelected) -1 else selected,
-            options = sortOptions,
-            onClick = { onSelected(it) },
-        )
-        if (astridSortEnabled) {
-            SortOption(
-                label = Res.string.astrid_sort_order,
-                selected = manualSortSelected,
-                onClick = { setAstridSort(true) }
-            )
-        }
+    SortPicker(
+        selected = if (manualSortSelected) -1 else selected,
+        options = sortOptions,
+        onClick = { onSelected(it) },
+    )
+    if (astridSortEnabled) {
         SortOption(
-            label = Res.string.SSD_sort_my_order,
-            selected = manualSortSelected && !astridSortEnabled,
-            enabled = manualSortEnabled,
-            onClick = { setManualSort(true) },
+            label = Res.string.astrid_sort_order,
+            selected = manualSortSelected,
+            onClick = { setAstridSort(true) }
         )
     }
+    SortOption(
+        label = Res.string.SSD_sort_my_order,
+        selected = manualSortSelected && !astridSortEnabled,
+        enabled = manualSortEnabled,
+        onClick = { setManualSort(true) },
+    )
 }
 
 @Composable
@@ -169,30 +162,39 @@ fun SortOption(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringResource(label),
-            style = MaterialTheme.typography.titleLarge.copy(
-                color = when {
-                    selected -> MaterialTheme.colorScheme.primary
-                    enabled -> MaterialTheme.colorScheme.onSurface
-                    else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                }
-            ),
-        )
-        if (!enabled) {
+        RadioButton(selected = selected, onClick = null, enabled = enabled)
+        Column(modifier = Modifier.padding(start = 16.dp)) {
             Text(
-                text = stringResource(Res.string.sort_not_available),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = MaterialTheme.colorScheme.error,
-                    fontStyle = FontStyle.Italic,
+                text = stringResource(label),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    color = if (enabled) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    }
                 ),
             )
+            if (!enabled) {
+                Text(
+                    text = stringResource(Res.string.sort_not_available),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.error,
+                        fontStyle = FontStyle.Italic,
+                    ),
+                )
+            }
         }
     }
 }
@@ -264,8 +266,21 @@ fun BottomSheetContent(
                 showAscending = subtaskMode != SortHelper.SORT_MANUAL
             )
         }
-        if (showCompletedAndHiddenOptions) {
+        val showCompletedSection =
+            !showCompletedAndHiddenOptions || !completedAndHiddenEnabled || showCompleted
+        if (showCompletedSection && completedAtBottom) {
+            SortRow(
+                title = Res.string.completed,
+                ascending = completedAscending,
+                sortMode = completedMode,
+                onClick = clickCompletedMode,
+                setAscending = setCompletedAscending,
+            )
+        }
+        if (showCompletedAndHiddenOptions || showCompletedSection) {
             HorizontalDivider()
+        }
+        if (showCompletedAndHiddenOptions) {
             SwitchRow(
                 title = Res.string.show_unstarted,
                 checked = showHidden || !completedAndHiddenEnabled,
@@ -279,10 +294,7 @@ fun BottomSheetContent(
                 onCheckedChange = setShowCompleted,
             )
         }
-        val showCompletedSection =
-            !showCompletedAndHiddenOptions || !completedAndHiddenEnabled || showCompleted
         if (showCompletedSection) {
-            HorizontalDivider()
             SwitchRow(
                 title = Res.string.show_completed_subtasks,
                 checked = showCompletedSubtasks,
@@ -293,16 +305,6 @@ fun BottomSheetContent(
                 checked = completedAtBottom,
                 onCheckedChange = setCompletedAtBottom,
             )
-            if (completedAtBottom) {
-                HorizontalDivider()
-                SortRow(
-                    title = Res.string.completed,
-                    ascending = completedAscending,
-                    sortMode = completedMode,
-                    onClick = clickCompletedMode,
-                    setAscending = setCompletedAscending,
-                )
-            }
         }
     }
 }
@@ -388,23 +390,18 @@ fun OrderingButton(
     ascending: Boolean,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .height(32.dp)
-            .clickable { onClick() },
-        verticalAlignment = Alignment.CenterVertically,
+    FilledTonalButton(
+        onClick = onClick,
+        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
     ) {
-        VerticalDivider()
         SymbolIcon(
             name = if (ascending) TasksIcons.ARROW_UPWARD else TasksIcons.ARROW_DOWNWARD,
-            modifier = Modifier
-                .padding(horizontal = 8.dp)
-                .size(16.dp),
+            modifier = Modifier.size(ButtonDefaults.IconSize),
             contentDescription = null,
         )
+        Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
         Text(
             text = stringResource(if (ascending) Res.string.sort_ascending else Res.string.sort_descending),
-            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }
