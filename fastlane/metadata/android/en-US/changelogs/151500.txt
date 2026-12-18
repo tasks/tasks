@@ -1,0 +1,10 @@
+* Android XR support (Google Play only)
+* New Board view (Desktop and Android XR)
+  * Kanban-style board with To Do, In Progress, and Done columns
+  * Synchronized via iCalendar STATUS (Tasks.org Cloud, CalDAV, DAVx5, EteSync)
+  * Customize sticky note appearance
+  * Drag and drop to move sticky notes to each column
+  * Drag and drop to rearrange subtasks
+* Delete Tasks.org Cloud account from settings
+* Bring back persistent notifications on Android 14+
+* Bug fixes & translation updates

@@ -1,3 +1,48 @@
+### 15.15-beta01 (2026-12-17)
+
+* New Board view (Desktop and Android XR) [#1882](https://github.com/tasks/tasks/issues/1882)
+  * Kanban-style board with To Do, In Progress, and Done columns
+  * Synchronized via iCalendar STATUS (Tasks.org Cloud, CalDAV, DAVx5, EteSync)
+  * Customize sticky note font, font size, and note size
+  * Drag and drop to move sticky notes to each column
+  * Drag and drop to rearrange subtasks
+* Delete Tasks.org Cloud account from settings
+* Fix a freeze when adding a home screen shortcut - @Golden007-prog [#4896](https://github.com/tasks/tasks/pull/4896)
+* Add iCalendar tests - @alt-13 [#4885](https://github.com/tasks/tasks/pull/4885)
+* Cleanup build warnings - @jheld [#4923](https://github.com/tasks/tasks/pull/4923)
+* Bug fixes and sign-in improvements
+* Fix price formatting on the paywall
+
+Android:
+  * Android XR support (Google Play only)
+  * Bring back persistent notifications on Android 14+ - @artempavlov [#4947](https://github.com/tasks/tasks/pull/4947)
+  * Refresh widgets after deleting a custom filter - @kvithayathil [#4878](https://github.com/tasks/tasks/pull/4878)
+
+Desktop:
+  * Dark title bar support on macOS [#4920](https://github.com/tasks/tasks/issues/4920)
+  * Report build number to AppImage [#4919](https://github.com/tasks/tasks/issues/4919)
+
+Update translations:
+  * Brazilian Portuguese - @restlessSangoLeelo
+  * Bulgarian - 109247019824
+  * Catalan - Ander Romero
+  * Chinese (Simplified) - hamburger2048, Sketch6580
+  * Czech - Kryštof Černý
+  * Danish - @bargib
+  * Dutch - AlfredSpijker
+  * Esperanto - Don Zouras
+  * Estonian - Priit Jõerüüt
+  * French - @FlorianLeChat
+  * German - Jonas Armonies, @ArkaKhorchidian
+  * Greek - Elias Potter
+  * Italian - @ppasserini
+  * Japanese - poske57
+  * Korean - justcontributor
+  * Macedonian - @stojkovskistefan
+  * Romanian - Igor Sorocean
+  * Turkish - @emintufan, @HakanYilmazzz
+  * Ukrainian - @IhorHordiichuk
+
 ### 15.14.2 (2026-11-30)
 
 * Fix parsing all day dates for Microsoft To Do
