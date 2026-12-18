@@ -31,6 +31,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
@@ -44,6 +45,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.window.core.layout.WindowSizeClass
+import androidx.window.layout.WindowMetricsCalculator
+import androidx.window.layout.adapter.computeWindowSizeClass
 import com.todoroo.astrid.activity.MainActivity
 import kotlinx.coroutines.launch
 import org.tasks.TaskEditPane
@@ -69,7 +73,14 @@ import org.tasks.viewmodel.DrawerViewModel
 import org.tasks.viewmodel.PendingTaskSaves
 import org.tasks.xr.isXrSupported
 
-fun isBoardSupported(context: Context): Boolean = isXrSupported(context)
+fun isBoardSupported(context: Context): Boolean =
+    isXrSupported(context) ||
+        WindowSizeClass.BREAKPOINTS_V1
+            .computeWindowSizeClass(WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(context))
+            .isAtLeastBreakpoint(
+                WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND,
+                WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND,
+            )
 
 @Composable
 fun BoardRoute(
@@ -112,6 +123,13 @@ fun BoardRoute(
     val currentOnTaskOpened by rememberUpdatedState(onTaskOpened)
     val currentOnBack by rememberUpdatedState(onBack)
     val context = LocalContext.current
+    val boardSupported = remember(LocalConfiguration.current) { isBoardSupported(context) }
+    LaunchedEffect(boardSupported) {
+        if (!boardSupported) {
+            pendingSaves.flushPending()
+            currentOnBack()
+        }
+    }
     val scope = rememberCoroutineScope()
     val hasWritableList by remember(caldavDao) { caldavDao.watchHasWritableList() }
         .collectAsStateWithLifecycle(initialValue = true)
