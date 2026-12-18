@@ -253,6 +253,7 @@ compose.resources {
 android {
     namespace = "org.tasks.kmp"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     buildFeatures {
         buildConfig = true

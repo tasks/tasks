@@ -2,6 +2,7 @@
 applicationId = "org.tasks"
 agp = "9.4.1"
 android-compileSdk = "37"
+android-compileSdkMinor = "2"
 android-minSdk = "26"
 android-targetSdk = "36"
 accompanist = "0.37.3"

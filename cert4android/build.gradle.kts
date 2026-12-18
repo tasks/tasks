@@ -57,6 +57,7 @@ compose.resources {
 android {
     namespace = "at.bitfire.cert4android"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()

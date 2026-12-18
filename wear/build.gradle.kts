@@ -13,6 +13,7 @@ val appVersionName: String by extra
 android {
     namespace = "org.tasks"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "org.tasks"
