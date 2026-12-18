@@ -1,7 +1,9 @@
 package org.tasks.board
 
 import org.tasks.filters.key
-import org.tasks.dialogs.SortSettingsActivity
+import org.tasks.dialogs.SortSettingsActivity.Companion.EXTRA_FILTER_KEY
+import org.tasks.dialogs.SortSettingsViewModel
+import org.tasks.compose.sort.SortSheetHost
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -134,6 +136,21 @@ fun BoardRoute(
             currentOnTaskOpened()
         }
     }
+    var showSortSheet by rememberSaveable { mutableStateOf(false) }
+    val sortViewModel: SortSettingsViewModel = viewModel(
+        key = "board_sort_${filter.key()}",
+        factory = rememberHiltViewModelFactory(owner.defaultViewModelProviderFactory),
+        extras = MutableCreationExtras(owner.defaultViewModelCreationExtras)
+            .apply { set(DEFAULT_ARGS_KEY, bundleOf(EXTRA_FILTER_KEY to filter.key())) },
+    )
+    SortSheetHost(
+        showSortSheet = showSortSheet,
+        onDismiss = { showSortSheet = false },
+        sortState = sortViewModel.state.collectAsStateWithLifecycle().value,
+        sortViewModel = sortViewModel,
+        completedAndHiddenEnabled = filter.supportsHiddenTasks(),
+        manualSortEnabled = filter.supportsManualSort(),
+    )
     Box(modifier = Modifier.fillMaxSize()) {
         BoardPane(
             filter = filter,
@@ -148,17 +165,7 @@ fun BoardRoute(
             onAddClick = onAddClick,
             onSignIn = onSignIn,
             onErrorClick = onErrorClick,
-            onSort = {
-                context.startActivity(
-                    SortSettingsActivity.getIntent(
-                        context,
-                        manualOrderEnabled = filter.supportsManualSort(),
-                        astridOrderEnabled = false,
-                        filterKey = filter.key(),
-                        completedAndHiddenEnabled = filter.supportsHiddenTasks(),
-                    )
-                )
-            },
+            onSort = { showSortSheet = true },
             onNewTask = {
                 if (hasWritableList) {
                     onNewTask()
