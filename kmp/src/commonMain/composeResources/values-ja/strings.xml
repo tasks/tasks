@@ -357,14 +357,14 @@
     <string name="sync_metadata_summary">タグ名や色、アイコンや並び方をこのアカウントに保存し、あなたの他のデバイスで同期</string>
     <string name="metadata_stored_on_tasks_org">あなたのTasks.orgアカウントに保存済み</string>
     <string name="metadata_stored_on_account">現在、%1$sに保存</string>
-    <string name="repeats_single">%1$s 繰り返す</string>
+    <string name="repeats_single">%1$s繰り返す</string>
     <string name="repeats_single_on">%1$s%2$sに繰り返す</string>
     <string name="repeats_single_until">%1$s 繰り返し、%2$s に終了</string>
     <string name="repeats_single_number_of_times">%1$s繰り返し、%2$d%3$sで終了</string>
     <string name="repeats_single_on_until">%1$s%2$sに繰り返し、%3$sに終了</string>
     <string name="repeats_single_on_number_of_times">%1$s を %2$s に %3$d %4$s 繰り返し</string>
-    <string name="repeats_plural">%1$s ごとに繰り返す</string>
-    <string name="repeats_plural_on">%1$s ごとの %2$s に繰り返す</string>
+    <string name="repeats_plural">%1$sごとに繰り返す</string>
+    <string name="repeats_plural_on">%1$sごとの%2$sに繰り返す</string>
     <string name="repeats_plural_until">%1$sごとに繰り返し、%2$sに終了</string>
     <string name="repeats_plural_number_of_times">%1$sごとに繰り返し、%2$d%3$sで終了</string>
     <string name="repeats_plural_on_until">%1$sごとの%2$sに繰り返し、%3$sに終了</string>
