@@ -4,6 +4,7 @@ import org.tasks.compose.showBoardButton
 import org.tasks.compose.edit.FloatingToolbarBottomMargin
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
+import org.tasks.viewmodel.rememberAccountViewModelStoreOwner
 import org.tasks.compose.resolvePersistedWidth
 import org.tasks.compose.LoadingPane
 import org.tasks.compose.NoTaskSelected
@@ -1755,40 +1756,6 @@ private fun TaskListChrome(
                 chromeBackHandlers()
             }
         }
-    }
-}
-
-/**
- * Owns the view models that only mean anything while there is an account.
- *
- * They are resolved at the top of [App] rather than inside a nav entry - hoisted so that opening a
- * task doesn't rebuild the drawer and re-run its queries - which also means nothing pops them off a
- * back stack the way the entry decorator used to. Signing out only replaces the stack, so without
- * this they outlived the account: the drawer went on polling filterProvider for an account that had
- * gone, and signing back in reused a task list still pointing at the previous account's list.
- */
-@Composable
-private fun rememberAccountViewModelStoreOwner(hasAccount: Boolean): ViewModelStoreOwner {
-    // Held in a view model rather than in a remember, so that the store survives an Android
-    // configuration change the way the nav entry's own store used to. A plain remember is disposed
-    // with the composition, so rotating dropped the task list's filter back to My Tasks.
-    val owner = viewModel { AccountViewModelStoreOwner() }
-    // Cleared from an effect rather than during composition, which is a frame later than the callers
-    // stop resolving against it - and they have already resolved to null by then, so nothing is
-    // holding an instance this clears.
-    LaunchedEffect(hasAccount) {
-        if (!hasAccount) {
-            owner.viewModelStore.clear()
-        }
-    }
-    return owner
-}
-
-private class AccountViewModelStoreOwner : ViewModel(), ViewModelStoreOwner {
-    override val viewModelStore = ViewModelStore()
-
-    override fun onCleared() {
-        viewModelStore.clear()
     }
 }
 
