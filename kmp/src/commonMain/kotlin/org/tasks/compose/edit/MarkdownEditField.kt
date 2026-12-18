@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,9 +25,21 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mikepenz.markdown.m3.Markdown
@@ -55,6 +69,8 @@ fun MarkdownEditField(
     focusRequester: FocusRequester = remember { FocusRequester() },
     onFocusChanged: ((Boolean) -> Unit)? = null,
     contentPadding: Dp = 0.dp,
+    highlight: IntRange? = null,
+    onSubmit: (() -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
@@ -72,16 +88,37 @@ fun MarkdownEditField(
         paragraph = textStyle,
     )
 
+    val highlightColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
     BasicTextField(
         value = textFieldValue,
         onValueChange = { newValue ->
             textFieldValue = newValue
             onValueChange(newValue.text)
         },
+        visualTransformation = if (highlight == null) VisualTransformation.None else VisualTransformation { text ->
+            val styled = buildAnnotatedString {
+                append(text)
+                if (text.text == value) {
+                    addStyle(SpanStyle(background = highlightColor), highlight.first, highlight.last + 1)
+                }
+            }
+            TransformedText(styled, OffsetMapping.Identity)
+        },
+        keyboardOptions = if (onSubmit == null) KeyboardOptions.Default else KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = if (onSubmit == null) KeyboardActions.Default else KeyboardActions(onDone = { onSubmit() }),
         textStyle = textStyle,
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         modifier = modifier
             .focusRequester(focusRequester)
+            .onPreviewKeyEvent { event ->
+                val submitKey = !event.isShiftPressed && (event.key == Key.Enter || event.key == Key.NumPadEnter)
+                if (onSubmit != null && submitKey && textFieldValue.composition == null) {
+                    if (event.type == KeyEventType.KeyDown) onSubmit()
+                    true
+                } else {
+                    false
+                }
+            }
             .onFocusChanged { state ->
                 val wasFocused = focused
                 focused = state.isFocused
