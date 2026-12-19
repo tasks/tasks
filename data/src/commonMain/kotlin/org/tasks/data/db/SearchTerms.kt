@@ -1,6 +1,6 @@
 package org.tasks.data.db
 
-data class SearchTerms(val all: List<String>) {
+data class SearchTerms(val all: List<String>, val phrase: String?) {
     companion object {
         private const val MAX_TERMS = 50
         private const val QUOTES = "\"\u201C\u201D\u201E"
@@ -26,7 +26,10 @@ data class SearchTerms(val all: List<String>) {
                 }
             }
             finish()
-            return SearchTerms(terms.distinctBy { it.lowercase() }.take(MAX_TERMS))
+            return SearchTerms(
+                all = terms.distinctBy { it.lowercase() }.take(MAX_TERMS),
+                phrase = terms.take(MAX_TERMS).takeIf { it.size > 1 }?.joinToString(" "),
+            )
         }
     }
 }

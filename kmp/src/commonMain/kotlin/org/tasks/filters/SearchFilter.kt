@@ -5,6 +5,7 @@ import org.tasks.data.db.SearchIndexes
 import org.tasks.data.db.SearchTerms
 import org.tasks.data.entity.Task
 import org.tasks.data.sql.Criterion
+import org.tasks.data.sql.Query
 import org.tasks.data.sql.QueryTemplate
 
 @CommonParcelize
@@ -16,6 +17,9 @@ data class SearchFilter(
         get() = QueryTemplate()
             .where(Criterion.and(Task.DELETION_DATE.eq(0), SearchIndexes.matches(terms)))
             .toString()
+
+    override val scores: List<Query>
+        get() = SearchIndexes.scores(terms)
 
     private val terms: SearchTerms
         get() = SearchTerms.parse(query)
