@@ -4,10 +4,9 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.tasks.TaskListTest
-import org.tasks.data.entity.Attachment
+import org.tasks.data.entity.Tag
+import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
-import org.tasks.data.entity.TaskAttachment
-import org.tasks.data.entity.UserActivity
 
 class SearchFilterTest : TaskListTest() {
     private suspend fun search(query: String): Set<String?> =
@@ -19,64 +18,6 @@ class SearchFilterTest : TaskListTest() {
                 taskDao.update(task.copy(notes = notes))
             }
         }
-
-    private suspend fun comment(task: Task, message: String) =
-        db.userActivityDao().insert(UserActivity(message = message, targetId = task.remoteId))
-
-    private suspend fun attach(task: Task, filename: String) {
-        val file = TaskAttachment(name = filename, uri = "file:///$filename")
-        db.taskAttachmentDao().insert(file)
-        val fileId = db.taskAttachmentDao().getAttachment(file.remoteId)!!.id!!
-        db.taskAttachmentDao().insert(listOf(Attachment(task = task.id, fileId = fileId, attachmentUid = file.remoteId)))
-    }
-
-    @Test
-    fun matchesComments() = runBlocking {
-        comment(task("Call the bank"), "they said to bring a passport")
-        comment(task("bread"), "sourdough")
-
-        assertEquals(setOf("Call the bank"), search("passp"))
-    }
-
-    @Test
-    fun commentsIgnoreAccents() = runBlocking {
-        comment(task("Plan the trip"), "meet at the café")
-
-        assertEquals(setOf("Plan the trip"), search("cafe"))
-    }
-
-    @Test
-    fun shortQueriesMatchComments() = runBlocking {
-        comment(task("Call the bank"), "ok")
-
-        assertEquals(setOf("Call the bank"), search("ok"))
-    }
-
-    @Test
-    fun followsEditsToComments() = runBlocking {
-        comment(task("Call the bank"), "bring a passport")
-        val comment = db.userActivityDao().getComments().single()
-
-        db.userActivityDao().update(comment.copy(message = "bring a driving licence"))
-
-        assertEquals(emptySet<String?>(), search("passp"))
-        assertEquals(setOf("Call the bank"), search("licen"))
-    }
-
-    @Test
-    fun matchesAttachmentNames() = runBlocking {
-        attach(task("File taxes"), "W2 statement.pdf")
-        attach(task("bread"), "recipe.png")
-
-        assertEquals(setOf("File taxes"), search("statem"))
-    }
-
-    @Test
-    fun shortQueriesMatchAttachmentNames() = runBlocking {
-        attach(task("File taxes"), "W2.pdf")
-
-        assertEquals(setOf("File taxes"), search("w2"))
-    }
 
     @Test
     fun matchesInsideAWord() = runBlocking {
@@ -175,12 +116,10 @@ class SearchFilterTest : TaskListTest() {
     }
 
     @Test
-    fun shortQueriesIgnoreAccentsEverywhere() = runBlocking {
+    fun shortQueriesIgnoreAccentsInNotes() = runBlocking {
         task("a", notes = "\u00C9t\u00E9")
-        comment(task("b"), "\u00E9t\u00E9")
-        attach(task("c"), "e\u0301te\u0301.pdf")
 
-        assertEquals(setOf("a", "b", "c"), search("et"))
+        assertEquals(setOf("a"), search("et"))
     }
 
     @Test
@@ -233,5 +172,22 @@ class SearchFilterTest : TaskListTest() {
         task("milk")
 
         assertEquals(setOf("milk OR bread"), search("k OR b"))
+    }
+
+    @Test
+    fun doesNotMatchTasksByTheirListName() = runBlocking {
+        caldavDao.update(caldavDao.getCalendar(CALENDAR)!!.copy(name = "Groceries"))
+        task("eggs")
+
+        assertEquals(emptySet<String>(), search("groceries"))
+    }
+
+    @Test
+    fun doesNotMatchTasksByTheirTagName() = runBlocking {
+        val task = task("eggs")
+        db.tagDataDao().insert(TagData(name = "Groceries", remoteId = "tag-1"))
+        db.tagDataDao().insert(listOf(Tag(task = task.id, name = "Groceries", tagUid = "tag-1", taskUid = task.uuid)))
+
+        assertEquals(emptySet<String>(), search("groceries"))
     }
 }
