@@ -396,7 +396,7 @@ class BoardScreenTest {
 
     @Test
     fun dropBetweenCardsInAnotherColumn() {
-        val drop = drag(canReorder = true, title = "charlie", by = Offset(300f, -260f))!!
+        val drop = drag(canReorder = true, title = "charlie", by = Offset(300f, -322f))!!
 
         assertEquals(BoardColumn.IN_PROGRESS, drop.column)
         assertNull(drop.previous)
@@ -419,7 +419,7 @@ class BoardScreenTest {
 
     @Test
     fun wideBoardDropsIntoSecondLane() {
-        val drop = drag(canReorder = true, title = "charlie", by = Offset(280f, -120f), width = 1800)!!
+        val drop = drag(canReorder = true, title = "charlie", by = Offset(280f, -148f), width = 1800)!!
 
         assertEquals(BoardColumn.TODO, drop.column)
         assertEquals(a, drop.previous)
@@ -504,6 +504,47 @@ class BoardScreenTest {
             waitForIdle()
         }
         assertEquals(parent, toggled)
+    }
+
+    @Test
+    fun subtaskChipTakesTheFourthLine() {
+        val title = (1..6).joinToString(" ") { "alpha bravo charlie delta echo foxtrot golf hotel india juliett" }
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 50, title = title, isCollapsed = true), children = 2),
+            color = 0,
+            subtaskCount = 2,
+        )
+        val plain = BoardCard(TaskContainer(task = Task(id = 51, title = title)), color = 0)
+        runDesktopComposeUiTest(width = 1000, height = 900) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(
+                                    BoardColumn.TODO to listOf(parent),
+                                    BoardColumn.IN_PROGRESS to listOf(plain),
+                                ),
+                                loading = false,
+                            ),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            val (withChip, without) = onAllNodesWithText(title, useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .map { it.boundsInRoot }
+                .sortedBy { it.left }
+            val chip = onNodeWithText("2", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertEquals(without.width, withChip.width, 3f)
+            assertEquals(4f / 3f, without.height / withChip.height, 0.05f)
+            assertTrue(chip.top >= withChip.bottom)
+        }
     }
 
     @Test

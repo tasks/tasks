@@ -601,12 +601,13 @@ private class StackShape(
     }
 
     fun hit(position: Offset): StackHit? {
-        fun label(rect: Rect) = rect.contains(position) &&
-            position.x >= rect.right - labelSize.width && position.y >= rect.bottom - labelSize.height
+        fun label(rect: Rect, start: Boolean) = rect.contains(position) &&
+            position.y >= rect.bottom - labelSize.height &&
+            if (start) position.x <= rect.left + labelSize.width else position.x >= rect.right - labelSize.width
         areas.forEachIndexed { i, (note, rect, sheets) ->
             if (sheets.any { it.contains(position) }) {
                 val carried = if (i == 0) card.subtasks else card.subtasks.carriedBy(i - 1)
-                return StackHit(note, rect.topLeft, carried, note.subtaskCount > 0 && label(rect))
+                return StackHit(note, rect.topLeft, carried, note.subtaskCount > 0 && label(rect, start = i == 0))
             }
         }
         return null
@@ -1509,8 +1510,10 @@ private fun StickyNote(
     }
     val padding = 10.dp
     val lineHeight = STICKY_LINE_HEIGHT * settings.textSize.scale
+    val chipRow = !textAtBottom && children > 0
     val lines = with(LocalDensity.current) {
-        ((height - padding * 2).toPx() / lineHeight.toPx()).toInt().coerceIn(1, 3)
+        val chips = if (chipRow) CHIP_ROW_HEIGHT else 0.dp
+        ((height - padding * 2 - chips).toPx() / lineHeight.toPx()).toInt().coerceIn(1, 4)
     }
     Box(
         modifier = modifier
@@ -1562,16 +1565,22 @@ private fun StickyNote(
                 lineHeight = lineHeight,
                 maxLines = if (textAtBottom) 1 else lines,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .align(if (textAtBottom) Alignment.BottomStart else Alignment.CenterStart)
-                    .padding(end = if (children > 0) TOGGLE_RESERVED else 0.dp),
+                modifier = when {
+                    textAtBottom -> Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(end = if (children > 0) TOGGLE_RESERVED else 0.dp)
+                    chipRow -> Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(bottom = CHIP_ROW_HEIGHT)
+                    else -> Modifier.align(Alignment.CenterStart)
+                },
             )
             if (children > 0) {
                 SubtaskToggle(
                     count = children,
                     expanded = card.subtasksExpanded,
                     ink = paper.ink(),
-                    modifier = Modifier.align(Alignment.BottomEnd),
+                    modifier = Modifier.align(if (chipRow) Alignment.BottomStart else Alignment.BottomEnd),
                 )
             }
         }
@@ -1709,6 +1718,7 @@ private fun BoardCard.pileLayers() = when {
 
 private val STICKY_PADDING_X = 12.dp
 private val TOGGLE_RESERVED = 56.dp
+private val CHIP_ROW_HEIGHT = 28.dp
 private const val MAX_INDENT_LEVELS = 3
 
 private data class BoardPalette(
@@ -1727,7 +1737,7 @@ private fun boardPalette(): BoardPalette {
 
 private val StickyYellow = Color(0xFFFFF27A)
 
-internal val STICKY_HEIGHT = 104.dp
+internal val STICKY_HEIGHT = 132.dp
 internal val STICKY_TEXT_SIZE = 20.sp
 internal val STICKY_LINE_HEIGHT = 22.sp
 
