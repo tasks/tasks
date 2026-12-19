@@ -11,17 +11,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.DrawerState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -39,16 +33,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.compose.AndroidFragment
 import androidx.fragment.compose.rememberFragmentState
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.todoroo.astrid.activity.MainActivityViewModel
-import com.todoroo.astrid.activity.TaskEditFragment
-import com.todoroo.astrid.activity.TaskEditFragment.Companion.EXTRA_TASK
 import com.todoroo.astrid.activity.TaskListFragment
 import com.todoroo.astrid.activity.TaskListFragment.Companion.EXTRA_FILTER
 import kotlinx.coroutines.launch
@@ -209,43 +199,11 @@ fun HomeScreen(
                         }
                     },
                     detailPane = {
-                        val direction = LocalLayoutDirection.current
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(
-                                    top = windowInsets.value.calculateTopPadding(),
-                                    start = windowInsets.value.calculateStartPadding(direction),
-                                    end = windowInsets.value.calculateEndPadding(direction),
-                                    bottom = if (rememberImeState().value)
-                                        WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-                                    else
-                                        windowInsets.value.calculateBottomPadding()
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (state.task == null) {
-                                if (isListVisible && isDetailVisible) {
-                                    Icon(
-                                        painter = painterResource(org.tasks.kmp.R.drawable.ic_launcher_no_shadow_foreground),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(192.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            } else {
-                                key(state.task) {
-                                    AndroidFragment<TaskEditFragment>(
-                                        fragmentState = rememberFragmentState(),
-                                        arguments = remember(state.task) {
-                                            Bundle()
-                                                .apply { putParcelable(EXTRA_TASK, state.task) }
-                                        },
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                }
-                            }
-                        }
+                        TaskDetailPane(
+                            task = state.task,
+                            showPlaceholder = isListVisible && isDetailVisible,
+                            windowInsets = windowInsets.value,
+                        )
                     },
                 )
 
