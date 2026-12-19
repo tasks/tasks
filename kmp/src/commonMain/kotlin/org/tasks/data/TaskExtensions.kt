@@ -20,6 +20,8 @@ val Task.isHidden
 /**
  * Create hide until for this task.
  *
+ * HIDE_UNTIL_DUE_TIME returns the due date verbatim (no flooring or shifting).
+ *
  * @param setting one of the HIDE_UNTIL_* constants
  * @param customDate if specific day is set, this value
  */

@@ -683,7 +683,7 @@ class TaskEditViewModel @Inject constructor(
         fun String?.stripCarriageReturns(): String? = this?.replace("\\r\\n?".toRegex(), "\n")
 
         internal fun normalizeStartDate(value: Long): Long = when {
-            value == 0L -> 0
+            value <= 0L -> 0
             hasDueTime(value) ->
                 value.toDateTime().withSecondOfMinute(1).withMillisOfSecond(0).millis
             // the shared resolver already floors unmarked values; "Due time" on an
