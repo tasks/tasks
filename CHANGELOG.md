@@ -1,3 +1,14 @@
+### 15.15-beta02 (2026-12-19)
+
+* Board view support for tablets and foldables
+* Board view design changes
+* Bug fixes
+* Update translations
+  * Chinese (Simplified) - hamburger2048
+  * Japanese - falihax
+  * Korean - justcontributor
+  * Russian - Vik
+
 ### 15.15-beta01 (2026-12-17)
 
 * New Board view (Desktop and Android XR) [#1882](https://github.com/tasks/tasks/issues/1882)
