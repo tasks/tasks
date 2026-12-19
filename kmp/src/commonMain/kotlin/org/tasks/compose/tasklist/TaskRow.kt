@@ -35,6 +35,7 @@ import com.todoroo.astrid.core.SortHelper
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.themes.isDarkTheme
 import org.tasks.data.INDENT_STEP_DP
+import org.tasks.compose.markdownHighlights
 import org.tasks.compose.priorityColor
 import org.tasks.compose.rememberToday
 import org.tasks.compose.chips.Chip
@@ -43,6 +44,7 @@ import org.tasks.compose.chips.ChipGroup
 import org.tasks.compose.chips.StartDateChip
 import org.tasks.compose.chips.SubtaskChip
 import org.tasks.data.TaskContainer
+import org.tasks.data.db.SearchTerms
 import org.tasks.data.subtaskKey
 import org.tasks.data.isHidden
 import org.tasks.filters.CaldavFilter
@@ -87,8 +89,10 @@ fun TaskRow(
     onToggleComplete: () -> Unit,
     onToggleSubtasks: () -> Unit,
     onFilterClick: (Filter) -> Unit,
+    highlight: SearchTerms? = null,
 ) {
     val isDark = isDarkTheme()
+    val highlights = markdownHighlights(highlight)
     val checkColor = if (task.isCompleted) {
         MaterialTheme.colorScheme.outline
     } else {
@@ -158,6 +162,7 @@ fun TaskRow(
                         ),
                     ),
                     animations = markdownAnimations(animateTextSize = { this }),
+                    extendedSpans = highlights,
                     modifier = Modifier.weight(1f),
                 )
                 if (dueDateText != null) {
@@ -194,6 +199,7 @@ fun TaskRow(
                     animations = markdownAnimations(
                         animateTextSize = { this },
                     ),
+                    extendedSpans = highlights,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (hasMore) {

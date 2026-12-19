@@ -56,6 +56,7 @@ import org.tasks.compose.CollapsingHeader
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.components.SearchBar
 import org.tasks.compose.components.SymbolIcon
+import org.tasks.compose.highlighted
 import org.tasks.compose.drawer.FilterItem
 import org.tasks.compose.drawer.MenuRow
 import org.tasks.compose.tasklist.TaskList
@@ -131,6 +132,7 @@ fun SearchScreen(
     val tasks = (tasksResults as? TasksResults.Results)?.tasks
     val hasResults = query.isNotBlank() && tasks != null && (tasks.size > 0 || hasSections)
     val searched = (filter as? SearchFilter)?.scope
+    val highlight = remember(filter) { (filter as? SearchFilter)?.terms }
     val canCreateTask = searched?.isReadOnly != true
     val createTask = {
         keyboard?.hide()
@@ -207,6 +209,7 @@ fun SearchScreen(
                                     ) { item ->
                                         FilterItem(
                                             item = item,
+                                            highlight = highlight,
                                             onClick = {
                                                 keyboard?.hide()
                                                 onFilterClick(item.filter)
@@ -227,6 +230,7 @@ fun SearchScreen(
                                     ) { match ->
                                         TaskMatchRow(
                                             match = match,
+                                            highlight = highlight,
                                             icon = if (kind == SearchSection.COMMENT) {
                                                 TasksIcons.COMMENT
                                             } else {
@@ -353,6 +357,7 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun TaskMatchRow(
     match: TaskMatch,
+    highlight: SearchTerms?,
     icon: String,
     onClick: () -> Unit,
 ) {
@@ -371,7 +376,7 @@ private fun TaskMatchRow(
         Spacer(modifier = Modifier.width(16.dp))
         Column {
             Text(
-                text = match.text,
+                text = highlighted(match.text, highlight),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

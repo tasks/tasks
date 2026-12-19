@@ -6,13 +6,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -118,6 +122,7 @@ class SearchScreenTest {
     ) = setContent {
         focusManager = LocalFocusManager.current
         MaterialTheme {
+            highlight = MaterialTheme.colorScheme.primaryContainer
             SearchScreen(
                 query = query(),
                 results = SearchResults(searchFilter(searched(), scope.takeUnless { searchEverything }), currentTasks(), matchingFilters(), comments, attachments),
@@ -184,6 +189,47 @@ class SearchScreenTest {
         onNodeWithText("Buy milk").performClick()
 
         assertEquals(listOf(1L), calls.opened)
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.isHighlighted(text: String): Boolean {
+        waitForIdle()
+        val pixels = onNode(hasText(text) and !hasSetTextAction(), useUnmergedTree = true).captureToImage().toPixelMap()
+        return (0 until pixels.width).any { x ->
+            (0 until pixels.height).any { y -> pixels[x, y] == highlight }
+        }
+    }
+
+    private var highlight = Color.Unspecified
+
+    @Test
+    fun matchesAreHighlighted() = runComposeUiTest {
+        val notes = TaskContainer(task = Task(id = 2, title = "Groceries", notes = "- **mi**lk", remoteId = "uuid-2"))
+        val comment = TaskMatch(id = 1, task = milk.task, text = "oat milk please")
+        show(
+            query = { "milk" },
+            tasks = results(milk, notes),
+            matchingFilters = { listOf(DrawerItem.Filter(title = "Milk run", icon = null, filter = TagFilter(TagData(name = "Milk run")))) },
+            comments = listOf(comment),
+        )
+        waitUntil { onAllNodes(hasText("milk") and !hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+
+        assertEquals(
+            mapOf("Milk run" to true, "oat milk please" to true, "milk" to true, "Groceries" to false),
+            listOf("Milk run", "oat milk please", "milk", "Groceries").associateWith { isHighlighted(it) },
+        )
+    }
+
+    @Test
+    fun highlightsFollowTheQuery() = runComposeUiTest {
+        var query by mutableStateOf("bread")
+        show(query = { query }, tasks = results(TaskContainer(task = Task(id = 1, title = "milk", remoteId = "uuid-1"))))
+        waitUntil { onAllNodes(hasText("milk") and !hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(false, isHighlighted("milk"))
+
+        query = "milk"
+        onNodeWithTag(SEARCH_FIELD_TAG).assertIsDisplayed()
+
+        assertEquals(true, isHighlighted("milk"))
     }
 
     @Test

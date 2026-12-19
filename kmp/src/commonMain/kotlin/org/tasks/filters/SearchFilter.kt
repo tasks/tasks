@@ -32,7 +32,7 @@ data class SearchFilter(
     val attachmentsSql: String
         get() = SearchIndexes.attachments(terms, searchableTasks)
 
-    private val terms: SearchTerms
+    val terms: SearchTerms
         get() = SearchTerms.parse(query)
 
     private val searchableTasks: Criterion

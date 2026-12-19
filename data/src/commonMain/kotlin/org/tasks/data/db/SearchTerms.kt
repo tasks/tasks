@@ -1,6 +1,8 @@
 package org.tasks.data.db
 
 data class SearchTerms(val all: List<String>, val phrase: String?) {
+    fun find(text: String): List<IntRange> = all.flatMap { Accents.find(text, it) }
+
     companion object {
         private const val MAX_TERMS = 50
         private const val QUOTES = "\"\u201C\u201D\u201E"

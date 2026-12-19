@@ -1,6 +1,8 @@
 package org.tasks.compose.drawer
 
 import org.tasks.themes.TasksIcons
+import org.tasks.compose.highlighted
+import org.tasks.data.db.SearchTerms
 import org.tasks.compose.components.SymbolIcon
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -335,6 +337,7 @@ fun FilterItem(
     modifier: Modifier = Modifier,
     item: DrawerItem.Filter,
     expanded: Boolean = true,
+    highlight: SearchTerms? = null,
     onClick: () -> Unit,
 ) {
     val tooltipState = rememberTooltipState()
@@ -396,7 +399,7 @@ fun FilterItem(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = item.title,
+                    text = highlighted(item.title, highlight),
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),

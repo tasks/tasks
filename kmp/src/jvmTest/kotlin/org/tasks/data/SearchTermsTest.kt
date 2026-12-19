@@ -50,4 +50,21 @@ class SearchTermsTest {
             "\" \"",
         ).map(SearchTerms::withoutQuotes),
     )
+
+    private fun found(query: String, text: String) =
+        SearchTerms.parse(query).find(text).map { text.substring(it) }
+
+    @Test
+    fun findsEveryOccurrenceOfEachTerm() =
+        assertEquals(listOf("ML", "ml", "llm"), found("ml llm", "ML, html and an llm"))
+
+    @Test
+    fun findsAQuotedFragmentAsAWhole() =
+        assertEquals(listOf("Android test"), found("\"android test\"", "test an Android testing app"))
+
+    @Test
+    fun findsTextIgnoringAccents() {
+        assertEquals(listOf("Caf\u00E9"), found("cafe", "the Caf\u00E9"))
+        assertEquals(listOf("e\u0301te\u0301"), found("et\u00E9", "l'e\u0301te\u0301 2026"))
+    }
 }

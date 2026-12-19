@@ -38,9 +38,20 @@ object Accents {
         .flatMap { (base, variants) -> variants.map { it to base } }
         .toMap()
 
-    fun strip(text: String): String = text.filterNot { it in '\u0300'..'\u036F' }
+    fun strip(text: String): String = text.filterNot(::isMark)
 
     fun fold(text: String): String = strip(text).map(::fold).joinToString("")
+
+    fun find(text: String, term: String): List<IntRange> {
+        val folded = fold(term)
+        if (folded.isEmpty()) return emptyList()
+        val letters = text.indices.filterNot { isMark(text[it]) }
+        val haystack = letters.map { fold(text[it]) }.joinToString("")
+        return generateSequence(haystack.indexOf(folded)) { haystack.indexOf(folded, it + folded.length) }
+            .takeWhile { it >= 0 }
+            .map { letters[it] until (letters.getOrNull(it + folded.length) ?: text.length) }
+            .toList()
+    }
 
     fun globs(text: String): List<String> {
         val characters = fold(text).ifEmpty { text }.toCharacters().map(::anyVariant)
@@ -48,6 +59,8 @@ object Accents {
             .map { separator -> characters.joinToString(separator, prefix = "*", postfix = "*") }
             .distinct()
     }
+
+    private fun isMark(char: Char): Boolean = char in '\u0300'..'\u036F'
 
     private fun fold(char: Char): Char =
         BASES[char] ?: char.lowercaseChar().let { BASES[it] ?: it }
