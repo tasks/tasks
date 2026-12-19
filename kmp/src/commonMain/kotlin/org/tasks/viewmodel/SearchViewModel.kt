@@ -22,8 +22,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.throttleLatest
+import org.tasks.data.TaskMatch
 import org.tasks.data.TaskSaver
 import org.tasks.data.dao.DeletionDao
+import org.tasks.data.dao.SearchDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.db.SearchTerms
 import org.tasks.filters.EmptyFilter
@@ -49,6 +51,8 @@ data class SearchResults(
     val filter: Filter = EmptyFilter(),
     val tasks: TasksResults = TasksResults.Loading,
     val matchingFilters: List<DrawerItem.Filter> = emptyList(),
+    val comments: List<TaskMatch> = emptyList(),
+    val attachments: List<TaskMatch> = emptyList(),
 )
 
 open class SearchViewModel(
@@ -61,6 +65,7 @@ open class SearchViewModel(
     headerFormatter: HeaderFormatter,
     queryPreferences: QueryPreferences = DefaultQueryPreferences(),
     refreshFlow: Flow<Unit> = emptyFlow(),
+    private val searchDao: SearchDao,
     private val searchFilters: suspend (String) -> List<DrawerItem.Filter> = { emptyList() },
 ) : TaskListViewModel(
     taskDao = taskDao,
@@ -76,7 +81,7 @@ open class SearchViewModel(
     private val _query = MutableStateFlow("")
     val query = _query.asStateFlow()
 
-    private val matches = MutableStateFlow(Matches(EmptyFilter(), emptyList()))
+    private val matches = MutableStateFlow(Matches(EmptyFilter()))
 
     val results: StateFlow<SearchResults> = combine(state, matches) { state, matches ->
         val filter = state.filter
@@ -87,6 +92,8 @@ open class SearchViewModel(
                     filter = filter,
                     tasks = state.tasks,
                     matchingFilters = matches.filters,
+                    comments = matches.comments,
+                    attachments = matches.attachments,
                 )
             else -> null
         }
@@ -109,11 +116,23 @@ open class SearchViewModel(
             .map { it.filter to it.now }
             .distinctUntilChanged()
             .throttleLatest(333)
-            .map { (filter, _) -> Matches(filter, matchingFilters(filter)) }
+            .map { (filter, _) -> matches(filter) }
             .onEach { matches.value = it }
             .flowOn(Dispatchers.Default)
             .launchIn(viewModelScope)
     }
+
+    private suspend fun matches(filter: Filter): Matches =
+        if (filter is SearchFilter) {
+            Matches(
+                filter = filter,
+                filters = matchingFilters(filter),
+                comments = searchDao.taskMatches(filter.commentsSql),
+                attachments = searchDao.taskMatches(filter.attachmentsSql),
+            )
+        } else {
+            Matches(filter)
+        }
 
     private suspend fun matchingFilters(filter: Filter): List<DrawerItem.Filter> =
         if (filter !is SearchFilter) {
@@ -136,7 +155,12 @@ open class SearchViewModel(
         _query.value = query
     }
 
-    private data class Matches(val filter: Filter, val filters: List<DrawerItem.Filter>)
+    private data class Matches(
+        val filter: Filter,
+        val filters: List<DrawerItem.Filter> = emptyList(),
+        val comments: List<TaskMatch> = emptyList(),
+        val attachments: List<TaskMatch> = emptyList(),
+    )
 
     companion object {
         private val log = Logger.withTag("SearchViewModel")

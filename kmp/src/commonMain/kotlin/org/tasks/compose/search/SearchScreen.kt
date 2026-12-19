@@ -1,7 +1,9 @@
 package org.tasks.compose.search
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +42,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -51,6 +54,7 @@ import org.tasks.compose.drawer.FilterItem
 import org.tasks.compose.drawer.MenuRow
 import org.tasks.compose.tasklist.TaskList
 import org.tasks.data.TaskContainer
+import org.tasks.data.TaskMatch
 import org.tasks.filters.Filter
 import org.tasks.filters.SearchSection
 import org.tasks.filters.searchSection
@@ -65,6 +69,8 @@ import tasks.kmp.generated.resources.drawer_tags
 import tasks.kmp.generated.resources.lists
 import tasks.kmp.generated.resources.tasks
 import tasks.kmp.generated.resources.search
+import tasks.kmp.generated.resources.search_attachments
+import tasks.kmp.generated.resources.search_comments
 import tasks.kmp.generated.resources.search_no_results
 import tasks.kmp.generated.resources.show_more
 
@@ -95,12 +101,13 @@ fun SearchScreen(
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
-    val (filter, tasksResults, matchingFilters) = results
+    val (filter, tasksResults, matchingFilters, comments, attachments) = results
+    val hasSections = matchingFilters.isNotEmpty() || comments.isNotEmpty() || attachments.isNotEmpty()
     val listState = rememberSaveable(filter, saver = LazyListState.Saver) { LazyListState() }
     val sections = remember(matchingFilters) { matchingFilters.groupBy { it.filter.searchSection } }
     var expandedSections by rememberSaveable(filter) { mutableStateOf(emptyList<SearchSection>()) }
     val tasks = (tasksResults as? TasksResults.Results)?.tasks
-    val hasResults = query.isNotBlank() && tasks != null && (tasks.size > 0 || matchingFilters.isNotEmpty())
+    val hasResults = query.isNotBlank() && tasks != null && (tasks.size > 0 || hasSections)
     val header = remember { CollapsingHeader() }
     LaunchedEffect(query, filter, hasResults) {
         header.expand()
@@ -151,7 +158,7 @@ fun SearchScreen(
                         onFilterClick = onFilterClick,
                         is24Hour = is24Hour,
                         header = {
-                            if (matchingFilters.isNotEmpty()) {
+                            if (hasSections) {
                                 FILTER_SECTIONS.forEach { kind ->
                                     section(
                                         kind = kind,
@@ -165,6 +172,31 @@ fun SearchScreen(
                                             onClick = {
                                                 keyboard?.hide()
                                                 onFilterClick(item.filter)
+                                            },
+                                        )
+                                    }
+                                }
+                                listOf(
+                                    SearchSection.COMMENT to comments,
+                                    SearchSection.ATTACHMENT to attachments,
+                                ).forEach { (kind, matches) ->
+                                    section(
+                                        kind = kind,
+                                        matches = matches,
+                                        key = { it.id },
+                                        expanded = kind in expandedSections,
+                                        onExpand = { expandedSections = expandedSections + kind },
+                                    ) { match ->
+                                        TaskMatchRow(
+                                            match = match,
+                                            icon = if (kind == SearchSection.COMMENT) {
+                                                TasksIcons.COMMENT
+                                            } else {
+                                                TasksIcons.ATTACHMENT
+                                            },
+                                            onClick = {
+                                                keyboard?.hide()
+                                                onTaskClick(TaskContainer(task = match.task))
                                             },
                                         )
                                     }
@@ -244,6 +276,43 @@ private fun SectionTitle(text: String) {
     )
 }
 
+@Composable
+private fun TaskMatchRow(
+    match: TaskMatch,
+    icon: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SymbolIcon(
+            name = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column {
+            Text(
+                text = match.text,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = match.task.title.orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 private fun <T> LazyListScope.section(
     kind: SearchSection,
     matches: List<T>,
@@ -262,6 +331,8 @@ private fun <T> LazyListScope.section(
                     SearchSection.TAG -> Res.string.drawer_tags
                     SearchSection.PLACE -> Res.string.drawer_places
                     SearchSection.FILTER -> Res.string.drawer_filters
+                    SearchSection.COMMENT -> Res.string.search_comments
+                    SearchSection.ATTACHMENT -> Res.string.search_attachments
                 }
             )
         )

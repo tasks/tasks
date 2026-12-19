@@ -808,6 +808,7 @@ val coreModule: Module = module {
             headerFormatter = get(),
             queryPreferences = get(),
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
+            searchDao = get(),
             searchFilters = get<FilterSearch>()::search,
         )
     }

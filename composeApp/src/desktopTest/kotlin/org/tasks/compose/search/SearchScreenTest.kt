@@ -33,6 +33,7 @@ import org.mockito.kotlin.mock
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.data.TaskContainer
+import org.tasks.data.TaskMatch
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.Place
@@ -88,12 +89,14 @@ class SearchScreenTest {
         calls: Calls = Calls(),
         matchingFilters: () -> List<DrawerItem.Filter> = { emptyList() },
         searched: () -> String = query,
+        comments: List<TaskMatch> = emptyList(),
+        attachments: List<TaskMatch> = emptyList(),
         currentTasks: () -> TasksResults = { tasks },
     ) = setContent {
         MaterialTheme {
             SearchScreen(
                 query = query(),
-                results = SearchResults(searchFilter(searched()), currentTasks(), matchingFilters()),
+                results = SearchResults(searchFilter(searched()), currentTasks(), matchingFilters(), comments, attachments),
                 chipDataProvider = chips,
                 deletions = emptyMap(),
                 onQueryChange = { calls.queries.add(it) },
@@ -300,6 +303,63 @@ class SearchScreenTest {
         lists.value = emptyList()
         waitForIdle()
         assertEquals(0, count("Tasks"))
+    }
+
+    private fun matches(count: Int, text: String) = (1..count).map {
+        TaskMatch(
+            task = Task(id = 100L + it, title = "Task of $text $it", remoteId = "$text-$it"),
+            id = it.toLong(),
+            text = "$text $it",
+        )
+    }
+
+    @Test
+    fun commentsAndAttachmentsAreListedBetweenListsAndTasks() = runComposeUiTest {
+        show(
+            query = { "x" },
+            tasks = results(milk),
+            matchingFilters = { tags(1) },
+            comments = matches(1, "Note"),
+            attachments = matches(1, "File"),
+        )
+        waitUntil { count("Buy milk") > 0 }
+
+        val rows = listOf(
+            "Tag 1", "Comments", "Note 1", "Task of Note 1", "Attachments", "File 1", "Task of File 1", "Tasks", "Buy milk",
+        )
+
+        assertEquals(rows, rows.sortedBy { top(it) })
+    }
+
+    @Test
+    fun commentsAndAttachmentsOpenTheirTask() = runComposeUiTest {
+        val calls = Calls()
+        show(
+            query = { "x" },
+            tasks = results(),
+            calls = calls,
+            comments = matches(2, "Note"),
+            attachments = matches(1, "File"),
+        )
+        waitUntil { count("Note 2") > 0 }
+        assertEquals(listOf(0, 0), listOf("No results", "Tasks").map { count(it) })
+
+        onNodeWithText("Note 2").performClick()
+        onNodeWithText("File 1").performClick()
+
+        assertEquals(listOf(102L, 101L), calls.opened)
+    }
+
+    @Test
+    fun longCommentSectionsShowMore() = runComposeUiTest {
+        show(query = { "x" }, tasks = results(), comments = matches(5, "Note"))
+        waitUntil { count("Note 1") > 0 }
+        assertEquals(listOf(1, 0), listOf("Note 3", "Note 4").map { count(it) })
+
+        onNodeWithTag(searchShowMoreTag(SearchSection.COMMENT)).performClick()
+        waitForIdle()
+
+        assertEquals(1, count("Note 5"))
     }
 
     @Test

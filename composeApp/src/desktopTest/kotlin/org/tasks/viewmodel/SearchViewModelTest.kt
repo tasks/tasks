@@ -7,6 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.job
@@ -27,7 +30,10 @@ import org.tasks.MainDispatcherRule
 import org.tasks.TaskListTest
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.data.TaskContainer
+import org.tasks.data.entity.Attachment
 import org.tasks.data.entity.TagData
+import org.tasks.data.entity.TaskAttachment
+import org.tasks.data.entity.UserActivity
 import org.tasks.data.entity.Task
 import org.tasks.filters.TagFilter
 import org.tasks.filters.EmptyFilter
@@ -57,6 +63,7 @@ class SearchViewModelTest : TaskListTest() {
     }
 
     private fun viewModel(
+        refreshFlow: Flow<Unit> = emptyFlow(),
         searchFilters: suspend (String) -> List<DrawerItem.Filter> = { emptyList() },
     ) = SearchViewModel(
         taskDao = taskDao,
@@ -66,6 +73,8 @@ class SearchViewModelTest : TaskListTest() {
         taskCompleter = taskCompleter,
         tasksPreferences = TasksPreferences(InMemoryDataStore()),
         headerFormatter = HeaderFormatter(mock()),
+        refreshFlow = refreshFlow,
+        searchDao = db.searchDao(),
         searchFilters = searchFilters,
     ).also {
         created.add(it)
@@ -310,5 +319,49 @@ class SearchViewModelTest : TaskListTest() {
 
         viewModel.assertSettlesOn()
         assertEquals(SearchResults(), viewModel.results.value)
+    }
+
+    private suspend fun comment(task: Task, message: String) =
+        db.userActivityDao().insert(UserActivity(message = message, targetId = task.remoteId))
+
+    private suspend fun attach(task: Task, filename: String) {
+        val file = TaskAttachment(name = filename, uri = "file:///$filename")
+        db.taskAttachmentDao().insert(file)
+        val fileId = db.taskAttachmentDao().getAttachment(file.remoteId)!!.id!!
+        db.taskAttachmentDao().insert(listOf(Attachment(task = task.id, fileId = fileId, attachmentUid = file.remoteId)))
+    }
+
+    @Test
+    fun commentsAndAttachmentsArriveWithTheTasks() = runBlocking {
+        newTask("milk")
+        val errand = newTask("errand")
+        comment(errand, "oat milk")
+        attach(errand, "milk.png")
+        val viewModel = viewModel()
+
+        viewModel.recordingResults { seen ->
+            viewModel.setQuery("milk")
+            viewModel.assertSettlesOn("milk")
+
+            assertEquals(2, seen.size)
+            assertEquals(listOf("oat milk"), seen.last().comments.map { it.text })
+            assertEquals(listOf("milk.png"), seen.last().attachments.map { it.text })
+        }
+    }
+
+    @Test
+    fun commentsFollowARefresh() = runBlocking {
+        val errand = newTask("errand")
+        comment(errand, "oat milk")
+        val refreshes = MutableSharedFlow<Unit>()
+        val viewModel = viewModel(refreshFlow = refreshes)
+        viewModel.setQuery("milk")
+        withTimeout(5_000) { viewModel.results.first { it.comments.size == 1 } }
+
+        taskDao.update(errand.copy(deletionDate = 1))
+        refreshes.emit(Unit)
+
+        withTimeout(5_000) { viewModel.results.first { it.filter is SearchFilter && it.comments.isEmpty() } }
+        Unit
     }
 }

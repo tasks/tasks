@@ -1,9 +1,15 @@
 package org.tasks.data.db
 
+import org.tasks.data.entity.Attachment
+import org.tasks.data.entity.AttachmentFts
+import org.tasks.data.entity.CommentFts
 import org.tasks.data.entity.Task
+import org.tasks.data.entity.TaskAttachment
 import org.tasks.data.entity.TaskFts
+import org.tasks.data.entity.UserActivity
 import org.tasks.data.sql.Criterion
 import org.tasks.data.sql.Field
+import org.tasks.data.sql.Join
 import org.tasks.data.sql.Query
 
 object SearchIndexes {
@@ -20,11 +26,58 @@ object SearchIndexes {
     fun matches(terms: SearchTerms): Criterion =
         Criterion.or(terms.all.map(::matches))
 
+    fun comments(terms: SearchTerms, tasks: Criterion): String =
+        taskMatches(
+            id = UserActivity.ID,
+            text = UserActivity.MESSAGE,
+            from = UserActivity.TABLE,
+            joins = listOf(Join.inner(Task.TABLE, Task.UUID.eq(UserActivity.TASK))),
+            terms = terms,
+            tasks = tasks,
+        ) { term ->
+            matches(term, CommentFts.TABLE, UserActivity.ID, UserActivity.MESSAGE)
+        }
+
+    fun attachments(terms: SearchTerms, tasks: Criterion): String =
+        taskMatches(
+            id = Attachment.ID,
+            text = TaskAttachment.NAME,
+            from = Attachment.TABLE,
+            joins = listOf(
+                Join.inner(TaskAttachment.TABLE, TaskAttachment.UUID.eq(Attachment.FILE_UUID)),
+                Join.inner(Task.TABLE, Task.ID.eq(Attachment.TASK)),
+            ),
+            terms = terms,
+            tasks = tasks,
+        ) { term ->
+            matches(term, AttachmentFts.TABLE, TaskAttachment.ID, TaskAttachment.NAME)
+        }
+
+    private fun taskMatches(
+        id: Field,
+        text: Field,
+        from: Table,
+        joins: List<Join>,
+        terms: SearchTerms,
+        tasks: Criterion,
+        matches: (String) -> Criterion,
+    ): String {
+        val query = Query.select(Field.field("tasks.*"), id.`as`("match_id"), text.`as`("match_text"))
+            .from(from)
+            .join(*joins.toTypedArray())
+            .where(Criterion.and(tasks, Criterion.or(terms.all.map(matches))))
+        val matchedTerms = terms.all.joinToString(" + ") { matches(it).toString() }
+        return "$query ORDER BY $matchedTerms DESC, $id DESC"
+    }
+
     private fun matches(term: String): Criterion =
+        matches(term, TaskFts.TABLE, Task.ID, Task.TITLE, Task.NOTES)
+
+    private fun matches(term: String, index: Table, id: Field, vararg columns: Field): Criterion =
         if (canMatch(term)) {
-            Task.ID.`in`(TaskFts.TABLE.matching(phrase(term)))
+            id.`in`(index.matching(phrase(term)))
         } else {
-            Criterion.or(Task.TITLE.contains(term), Task.NOTES.contains(term))
+            Criterion.or(columns.map { it.contains(term) })
         }
 
     fun scores(terms: SearchTerms): List<Query> {

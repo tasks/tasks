@@ -15,14 +15,23 @@ data class SearchFilter(
 ) : Filter() {
     override val sql: String
         get() = QueryTemplate()
-            .where(Criterion.and(Task.DELETION_DATE.eq(0), SearchIndexes.matches(terms)))
+            .where(Criterion.and(searchableTasks, SearchIndexes.matches(terms)))
             .toString()
 
     override val scores: List<Query>
         get() = SearchIndexes.scores(terms)
 
+    val commentsSql: String
+        get() = SearchIndexes.comments(terms, searchableTasks)
+
+    val attachmentsSql: String
+        get() = SearchIndexes.attachments(terms, searchableTasks)
+
     private val terms: SearchTerms
         get() = SearchTerms.parse(query)
+
+    private val searchableTasks: Criterion
+        get() = Task.DELETION_DATE.eq(0)
 
     override fun areItemsTheSame(other: FilterListItem): Boolean {
         return other is SearchFilter
@@ -31,7 +40,7 @@ data class SearchFilter(
     override fun supportsHiddenTasks() = false
 }
 
-enum class SearchSection { LIST, TAG, PLACE, FILTER }
+enum class SearchSection { LIST, TAG, PLACE, FILTER, COMMENT, ATTACHMENT }
 
 val Filter.searchSection: SearchSection
     get() = when (this) {

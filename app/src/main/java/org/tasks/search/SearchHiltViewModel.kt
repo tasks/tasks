@@ -5,6 +5,7 @@ import org.tasks.LocalBroadcastManager
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.data.TaskSaver
 import org.tasks.data.dao.DeletionDao
+import org.tasks.data.dao.SearchDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.filters.FilterSearch
 import org.tasks.preferences.Preferences
@@ -29,6 +30,7 @@ class SearchHiltViewModel @Inject constructor(
     composeRefreshBroadcaster: ComposeRefreshBroadcaster,
     localBroadcastManager: LocalBroadcastManager,
     val completionMessages: CompletionMessages,
+    searchDao: SearchDao,
     filterSearch: FilterSearch,
 ) : SearchViewModel(
     taskDao = taskDao,
@@ -40,6 +42,7 @@ class SearchHiltViewModel @Inject constructor(
     headerFormatter = headerFormatter,
     queryPreferences = preferences,
     refreshFlow = composeRefreshBroadcaster.refreshes,
+    searchDao = searchDao,
     searchFilters = filterSearch::search,
 ) {
     val taskCompletions = localBroadcastManager.taskCompletions

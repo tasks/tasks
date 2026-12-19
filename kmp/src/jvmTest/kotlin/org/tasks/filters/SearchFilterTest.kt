@@ -6,9 +6,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.tasks.TaskListTest
 import org.tasks.data.TaskListQuery
+import org.tasks.data.TaskMatch
+import org.tasks.data.entity.Attachment
 import org.tasks.data.entity.Tag
 import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
+import org.tasks.data.entity.TaskAttachment
+import org.tasks.data.entity.UserActivity
 
 class SearchFilterTest : TaskListTest() {
     private suspend fun search(query: String): Set<String?> =
@@ -20,6 +24,121 @@ class SearchFilterTest : TaskListTest() {
                 taskDao.update(task.copy(notes = notes))
             }
         }
+
+    private suspend fun comment(task: Task, message: String) =
+        db.userActivityDao().insert(UserActivity(message = message, targetId = task.remoteId))
+
+    private suspend fun attach(task: Task, filename: String) {
+        val file = TaskAttachment(name = filename, uri = "file:///$filename")
+        db.taskAttachmentDao().insert(file)
+        val fileId = db.taskAttachmentDao().getAttachment(file.remoteId)!!.id!!
+        db.taskAttachmentDao().insert(listOf(Attachment(task = task.id, fileId = fileId, attachmentUid = file.remoteId)))
+    }
+
+    private val TaskMatch.row get() = text to task.title
+
+    private suspend fun comments(query: String) =
+        db.searchDao().taskMatches(SearchFilter(query, query).commentsSql).map { it.row }
+
+    private suspend fun attachments(query: String) =
+        db.searchDao().taskMatches(SearchFilter(query, query).attachmentsSql).map { it.row }
+
+    @Test
+    fun commentsAndAttachmentsDoNotMatchTheirTask() = runBlocking {
+        val task = task("Call the bank")
+        comment(task, "ok passport")
+        attach(task, "w2 passport.pdf")
+
+        listOf("passport", "ok", "w2").forEach {
+            assertEquals(it, emptySet<String?>(), search(it))
+        }
+    }
+
+    @Test
+    fun findsCommentsWithTheirTask() = runBlocking {
+        comment(task("Call the bank"), "bring a passport")
+        comment(task("bread"), "sourdough")
+
+        assertEquals(listOf("bring a passport" to "Call the bank"), comments("passp"))
+    }
+
+    @Test
+    fun findsEachMatchingCommentNewestFirst() = runBlocking {
+        val task = task("Call the bank")
+        listOf("first passport", "unrelated", "second passport").forEach { comment(task, it) }
+
+        assertEquals(listOf("second passport", "first passport"), comments("passport").map { it.first })
+    }
+
+    @Test
+    fun commentsIgnoreAccentsAtAnyLength() = runBlocking {
+        comment(task("Plan the trip"), "café")
+
+        listOf("cafe", "fe", "FÉ").forEach {
+            assertEquals(it, listOf("café" to "Plan the trip"), comments(it))
+        }
+    }
+
+    @Test
+    fun commentsWithMoreOfTheWordsComeFirst() = runBlocking {
+        val task = task("Release")
+        listOf("android needs a test", "android", "test", "bread").forEach { comment(task, it) }
+
+        assertEquals(listOf("android needs a test", "test", "android"), comments("android test").map { it.first })
+        assertEquals(emptyList<String>(), comments("\"android test\"").map { it.first })
+    }
+
+    @Test
+    fun followsEditsToComments() = runBlocking {
+        comment(task("Call the bank"), "bring a passport")
+        val comment = db.userActivityDao().getComments().single()
+
+        db.userActivityDao().update(comment.copy(message = "bring a driving licence"))
+
+        assertEquals(0, comments("passp").size)
+        assertEquals(1, comments("licen").size)
+    }
+
+    @Test
+    fun findsAttachmentsByName() = runBlocking {
+        attach(task("File taxes"), "W2 statément.pdf")
+        attach(task("bread"), "recipe.png")
+
+        listOf("statem", "w2").forEach {
+            assertEquals(it, listOf("W2 statément.pdf" to "File taxes"), attachments(it))
+        }
+    }
+
+    @Test
+    fun findsTheRightFileOfATaskWithSeveral() = runBlocking {
+        val task = task("File taxes")
+        attach(task, "receipt.pdf")
+        attach(task, "statement.pdf")
+
+        assertEquals(listOf("receipt.pdf"), attachments("receipt").map { it.first })
+    }
+
+    @Test
+    fun commentsAndAttachmentsOfDeletedTasksAreSkipped() = runBlocking {
+        val task = task("Call the bank")
+        comment(task, "passport")
+        attach(task, "passport.pdf")
+
+        taskDao.update(task.copy(deletionDate = 1))
+
+        assertEquals(0, comments("passport").size)
+        assertEquals(0, attachments("passport").size)
+    }
+
+    @Test
+    fun opensTheWholeTask() = runBlocking {
+        val task = task("Call the bank", notes = "before noon")
+        comment(task, "passport")
+
+        val match = db.searchDao().taskMatches(SearchFilter("passport", "passport").commentsSql).single()
+
+        assertEquals(taskDao.fetch(task.id), match.task)
+    }
 
     @Test
     fun aVeryLongQueryStillFindsTasks() = runBlocking {

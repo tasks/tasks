@@ -45,6 +45,7 @@ data class Attachment(
 ) {
     companion object {
         val TABLE = Table("attachment")
+        val ID = TABLE.column("attachment_id")
         val TASK = TABLE.column("task")
         val FILE_UUID = TABLE.column("file_uuid")
     }

@@ -2,6 +2,9 @@ package org.tasks.data.dao
 
 import androidx.room3.Dao
 import androidx.room3.Query
+import androidx.room3.RawQuery
+import androidx.room3.RoomRawQuery
+import org.tasks.data.TaskMatch
 import org.tasks.data.db.Accents
 import org.tasks.data.db.SearchIndexes
 
@@ -32,6 +35,11 @@ abstract class SearchDao {
                 filters = globs.flatMap { filtersContaining(it) }.toSet(),
             )
         }
+
+    suspend fun taskMatches(query: String): List<TaskMatch> = taskMatchesRaw(RoomRawQuery(query))
+
+    @RawQuery
+    internal abstract suspend fun taskMatchesRaw(query: RoomRawQuery): List<TaskMatch>
 
     @Query("SELECT rowid FROM tag_fts WHERE tag_fts MATCH :phrase")
     internal abstract suspend fun tagsMatching(phrase: String): List<Long>

@@ -54,6 +54,7 @@ object TasksIcons {
     const val CHECK_CIRCLE = "check_circle"
     const val CLOUD_UPLOAD = "cloud_upload"
     const val COFFEE = "coffee"
+    const val COMMENT = "comment"
     const val CONTENT_COPY = "content_copy"
     const val CREDIT_CARD = "credit_card"
     const val DESCRIPTION = "description"
