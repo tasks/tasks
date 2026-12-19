@@ -765,4 +765,8 @@
     <string name="board">板</string>
     <string name="expand_group">展开组</string>
     <string name="collapse_group">折叠组</string>
+    <string name="mark_incomplete">标记为未完成</string>
+    <string name="persistent_notifications_setup">设置持久化通知</string>
+    <string name="persistent_notifications_setup_summary">在 Android 14 和之后版本上，需要豁免 Tasks 以免通知被划走</string>
+    <string name="hidden_task_count">+%1$s</string>
 </resources>
