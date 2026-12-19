@@ -36,6 +36,17 @@ import com.todoroo.astrid.core.SortHelper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.tasks.xr.SpatialDialogOptions
+import org.tasks.xr.SpatialControls
+import org.tasks.xr.SidePanel
+import org.tasks.xr.PanelSide
+import org.tasks.xr.PanelRegistration
+import org.tasks.xr.OrbiterAnchor
+import org.tasks.xr.LocalSpatialControls
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Composable
 import org.tasks.compose.TasksModalBottomSheet
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.sort_sorting
@@ -167,6 +178,62 @@ class SortSheetComponentsTest {
         waitForIdle()
 
         onAllNodes(radios).assertCountEquals(groupOptions.size)
+    }
+
+    @Test
+    fun fullSpacePickerOpensInsideTheSheet() = runDesktopComposeUiTest(width = 600, height = 1200) {
+        val viewModel = SortSettingsViewModel(
+            preferences = DefaultQueryPreferences(),
+            reporting = mock(),
+            refreshBroadcaster = mock(),
+        )
+        val spatial = FullSpaceControls()
+        setContent {
+            CompositionLocalProvider(LocalSpatialControls provides spatial) {
+                MaterialTheme {
+                    SortSheetHost(
+                        showSortSheet = true,
+                        onDismiss = {},
+                        sortState = viewModel.state.collectAsState().value,
+                        sortViewModel = viewModel,
+                        completedAndHiddenEnabled = true,
+                    )
+                }
+            }
+        }
+        val radios = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+        onNodeWithText("Grouping").performClick()
+        waitForIdle()
+        assertEquals(1, spatial.dialogs)
+        onAllNodes(radios).assertCountEquals(groupOptions.size)
+        onNodeWithContentDescription("Back").assertIsDisplayed()
+
+        onNodeWithText("By due date").performClick()
+        waitForIdle()
+        onAllNodes(radios).assertCountEquals(0)
+        onNodeWithText("Sorting").assertIsDisplayed()
+        assertEquals(1, spatial.dialogs)
+    }
+
+    private class FullSpaceControls : SpatialControls {
+        var dialogs = 0
+        override val isFullSpace = true
+        override fun requestFullSpace() {}
+        override fun requestHomeSpace() {}
+        override fun holdFullSpace() = PanelRegistration {}
+        override fun showSidePanel(side: PanelSide, panel: SidePanel) = PanelRegistration {}
+
+        @Composable
+        override fun Orbiter(anchor: OrbiterAnchor, content: @Composable () -> Unit) = content()
+
+        @Composable
+        override fun Dialog(onDismiss: () -> Unit, options: SpatialDialogOptions, content: @Composable () -> Unit) {
+            DisposableEffect(Unit) {
+                dialogs++
+                onDispose { dialogs-- }
+            }
+            content()
+        }
     }
 
     @Test
