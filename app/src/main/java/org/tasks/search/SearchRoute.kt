@@ -50,6 +50,7 @@ import org.tasks.compose.search.SearchScreen
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.entity.Task
 import org.tasks.filters.Filter
+import org.tasks.themes.FilterTheme
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -65,6 +66,7 @@ fun SearchRoute(
     onBack: () -> Unit,
     viewModel: SearchHiltViewModel = hiltViewModel(),
 ) {
+    val tint = scope.tint
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val searchScope by viewModel.scope.collectAsStateWithLifecycle()
@@ -113,45 +115,47 @@ fun SearchRoute(
             directive = navigator.scaffoldDirective,
             value = navigator.scaffoldValue,
             listPane = {
-                Box {
-                    SearchScreen(
-                        query = query,
-                        results = results,
-                        scope = searchScope,
-                        searchEverything = searchEverything,
-                        onSearchEverythingChange = viewModel::setSearchEverything,
-                        chipDataProvider = chipDataProvider,
-                        deletions = deletions,
-                        onQueryChange = viewModel::setQuery,
-                        onBack = onBack,
-                        onTaskClick = { onTaskClick(it.task) },
-                        onCompleteTask = { container, completed ->
-                            viewModel.onCompleteTask(container, completed)
-                            if (completed) {
-                                onCompleteTask()
-                            }
-                        },
-                        onToggleGroup = viewModel::toggleCollapsed,
-                        onToggleSubtasks = viewModel::toggleSubtasks,
-                        onFilterClick = onFilterClick,
-                        onCreateTask = onCreateTask,
-                        is24Hour = DateFormat.is24HourFormat(context),
-                        containerColor = MaterialTheme.colorScheme.background,
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.background)
-                            .windowInsetsPadding(
-                                WindowInsets.systemBars.only(
-                                    if (isDetailVisible) WindowInsetsSides.Start else WindowInsetsSides.Horizontal
-                                )
-                            ),
-                    )
-                    SnackbarHost(
-                        hostState = snackbar,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .navigationBarsPadding()
-                            .imePadding(),
-                    )
+                FilterTheme(tint = tint) {
+                    Box {
+                        SearchScreen(
+                            query = query,
+                            results = results,
+                            scope = searchScope,
+                            searchEverything = searchEverything,
+                            onSearchEverythingChange = viewModel::setSearchEverything,
+                            chipDataProvider = chipDataProvider,
+                            deletions = deletions,
+                            onQueryChange = viewModel::setQuery,
+                            onBack = onBack,
+                            onTaskClick = { onTaskClick(it.task) },
+                            onCompleteTask = { container, completed ->
+                                viewModel.onCompleteTask(container, completed)
+                                if (completed) {
+                                    onCompleteTask()
+                                }
+                            },
+                            onToggleGroup = viewModel::toggleCollapsed,
+                            onToggleSubtasks = viewModel::toggleSubtasks,
+                            onFilterClick = onFilterClick,
+                            onCreateTask = onCreateTask,
+                            is24Hour = DateFormat.is24HourFormat(context),
+                            containerColor = MaterialTheme.colorScheme.background,
+                            modifier = Modifier
+                                .background(MaterialTheme.colorScheme.background)
+                                .windowInsetsPadding(
+                                    WindowInsets.systemBars.only(
+                                        if (isDetailVisible) WindowInsetsSides.Start else WindowInsetsSides.Horizontal
+                                    )
+                                ),
+                        )
+                        SnackbarHost(
+                            hostState = snackbar,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .navigationBarsPadding()
+                                .imePadding(),
+                        )
+                    }
                 }
             },
             detailPane = {

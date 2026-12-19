@@ -120,6 +120,26 @@ fun TasksTheme(
     }
 }
 
+@Composable
+fun FilterTheme(
+    tint: Int,
+    content: @Composable () -> Unit,
+) {
+    val current = MaterialTheme.colorScheme
+    val isDark = isDarkTheme()
+    val seedColor = rememberThemeColor(tint).primaryColor
+    val colorScheme = if (tint == 0) {
+        current
+    } else {
+        dynamicColorScheme(seedColor = Color(seedColor), isDark = isDark).copy(
+            background = current.background,
+            surface = current.surface,
+            surfaceContainerLowest = current.surfaceContainerLowest,
+        )
+    }
+    MaterialTheme(colorScheme = colorScheme, content = content)
+}
+
 val WarningColor = Color(0xFFFF9800)
 
 // Settings screen colors — referenced from ThemeBase.java for window background

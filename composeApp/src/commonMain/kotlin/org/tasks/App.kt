@@ -256,6 +256,7 @@ import org.tasks.service.UpgradeState
 import org.tasks.tasklist.TasksResults
 import org.tasks.kmp.org.tasks.themes.ColorProvider.BLUE_500
 import org.tasks.themes.BaseTheme
+import org.tasks.themes.FilterTheme
 import org.tasks.themes.ThemeColorSpring
 import org.tasks.themes.rememberThemeColor
 import org.tasks.themes.isDarkTheme
@@ -1084,22 +1085,24 @@ fun App(
                             enabled = !hasDetailOpen && currentPaneDirective.maxHorizontalPartitions > 1,
                             onBack = { closeSearch() },
                         )
-                        SearchEntry(
-                            scope = currentTaskListState?.filter,
-                            focusRequested = searchFocusRequested,
-                            onFocusHandled = { searchFocusRequested = false },
-                            onBack = { closeSearch() },
-                            onTaskClick = { destination -> openTaskFromList(destination) },
-                            onFilterClick = { filter ->
-                                taskListViewModel?.setFilter(filter)
-                                closeSearch()
-                            },
-                            onCreateTask = { filter, title ->
-                                createTask(createAfterList = true, source = "search", title = title) {
-                                    navigateToNewTask(filter, source = "search", title = title)
-                                }
-                            },
-                        )
+                        FilterTheme(tint = currentTaskListState?.filter?.tint ?: 0) {
+                            SearchEntry(
+                                scope = currentTaskListState?.filter,
+                                focusRequested = searchFocusRequested,
+                                onFocusHandled = { searchFocusRequested = false },
+                                onBack = { closeSearch() },
+                                onTaskClick = { destination -> openTaskFromList(destination) },
+                                onFilterClick = { filter ->
+                                    taskListViewModel?.setFilter(filter)
+                                    closeSearch()
+                                },
+                                onCreateTask = { filter, title ->
+                                    createTask(createAfterList = true, source = "search", title = title) {
+                                        navigateToNewTask(filter, source = "search", title = title)
+                                    }
+                                },
+                            )
+                        }
                     }
                     entry<TaskEditDestination>(
                         metadata = ListDetailSceneStrategy.detailPane(),
