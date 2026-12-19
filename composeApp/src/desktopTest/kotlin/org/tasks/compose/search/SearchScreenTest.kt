@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -88,6 +89,7 @@ class SearchScreenTest {
         val filters = mutableListOf<Filter>()
         val everything = mutableListOf<Boolean>()
         var backs = 0
+        val created = mutableListOf<Pair<Filter?, String>>()
     }
 
     private fun androidx.compose.ui.test.ComposeUiTest.show(
@@ -131,6 +133,7 @@ class SearchScreenTest {
                 onToggleGroup = {},
                 onToggleSubtasks = { _, _ -> },
                 onFilterClick = { calls.filters.add(it) },
+                onCreateTask = { filter, title -> calls.created.add(filter to title) },
                 focusRequested = focusRequested(),
                 onFocusHandled = onFocusHandled,
             )
@@ -388,6 +391,73 @@ class SearchScreenTest {
         show(query = "zzz", tasks = results(), scope = groceries, searchEverything = true)
 
         onNodeWithText("No results").assertIsDisplayed()
+    }
+
+    @Test
+    fun anEmptySearchOfOneViewCreatesATaskInIt() = runComposeUiTest {
+        val calls = Calls()
+        show(query = "zzz", tasks = results(), calls = calls, scope = groceries, searchEverything = false)
+
+        onNodeWithText("Create new task").performClick()
+
+        assertEquals(listOf<Pair<Filter?, String>>(groceries to "zzz"), calls.created)
+    }
+
+    @Test
+    fun anEmptySearchOfEverythingCreatesATaskInNoView() = runComposeUiTest {
+        val calls = Calls()
+        show(query = "\"buy milk\" ", tasks = results(), calls = calls, scope = groceries, searchEverything = true)
+
+        onNodeWithText("Create new task").performClick()
+
+        assertEquals(listOf<Pair<Filter?, String>>(null to "buy milk"), calls.created)
+    }
+
+    private val readOnlyList = CaldavFilter(
+        calendar = CaldavCalendar(
+            uuid = "list",
+            account = "account",
+            name = "Shared",
+            access = CaldavCalendar.ACCESS_READ_ONLY,
+        ),
+        account = CaldavAccount(uuid = "account"),
+    )
+
+    @Test
+    fun aReadOnlyListOffersNoNewTask() = runComposeUiTest {
+        show(query = "zzz", tasks = results(), scope = readOnlyList, searchEverything = false)
+
+        onNodeWithText("No results in Shared").assertIsDisplayed()
+        assertEquals(0, count("Create new task"))
+    }
+
+    @Test
+    fun aNewTaskIsOfferedAfterTheLastMatch() = runComposeUiTest {
+        val calls = Calls()
+        show(query = "task", tasks = manyTasks, calls = calls, scope = groceries, searchEverything = false)
+        waitUntil { count("Task 1") > 0 }
+        assertEquals(0, count("Create new task"))
+
+        onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Create new task"))
+
+        assertTrue(top("Create new task") > top("Task 50"))
+        onNodeWithText("Create new task").performClick()
+        assertEquals(listOf<Pair<Filter?, String>>(groceries to "task"), calls.created)
+    }
+
+    @Test
+    fun aNewTaskIsOfferedWhenOnlyListsMatch() = runComposeUiTest {
+        show(query = "gro", tasks = results(), matchingFilters = { listOf(groceriesItem) })
+
+        onNodeWithText("Create new task").assertIsDisplayed()
+    }
+
+    @Test
+    fun matchesInAReadOnlyListOfferNoNewTask() = runComposeUiTest {
+        show(query = "milk", tasks = results(milk), scope = readOnlyList, searchEverything = false)
+        waitUntil { count("Buy milk") > 0 }
+
+        assertEquals(0, count("Create new task"))
     }
 
     @Test

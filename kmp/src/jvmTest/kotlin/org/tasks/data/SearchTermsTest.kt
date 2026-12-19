@@ -37,4 +37,17 @@ class SearchTermsTest {
         (1..50).map { "word$it" },
         terms((1..60).joinToString(" ") { "word1 word$it" }),
     )
+
+    @Test
+    fun withoutQuotesKeepsTheTextAsTyped() = assertEquals(
+        listOf("call android test phone", "android te", "27\" monitor", "the more the merrier", "android test", ""),
+        listOf(
+            "call \"android test\" phone",
+            "\"android te",
+            "27\" monitor",
+            " the more the merrier ",
+            "\u201Candroid test\u201D",
+            "\" \"",
+        ).map(SearchTerms::withoutQuotes),
+    )
 }

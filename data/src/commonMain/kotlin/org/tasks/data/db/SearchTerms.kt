@@ -4,6 +4,10 @@ data class SearchTerms(val all: List<String>, val phrase: String?) {
     companion object {
         private const val MAX_TERMS = 50
         private const val QUOTES = "\"\u201C\u201D\u201E"
+        private val FRAGMENT = Regex("(^|\\s)[$QUOTES]([^$QUOTES]*)([$QUOTES]|$)")
+
+        fun withoutQuotes(query: String): String =
+            query.replace(FRAGMENT) { it.groupValues[1] + it.groupValues[2] }.trim()
 
         fun parse(query: String): SearchTerms {
             val terms = mutableListOf<String>()

@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -60,6 +61,7 @@ import org.tasks.compose.drawer.MenuRow
 import org.tasks.compose.tasklist.TaskList
 import org.tasks.data.TaskContainer
 import org.tasks.data.TaskMatch
+import org.tasks.data.db.SearchTerms
 import org.tasks.filters.Filter
 import org.tasks.filters.SearchFilter
 import org.tasks.filters.SearchSection
@@ -68,6 +70,7 @@ import org.tasks.tasklist.TasksResults
 import org.tasks.themes.TasksIcons
 import org.tasks.viewmodel.SearchResults
 import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.action_create_new_task
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.drawer_filters
 import tasks.kmp.generated.resources.drawer_places
@@ -110,6 +113,7 @@ fun SearchScreen(
     onToggleGroup: (Long) -> Unit,
     onToggleSubtasks: (Long, Boolean) -> Unit,
     onFilterClick: (Filter) -> Unit,
+    onCreateTask: (Filter?, String) -> Unit,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
     is24Hour: Boolean = false,
@@ -127,6 +131,11 @@ fun SearchScreen(
     val tasks = (tasksResults as? TasksResults.Results)?.tasks
     val hasResults = query.isNotBlank() && tasks != null && (tasks.size > 0 || hasSections)
     val searched = (filter as? SearchFilter)?.scope
+    val canCreateTask = searched?.isReadOnly != true
+    val createTask = {
+        keyboard?.hide()
+        onCreateTask(searched, SearchTerms.withoutQuotes(query))
+    }
     val header = remember { CollapsingHeader() }
     LaunchedEffect(query, filter, hasResults, focusRequested) {
         header.expand()
@@ -147,17 +156,24 @@ fun SearchScreen(
             val headerHeight = with(LocalDensity.current) { header.height.toDp() }
             when {
                 query.isBlank() || tasks == null -> Unit
-                !hasResults -> Text(
-                    text = searched
-                        ?.let { stringResource(Res.string.search_no_results_in, it.title.orEmpty()) }
-                        ?: stringResource(Res.string.search_no_results),
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                !hasResults -> Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = headerHeight + 32.dp, start = 16.dp, end = 16.dp),
-                )
+                ) {
+                    Text(
+                        text = searched
+                            ?.let { stringResource(Res.string.search_no_results_in, it.title.orEmpty()) }
+                            ?: stringResource(Res.string.search_no_results),
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (canCreateTask) {
+                        CreateTaskButton(onClick = createTask)
+                    }
+                }
                 else -> Box(
                     modifier = Modifier.drawWithContent {
                         clipRect(top = header.bottom) { this@drawWithContent.drawContent() }
@@ -226,6 +242,18 @@ fun SearchScreen(
                                 if (tasks.size > 0) {
                                     item(key = "tasks-header") {
                                         SectionTitle(stringResource(Res.string.tasks))
+                                    }
+                                }
+                            }
+                        },
+                        footer = {
+                            if (canCreateTask) {
+                                item(key = "create-task") {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        CreateTaskButton(onClick = createTask)
                                     }
                                 }
                             }
@@ -301,6 +329,16 @@ private val FILTER_SECTIONS = listOf(
     SearchSection.PLACE,
     SearchSection.LIST,
 )
+
+@Composable
+private fun CreateTaskButton(onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = Modifier.padding(top = 16.dp),
+    ) {
+        Text(stringResource(Res.string.action_create_new_task))
+    }
+}
 
 @Composable
 private fun SectionTitle(text: String) {

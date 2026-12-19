@@ -61,6 +61,7 @@ fun SearchRoute(
     onTaskClick: (Task) -> Unit,
     onCompleteTask: () -> Unit,
     onFilterClick: (Filter) -> Unit,
+    onCreateTask: (Filter?, String) -> Unit,
     onBack: () -> Unit,
     viewModel: SearchHiltViewModel = hiltViewModel(),
 ) {
@@ -133,6 +134,7 @@ fun SearchRoute(
                         onToggleGroup = viewModel::toggleCollapsed,
                         onToggleSubtasks = viewModel::toggleSubtasks,
                         onFilterClick = onFilterClick,
+                        onCreateTask = onCreateTask,
                         is24Hour = DateFormat.is24HourFormat(context),
                         containerColor = MaterialTheme.colorScheme.background,
                         modifier = Modifier

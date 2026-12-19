@@ -5,6 +5,7 @@
  */
 package com.todoroo.astrid.activity
 
+import kotlinx.coroutines.flow.first
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.board.BoardEditViewModelFactory
 import org.tasks.board.BoardRoute
@@ -373,6 +374,7 @@ class MainActivity : AppCompatActivity() {
                                         navController.popBackStackIfCurrent(backStackEntry)
                                     }
                                 },
+                                onCreateTask = ::createTaskFromSearch,
                             )
                         }
                         composable<WelcomeDestination> {
@@ -750,6 +752,29 @@ class MainActivity : AppCompatActivity() {
             Timber.i("Upgrade complete, showing task list")
             upgrading = false
             setUpContent()
+        }
+    }
+
+    private fun createTaskFromSearch(filter: Filter?, title: String) {
+        lifecycleScope.launch {
+            if (caldavDao.watchHasWritableList().first()) {
+                intent.removeExtra(REMOVE_TASK)
+                intent.removeExtra(FINISH_AFFINITY)
+                viewModel.setTask(
+                    taskCreator.createWithValues(
+                        filter = filter ?: defaultFilterProvider.getDefaultList(),
+                        title = title,
+                        parseTitle = false,
+                    )
+                )
+                firebase.addTask("search")
+            } else {
+                val account = viewModel.accountForNewList()
+                startActivity(
+                    Intent(this@MainActivity, account.listSettingsClass())
+                        .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, account)
+                )
+            }
         }
     }
 

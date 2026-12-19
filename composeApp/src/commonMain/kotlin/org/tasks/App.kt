@@ -1094,6 +1094,11 @@ fun App(
                                 taskListViewModel?.setFilter(filter)
                                 closeSearch()
                             },
+                            onCreateTask = { filter, title ->
+                                createTask(createAfterList = true, source = "search", title = title) {
+                                    navigateToNewTask(filter, source = "search", title = title)
+                                }
+                            },
                         )
                     }
                     entry<TaskEditDestination>(
@@ -1977,6 +1982,7 @@ private fun SearchEntry(
     onBack: () -> Unit,
     onTaskClick: (TaskEditDestination) -> Unit,
     onFilterClick: (Filter) -> Unit,
+    onCreateTask: (Filter?, String) -> Unit,
 ) {
     val viewModel = koinViewModel<SearchViewModel>()
     val query by viewModel.query.collectAsState()
@@ -2012,6 +2018,7 @@ private fun SearchEntry(
             onToggleGroup = viewModel::toggleCollapsed,
             onToggleSubtasks = viewModel::toggleSubtasks,
             onFilterClick = onFilterClick,
+            onCreateTask = onCreateTask,
             is24Hour = org.tasks.time.is24HourFormat(),
             focusRequested = focusRequested,
             onFocusHandled = onFocusHandled,
