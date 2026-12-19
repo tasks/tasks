@@ -351,9 +351,10 @@ fun TaskEditScreen(
                     }
                     TaskEditActionBar(
                         filterTint = filterTint,
-                        onMarkCompleted = {
+                        completed = state.task.isCompleted,
+                        onToggleCompleted = {
                             keyboardController?.hide()
-                            viewModel.markComplete()
+                            viewModel.toggleCompleted()
                         },
                         onDiscardChanges = {
                             keyboardController?.hide()

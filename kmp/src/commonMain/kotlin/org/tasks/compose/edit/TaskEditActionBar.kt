@@ -34,6 +34,7 @@ import org.tasks.compose.PlatformBackHandler
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.delete_task
 import tasks.kmp.generated.resources.mark_completed
+import tasks.kmp.generated.resources.mark_incomplete
 import tasks.kmp.generated.resources.menu_discard_changes
 import tasks.kmp.generated.resources.more_options
 
@@ -47,7 +48,8 @@ private val IconTextGap = 8.dp
 
 @Composable
 fun TaskEditActionBar(
-    onMarkCompleted: () -> Unit,
+    completed: Boolean,
+    onToggleCompleted: () -> Unit,
     onDiscardChanges: () -> Unit,
     onDeleteTask: () -> Unit,
     modifier: Modifier = Modifier,
@@ -75,18 +77,18 @@ fun TaskEditActionBar(
             horizontalArrangement = Arrangement.spacedBy(BarPadding),
         ) {
             TextButton(
-                onClick = onMarkCompleted,
+                onClick = onToggleCompleted,
                 enabled = enabled,
                 shape = CircleShape,
                 colors = ButtonDefaults.textButtonColors(contentColor = barColors.content),
                 modifier = Modifier.fillMaxHeight(),
             ) {
                 SymbolIcon(
-                    name = TasksIcons.CHECK_CIRCLE,
+                    name = if (completed) TasksIcons.RADIO_BUTTON_UNCHECKED else TasksIcons.CHECK_CIRCLE,
                     contentDescription = null,
                 )
                 Text(
-                    text = stringResource(Res.string.mark_completed),
+                    text = stringResource(if (completed) Res.string.mark_incomplete else Res.string.mark_completed),
                     modifier = Modifier.padding(start = IconTextGap),
                 )
             }

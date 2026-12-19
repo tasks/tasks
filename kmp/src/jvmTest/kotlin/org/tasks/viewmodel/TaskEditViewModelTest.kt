@@ -2411,7 +2411,7 @@ class TaskEditViewModelTest : TaskEditViewModelFixture() {
         val closed = awaitClose()
 
         viewModel.setTitle("Edited")
-        viewModel.markComplete()
+        viewModel.toggleCompleted()
         advanceUntilIdle()
 
         verify(taskSaver).save(check { assertEquals("Edited", it.title) }, anyOrNull(), any(), any())
@@ -2420,11 +2420,26 @@ class TaskEditViewModelTest : TaskEditViewModelFixture() {
     }
 
     @Test
+    fun toggleCompletedUncompletesCompletedTask() = runTest(testDispatcher) {
+        whenever(taskDao.fetch(42)).thenReturn(Task(id = 42, title = "Done", completionDate = 1_000L))
+        whenever(caldavDao.getTask(42)).thenReturn(null)
+        buildViewModel(taskId = 42)
+        advanceUntilIdle()
+        val closed = awaitClose()
+
+        viewModel.toggleCompleted()
+        advanceUntilIdle()
+
+        verify(taskCompleter).setComplete(42L, false)
+        assertTrue(closed())
+    }
+
+    @Test
     fun markCompleteCompletesRowCreatedForNewTask() = runTest(testDispatcher) {
         initializeNew()
 
         viewModel.setTitle("Created and completed")
-        viewModel.markComplete()
+        viewModel.toggleCompleted()
         advanceUntilIdle()
 
         verify(taskDao).createNew(check { assertEquals("Created and completed", it.title) })
@@ -2436,7 +2451,7 @@ class TaskEditViewModelTest : TaskEditViewModelFixture() {
         initializeNew()
         val closed = awaitClose()
 
-        viewModel.markComplete()
+        viewModel.toggleCompleted()
         advanceUntilIdle()
 
         verify(taskDao, never()).createNew(any())
@@ -2451,7 +2466,7 @@ class TaskEditViewModelTest : TaskEditViewModelFixture() {
         val closed = awaitClose()
         val failures = collectSaveFailures()
 
-        viewModel.markComplete()
+        viewModel.toggleCompleted()
         advanceUntilIdle()
 
         assertFalse(closed())
