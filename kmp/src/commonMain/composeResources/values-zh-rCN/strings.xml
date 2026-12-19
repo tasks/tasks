@@ -648,7 +648,7 @@
     <string name="mcp_tools">工具</string>
     <string name="mcp_tools_summary">您关闭的工具永远不会提供给助手，因此助手无法要求您将其重新开启。请重启服务器。</string>
     <string name="mcp_tools_enabled">已开启 %1$d 个（共 %2$d 个）</string>
-    <string name="mcp_tools_group_tasks">任务</string>
+    <string name="tasks">任务</string>
     <string name="mcp_tools_group_accounts">同步账号</string>
     <string name="mcp_connect">连接助手</string>
     <string name="mcp_connect_summary">将此内容复制到您的助手中，然后重启助手。令牌已包含其中，请务必保密。</string>

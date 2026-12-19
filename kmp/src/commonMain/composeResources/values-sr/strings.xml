@@ -607,7 +607,7 @@
     <string name="mcp_tools">Алати</string>
     <string name="mcp_tools_summary">Алат који искључиш никада није доступан асистенту, тако да он не може да те пита да га поново укључиш. Рестартује сервер.</string>
     <string name="mcp_tools_enabled">%1$d од %2$d укључено</string>
-    <string name="mcp_tools_group_tasks">Задаци</string>
+    <string name="tasks">Задаци</string>
     <string name="mcp_tools_group_accounts">Синхронизуј налоге</string>
     <string name="mcp_connect">Повежи асистента</string>
     <string name="mcp_connect_summary">Копирај ово свом асистенту, па онда изврши рестарт. Токен је већ укључен, па га задржи у приватности.</string>

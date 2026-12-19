@@ -637,7 +637,7 @@
     <string name="mcp_tools">Ferramentas</string>
     <string name="mcp_tools_summary">Uma ferramenta que você desliga nunca é oferecida ao assistente, portanto, ele não pode pedir para você ligá-la novamente. Reinicia o servidor.</string>
     <string name="mcp_tools_enabled">%1$d de %2$d foram ligadas</string>
-    <string name="mcp_tools_group_tasks">Tarefas</string>
+    <string name="tasks">Tarefas</string>
     <string name="mcp_tools_group_accounts">Sincronizar contas</string>
     <string name="mcp_connect">Conectar ao assistente</string>
     <string name="mcp_connect_summary">Copie isto para o seu assistente e, em seguida, reinicie-o. O token já está incluído, então mantenha-o privado.</string>

@@ -484,7 +484,7 @@
     <string name="wear_phone_update_required">폰 업데이트 필요</string>
     <string name="wear_connecting_to_phone">폰에 연결하는 중…</string>
     <string name="group_mode">분류</string>
-    <string name="mcp_tools_group_tasks">할일</string>
+    <string name="tasks">할일</string>
     <string name="mcp_tools_group_accounts">계정 동기화</string>
     <string name="terms_of_service_proper">이용약관</string>
     <string name="terms_of_service">이용약관</string>

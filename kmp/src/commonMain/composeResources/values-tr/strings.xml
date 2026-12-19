@@ -653,7 +653,7 @@
     <string name="mcp_tools">Araçlar</string>
     <string name="mcp_tools_summary">Kapattığınız bir araç, yardımcıya asla sunulmaz; bu nedenle yardımcı sizden onu tekrar açmanızı isteyemez. Sunucuyu yeniden başlatır.</string>
     <string name="mcp_tools_enabled">%1$d / %2$d etkinleştirildi</string>
-    <string name="mcp_tools_group_tasks">Görevler</string>
+    <string name="tasks">Görevler</string>
     <string name="mcp_tools_group_accounts">Hesapları eşzamanla</string>
     <string name="mcp_connect">Yardımcı bağla</string>
     <string name="mcp_connect_summary">Bunu yardımcınıza kopyalayın, ardından yeniden başlatın. Belirteç zaten içeride yer alıyor, bu yüzden gizli tutun.</string>

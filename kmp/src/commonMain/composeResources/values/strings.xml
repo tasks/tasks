@@ -222,7 +222,7 @@
     <string name="mcp_tools">Tools</string>
     <string name="mcp_tools_summary">A tool you switch off is never offered to the assistant, so it cannot ask you to turn it back on. Restarts the server.</string>
     <string name="mcp_tools_enabled">%1$d of %2$d switched on</string>
-    <string name="mcp_tools_group_tasks">Tasks</string>
+    <string name="tasks">Tasks</string>
     <string name="mcp_tools_group_lists">Lists</string>
     <string name="mcp_tools_group_tags">Tags</string>
     <string name="mcp_tools_group_places">Places</string>

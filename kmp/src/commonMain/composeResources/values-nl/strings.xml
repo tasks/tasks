@@ -653,7 +653,7 @@
     <string name="mcp_tools">Hulpmiddelen</string>
     <string name="mcp_tools_summary">Een hulpmiddel dat u uitschakelt, wordt nooit aan de assistent aangeboden, dus deze kan u niet vragen het weer aan te zetten. Start de server opnieuw op.</string>
     <string name="mcp_tools_enabled">%1$d van %2$d ingeschakeld</string>
-    <string name="mcp_tools_group_tasks">Taken</string>
+    <string name="tasks">Taken</string>
     <string name="mcp_tools_group_accounts">Accounts synchroniseren</string>
     <string name="mcp_connect">Verbinding maken met een assistent</string>
     <string name="mcp_connect_summary">Kopieer dit naar uw assistent en start het vervolgens opnieuw op. Het token is al inbegrepen, dus hou het privé.</string>

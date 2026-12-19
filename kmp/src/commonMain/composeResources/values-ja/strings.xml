@@ -566,7 +566,7 @@
     <string name="mcp_access_read_write_summary">アシスタントはタスク、リスト、タグ、場所、リマインダーを作成、編集、削除することもできます。</string>
     <string name="mcp_access_advanced_summary">アシスタントにどのツールを使用させるか指定ください。</string>
     <string name="mcp_tools">ツール</string>
-    <string name="mcp_tools_group_tasks">タスク</string>
+    <string name="tasks">タスク</string>
     <string name="mcp_tools_group_accounts">アカウントを同期する</string>
     <string name="mcp_connect">アシスタントを接続する</string>
     <string name="mcp_copied">コピー済</string>

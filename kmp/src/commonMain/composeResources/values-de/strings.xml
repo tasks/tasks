@@ -616,7 +616,7 @@
     <string name="mcp_tools">Werkzeuge</string>
     <string name="mcp_tools_summary">Ein Tool, das du abschaltest, wird dem Assistenten nie angeboten, daher kann es dich nicht bitten, es wieder einzuschalten. Startet den Server neu.</string>
     <string name="mcp_tools_enabled">%1$d von %2$d eingeschaltet</string>
-    <string name="mcp_tools_group_tasks">Aufgaben</string>
+    <string name="tasks">Aufgaben</string>
     <string name="mcp_connect">Verbinde einen Assistenten</string>
     <string name="mcp_connect_summary">Kopiere dies in deinen Assistenten und starte ihn dann neu. Das Token ist bereits enthalten, also halte es geheim.</string>
     <string name="mcp_copied">Kopiert</string>

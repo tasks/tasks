@@ -606,7 +606,7 @@
     <string name="mcp_access_read_only">Nurlega</string>
     <string name="mcp_access_read_write">Lega kaj skriba</string>
     <string name="mcp_tools">Iloj</string>
-    <string name="mcp_tools_group_tasks">Taksoj</string>
+    <string name="tasks">Taksoj</string>
     <string name="mcp_endpoint">Adreso de Servilo</string>
     <string name="mcp_reveal">Montri</string>
     <string name="works_with_tasks">Funkcias per Tasks.org</string>

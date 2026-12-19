@@ -605,7 +605,7 @@
     <string name="mcp_status_starting">Käivitamisel…</string>
     <string name="mcp_status_running">Töötab pordis %1$d</string>
     <string name="mcp_server_enable_summary">Töötab vaid selles arvutis aadressil 127.0.0.1. Liiklus pole avatud võrgu suunas.</string>
-    <string name="mcp_tools_group_tasks">Ülesanded</string>
+    <string name="tasks">Ülesanded</string>
     <string name="mcp_tools_group_accounts">Sünkrooni kasutajakontod</string>
     <string name="mcp_connect">Ühenda Abilisega</string>
     <string name="mcp_copied">Kopeeritud</string>

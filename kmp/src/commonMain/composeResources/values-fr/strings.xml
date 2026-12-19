@@ -672,7 +672,7 @@
     <string name="mcp_tools">Outils</string>
     <string name="mcp_tools_summary">Un outil que vous désactivez n'est jamais proposé à l'assistant, celui-ci ne peut donc pas vous demander de le réactiver. Redémarre le serveur.</string>
     <string name="mcp_tools_enabled">%1$d sur %2$d sont activés</string>
-    <string name="mcp_tools_group_tasks">Tâches</string>
+    <string name="tasks">Tâches</string>
     <string name="mcp_tools_group_accounts">Comptes synchronisés</string>
     <string name="mcp_connect">Connectez un assistant</string>
     <string name="mcp_connect_summary">Copiez ça dans votre assistant, puis redémarrez-le. Le jeton est déjà inclus, alors gardez-le privé.</string>

@@ -656,7 +656,7 @@
     <string name="mcp_tools">Værktøjer</string>
     <string name="mcp_tools_summary">Et værktøj, du slår fra, bliver aldrig tilbudt assistenten, så den kan ikke bede dig om at slå det til igen. Serveren genstartes.</string>
     <string name="mcp_tools_enabled">%1$d af %2$d slået til</string>
-    <string name="mcp_tools_group_tasks">Opgaver</string>
+    <string name="tasks">Opgaver</string>
     <string name="mcp_tools_group_accounts">Synkroniseringskonti</string>
     <string name="mcp_connect">Forbind en assistent</string>
     <string name="mcp_connect_summary">Kopiér dette til din assistent, og genstart den. Tokenet er allerede med, så hold det privat.</string>

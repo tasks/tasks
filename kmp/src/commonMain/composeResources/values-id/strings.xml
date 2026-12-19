@@ -594,7 +594,7 @@
     <string name="mcp_tools">Alat</string>
     <string name="mcp_tools_summary">Alat yang Anda nonaktifkan tidak akan pernah ditawarkan kepada asisten, sehingga asisten tidak dapat meminta Anda untuk mengaktifkannya kembali. Server akan dimulai ulang.</string>
     <string name="mcp_tools_enabled">%1$d dari %2$d diaktifkan</string>
-    <string name="mcp_tools_group_tasks">Tugas</string>
+    <string name="tasks">Tugas</string>
     <string name="mcp_tools_group_accounts">Akun sinkronisasi</string>
     <string name="mcp_connect">Hubungkan asisten</string>
     <string name="mcp_connect_summary">Salin ini ke asisten Anda, lalu mulai ulang asisten tersebut. Token sudah disertakan, jadi jaga kerahasiaannya.</string>
