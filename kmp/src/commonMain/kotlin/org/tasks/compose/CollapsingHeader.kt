@@ -13,6 +13,8 @@ class CollapsingHeader : NestedScrollConnection {
         private set
     var offset by mutableFloatStateOf(0f)
         private set
+    val bottom: Float
+        get() = height + offset
 
     fun resize(height: Int) {
         val hidden = this.height > 0 && offset <= -this.height
