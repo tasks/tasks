@@ -622,6 +622,8 @@ fun App(
             val isDarkChrome = isDarkTheme()
             var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
             var createTaskAfterList by rememberSaveable { mutableStateOf(false) }
+            var taskAfterListSource by rememberSaveable { mutableStateOf("fab") }
+            var taskAfterListTitle by rememberSaveable { mutableStateOf<String?>(null) }
             var showNewTag by rememberSaveable { mutableStateOf(false) }
             var celebrations by rememberSaveable { mutableIntStateOf(0) }
             LaunchedEffect(celebrating) {
@@ -779,18 +781,29 @@ fun App(
                 }
             }
 
-            fun navigateToNewTask(filter: Filter? = currentTaskListState?.filter) {
-                reporting.addTask("fab")
-                openTask(newTaskDestination(filter))
+            fun navigateToNewTask(
+                filter: Filter? = currentTaskListState?.filter,
+                source: String = "fab",
+                title: String? = null,
+            ) {
+                reporting.addTask(source)
+                openTask(newTaskDestination(filter, title))
             }
 
-            fun createTask(createAfterList: Boolean, open: () -> Unit) {
+            fun createTask(
+                createAfterList: Boolean,
+                source: String = "fab",
+                title: String? = null,
+                open: () -> Unit,
+            ) {
                 chromeScope.launch {
                     if (currentHasWritableList) {
                         open()
                     } else {
                         val account = chromeCaldavDao.getOrCreateAccountForNewList(tasksAccountDataRepository)
                         createTaskAfterList = createAfterList
+                        taskAfterListSource = source
+                        taskAfterListTitle = title
                         newListAccountId = account.id
                     }
                 }
@@ -1439,7 +1452,7 @@ fun App(
                     created?.let { newFilter ->
                         taskListViewModel?.setFilter(newFilter)
                         if (shouldCreateTask) {
-                            navigateToNewTask(newFilter)
+                            navigateToNewTask(newFilter, taskAfterListSource, taskAfterListTitle)
                         }
                     }
                 },

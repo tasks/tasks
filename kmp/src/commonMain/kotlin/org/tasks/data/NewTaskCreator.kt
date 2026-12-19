@@ -15,9 +15,9 @@ class NewTaskCreator(
     private val appPreferences: AppPreferences,
     private val taskCreator: TaskCreator = TaskCreator(),
 ) {
-    suspend fun create(remoteId: String, listId: Long?, tagUuid: String?): Task {
+    suspend fun create(remoteId: String, listId: Long?, tagUuid: String?, title: String? = null): Task {
         val defaults = appPreferences.taskDefaults()
-        val task = taskCreator.createBlankTask(remoteId = remoteId).apply {
+        val task = taskCreator.createBlankTask(title = title, remoteId = remoteId).apply {
             applyDefaults(defaults)
             setDefaultReminders(defaults)
         }

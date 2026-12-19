@@ -150,6 +150,27 @@ class TaskEditViewModelTest : TaskEditViewModelFixture() {
     }
 
     @Test
+    fun newTaskWithATitleIsSavedWithoutFurtherEdits() = runTest(testDispatcher) {
+        buildViewModel(title = "Buy milk")
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertTrue(state.isNew)
+        assertEquals("Buy milk", state.task.title)
+        assertTrue(state.hasChanges)
+    }
+
+    @Test
+    fun newTaskWithABlankTitleHasNoChanges() = runTest(testDispatcher) {
+        buildViewModel(createTask = { Task(title = "", remoteId = it) })
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertTrue(state.isNew)
+        assertFalse(state.hasChanges)
+    }
+
+    @Test
     fun newTaskFromCaldavFilterSeedsListWithoutTags() = runTest(testDispatcher) {
         initializeNewWith(listId = seedCalendar.id)
 

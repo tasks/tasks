@@ -818,7 +818,7 @@ val coreModule: Module = module {
             treeRegistry = get(),
             subtaskWriter = get(),
             createTask = { remoteId ->
-                newTaskCreator.create(remoteId, destination.listId, destination.tagUuid)
+                newTaskCreator.create(remoteId, destination.listId, destination.tagUuid, destination.title)
             },
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
         )

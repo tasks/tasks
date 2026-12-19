@@ -170,10 +170,11 @@ abstract class TaskEditViewModelFixture {
         remoteId: String = "",
         listId: Long? = null,
         tagUuid: String? = null,
+        title: String? = null,
         isSubtaskDraft: Boolean = false,
         inheritParentStatus: Boolean = false,
         createTask: suspend (remoteId: String) -> Task = { newRemoteId ->
-            NewTaskCreator(caldavDao, tagDataDao, appPreferences).create(newRemoteId, listId, tagUuid)
+            NewTaskCreator(caldavDao, tagDataDao, appPreferences).create(newRemoteId, listId, tagUuid, title)
         },
     ) = TaskEditViewModel(
         taskId = taskId,
