@@ -354,7 +354,7 @@
     <string name="disable_battery_optimizations">배터리 최적화 끄기</string>
     <string name="notification_disable_battery_optimizations_description">배터리 최적화 시 알림이 지연될 수 있습니다</string>
     <string name="completion_sound">완료 효과음 재생</string>
-    <string name="persistent_notifications">항구적 알림</string>
+    <string name="persistent_notifications">지속 알림</string>
     <string name="persistent_notifications_description">할일을 완료하거나 미룰 때까지 알림을 유지합니다</string>
     <string name="wearable_notifications">웨어러블 알림</string>
     <string name="wearable_notifications_summary">웨어러블 장치에 알림을 표시합니다</string>
@@ -768,4 +768,8 @@
     <string name="board">보드</string>
     <string name="expand_group">분류 펼치기</string>
     <string name="collapse_group">분류 접기</string>
+    <string name="mark_incomplete">미완료 표시</string>
+    <string name="persistent_notifications_setup">지속 알림 설정</string>
+    <string name="persistent_notifications_setup_summary">Android 14 이상부터, 리마인더가 밀려서 지워지지 않도록 하려면 Tasks에 예외 설정을 해야 합니다</string>
+    <string name="hidden_task_count">+%1$s</string>
 </resources>
