@@ -2,8 +2,14 @@
 <resources>
     <string name="search">Search</string>
     <string name="search_no_results">No results</string>
+    <string name="search_no_results_in">No results in %1$s</string>
     <string name="action_create_new_task">Create new task</string>
     <string name="search_comments">Comments</string>
+    <string name="search_everywhere">Everywhere</string>
+    <string name="search_this_list">This list</string>
+    <string name="search_this_tag">This tag</string>
+    <string name="search_this_place">This place</string>
+    <string name="search_this_filter">This filter</string>
     <string name="search_attachments">Attachments</string>
     <string name="password_required">Password required</string>
     <string name="caldav_home_set_not_found">Home set not found</string>

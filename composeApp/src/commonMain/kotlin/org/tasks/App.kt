@@ -1073,6 +1073,7 @@ fun App(
                             onBack = { closeSearch() },
                         )
                         SearchEntry(
+                            scope = currentTaskListState?.filter,
                             onBack = { closeSearch() },
                             onTaskClick = { destination -> openTaskFromList(destination) },
                             onFilterClick = { filter ->
@@ -1977,6 +1978,7 @@ private fun TaskListScreen(
 
 @Composable
 private fun SearchEntry(
+    scope: Filter?,
     onBack: () -> Unit,
     onTaskClick: (TaskEditDestination) -> Unit,
     onFilterClick: (Filter) -> Unit,
@@ -1984,6 +1986,11 @@ private fun SearchEntry(
     val viewModel = koinViewModel<SearchViewModel>()
     val query by viewModel.query.collectAsState()
     val results by viewModel.results.collectAsState()
+    val searchScope by viewModel.scope.collectAsState()
+    val searchEverything by viewModel.searchEverything.collectAsState()
+    LaunchedEffect(viewModel, scope) {
+        viewModel.setScope(scope)
+    }
     val chipDataProvider = koinInject<ChipDataProvider>()
     val reporting = koinInject<Reporting>()
     val subtaskTrees = koinInject<SubtaskTreeRegistry>()
@@ -1993,6 +2000,9 @@ private fun SearchEntry(
         SearchScreen(
             query = query,
             results = results,
+            scope = searchScope,
+            searchEverything = searchEverything,
+            onSearchEverythingChange = viewModel::setSearchEverything,
             chipDataProvider = chipDataProvider,
             deletions = deletions,
             onQueryChange = viewModel::setQuery,

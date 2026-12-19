@@ -8,11 +8,14 @@ import org.tasks.TaskListTest
 import org.tasks.data.TaskListQuery
 import org.tasks.data.TaskMatch
 import org.tasks.data.entity.Attachment
+import org.tasks.data.entity.CaldavCalendar
+import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.Tag
 import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
 import org.tasks.data.entity.TaskAttachment
 import org.tasks.data.entity.UserActivity
+import org.tasks.time.DateTimeUtils2.currentTimeMillis
 
 class SearchFilterTest : TaskListTest() {
     private suspend fun search(query: String): Set<String?> =
@@ -37,11 +40,11 @@ class SearchFilterTest : TaskListTest() {
 
     private val TaskMatch.row get() = text to task.title
 
-    private suspend fun comments(query: String) =
-        db.searchDao().taskMatches(SearchFilter(query, query).commentsSql).map { it.row }
+    private suspend fun comments(query: String, scope: Filter? = null) =
+        db.searchDao().taskMatches(SearchFilter(query, query, scope).commentsSql).map { it.row }
 
-    private suspend fun attachments(query: String) =
-        db.searchDao().taskMatches(SearchFilter(query, query).attachmentsSql).map { it.row }
+    private suspend fun attachments(query: String, scope: Filter? = null) =
+        db.searchDao().taskMatches(SearchFilter(query, query, scope).attachmentsSql).map { it.row }
 
     @Test
     fun commentsAndAttachmentsDoNotMatchTheirTask() = runBlocking {
@@ -128,6 +131,37 @@ class SearchFilterTest : TaskListTest() {
 
         assertEquals(0, comments("passport").size)
         assertEquals(0, attachments("passport").size)
+    }
+
+    @Test
+    fun commentsAndAttachmentsStayInsideTheScope() = runBlocking {
+        val here = task("here")
+        val elsewhere = taskInAnotherList("elsewhere")
+        listOf(here, elsewhere).forEach {
+            comment(it, "passport")
+            attach(it, "passport.pdf")
+        }
+
+        assertEquals(listOf("here"), comments("passport", filter).map { it.second })
+        assertEquals(listOf("here"), attachments("passport", filter).map { it.second })
+        assertEquals(2, comments("passport").size)
+        assertEquals(2, attachments("passport").size)
+    }
+
+    @Test
+    fun commentsAndAttachmentsCanBeSearchedWithinToday() = runBlocking {
+        listOf(
+            newTask("due", dueDate = 1_000),
+            newTask("later", dueDate = currentTimeMillis() + 7 * ONE_DAY),
+            task("someday"),
+        ).forEach {
+            comment(it, "passport")
+            attach(it, "passport.pdf")
+        }
+        val today = TodayFilter(title = "Today")
+
+        assertEquals(listOf("due"), comments("passport", today).map { it.second })
+        assertEquals(listOf("due"), attachments("passport", today).map { it.second })
     }
 
     @Test
@@ -555,5 +589,74 @@ class SearchFilterTest : TaskListTest() {
 
         assertEquals("set up before we go", results.first())
         assertEquals(setOf("go", "up"), results.drop(1).toSet())
+    }
+
+    private suspend fun taskInAnotherList(title: String): Task {
+        caldavDao.getCalendar(OTHER) ?: caldavDao.insert(CaldavCalendar(uuid = OTHER, account = ACCOUNT))
+        val task = Task(title = title, remoteId = "uuid-$title")
+        taskDao.createNew(task)
+        caldavDao.insert(
+            task = task,
+            caldavTask = CaldavTask(task = task.id, calendar = OTHER, remoteId = "uuid-$title"),
+            addToTop = false,
+        )
+        return task
+    }
+
+    private suspend fun searchIn(query: String, scope: Filter): Set<String?> =
+        titles(filter = SearchFilter(title = query, query = query, scope = scope)).toSet()
+
+    @Test
+    fun scopedSearchOnlyLooksInsideTheScope() = runBlocking {
+        task("milk here")
+        taskInAnotherList("milk elsewhere")
+
+        assertEquals(setOf("milk here"), searchIn("milk", filter))
+        assertEquals(setOf("milk here", "milk elsewhere"), search("milk"))
+    }
+
+    @Test
+    fun scopedSearchIncludesCompletedTasksInTheScope() = runBlocking {
+        newTask("old milk", completed = true)
+
+        assertEquals(setOf("old milk"), searchIn("milk", filter))
+    }
+
+    @Test
+    fun scopedSearchIncludesSubtasksShownUnderTheScope() = runBlocking {
+        val parent = task("groceries")
+        val child = newTask("buy milk", parent = parent.id)
+        newTask("milk the cow", parent = child.id)
+        task("milk elsewhere")
+        db.tagDataDao().insert(TagData(name = "Errands", remoteId = "tag-1"))
+        db.tagDataDao().insert(listOf(Tag(task = parent.id, name = "Errands", tagUid = "tag-1", taskUid = parent.uuid)))
+        val tag = TagFilter(db.tagDataDao().getByUuid("tag-1")!!)
+        comment(child, "milk is out")
+
+        assertEquals(setOf("buy milk", "milk the cow"), searchIn("milk", tag))
+        assertEquals(listOf("milk is out" to "buy milk"), comments("milk", tag))
+    }
+
+    @Test
+    fun scopedSearchIgnoresTheScopesOrdering() = runBlocking {
+        task("milk here")
+        val sorted = CustomFilter(
+            org.tasks.data.entity.Filter(title = "Sorted", sql = "WHERE tasks.deleted = 0 ORDER BY tasks.title")
+        )
+
+        assertEquals(setOf("milk here"), searchIn("milk", sorted))
+    }
+
+    @Test
+    fun scopeAppliesToShortQueriesToo() = runBlocking {
+        task("go to the zoo")
+        taskInAnotherList("zoo trip")
+
+        assertEquals(setOf("go to the zoo"), searchIn("zo", filter))
+    }
+
+    companion object {
+        private const val OTHER = "calendar-2"
+        private const val ONE_DAY = 86_400_000L
     }
 }

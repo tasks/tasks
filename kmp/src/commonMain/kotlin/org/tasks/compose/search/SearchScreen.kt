@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -17,6 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -42,6 +46,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -56,6 +61,7 @@ import org.tasks.compose.tasklist.TaskList
 import org.tasks.data.TaskContainer
 import org.tasks.data.TaskMatch
 import org.tasks.filters.Filter
+import org.tasks.filters.SearchFilter
 import org.tasks.filters.SearchSection
 import org.tasks.filters.searchSection
 import org.tasks.tasklist.TasksResults
@@ -71,11 +77,18 @@ import tasks.kmp.generated.resources.tasks
 import tasks.kmp.generated.resources.search
 import tasks.kmp.generated.resources.search_attachments
 import tasks.kmp.generated.resources.search_comments
+import tasks.kmp.generated.resources.search_everywhere
 import tasks.kmp.generated.resources.search_no_results
+import tasks.kmp.generated.resources.search_no_results_in
+import tasks.kmp.generated.resources.search_this_filter
+import tasks.kmp.generated.resources.search_this_list
+import tasks.kmp.generated.resources.search_this_place
+import tasks.kmp.generated.resources.search_this_tag
 import tasks.kmp.generated.resources.show_more
 
 const val SEARCH_FIELD_TAG = "search-field"
 const val SEARCH_HEADER_TAG = "search-header"
+const val SEARCH_SCOPE_TAG = "search-scope"
 const val SEARCH_SECTION_LIMIT = 3
 
 fun searchShowMoreTag(kind: SearchSection) = "search-show-more-$kind"
@@ -85,6 +98,9 @@ fun searchShowMoreTag(kind: SearchSection) = "search-show-more-$kind"
 fun SearchScreen(
     query: String,
     results: SearchResults,
+    scope: Filter?,
+    searchEverything: Boolean,
+    onSearchEverythingChange: (Boolean) -> Unit,
     chipDataProvider: ChipDataProvider,
     deletions: Map<String, Boolean>,
     onQueryChange: (String) -> Unit,
@@ -108,6 +124,7 @@ fun SearchScreen(
     var expandedSections by rememberSaveable(filter) { mutableStateOf(emptyList<SearchSection>()) }
     val tasks = (tasksResults as? TasksResults.Results)?.tasks
     val hasResults = query.isNotBlank() && tasks != null && (tasks.size > 0 || hasSections)
+    val searched = (filter as? SearchFilter)?.scope
     val header = remember { CollapsingHeader() }
     LaunchedEffect(query, filter, hasResults) {
         header.expand()
@@ -129,12 +146,15 @@ fun SearchScreen(
             when {
                 query.isBlank() || tasks == null -> Unit
                 !hasResults -> Text(
-                    text = stringResource(Res.string.search_no_results),
+                    text = searched
+                        ?.let { stringResource(Res.string.search_no_results_in, it.title.orEmpty()) }
+                        ?: stringResource(Res.string.search_no_results),
                     style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
-                        .padding(top = headerHeight + 32.dp),
+                        .padding(top = headerHeight + 32.dp, start = 16.dp, end = 16.dp),
                 )
                 else -> Box(
                     modifier = Modifier.drawWithContent {
@@ -247,6 +267,13 @@ fun SearchScreen(
                             }
                         },
                     )
+                    if (scope != null) {
+                        SearchScope(
+                            scope = scope,
+                            searchEverything = searchEverything,
+                            onSearchEverythingChange = onSearchEverythingChange,
+                        )
+                    }
                 }
             }
         }
@@ -359,6 +386,51 @@ private fun <T> LazyListScope.section(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SearchScope(
+    scope: Filter,
+    searchEverything: Boolean,
+    onSearchEverythingChange: (Boolean) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        SingleChoiceSegmentedButtonRow(
+            modifier = Modifier
+                .widthIn(max = 400.dp)
+                .fillMaxWidth()
+                .testTag(SEARCH_SCOPE_TAG),
+        ) {
+            val thisView = when (scope.searchSection) {
+                SearchSection.LIST -> Res.string.search_this_list
+                SearchSection.TAG -> Res.string.search_this_tag
+                SearchSection.PLACE -> Res.string.search_this_place
+                else -> Res.string.search_this_filter
+            }
+            listOf(true to stringResource(Res.string.search_everywhere), false to stringResource(thisView))
+                .forEachIndexed { index, (everything, label) ->
+                    SegmentedButton(
+                        selected = searchEverything == everything,
+                        onClick = { onSearchEverythingChange(everything) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
+                        icon = {},
+                        label = {
+                            Text(
+                                text = label,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                    )
+                }
         }
     }
 }

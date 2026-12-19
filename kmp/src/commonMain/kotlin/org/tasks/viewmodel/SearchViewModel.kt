@@ -31,6 +31,7 @@ import org.tasks.data.db.SearchTerms
 import org.tasks.filters.EmptyFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.SearchFilter
+import org.tasks.filters.canScopeSearch
 import org.tasks.preferences.DefaultQueryPreferences
 import org.tasks.preferences.QueryPreferences
 import org.tasks.preferences.TasksPreferences
@@ -39,10 +40,10 @@ import org.tasks.service.TaskDeleter
 import org.tasks.tasklist.HeaderFormatter
 import org.tasks.tasklist.TasksResults
 
-fun searchFilter(query: String): Filter =
+fun searchFilter(query: String, scope: Filter? = null): Filter =
     query.trim()
         .takeIf { SearchTerms.parse(it).all.isNotEmpty() }
-        ?.let { SearchFilter(title = it, query = it) }
+        ?.let { SearchFilter(title = it, query = it, scope = scope) }
         ?: EmptyFilter()
 
 const val SEARCH_DEBOUNCE_MILLIS = 300L
@@ -81,6 +82,12 @@ open class SearchViewModel(
     private val _query = MutableStateFlow("")
     val query = _query.asStateFlow()
 
+    private val _scope = MutableStateFlow<Filter?>(null)
+    val scope = _scope.asStateFlow()
+
+    private val _searchEverything = MutableStateFlow(true)
+    val searchEverything = _searchEverything.asStateFlow()
+
     private val matches = MutableStateFlow(Matches(EmptyFilter()))
 
     val results: StateFlow<SearchResults> = combine(state, matches) { state, matches ->
@@ -103,11 +110,14 @@ open class SearchViewModel(
 
     init {
         @OptIn(FlowPreview::class)
-        _query
-            .map { it.trim() }
-            .distinctUntilChanged()
-            .debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MILLIS }
-            .map { searchFilter(it) }
+        combine(
+            _query
+                .map { it.trim() }
+                .distinctUntilChanged()
+                .debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MILLIS },
+            _scope,
+            _searchEverything,
+        ) { query, scope, everything -> searchFilter(query, scope?.takeUnless { everything }) }
             .distinctUntilChanged()
             .onEach { setFilter(it) }
             .launchIn(viewModelScope)
@@ -135,7 +145,7 @@ open class SearchViewModel(
         }
 
     private suspend fun matchingFilters(filter: Filter): List<DrawerItem.Filter> =
-        if (filter !is SearchFilter) {
+        if (filter !is SearchFilter || filter.scope != null) {
             emptyList()
         } else {
             try {
@@ -153,6 +163,14 @@ open class SearchViewModel(
 
     fun setQuery(query: String) {
         _query.value = query
+    }
+
+    fun setScope(filter: Filter?) {
+        _scope.value = filter?.takeIf { it.canScopeSearch() }
+    }
+
+    fun setSearchEverything(everything: Boolean) {
+        _searchEverything.value = everything
     }
 
     private data class Matches(

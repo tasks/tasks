@@ -36,6 +36,10 @@ import org.tasks.data.entity.TaskAttachment
 import org.tasks.data.entity.UserActivity
 import org.tasks.data.entity.Task
 import org.tasks.filters.TagFilter
+import org.tasks.filters.CaldavFilter
+import org.tasks.filters.MyTasksFilter
+import org.tasks.data.entity.CaldavAccount
+import org.tasks.data.entity.CaldavCalendar
 import org.tasks.filters.EmptyFilter
 import org.tasks.filters.SearchFilter
 import org.tasks.preferences.TasksPreferences
@@ -89,8 +93,10 @@ class SearchViewModelTest : TaskListTest() {
                 .toSet()
         }
 
-    private suspend fun SearchViewModel.awaitFilter(): SearchFilter = withTimeout(5_000) {
-        results.mapNotNull { it.filter as? SearchFilter }.first()
+    private suspend fun SearchViewModel.awaitFilter(
+        predicate: (SearchFilter) -> Boolean = { true },
+    ): SearchFilter = withTimeout(5_000) {
+        results.mapNotNull { it.filter as? SearchFilter }.first(predicate)
     }
 
     private suspend fun SearchViewModel.assertResults(vararg expected: String) {
@@ -202,6 +208,49 @@ class SearchViewModelTest : TaskListTest() {
         viewModel.setQuery("")
 
         assertEquals(emptyList<DrawerItem.Filter>(), withTimeout(5_000) { viewModel.results.first { it.matchingFilters.isEmpty() }.matchingFilters })
+    }
+
+    private val list = CaldavFilter(
+        calendar = CaldavCalendar(uuid = CALENDAR, account = ACCOUNT, name = "Groceries"),
+        account = CaldavAccount(uuid = ACCOUNT),
+    )
+
+    @Test
+    fun searchesEverythingUntilAskedToStayInTheScope() = runBlocking {
+        val viewModel = viewModel()
+        viewModel.setScope(list)
+        viewModel.setQuery("milk")
+
+        assertEquals(null, viewModel.awaitFilter().scope)
+
+        viewModel.setSearchEverything(false)
+
+        assertEquals(list, viewModel.awaitFilter { it.scope != null }.scope)
+    }
+
+    @Test
+    fun myTasksIsNotAScope() = runBlocking {
+        val viewModel = viewModel()
+
+        viewModel.setScope(MyTasksFilter(title = "My Tasks"))
+
+        assertEquals(null, viewModel.scope.value)
+    }
+
+    @Test
+    fun scopedSearchShowsNoMatchingLists() = runBlocking {
+        val viewModel = viewModel { listOf(groceries) }
+        viewModel.setScope(list)
+        viewModel.setSearchEverything(false)
+
+        viewModel.setQuery("groc")
+        delay(500)
+
+        assertEquals(emptyList<DrawerItem.Filter>(), viewModel.results.value.matchingFilters)
+
+        viewModel.setSearchEverything(true)
+
+        assertEquals(listOf(groceries), withTimeout(5_000) { viewModel.results.first { it.matchingFilters.isNotEmpty() }.matchingFilters })
     }
 
     private suspend fun SearchViewModel.recordingResults(

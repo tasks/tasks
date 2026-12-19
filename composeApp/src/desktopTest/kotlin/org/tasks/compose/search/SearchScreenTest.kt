@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -32,10 +33,13 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.drawer.DrawerItem
+import org.tasks.data.Location
 import org.tasks.data.TaskContainer
 import org.tasks.data.TaskMatch
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
+import org.tasks.data.entity.CaldavTask
+import org.tasks.data.entity.Geofence
 import org.tasks.data.entity.Place
 import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
@@ -46,6 +50,7 @@ import org.tasks.filters.MyTasksFilter
 import org.tasks.filters.PlaceFilter
 import org.tasks.filters.SearchSection
 import org.tasks.filters.TagFilter
+import org.tasks.filters.TodayFilter
 import org.tasks.tasklist.SectionedDataSource
 import org.tasks.tasklist.TasksResults
 import org.tasks.viewmodel.SearchResults
@@ -53,14 +58,18 @@ import org.tasks.viewmodel.searchFilter
 
 @OptIn(ExperimentalTestApi::class)
 class SearchScreenTest {
-    private val chips = ChipDataProvider(
+    private fun chips(
+        accounts: List<CaldavAccount> = emptyList(),
+        calendars: List<CaldavCalendar> = emptyList(),
+        tags: List<TagData> = emptyList(),
+    ) = ChipDataProvider(
         caldavLists = CaldavListCache(
             mock {
-                on { watchAccounts() } doReturn flowOf(emptyList())
-                on { subscribeToCalendars() } doReturn flowOf(emptyList())
+                on { watchAccounts() } doReturn flowOf(accounts)
+                on { subscribeToCalendars() } doReturn flowOf(calendars)
             }
         ),
-        tagDataDao = mock { on { subscribeToTags() } doReturn flowOf(emptyList()) },
+        tagDataDao = mock { on { subscribeToTags() } doReturn flowOf(tags) },
         refreshBroadcaster = mock(),
     )
 
@@ -73,6 +82,7 @@ class SearchScreenTest {
         val queries = mutableListOf<String>()
         val opened = mutableListOf<Long>()
         val filters = mutableListOf<Filter>()
+        val everything = mutableListOf<Boolean>()
         var backs = 0
     }
 
@@ -81,22 +91,30 @@ class SearchScreenTest {
         tasks: TasksResults,
         calls: Calls = Calls(),
         matchingFilters: () -> List<DrawerItem.Filter> = { emptyList() },
-    ) = show({ query }, tasks, calls, matchingFilters)
+        scope: Filter? = null,
+        searchEverything: Boolean = true,
+    ) = show({ query }, tasks, calls, matchingFilters, scope, searchEverything)
 
     private fun androidx.compose.ui.test.ComposeUiTest.show(
         query: () -> String,
         tasks: TasksResults,
         calls: Calls = Calls(),
         matchingFilters: () -> List<DrawerItem.Filter> = { emptyList() },
+        scope: Filter? = null,
+        searchEverything: Boolean = true,
         searched: () -> String = query,
         comments: List<TaskMatch> = emptyList(),
         attachments: List<TaskMatch> = emptyList(),
+        chips: ChipDataProvider = chips(),
         currentTasks: () -> TasksResults = { tasks },
     ) = setContent {
         MaterialTheme {
             SearchScreen(
                 query = query(),
-                results = SearchResults(searchFilter(searched()), currentTasks(), matchingFilters(), comments, attachments),
+                results = SearchResults(searchFilter(searched(), scope.takeUnless { searchEverything }), currentTasks(), matchingFilters(), comments, attachments),
+                scope = scope,
+                searchEverything = searchEverything,
+                onSearchEverythingChange = { calls.everything.add(it) },
                 chipDataProvider = chips,
                 deletions = emptyMap(),
                 onQueryChange = { calls.queries.add(it) },
@@ -293,6 +311,102 @@ class SearchScreenTest {
     }
 
     @Test
+    fun noScopeMeansNoToggle() = runComposeUiTest {
+        show(query = "milk", tasks = results(milk))
+
+        assertEquals(0, onAllNodes(hasTestTag(SEARCH_SCOPE_TAG)).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun theToggleSwitchesBetweenEverythingAndTheScope() = runComposeUiTest {
+        val calls = Calls()
+        show(query = "milk", tasks = results(milk), calls = calls, scope = groceries)
+
+        onNodeWithText("This tag").performClick()
+        onNodeWithText("Everywhere").performClick()
+
+        assertEquals(listOf(false, true), calls.everything)
+    }
+
+    @Test
+    fun theToggleNamesTheKindOfView() = listOf(
+        CaldavFilter(
+            calendar = CaldavCalendar(uuid = "list", account = "account", name = "My list"),
+            account = CaldavAccount(uuid = "account"),
+        ) to "This list",
+        groceries to "This tag",
+        PlaceFilter(Place(name = "Home")) to "This place",
+        TodayFilter(title = "Today") to "This filter",
+    ).forEach { (filter, label) ->
+        runComposeUiTest {
+            show(query = "", tasks = results(), scope = filter)
+
+            onNodeWithText("Everywhere").assertIsDisplayed()
+            onNodeWithText(label).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun anEmptySearchOfOneViewNamesIt() = runComposeUiTest {
+        show(query = "zzz", tasks = results(), scope = groceries, searchEverything = false)
+
+        onNodeWithText("No results in Groceries").assertIsDisplayed()
+        assertEquals(0, count("No results"))
+    }
+
+    @Test
+    fun anEmptySearchOfEverythingDoesNotNameTheView() = runComposeUiTest {
+        show(query = "zzz", tasks = results(), scope = groceries, searchEverything = true)
+
+        onNodeWithText("No results").assertIsDisplayed()
+    }
+
+    @Test
+    fun searchingOneViewHidesItsChip() {
+        val account = CaldavAccount(uuid = "account")
+        val calendars = listOf("Home list", "Work list").map { CaldavCalendar(uuid = it, account = "account", name = it) }
+        val tags = listOf("Urgent", "Later").map { TagData(name = it, remoteId = it) }
+        val place = Place(uid = "place", name = "Market")
+        val chips = chips(listOf(account), calendars, tags)
+        val task = TaskContainer(
+            task = Task(id = 1, title = "Buy milk", remoteId = "uuid-1"),
+            caldavTask = CaldavTask(task = 1, calendar = "Home list"),
+            location = Location(Geofence(task = 1, place = "place"), place),
+            tagsString = "Urgent,Later",
+        )
+        val all = listOf("Home list", "Market", "Urgent", "Later")
+
+        listOf(
+            CaldavFilter(calendar = calendars[0], account = account) to "Home list",
+            PlaceFilter(place) to "Market",
+            TagFilter(tags[0]) to "Urgent",
+        ).forEach { (scope, hidden) ->
+            listOf(true, false).forEach { everything ->
+                runComposeUiTest {
+                    show(query = { "milk" }, tasks = results(task), scope = scope, searchEverything = everything, chips = chips)
+                    waitUntil(timeoutMillis = 5_000) { count("Later") > 0 && chips.listsCount == 2 }
+
+                    assertEquals(
+                        if (everything) all else all - hidden,
+                        all.filter { count(it) > 0 },
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theToggleIsCentered() = runComposeUiTest {
+        show(query = "", tasks = results(), scope = groceries)
+
+        val toggle = onNodeWithTag(SEARCH_SCOPE_TAG).fetchSemanticsNode().boundsInRoot
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+
+        assertEquals(root.center.x, toggle.center.x, 1f)
+        assertTrue(toggle.width < root.width)
+    }
+
+    @Test
     fun tasksAreHeadedOnlyWhenListsMatchToo() = runComposeUiTest {
         val lists = mutableStateOf(tags(1))
         show(query = "x", tasks = results(milk), matchingFilters = { lists.value })
@@ -388,7 +502,7 @@ class SearchScreenTest {
 
     @Test
     fun theHeaderLeavesWhenScrollingDownAndReturnsWhenScrollingUp() = runComposeUiTest {
-        show(query = "task", tasks = manyTasks)
+        show(query = "task", tasks = manyTasks, scope = groceries)
         waitUntil { count("Task 1") > 0 }
         assertTrue(top("Task 1") >= headerBottom())
 
@@ -396,10 +510,12 @@ class SearchScreenTest {
         waitForIdle()
         assertEquals(0f, headerBottom(), 1f)
         onNodeWithTag(SEARCH_FIELD_TAG).assertIsNotDisplayed()
+        onNodeWithTag(SEARCH_SCOPE_TAG).assertIsNotDisplayed()
 
         onNode(hasScrollToIndexAction()).performTouchInput { swipeDown(startY = centerY, endY = centerY + 250f) }
         waitForIdle()
         onNodeWithTag(SEARCH_FIELD_TAG).assertIsDisplayed()
+        onNodeWithTag(SEARCH_SCOPE_TAG).assertIsDisplayed()
     }
 
     @Test

@@ -350,6 +350,7 @@ class MainActivity : AppCompatActivity() {
                             }
                             val state = viewModel.state.collectAsStateWithLifecycle().value
                             SearchRoute(
+                                scope = state.filter,
                                 task = state.task,
                                 chipDataProvider = chipDataProvider,
                                 subtaskTrees = subtaskTrees,

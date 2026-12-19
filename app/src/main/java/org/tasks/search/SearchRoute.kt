@@ -54,6 +54,7 @@ import org.tasks.filters.Filter
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun SearchRoute(
+    scope: Filter,
     task: Task?,
     chipDataProvider: ChipDataProvider,
     subtaskTrees: SubtaskTreeRegistry,
@@ -65,6 +66,11 @@ fun SearchRoute(
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
+    val searchScope by viewModel.scope.collectAsStateWithLifecycle()
+    val searchEverything by viewModel.searchEverything.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel, scope) {
+        viewModel.setScope(scope)
+    }
     val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
         .collectAsStateWithLifecycle(initialValue = emptyMap())
     val scope = rememberCoroutineScope()
@@ -110,6 +116,9 @@ fun SearchRoute(
                     SearchScreen(
                         query = query,
                         results = results,
+                        scope = searchScope,
+                        searchEverything = searchEverything,
+                        onSearchEverythingChange = viewModel::setSearchEverything,
                         chipDataProvider = chipDataProvider,
                         deletions = deletions,
                         onQueryChange = viewModel::setQuery,

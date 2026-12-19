@@ -29,6 +29,7 @@ import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.rememberDateFormatter
 import org.tasks.data.TaskContainer
 import org.tasks.filters.Filter
+import org.tasks.filters.SearchFilter
 import org.tasks.filters.key
 import org.tasks.tasklist.SectionedDataSource
 
@@ -50,6 +51,7 @@ fun TaskList(
     footer: LazyListScope.() -> Unit = {},
 ) {
     val dateFormatter = rememberDateFormatter(is24Hour)
+    val view = (filter as? SearchFilter)?.scope ?: filter
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = listState,
@@ -80,7 +82,7 @@ fun TaskList(
             TaskRow(
                 task = task,
                 doomed = state == RowState.Doomed,
-                filter = filter,
+                filter = view,
                 groupMode = tasks.groupMode,
                 chipDataProvider = chipDataProvider,
                 is24Hour = is24Hour,
