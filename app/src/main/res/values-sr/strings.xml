@@ -44,7 +44,6 @@
     <string name="SSD_sort_start">По датуму почетка</string>
     <string name="sort_created">По времену креирања</string>
     <string name="sort_list">По листи</string>
-    <string name="FLA_search_filter">Поклапање \'%s\'</string>
     <string name="FLA_new_filter">Креирај нови филтер</string>
     <string name="TEA_note_label">Опис</string>
     <string name="TEA_estimatedDuration_label">Колико ће трајати?</string>

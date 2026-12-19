@@ -22,7 +22,6 @@
     <string name="SSD_sort_due">Etter tidsfristsdato</string>
     <string name="SSD_sort_importance">Etter prioritet</string>
     <string name="SSD_sort_modified">Etter endringstidspunkt</string>
-    <string name="FLA_search_filter">Jamfører med \'%s\'</string>
     <string name="TEA_title_hint">Gjøremålsnavn</string>
     <string name="TEA_importance_label">Prioritet</string>
     <string name="TEA_note_label">Beskrivelse</string>

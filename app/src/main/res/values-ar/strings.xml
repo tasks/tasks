@@ -134,7 +134,6 @@
     <string name="EPr_delete_task_data">حذف معلومات المهام</string>
     <string name="EPr_reset_preferences">إعادة ضبط الإعدادات</string>
     <string name="TEA_timer_est">تقريبًا %s</string>
-    <string name="FLA_search_filter">موافقًا ل\'%s\'</string>
     <string name="logout">تسجيل الخروج</string>
     <string name="list_separator_with_space">"، "</string>
     <string name="password">كلمة السّر</string>

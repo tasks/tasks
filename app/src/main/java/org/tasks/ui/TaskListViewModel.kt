@@ -27,7 +27,6 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.composeTitle
 import org.tasks.extensions.Context.canScheduleExactAlarms
 import org.tasks.feed.BlogPost
-import org.tasks.filters.SearchFilter
 import org.tasks.preferences.PermissionChecker
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
@@ -83,9 +82,6 @@ class TaskListViewModel @Inject constructor(
     headerFormatter = headerFormatter,
     queryPreferences = preferences,
     isPerListSortEnabled = preferences.isPerListSortEnabled,
-    createSearchFilter = { query ->
-        SearchFilter(applicationContext.getString(R.string.FLA_search_filter, query), query)
-    },
     refreshFlow = composeRefreshBroadcaster.refreshes,
 ) {
     private val _banner = MutableStateFlow<Banner?>(null)

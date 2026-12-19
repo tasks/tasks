@@ -21,7 +21,6 @@
     <string name="SSD_sort_due">依到期日</string>
     <string name="SSD_sort_importance">依優先權</string>
     <string name="SSD_sort_modified">依最後修改日</string>
-    <string name="FLA_search_filter">含「%s」</string>
     <string name="FLA_new_filter">新增過濾器</string>
     <string name="TEA_title_hint">工作名稱</string>
     <string name="TEA_importance_label">優先權</string>

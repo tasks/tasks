@@ -28,7 +28,6 @@
     <string name="SSD_sort_due">Pagal pabaigos datą</string>
     <string name="SSD_sort_importance">Pagal prioritetą</string>
     <string name="SSD_sort_modified">Pagal redagavimo datą</string>
-    <string name="FLA_search_filter">Atitinka „%s“</string>
     <string name="FLA_new_filter">Sukurti naują filtrą</string>
     <string name="TEA_title_hint">Užduoties pavadinimas</string>
     <string name="TEA_importance_label">Prioritetas</string>

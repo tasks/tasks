@@ -28,7 +28,6 @@
     <string name="SSD_sort_due">Epemugaren arabera</string>
     <string name="SSD_sort_importance">Lehentasunaren arabera</string>
     <string name="SSD_sort_modified">Azken edizioaren arabera</string>
-    <string name="FLA_search_filter">\'%s\' bilaketarekin bat datozenak</string>
     <string name="FLA_new_filter">Sortu iragazki berria</string>
     <string name="TEA_title_hint">Zereginaren izena</string>
     <string name="TEA_importance_label">Lehentasuna</string>

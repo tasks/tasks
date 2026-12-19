@@ -31,7 +31,6 @@
     <string name="SSD_sort_modified">Փոխման ամսաթվով</string>
     <string name="sort_created">Ստեղծման ամսաթվով</string>
     <string name="sort_list">Ցուցակ</string>
-    <string name="FLA_search_filter">Համապատասխանում է «%s»-ին</string>
     <string name="FLA_new_filter">Ստեղծել նոր ֆիլտր</string>
     <string name="TEA_title_hint">Անելիքի անուն</string>
     <string name="TEA_importance_label">Առաջնահերթ</string>

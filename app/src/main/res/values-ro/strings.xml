@@ -216,7 +216,6 @@
     <string name="TEA_note_label">Descriere</string>
     <string name="TEA_importance_label">Prioritate</string>
     <string name="FLA_new_filter">Crează filtru nou</string>
-    <string name="FLA_search_filter">Potrivire \'%s\'</string>
     <string name="sort_created">După data creării</string>
     <string name="SSD_sort_modified">După ultima modificare</string>
     <string name="SSD_sort_importance">După prioritate</string>

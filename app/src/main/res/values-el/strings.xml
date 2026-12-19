@@ -21,7 +21,6 @@
     <string name="SSD_sort_due">Με βάση την ημερομηνία λήξης</string>
     <string name="SSD_sort_importance">Κατά προτεραιότητα</string>
     <string name="SSD_sort_modified">Με βάση τελευταία τροποποίηση</string>
-    <string name="FLA_search_filter">Ταιριάζουν \'%s\'</string>
     <string name="TEA_title_hint">Όνομα καθήκοντος</string>
     <string name="TEA_importance_label">Προτεραιότητα</string>
     <string name="no_date">Χωρίς ημερομηνία</string>

@@ -19,7 +19,6 @@
     <string name="SSD_sort_due">Efter forfaldsdato</string>
     <string name="SSD_sort_importance">Efter prioritet</string>
     <string name="SSD_sort_modified">Efter sidst ændret</string>
-    <string name="FLA_search_filter">Matcher ‘%s’</string>
     <string name="TEA_title_hint">Opgavenavn</string>
     <string name="TEA_importance_label">Prioritet</string>
     <string name="TEA_note_label">Beskrivelse</string>

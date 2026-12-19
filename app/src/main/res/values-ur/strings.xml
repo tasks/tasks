@@ -24,7 +24,6 @@
     <string name="TEA_importance_label">ترجیح</string>
     <string name="TEA_title_hint">ٹاسک کا نام</string>
     <string name="FLA_new_filter">نیا فلٹر بنائیں</string>
-    <string name="FLA_search_filter">متماثل \'%s\'</string>
     <string name="sort_created">بلحاظ وقت تخلیق</string>
     <string name="SSD_sort_modified">بلحاظ آخری ترمیم</string>
     <string name="SSD_sort_importance">بلحاظ ترجیح</string>

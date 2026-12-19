@@ -22,7 +22,6 @@
     <string name="SSD_sort_due">Podle data ukončení</string>
     <string name="SSD_sort_importance">Podle důležitosti</string>
     <string name="SSD_sort_modified">Podle poslední změny</string>
-    <string name="FLA_search_filter">Hledanému „%s“ odpovídá</string>
     <string name="FLA_new_filter">Vytvořit nový filtr</string>
     <string name="TEA_title_hint">Název úkolu</string>
     <string name="TEA_importance_label">Důležitost</string>

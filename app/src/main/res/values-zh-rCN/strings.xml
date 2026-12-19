@@ -23,7 +23,6 @@
     <string name="SSD_sort_due">按截止日期</string>
     <string name="SSD_sort_importance">按优先级</string>
     <string name="SSD_sort_modified">按最后修改</string>
-    <string name="FLA_search_filter">匹配 \'%s\'</string>
     <string name="FLA_new_filter">新建过滤器</string>
     <string name="TEA_title_hint">任务名称</string>
     <string name="TEA_importance_label">优先级</string>

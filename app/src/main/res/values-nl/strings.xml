@@ -23,7 +23,6 @@
     <string name="SSD_sort_due">Op vervaldatum</string>
     <string name="SSD_sort_importance">Op prioriteit</string>
     <string name="SSD_sort_modified">Op wijzigingsdatum</string>
-    <string name="FLA_search_filter">Bevat \'%s\'</string>
     <string name="FLA_new_filter">Nieuw filter maken</string>
     <string name="TEA_title_hint">Taaknaam</string>
     <string name="TEA_importance_label">Prioriteit</string>

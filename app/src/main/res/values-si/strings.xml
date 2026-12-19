@@ -237,7 +237,6 @@
     <string name="TEA_importance_label">ප්‍රමුඛතාවය</string>
     <string name="TEA_title_hint">කාර්යයේ නම</string>
     <string name="FLA_new_filter">නව පෙරණයක් සැකසීම</string>
-    <string name="FLA_search_filter">ගැලපෙන \'%s\'</string>
     <string name="sort_created">සැකසූ කාලය අනුව</string>
     <string name="SSD_sort_importance">ප්‍රමුඛතාවය අනුව</string>
     <string name="SSD_sort_due">නියමිත දිනය අනුව</string>

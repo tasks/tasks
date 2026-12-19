@@ -23,7 +23,6 @@
     <string name="SSD_sort_due">Por data de vencimento</string>
     <string name="SSD_sort_importance">Por prioridade</string>
     <string name="SSD_sort_modified">Por data de modificação</string>
-    <string name="FLA_search_filter">Correspondente a \'%s\'</string>
     <string name="FLA_new_filter">Criar novo filtro</string>
     <string name="TEA_title_hint">Nome da tarefa</string>
     <string name="TEA_importance_label">Prioridade</string>

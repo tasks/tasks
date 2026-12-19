@@ -78,7 +78,6 @@
     <string name="EPr_manage_delete_all_gcal">ടാസ്‌ക്കുകൾക്കുള്ള എല്ലാ കലണ്ടർ ഇവന്റുകളും ഇല്ലാതാക്കുക</string>
     <string name="EPr_manage_delete_all_gcal_message">ടാസ്‌ക്കുകൾക്കുള്ള എല്ലാ ഇവന്റുകളും ഇല്ലാതാക്കണോ?</string>
     <string name="sort_list">ലിസ്റ്റ് പ്രകാരം</string>
-    <string name="FLA_search_filter">യോജിക്കുന്നു \'%s\'</string>
     <string name="TEA_timer_est">ഏകദേശം %s</string>
     <string name="none">ഒന്നുമില്ല</string>
     <string name="EPr_show_task_edit_comments">ടാസ്‌ക് എഡിറ്റിൽ കമന്റുകൾ കാണിക്കുക</string>

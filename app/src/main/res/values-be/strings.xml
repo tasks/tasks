@@ -47,7 +47,6 @@
     <string name="tomorrow">Заўтра</string>
     <string name="TEA_creation_date">Дата стварэння</string>
     <string name="TEA_control_importance">Прыярытэт</string>
-    <string name="FLA_search_filter">Які адпавядае «%s»</string>
     <string name="TEA_estimatedDuration_label">Колькі часу гэта зойме?</string>
     <string name="TEA_control_repeat">Паўтараць</string>
     <string name="TEA_control_notes">Апісанне</string>

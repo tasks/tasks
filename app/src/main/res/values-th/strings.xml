@@ -310,7 +310,6 @@
     <string name="TEA_elapsedDuration_label">เวลาที่ใช้ไปแล้ว</string>
     <string name="TEA_estimatedDuration_label">ใช้เวลานานแค่ไหน\?</string>
     <string name="FLA_new_filter">สร้างตัวกรองข้อมูลใหม่</string>
-    <string name="FLA_search_filter">การจับคู่ \'%s\'</string>
     <string name="sort_created">โดยเวลาการสร้าง</string>
     <string name="SSD_sort_due">โดยเรียงตามวันที่ครบกําหนด</string>
     <string name="SSD_sort_start">ตามวันที่เริ่มต้น</string>

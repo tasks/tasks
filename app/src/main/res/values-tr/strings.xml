@@ -23,7 +23,6 @@
     <string name="SSD_sort_due">Bitiş tarihine göre</string>
     <string name="SSD_sort_importance">Önceliğe göre</string>
     <string name="SSD_sort_modified">Son değiştirmeye göre</string>
-    <string name="FLA_search_filter">\'%s\' ile eşleşenler</string>
     <string name="FLA_new_filter">Yeni süzgeç oluştur</string>
     <string name="TEA_title_hint">Görev adı</string>
     <string name="TEA_importance_label">Öncelik</string>

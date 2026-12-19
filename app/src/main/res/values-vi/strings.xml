@@ -20,7 +20,6 @@
     <string name="TEA_importance_label">Sự ưu tiên</string>
     <string name="TEA_title_hint">Tên công việc</string>
     <string name="FLA_new_filter">Tạo bộ lọc mới</string>
-    <string name="FLA_search_filter">Khớp với \'%s\'</string>
     <string name="sort_created">Theo thời gian tạo</string>
     <string name="SSD_sort_modified">Theo lần sửa đổi cuối</string>
     <string name="SSD_sort_importance">Theo sự ưu tiên</string>

@@ -22,7 +22,6 @@
     <string name="SSD_sort_due">Por data de fim</string>
     <string name="SSD_sort_importance">Por importância</string>
     <string name="SSD_sort_modified">Por última alteração</string>
-    <string name="FLA_search_filter">Coincidente com %s</string>
     <string name="FLA_new_filter">Criar novo filtro</string>
     <string name="TEA_title_hint">Nome da tarefa</string>
     <string name="TEA_importance_label">Prioridade</string>

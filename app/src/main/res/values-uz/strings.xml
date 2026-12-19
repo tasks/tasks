@@ -38,7 +38,6 @@
     <string name="SSD_sort_modified">Oxirgi o\'zgartirilgan vaqti bo\'yicha</string>
     <string name="sort_created">Yaratilgan vaqti bo\'yicha</string>
     <string name="sort_list">Ro\'yxat bo\'yicha</string>
-    <string name="FLA_search_filter">\'%s\' ga mos</string>
     <string name="FLA_new_filter">Yangi filtr yaratish</string>
     <string name="TEA_title_hint">Vazifa nomi</string>
     <string name="TEA_importance_label">Muhimlik</string>

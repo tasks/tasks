@@ -22,7 +22,6 @@
     <string name="SSD_sort_due">Efter förfallodatum</string>
     <string name="SSD_sort_importance">Efter prioritet</string>
     <string name="SSD_sort_modified">Efter senaste ändring</string>
-    <string name="FLA_search_filter">Matchar ”%s”</string>
     <string name="FLA_new_filter">Skapa ett nytt filter</string>
     <string name="TEA_title_hint">Uppgiftsnamn</string>
     <string name="TEA_importance_label">Prioritet</string>

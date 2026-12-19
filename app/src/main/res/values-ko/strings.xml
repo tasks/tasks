@@ -23,7 +23,6 @@
     <string name="SSD_sort_due">마감일 기준</string>
     <string name="SSD_sort_importance">우선순위 기준</string>
     <string name="SSD_sort_modified">최종 변경일시 기준</string>
-    <string name="FLA_search_filter">\'%s\' 검색 중</string>
     <string name="FLA_new_filter">새 필터 만들기</string>
     <string name="TEA_title_hint">할일 제목</string>
     <string name="TEA_importance_label">우선순위</string>

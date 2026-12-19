@@ -23,7 +23,6 @@
     <string name="SSD_sort_due">לפי תאריך יעד</string>
     <string name="SSD_sort_importance">לפי עדיפות</string>
     <string name="SSD_sort_modified">לפי שינוי אחרון</string>
-    <string name="FLA_search_filter">מתאים ל\'%s\'</string>
     <string name="FLA_new_filter">יצירת מסנן חדש</string>
     <string name="TEA_title_hint">שם משימה</string>
     <string name="TEA_importance_label">עדיפות</string>

@@ -159,7 +159,6 @@
     <string name="write_permission_label">اصلاح وظایف</string>
     <string name="sort_options">گزینه‌های مرتب‌سازی</string>
     <string name="astrid_sort_order_summary">حالت مرتب‌سازی دستی آسترید را برای «وظایف من»، «امروز» و برچسب‌ها فعال کنید. این حالت مرتب‌سازی در به‌روزرسانی‌های آینده با «مرتب‌سازی من» جایگزین خواهد شد</string>
-    <string name="FLA_search_filter">مطابق \'%s\'</string>
     <string name="TEA_timer_est">تخمین %s</string>
     <string name="CFC_dueBefore_text">موعد انجام: ?</string>
     <string name="CFC_startBefore_text">شروع از: ?</string>

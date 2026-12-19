@@ -23,7 +23,6 @@
     <string name="SSD_sort_due">Дата завершения</string>
     <string name="SSD_sort_importance">Приоритет</string>
     <string name="SSD_sort_modified">Дата изменения</string>
-    <string name="FLA_search_filter">Соответствия с «%s»</string>
     <string name="FLA_new_filter">Создать новый фильтр</string>
     <string name="TEA_title_hint">Название задачи</string>
     <string name="TEA_importance_label">Приоритет</string>

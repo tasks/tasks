@@ -36,7 +36,6 @@
     <string name="SSD_sort_modified">Eftir nýjustu breytingum</string>
     <string name="sort_created">Eftir stofndegi</string>
     <string name="sort_list">Eftir lista</string>
-    <string name="FLA_search_filter">Passar við \'%s\'</string>
     <string name="FLA_new_filter">Búa til nýja síu</string>
     <string name="TEA_title_hint">Nafn verkefnis</string>
     <string name="TEA_importance_label">Mikilvægi</string>

@@ -345,7 +345,6 @@
   <string name="event_create_filter">create_filter</string>
   <string name="event_create_place">create_place</string>
   <string name="event_create_list">create_list</string>
-  <string name="event_search">search</string>
   <string name="event_sort_change">sort_change</string>
   <string name="event_settings_click">settings_click</string>
   <string name="event_help_and_feedback">help_and_feedback</string>

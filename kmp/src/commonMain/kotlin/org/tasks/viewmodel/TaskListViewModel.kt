@@ -32,9 +32,7 @@ import org.tasks.db.QueryUtils
 import org.tasks.filters.EmptyFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterImpl
-import org.tasks.filters.MyTasksFilter
 import org.tasks.filters.showsSortGroups
-import org.tasks.filters.SearchFilter
 import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.preferences.DefaultQueryPreferences
@@ -92,16 +90,12 @@ open class TaskListViewModel(
     private val headerFormatter: HeaderFormatter,
     private val queryPreferences: QueryPreferences = DefaultQueryPreferences(),
     private val isPerListSortEnabled: Boolean = false,
-    private val createSearchFilter: (String) -> Filter = { query ->
-        SearchFilter(title = query, query = query)
-    },
     refreshFlow: Flow<Unit> = emptyFlow(),
 ) : ViewModel() {
 
     data class State(
         val filter: Filter = EmptyFilter(),
         val now: Long = currentTimeMillis(),
-        val searchQuery: String? = null,
         val tasks: TasksResults = TasksResults.Loading,
         val tasksFilter: Filter? = null,
         val syncOngoing: Boolean = false,
@@ -113,10 +107,6 @@ open class TaskListViewModel(
 
     fun setFilter(filter: Filter) {
         _state.update { it.copy(filter = filter) }
-    }
-
-    fun setSearchQuery(query: String?) {
-        _state.update { it.copy(searchQuery = query?.trim()) }
     }
 
     fun invalidate() {
@@ -195,11 +185,7 @@ open class TaskListViewModel(
             .distinctUntilChanged()
             .throttleLatest(333)
             .map { queriedState ->
-                val filter = when {
-                    queriedState.searchQuery == null -> queriedState.filter
-                    queriedState.searchQuery.isBlank() -> MyTasksFilter(title = "My Tasks")
-                    else -> createSearchFilter(queriedState.searchQuery)
-                }
+                val filter = queriedState.filter
                 val prefs = queryPreferences(filter)
                 Triple(taskDao.fetchTasks(getQuery(prefs, filter)), prefs, queriedState)
             }
@@ -229,7 +215,6 @@ open class TaskListViewModel(
                 }
                 _state.update {
                     if (it.filter == queriedState.filter &&
-                        it.searchQuery == queriedState.searchQuery &&
                         it.collapsed == queriedState.collapsed
                     ) {
                         it.copy(

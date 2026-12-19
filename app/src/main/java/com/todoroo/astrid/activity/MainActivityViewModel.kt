@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.tasks.R
 import org.tasks.analytics.Firebase
@@ -160,8 +159,4 @@ class MainActivityViewModel @Inject constructor(
 
     suspend fun accountForNewList(): CaldavAccount =
         caldavDao.getOrCreateAccountForNewList(accountDataRepository)
-
-    fun openLastViewedFilter() = viewModelScope.launch {
-        setFilter(defaultFilterProvider.getLastViewedFilter())
-    }
 }

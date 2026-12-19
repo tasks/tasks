@@ -40,5 +40,4 @@
     <string name="astrid_sort_order_summary">ಆಸ್ಟ್ರಿಡ್‌ನ ಹಸ್ತಚಾಲಿತ ವಿಂಗಡಣೆ ಮೋಡ್ ಅನ್ನು \'ನನ್ನ ಕಾರ್ಯಗಳು\', \'ಇಂದು\' ಮತ್ತು ಟ್ಯಾಗ್‌ಗಳಿಗೆ ಸಕ್ರಿಯಗೊಳಿಸಿ. ಈ ವಿಂಗಡಣೆ ಮೋಡ್ ಭವಿಷ್ಯದ ನವೀಕರಣದಲ್ಲಿ \'ನನ್ನ ಕ್ರಮ\'ದಿಂದ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ</string>
     <string name="FLA_new_filter">ಹೊಸ ಫಿಲ್ಟರ್ ರಚಿಸಿ</string>
     <string name="sort_list">ಪಟ್ಟಿಯಿಂದ</string>
-    <string name="FLA_search_filter">\'%s\' ಗೆ ಹೊಂದಿಕೆ</string>
 </resources>

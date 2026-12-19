@@ -23,7 +23,6 @@
     <string name="SSD_sort_due">締切日時</string>
     <string name="SSD_sort_importance">優先度</string>
     <string name="SSD_sort_modified">変更日時</string>
-    <string name="FLA_search_filter">「%s」の検索結果</string>
     <string name="FLA_new_filter">新しいフィルターを作成</string>
     <string name="TEA_title_hint">タスク名</string>
     <string name="TEA_importance_label">優先度</string>

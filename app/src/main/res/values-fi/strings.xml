@@ -22,7 +22,6 @@
     <string name="SSD_sort_due">Eräpäivän mukaan</string>
     <string name="SSD_sort_importance">Prioriteetin mukaan</string>
     <string name="SSD_sort_modified">Viimeisen muutoksen mukaan</string>
-    <string name="FLA_search_filter">Täsmää \'%s\'</string>
     <string name="FLA_new_filter">Luo uusi suodatin</string>
     <string name="TEA_title_hint">Tehtävän nimi</string>
     <string name="TEA_importance_label">Tärkeys</string>

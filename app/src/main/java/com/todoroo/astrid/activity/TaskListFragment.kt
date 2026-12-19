@@ -22,14 +22,11 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LAYOUT_DIRECTION_LTR
-import androidx.activity.OnBackPressedCallback
-import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources.getDrawable
 import androidx.appcompat.view.ActionMode
-import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -134,7 +131,6 @@ import org.tasks.extensions.Context.openUri
 import org.tasks.extensions.Context.toast
 import org.tasks.extensions.Fragment.safeStartActivityForResult
 import org.tasks.extensions.hideKeyboard
-import org.tasks.extensions.setOnQueryTextListener
 import org.tasks.filters.AstridOrderingFilter
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.CustomFilter
@@ -142,7 +138,6 @@ import org.tasks.filters.Filter
 import org.tasks.filters.FilterImpl
 import org.tasks.filters.MyTasksFilter
 import org.tasks.filters.PlaceFilter
-import org.tasks.filters.SearchFilter
 import org.tasks.filters.TagFilter
 import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.time.DateFormatter
@@ -186,7 +181,7 @@ import kotlin.math.roundToInt
 
 @AndroidEntryPoint
 class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickListener,
-        MenuItem.OnActionExpandListener, SearchView.OnQueryTextListener, ActionMode.Callback,
+        ActionMode.Callback,
         TaskViewHolder.ViewHolderCallbacks {
     private val repeatConfirmationReceiver = RepeatConfirmationReceiver()
 
@@ -224,7 +219,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private var reportedFullyDrawn = false
     private val bannerAdapter = BannerAdapter()
     private lateinit var filter: Filter
-    private lateinit var search: MenuItem
     private var mode: ActionMode? = null
     lateinit var themeColor: ThemeColor
     private var onClickMenu: () -> Unit = {}
@@ -330,23 +324,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         caldavDao.watchHasWritableList()
             .onEach { hasWritableList = it }
             .launchIn(viewLifecycleOwner.lifecycleScope)
-
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if ((mainViewModel.state.value.filter as? SearchFilter)?.query?.isNotBlank() == true) {
-                    lifecycleScope.launch {
-                        mainViewModel.openLastViewedFilter()
-                    }
-                    if (search.isActionViewExpanded) {
-                        search.collapseActionView()
-                    }
-                    Timber.d("Filtro resettato")
-                } else {
-                    isEnabled = false // Disabilita il callback per consentire il comportamento predefinito
-                    requireActivity().onBackPressedDispatcher.onBackPressed()
-                }
-            }
-        })
     }
 
     fun setNavigationClickListener(onClick: () -> Unit) {
@@ -506,12 +483,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             val mainActivityState = mainViewModel.state.collectAsStateWithLifecycle().value
             val state = listViewModel.state.collectAsStateWithLifecycle().value
             val banner = listViewModel.banner.collectAsStateWithLifecycle().value
-            BackHandler(enabled = state.searchQuery != null && mainActivityState.task == null) {
-                Timber.d("onBackPressed")
-                if (search.isActionViewExpanded) {
-                    search.collapseActionView()
-                }
-            }
             TasksTheme(
                 theme = theme.themeBase.index,
                 primary = theme.themeColor.primaryColor,
@@ -728,10 +699,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             else -> null
         }?.let {
             toolbar.inflateMenu(it)
-        }
-        search = binding.toolbar.menu.findItem(R.id.menu_search).apply {
-            setOnActionExpandListener(this@TaskListFragment)
-            isVisible = false
         }
         if (isBoardSupported(requireContext())) {
             val board = menu.findItem(R.id.menu_board).setVisible(true)
@@ -1038,32 +1005,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
 
     private fun onTaskListItemClicked(task: Task?) = lifecycleScope.launch {
         mainViewModel.setTask(task)
-    }
-
-    override fun onMenuItemActionExpand(item: MenuItem): Boolean {
-        firebase.logEvent(R.string.event_search)
-        search.setOnQueryTextListener(this)
-        listViewModel.setSearchQuery("")
-        return true
-    }
-
-    override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
-        search.isVisible = false
-        search.setOnQueryTextListener(null)
-        listViewModel.setFilter(filter)
-        listViewModel.setSearchQuery(null)
-        return true
-    }
-
-    override fun onQueryTextSubmit(query: String): Boolean {
-        mainViewModel.setFilter(SearchFilter(getString(R.string.FLA_search_filter, query.trim()), query.trim()))
-        search.collapseActionView()
-        return true
-    }
-
-    override fun onQueryTextChange(query: String): Boolean {
-        listViewModel.setSearchQuery(query)
-        return true
     }
 
     override fun onCreateActionMode(actionMode: ActionMode, menu: Menu): Boolean {
