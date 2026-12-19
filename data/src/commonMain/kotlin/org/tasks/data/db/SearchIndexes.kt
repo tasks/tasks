@@ -13,11 +13,14 @@ object SearchIndexes {
 
     fun phrase(query: String): String = "\"${query.replace("\"", "\"\"")}\""
 
-    fun matches(query: String): Criterion =
-        if (canMatch(query)) {
-            Task.ID.`in`(TaskFts.TABLE.matching(phrase(query)))
+    fun matches(terms: SearchTerms): Criterion =
+        Criterion.or(terms.all.map(::matches))
+
+    private fun matches(term: String): Criterion =
+        if (canMatch(term)) {
+            Task.ID.`in`(TaskFts.TABLE.matching(phrase(term)))
         } else {
-            Criterion.or(Task.TITLE.contains(query), Task.NOTES.contains(query))
+            Criterion.or(Task.TITLE.contains(term), Task.NOTES.contains(term))
         }
 
     private fun Field.contains(term: String): Criterion =

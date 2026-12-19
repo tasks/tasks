@@ -20,6 +20,13 @@ class SearchFilterTest : TaskListTest() {
         }
 
     @Test
+    fun aVeryLongQueryStillFindsTasks() = runBlocking {
+        newTask("word1")
+
+        assertEquals(setOf("word1"), search((1..2000).joinToString(" ") { "word$it" }))
+    }
+
+    @Test
     fun matchesInsideAWord() = runBlocking {
         task("Buy milk")
         task("bread")
@@ -48,14 +55,6 @@ class SearchFilterTest : TaskListTest() {
         task("eggs", notes = "the oat milk kind")
 
         assertEquals(setOf("eggs"), search("oat milk"))
-    }
-
-    @Test
-    fun matchesTheWholePhraseNotEachWord() = runBlocking {
-        task("milk the cow")
-        task("buy milk")
-
-        assertEquals(setOf("buy milk"), search("buy milk"))
     }
 
     @Test
@@ -158,12 +157,12 @@ class SearchFilterTest : TaskListTest() {
     }
 
     @Test
-    fun quotesInTheQueryAreLiteral() = runBlocking {
+    fun quotesInsideAFragmentOrWordAreHandled() = runBlocking {
         task("say \"hi\" to mom's friend")
         task("say hi")
 
-        assertEquals(setOf("say \"hi\" to mom's friend"), search("\"hi\""))
-        assertEquals(setOf("say \"hi\" to mom's friend"), search("mom's"))
+        assertEquals(setOf("say \"hi\" to mom's friend"), search("\"mom's friend\""))
+        assertEquals(setOf("say \"hi\" to mom's friend", "say hi"), search("say \"hi\""))
     }
 
     @Test
@@ -171,7 +170,8 @@ class SearchFilterTest : TaskListTest() {
         task("milk OR bread")
         task("milk")
 
-        assertEquals(setOf("milk OR bread"), search("k OR b"))
+        assertEquals(setOf("milk OR bread"), search("\"milk OR\""))
+        assertEquals(emptySet<String?>(), search("title:milk -milk"))
     }
 
     @Test
@@ -189,5 +189,30 @@ class SearchFilterTest : TaskListTest() {
         db.tagDataDao().insert(listOf(Tag(task = task.id, name = "Groceries", tagUid = "tag-1", taskUid = task.uuid)))
 
         assertEquals(emptySet<String>(), search("groceries"))
+    }
+
+    @Test
+    fun findsTasksWithEitherWord() = runBlocking {
+        listOf("test", "android", "bread").forEach { task(it) }
+
+        assertEquals(setOf("test", "android"), search("android test"))
+    }
+
+    @Test
+    fun quotesMatchTheExactFragment() = runBlocking {
+        task("android testing strategies")
+        task("test on android")
+        task("android something something test")
+
+        assertEquals(setOf("android testing strategies"), search("\"android test\""))
+    }
+
+    @Test
+    fun syntaxCharactersAreJustText() = runBlocking {
+        task("it's 100% (really) AND* fine")
+
+        listOf("it's", "(really)", "AND*", "NOT fine", "27\" fine").forEach {
+            assertEquals(it, setOf("it's 100% (really) AND* fine"), search(it))
+        }
     }
 }

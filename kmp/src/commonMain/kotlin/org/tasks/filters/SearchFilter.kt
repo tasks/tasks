@@ -2,6 +2,7 @@ package org.tasks.filters
 
 import org.tasks.CommonParcelize
 import org.tasks.data.db.SearchIndexes
+import org.tasks.data.db.SearchTerms
 import org.tasks.data.entity.Task
 import org.tasks.data.sql.Criterion
 import org.tasks.data.sql.QueryTemplate
@@ -13,8 +14,11 @@ data class SearchFilter(
 ) : Filter() {
     override val sql: String
         get() = QueryTemplate()
-            .where(Criterion.and(Task.DELETION_DATE.eq(0), SearchIndexes.matches(query)))
+            .where(Criterion.and(Task.DELETION_DATE.eq(0), SearchIndexes.matches(terms)))
             .toString()
+
+    private val terms: SearchTerms
+        get() = SearchTerms.parse(query)
 
     override fun areItemsTheSame(other: FilterListItem): Boolean {
         return other is SearchFilter
