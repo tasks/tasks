@@ -15,6 +15,7 @@
     <string name="drawer_places">Orte</string>
     <string name="drawer_local_lists">Lokale Listen</string>
     <string name="search_no_results">Keine Ergebnisse</string>
+    <string name="action_create_new_task">Neue Aufgabe erstellen</string>
     <string name="tmrw">Mrg</string>
     <string name="tomorrow_abbrev_lowercase">mrg</string>
     <string name="tomorrow">Morgen</string>

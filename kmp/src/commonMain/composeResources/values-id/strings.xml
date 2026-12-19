@@ -77,6 +77,7 @@
     <string name="legal_disclosure_prefix_using">Dengan menggunakan Tasks.org</string>
     <string name="accept">Terima</string>
     <string name="search_no_results">Tidak ada hasil</string>
+    <string name="action_create_new_task">Buat tugas baru</string>
     <string name="subscription_required_description">Buka kunci semua fitur mulai dari $1 USD/tahun</string>
     <string name="add_task">Tambah tugas</string>
     <string name="wear_install_app">Instal di ponsel</string>

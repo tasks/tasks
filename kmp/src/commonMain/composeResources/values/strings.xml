@@ -2,6 +2,7 @@
 <resources>
     <string name="search">Search</string>
     <string name="search_no_results">No results</string>
+    <string name="action_create_new_task">Create new task</string>
     <string name="password_required">Password required</string>
     <string name="caldav_home_set_not_found">Home set not found</string>
     <string name="subscription_required_description">Unlock all features for as little as $1 USD/year</string>

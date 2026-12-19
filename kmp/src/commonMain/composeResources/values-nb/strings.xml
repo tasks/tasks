@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="action_create_new_task">Opprett nytt gjøremål</string>
     <string name="search">Søk</string>
     <string name="filter_my_tasks">Mine gjøremål</string>
     <string name="filter_notifications">Varsler</string>

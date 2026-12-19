@@ -10,6 +10,7 @@
     <string name="yesterday">Εχθές</string>
     <string name="today">Σήμερα</string>
     <string name="search_no_results">Δεν βρέθηκαν αποτελέσματα</string>
+    <string name="action_create_new_task">Δημιουργία νέας εργασίας</string>
     <string name="subscription_required_description">Ξεκλειδώστε όλες τις δυνατότητες με τόσα λίγα όσο $1 USD/ χρόνο</string>
     <string name="filter_my_tasks">Οι Εργασίες μου</string>
     <string name="filter_notifications">Ειδοποιήσεις</string>

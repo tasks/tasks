@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="action_create_new_task">สร้างงานใหม่</string>
     <string name="search">ค้น</string>
     <string name="filter_today">วันนี้</string>
     <string name="filter_my_tasks">แผนงานตอนนี้</string>

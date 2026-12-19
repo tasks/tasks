@@ -30,6 +30,7 @@
     <string name="wear_install_app">التثبيت على الهاتف</string>
     <string name="wear_unknown_error">خطأ غير معروف</string>
     <string name="search_no_results">لا نتائج</string>
+    <string name="action_create_new_task">أنشأ مهمّة جديدة</string>
     <string name="add_task">إضافة مهمة</string>
     <string name="new_task">مهمة جديدة</string>
     <string name="save">حفظ</string>

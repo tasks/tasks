@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="action_create_new_task">නව කාර්යයක් සාදන්න</string>
     <string name="search">සොයන්න</string>
     <string name="filter_my_tasks">මගේ කාර්යයන්</string>
     <string name="filter_notifications">දැනුම්දීම්</string>

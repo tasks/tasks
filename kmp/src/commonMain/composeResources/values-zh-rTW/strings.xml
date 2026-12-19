@@ -3,6 +3,7 @@
     <string name="search">搜尋</string>
     <string name="subscription_required_description">解鎖所有功能最低僅需每年 1 美元</string>
     <string name="search_no_results">沒有結果</string>
+    <string name="action_create_new_task">建立新工作</string>
     <string name="filter_my_tasks">我的工作</string>
     <string name="filter_notifications">通知</string>
     <string name="filter_snoozed">延後</string>

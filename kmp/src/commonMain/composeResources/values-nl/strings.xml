@@ -25,6 +25,7 @@
     <string name="today">Vandaag</string>
     <string name="today_lowercase">vandaag</string>
     <string name="search_no_results">Geen resultaten</string>
+    <string name="action_create_new_task">Nieuwe taak aanmaken</string>
     <string name="subscription_required_description">Ontgrendel alle functies voor maar $1 USD/jaar</string>
     <string name="add_task">Taak toevoegen</string>
     <string name="show_unstarted">Niet-gestarte weergeven</string>

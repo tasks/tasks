@@ -15,6 +15,7 @@
     <string name="yesterday">Eile</string>
     <string name="today">Täna</string>
     <string name="search_no_results">Tulemusi pole</string>
+    <string name="action_create_new_task">Loo uus ülesanne</string>
     <string name="tomorrow_lowercase">homme</string>
     <string name="tomorrow_abbrev_lowercase">hom.</string>
     <string name="today_lowercase">täna</string>

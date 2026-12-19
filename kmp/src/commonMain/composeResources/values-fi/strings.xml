@@ -30,6 +30,7 @@
     <string name="subscription_required_description">Avaa kaikkien ominaisuuksien lukitus jopa 1 $ USD/vuosi</string>
     <string name="add_task">Lisää tehtävä</string>
     <string name="search_no_results">Ei tuloksia</string>
+    <string name="action_create_new_task">Lisää uusi tehtävä</string>
     <string name="wear_install_app">Asenna puhelimeen</string>
     <string name="new_task">Uusi tehtävä</string>
     <string name="save">Tallenna</string>

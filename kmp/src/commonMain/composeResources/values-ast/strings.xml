@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="action_create_new_task">Amestar nueva xera</string>
     <string name="today">Güei</string>
     <string name="tomorrow">Mañana</string>
     <string name="yesterday">Ayeri</string>

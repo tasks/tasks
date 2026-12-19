@@ -2,6 +2,7 @@
 <resources>
     <string name="search">Ara</string>
     <string name="search_no_results">Sonuç yok</string>
+    <string name="action_create_new_task">Yeni görev oluştur</string>
     <string name="subscription_required_description">Yılda 1$ gibi düşük bir ücretle tüm özelliklerin kilidini açın</string>
     <string name="filter_my_tasks">Görevlerim</string>
     <string name="filter_notifications">Bildirimler</string>
