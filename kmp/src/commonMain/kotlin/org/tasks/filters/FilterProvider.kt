@@ -79,6 +79,18 @@ class FilterProvider(
         getAllFilters(showCreate = false, hideUnused = false, forceExpand = true)
             .filterIsInstance<Filter>()
 
+    suspend fun searchableFilters(): List<Filter> =
+        FilterProvider(
+            filterDao = filterDao,
+            tagDataDao = tagDataDao,
+            caldavDao = caldavDao,
+            configuration = object : DrawerConfiguration {},
+            locationDao = locationDao,
+            taskDao = taskDao,
+            tasksPreferences = tasksPreferences,
+            purchaseState = purchaseState,
+        ).allFilters()
+
     suspend fun filterPickerItems(): List<FilterListItem> =
             getAllFilters(showCreate = false, showCreateList = true, showSignIn = true)
 

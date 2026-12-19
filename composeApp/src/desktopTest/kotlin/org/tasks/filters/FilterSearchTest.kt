@@ -1,0 +1,130 @@
+package org.tasks.filters
+
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.mockito.kotlin.mock
+import org.tasks.InMemoryDataStore
+import org.tasks.TaskListTest
+import org.tasks.compose.drawer.DrawerConfiguration
+import org.tasks.data.entity.Place
+import org.tasks.data.entity.TagData
+import org.tasks.preferences.TasksPreferences
+
+class FilterSearchTest : TaskListTest() {
+    private fun filterSearch(configuration: DrawerConfiguration = object : DrawerConfiguration {}) = FilterSearch(
+        filterProvider = FilterProvider(
+            filterDao = db.filterDao(),
+            tagDataDao = db.tagDataDao(),
+            caldavDao = caldavDao,
+            configuration = configuration,
+            locationDao = db.locationDao(),
+            taskDao = taskDao,
+            tasksPreferences = TasksPreferences(InMemoryDataStore()),
+            purchaseState = mock(),
+        ),
+        searchDao = db.searchDao(),
+        taskDao = taskDao,
+        purchaseState = mock(),
+    )
+
+    private suspend fun search(
+        query: String,
+        configuration: DrawerConfiguration = object : DrawerConfiguration {},
+    ) = filterSearch(configuration).search(query).map { it.filter }
+
+    @Test
+    fun findsEachKindByName() = runBlocking {
+        db.tagDataDao().insert(TagData(name = "Groceries"))
+        db.locationDao().insert(Place(name = "Grocer's", address = "1 Elm Street"))
+        db.filterDao().insert(org.tasks.data.entity.Filter(title = "Grocery run", sql = "WHERE 1"))
+        caldavDao.update(caldavDao.getCalendar(CALENDAR)!!.copy(name = "Grocery list"))
+        db.tagDataDao().insert(TagData(name = "Work"))
+
+        val results = search("groc")
+
+        assertEquals(
+            setOf("Groceries", "Grocer's", "Grocery run", "Grocery list"),
+            results.map { it.title }.toSet(),
+        )
+        assertEquals(
+            setOf(TagFilter::class, PlaceFilter::class, CustomFilter::class, CaldavFilter::class),
+            results.map { it::class }.toSet(),
+        )
+    }
+
+    @Test
+    fun findsPlacesByAddress() = runBlocking {
+        db.locationDao().insert(Place(name = "Home", address = "1 Elm Street"))
+
+        assertEquals(listOf("Home"), search("elm st").map { it.title })
+    }
+
+    @Test
+    fun findsBuiltInFilters() = runBlocking {
+        assertEquals(listOf(MyTasksFilter::class), search("my tasks").map { it::class })
+    }
+
+    @Test
+    fun builtInFiltersIgnoreAccents() = runBlocking {
+        assertEquals(listOf(MyTasksFilter::class), search("m\u00FD t\u00E3sks").map { it::class }.distinct())
+    }
+
+    @Test
+    fun blankQueryFindsNothing() = runBlocking {
+        db.tagDataDao().insert(TagData(name = "Groceries"))
+
+        assertEquals(emptyList<Filter>(), search("  "))
+    }
+
+    @Test
+    fun ignoresWhatTheDrawerIsSetToHide() = runBlocking {
+        db.tagDataDao().insert(TagData(name = "Groceries"))
+        db.locationDao().insert(Place(name = "Grocer's"))
+        db.filterDao().insert(org.tasks.data.entity.Filter(title = "Grocery run", sql = "WHERE 1"))
+        val hidden = object : DrawerConfiguration {
+            override val filtersEnabled = false
+            override val tagsEnabled = false
+            override val placesEnabled = false
+            override val hideUnusedTags = true
+            override val hideUnusedPlaces = true
+            override val todayFilter = false
+        }
+
+        assertEquals(
+            setOf("Groceries", "Grocer's", "Grocery run"),
+            search("groc", hidden).map { it.title }.toSet(),
+        )
+        assertEquals(listOf(TodayFilter::class), search("today", hidden).map { it::class })
+    }
+
+    @Test
+    fun findsEitherWordWithTheBestMatchesFirst() = runBlocking {
+        listOf("Android", "Test", "Work", "Testing on Android").forEach {
+            db.tagDataDao().insert(TagData(name = it))
+        }
+
+        val results = search("android test").map { it.title }
+
+        assertEquals("Testing on Android", results.first())
+        assertEquals(setOf("Android", "Test"), results.drop(1).toSet())
+    }
+
+    @Test
+    fun shortWordsMatchAlongsideLongerOnes() = runBlocking {
+        listOf("ML", "LLM", "Work").forEach {
+            db.tagDataDao().insert(TagData(name = it))
+        }
+
+        assertEquals(setOf("ML", "LLM"), search("ml llm").map { it.title }.toSet())
+    }
+
+    @Test
+    fun quotesMatchTheExactName() = runBlocking {
+        listOf("Android", "Testing on Android", "Android testing").forEach {
+            db.tagDataDao().insert(TagData(name = it))
+        }
+
+        assertEquals(listOf("Android testing"), search("\"android test\"").map { it.title })
+    }
+}

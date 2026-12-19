@@ -30,3 +30,13 @@ data class SearchFilter(
 
     override fun supportsHiddenTasks() = false
 }
+
+enum class SearchSection { LIST, TAG, PLACE, FILTER }
+
+val Filter.searchSection: SearchSection
+    get() = when (this) {
+        is CaldavFilter -> SearchSection.LIST
+        is TagFilter -> SearchSection.TAG
+        is PlaceFilter -> SearchSection.PLACE
+        else -> SearchSection.FILTER
+    }

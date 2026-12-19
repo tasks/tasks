@@ -126,6 +126,8 @@ import org.tasks.sync.microsoft.MicrosoftClientProvider
 import org.tasks.sync.microsoft.MicrosoftSynchronizer
 import org.tasks.sync.microsoft.MicrosoftTokenProvider
 import org.tasks.tasklist.HeaderFormatter
+import org.tasks.filters.FilterSearch
+import org.tasks.data.dao.SearchDao
 import org.tasks.themes.ColorProvider
 import org.tasks.viewmodel.DrawerViewModel
 import org.tasks.viewmodel.PendingTaskSaves
@@ -276,6 +278,10 @@ class ApplicationModule {
 
     @Provides
     @Singleton
+    fun getSearchDao(db: Database) = db.searchDao()
+
+    @Provides
+    @Singleton
     fun providePlayPurchases(
         store: PlayPurchaseStore,
         verifier: PlayPurchaseVerifier,
@@ -295,6 +301,19 @@ class ApplicationModule {
     @Provides
     fun providesDrawerConfiguration(preferences: Preferences): DrawerConfiguration =
         PreferenceDrawerConfiguration(preferences)
+
+    @Provides
+    fun providesFilterSearch(
+        filterProvider: FilterProvider,
+        searchDao: SearchDao,
+        taskDao: TaskDao,
+        purchaseState: PurchaseState,
+    ) = FilterSearch(
+        filterProvider = filterProvider,
+        searchDao = searchDao,
+        taskDao = taskDao,
+        purchaseState = purchaseState,
+    )
 
     @Provides
     fun providesFilterProvider(

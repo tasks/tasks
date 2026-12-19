@@ -1,22 +1,27 @@
 package org.tasks.viewmodel
 
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import org.tasks.compose.drawer.DrawerItem
+import org.tasks.compose.throttleLatest
 import org.tasks.data.TaskSaver
 import org.tasks.data.dao.DeletionDao
 import org.tasks.data.dao.TaskDao
@@ -43,6 +48,7 @@ const val SEARCH_DEBOUNCE_MILLIS = 300L
 data class SearchResults(
     val filter: Filter = EmptyFilter(),
     val tasks: TasksResults = TasksResults.Loading,
+    val matchingFilters: List<DrawerItem.Filter> = emptyList(),
 )
 
 open class SearchViewModel(
@@ -55,6 +61,7 @@ open class SearchViewModel(
     headerFormatter: HeaderFormatter,
     queryPreferences: QueryPreferences = DefaultQueryPreferences(),
     refreshFlow: Flow<Unit> = emptyFlow(),
+    private val searchFilters: suspend (String) -> List<DrawerItem.Filter> = { emptyList() },
 ) : TaskListViewModel(
     taskDao = taskDao,
     taskDeleter = taskDeleter,
@@ -69,14 +76,22 @@ open class SearchViewModel(
     private val _query = MutableStateFlow("")
     val query = _query.asStateFlow()
 
-    val results: StateFlow<SearchResults> = state
-        .mapNotNull {
-            when (it.filter) {
-                is EmptyFilter -> SearchResults()
-                it.tasksFilter -> SearchResults(filter = it.filter, tasks = it.tasks)
-                else -> null
-            }
+    private val matches = MutableStateFlow(Matches(EmptyFilter(), emptyList()))
+
+    val results: StateFlow<SearchResults> = combine(state, matches) { state, matches ->
+        val filter = state.filter
+        when {
+            filter is EmptyFilter -> SearchResults()
+            filter == state.tasksFilter && filter == matches.filter ->
+                SearchResults(
+                    filter = filter,
+                    tasks = state.tasks,
+                    matchingFilters = matches.filters,
+                )
+            else -> null
         }
+    }
+        .filterNotNull()
         .stateIn(viewModelScope, SharingStarted.Eagerly, SearchResults())
 
     init {
@@ -87,15 +102,43 @@ open class SearchViewModel(
             .debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MILLIS }
             .map { searchFilter(it) }
             .distinctUntilChanged()
-            .onEach(::setFilter)
+            .onEach { setFilter(it) }
+            .launchIn(viewModelScope)
+
+        state
+            .map { it.filter to it.now }
+            .distinctUntilChanged()
+            .throttleLatest(333)
+            .map { (filter, _) -> Matches(filter, matchingFilters(filter)) }
+            .onEach { matches.value = it }
             .flowOn(Dispatchers.Default)
             .launchIn(viewModelScope)
     }
+
+    private suspend fun matchingFilters(filter: Filter): List<DrawerItem.Filter> =
+        if (filter !is SearchFilter) {
+            emptyList()
+        } else {
+            try {
+                searchFilters(filter.query)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.e(e) { "Failed to search lists" }
+                emptyList()
+            }
+        }
 
     override fun queryPreferences(filter: Filter): QueryPreferences =
         super.queryPreferences(filter).withoutGroups()
 
     fun setQuery(query: String) {
         _query.value = query
+    }
+
+    private data class Matches(val filter: Filter, val filters: List<DrawerItem.Filter>)
+
+    companion object {
+        private val log = Logger.withTag("SearchViewModel")
     }
 }

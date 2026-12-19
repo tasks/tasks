@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
@@ -30,9 +31,20 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.tasks.compose.chips.ChipDataProvider
+import org.tasks.compose.drawer.DrawerItem
 import org.tasks.data.TaskContainer
+import org.tasks.data.entity.CaldavAccount
+import org.tasks.data.entity.CaldavCalendar
+import org.tasks.data.entity.Place
+import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
 import org.tasks.filters.CaldavListCache
+import org.tasks.filters.CaldavFilter
+import org.tasks.filters.Filter
+import org.tasks.filters.MyTasksFilter
+import org.tasks.filters.PlaceFilter
+import org.tasks.filters.SearchSection
+import org.tasks.filters.TagFilter
 import org.tasks.tasklist.SectionedDataSource
 import org.tasks.tasklist.TasksResults
 import org.tasks.viewmodel.SearchResults
@@ -59,6 +71,7 @@ class SearchScreenTest {
     private class Calls {
         val queries = mutableListOf<String>()
         val opened = mutableListOf<Long>()
+        val filters = mutableListOf<Filter>()
         var backs = 0
     }
 
@@ -66,19 +79,21 @@ class SearchScreenTest {
         query: String,
         tasks: TasksResults,
         calls: Calls = Calls(),
-    ) = show({ query }, tasks, calls)
+        matchingFilters: () -> List<DrawerItem.Filter> = { emptyList() },
+    ) = show({ query }, tasks, calls, matchingFilters)
 
     private fun androidx.compose.ui.test.ComposeUiTest.show(
         query: () -> String,
         tasks: TasksResults,
         calls: Calls = Calls(),
+        matchingFilters: () -> List<DrawerItem.Filter> = { emptyList() },
         searched: () -> String = query,
         currentTasks: () -> TasksResults = { tasks },
     ) = setContent {
         MaterialTheme {
             SearchScreen(
                 query = query(),
-                results = SearchResults(searchFilter(searched()), currentTasks()),
+                results = SearchResults(searchFilter(searched()), currentTasks(), matchingFilters()),
                 chipDataProvider = chips,
                 deletions = emptyMap(),
                 onQueryChange = { calls.queries.add(it) },
@@ -87,7 +102,7 @@ class SearchScreenTest {
                 onCompleteTask = { _, _ -> },
                 onToggleGroup = {},
                 onToggleSubtasks = { _, _ -> },
-                onFilterClick = {},
+                onFilterClick = { calls.filters.add(it) },
             )
         }
     }
@@ -128,15 +143,41 @@ class SearchScreenTest {
         assertEquals(listOf("milk"), calls.queries)
     }
 
+    private val groceries = TagFilter(TagData(name = "Groceries"))
+
+    private val groceriesItem = DrawerItem.Filter(title = "Groceries", icon = null, filter = groceries)
+
+    @Test
+    fun matchingListsOpenWhenClicked() = runComposeUiTest {
+        val calls = Calls()
+        show(query = "groc", tasks = results(milk), calls = calls, matchingFilters = { listOf(groceriesItem) })
+        waitUntil { onAllNodes(hasText("Groceries")).fetchSemanticsNodes().isNotEmpty() }
+
+        onNodeWithText("Groceries").performClick()
+
+        assertEquals(listOf<Filter>(groceries), calls.filters)
+    }
+
+    @Test
+    fun aMatchingListIsAResultEvenWithoutTasks() = runComposeUiTest {
+        show(query = "groc", tasks = results(), matchingFilters = { listOf(groceriesItem) })
+        waitUntil { onAllNodes(hasText("Groceries")).fetchSemanticsNodes().isNotEmpty() }
+
+        assertEquals(0, onAllNodes(hasText("No results")).fetchSemanticsNodes().size)
+        assertEquals(1, onAllNodes(hasText("Tags")).fetchSemanticsNodes().size)
+    }
+
     @Test
     fun newResultsStartAtTheTop() = runComposeUiTest {
         val searched = mutableStateOf("gro")
+        val lists = mutableStateOf(emptyList<DrawerItem.Filter>())
         val many = (1L..50L).map {
             TaskContainer(task = Task(id = it, title = "Grocery $it", remoteId = "uuid-$it"))
         }
         show(
             query = { "groc" },
             tasks = results(*many.toTypedArray()),
+            matchingFilters = { lists.value },
             searched = { searched.value },
         )
         waitUntil { count("Grocery 1") > 0 }
@@ -144,10 +185,14 @@ class SearchScreenTest {
         waitForIdle()
         assertEquals(0, count("Grocery 1"))
 
-        searched.value = "groc"
+        Snapshot.withMutableSnapshot {
+            searched.value = "groc"
+            lists.value = listOf(groceriesItem)
+        }
 
         waitForIdle()
-        onNodeWithText("Grocery 1").assertIsDisplayed()
+        onNodeWithText("Tags").assertIsDisplayed()
+        onNodeWithText("Groceries").assertIsDisplayed()
     }
 
     @Test
@@ -159,11 +204,103 @@ class SearchScreenTest {
         assertEquals(0, count("No results"))
     }
 
+    private fun item(filter: Filter) = DrawerItem.Filter(title = filter.title!!, icon = null, filter = filter)
+
+    private fun tags(count: Int) =
+        (1..count).map { item(TagFilter(TagData(id = it.toLong(), remoteId = "tag-$it", name = "Tag $it"))) }
+
+    private fun places(count: Int) =
+        (1..count).map { item(PlaceFilter(Place(id = it.toLong(), uid = "place-$it", name = "Place $it"))) }
+
     private fun androidx.compose.ui.test.ComposeUiTest.count(text: String) =
         onAllNodes(hasText(text)).fetchSemanticsNodes().size
 
     private fun androidx.compose.ui.test.ComposeUiTest.top(text: String) =
         onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top
+
+    @Test
+    fun matchesAreGroupedByKindInDrawerOrder() = runComposeUiTest {
+        val list = item(
+            CaldavFilter(
+                calendar = CaldavCalendar(uuid = "list", account = "account", name = "My list"),
+                account = CaldavAccount(uuid = "account"),
+            )
+        )
+        val filter = item(MyTasksFilter(title = "My filter"))
+        show(query = "x", tasks = results(), matchingFilters = { listOf(list) + places(1) + tags(1) + filter })
+        waitUntil { count("My list") > 0 }
+
+        val rows = listOf("Filters", "My filter", "Tags", "Tag 1", "Places", "Place 1", "Lists", "My list")
+
+        assertEquals(rows, rows.sortedBy { top(it) })
+    }
+
+    @Test
+    fun kindsWithoutMatchesHaveNoHeader() = runComposeUiTest {
+        show(query = "x", tasks = results(), matchingFilters = { tags(1) })
+        waitUntil { count("Tag 1") > 0 }
+
+        assertEquals(listOf(0, 1, 0, 0), listOf("Filters", "Tags", "Places", "Lists").map { count(it) })
+    }
+
+    @Test
+    fun showMoreExpandsOnlyItsOwnSection() = runComposeUiTest {
+        show(query = "x", tasks = results(), matchingFilters = { tags(5) + places(5) })
+        waitUntil { count("Tag 1") > 0 }
+        assertEquals(listOf(1, 0, 1, 0), listOf("Tag 3", "Tag 4", "Place 3", "Place 4").map { count(it) })
+
+        onNodeWithTag(searchShowMoreTag(SearchSection.TAG)).performClick()
+        waitForIdle()
+
+        assertEquals(listOf(1, 1, 1, 0), listOf("Tag 4", "Tag 5", "Place 3", "Place 4").map { count(it) })
+        onNodeWithTag(searchShowMoreTag(SearchSection.TAG)).assertDoesNotExist()
+    }
+
+    @Test
+    fun showMoreNeverHidesASingleMatch() = runComposeUiTest {
+        show(query = "x", tasks = results(), matchingFilters = { tags(4) + places(5) })
+        waitUntil { count("Tag 1") > 0 }
+
+        assertEquals(listOf(1, 1, 0, 0), listOf("Tag 4", "Place 3", "Place 4", "Place 5").map { count(it) })
+        onNodeWithTag(searchShowMoreTag(SearchSection.TAG)).assertDoesNotExist()
+        onNodeWithTag(searchShowMoreTag(SearchSection.PLACE)).assertExists()
+    }
+
+    @Test
+    fun sectionsStayExpandedUntilNewResultsArrive() = runComposeUiTest {
+        val query = mutableStateOf("x")
+        val searched = mutableStateOf("x")
+        show(
+            query = { query.value },
+            tasks = results(),
+            matchingFilters = { tags(5) },
+            searched = { searched.value },
+        )
+        waitUntil { count("Tag 1") > 0 }
+        onNodeWithTag(searchShowMoreTag(SearchSection.TAG)).performClick()
+        waitForIdle()
+
+        query.value = "xy"
+        waitForIdle()
+        assertEquals(1, count("Tag 5"))
+
+        searched.value = "xy"
+        waitForIdle()
+        assertEquals(0, count("Tag 5"))
+    }
+
+    @Test
+    fun tasksAreHeadedOnlyWhenListsMatchToo() = runComposeUiTest {
+        val lists = mutableStateOf(tags(1))
+        show(query = "x", tasks = results(milk), matchingFilters = { lists.value })
+        waitUntil { count("Buy milk") > 0 }
+
+        assertEquals(listOf("Tag 1", "Tasks", "Buy milk"), listOf("Tasks", "Buy milk", "Tag 1").sortedBy { top(it) })
+
+        lists.value = emptyList()
+        waitForIdle()
+        assertEquals(0, count("Tasks"))
+    }
 
     @Test
     fun theSearchBarFillsTheWidthAndHoldsTheBackArrow() = runComposeUiTest {

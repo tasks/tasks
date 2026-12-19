@@ -138,6 +138,7 @@ import org.tasks.viewmodel.SortSettingsViewModel
 import org.tasks.viewmodel.TaskDefaultsViewModel
 import org.tasks.viewmodel.TaskEditViewModel
 import org.tasks.viewmodel.SearchViewModel
+import org.tasks.filters.FilterSearch
 import org.tasks.viewmodel.TaskListViewModel
 import org.tasks.board.BoardViewModel
 import org.tasks.filters.Filter
@@ -164,6 +165,7 @@ val coreModule: Module = module {
     single { get<Database>().upgraderDao() }
     single { get<Database>().principalDao() }
     single { get<Database>().completionDao() }
+    single { get<Database>().searchDao() }
     single { get<Database>().userActivityDao() }
     single { get<Database>().taskAttachmentDao() }
     single { get<Database>().taskListMetadataDao() }
@@ -462,6 +464,7 @@ val coreModule: Module = module {
         }
     }
     factory { FilterProvider(get(), get(), get(), get(), get(), get(), get(), get()) }
+    factory { FilterSearch(get(), get(), get(), get()) }
     singleOf(::CaldavListCache)
     singleOf(::HeaderFormatter)
     singleOf(::ChipDataProvider)
@@ -805,6 +808,7 @@ val coreModule: Module = module {
             headerFormatter = get(),
             queryPreferences = get(),
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
+            searchFilters = get<FilterSearch>()::search,
         )
     }
     viewModel { params ->

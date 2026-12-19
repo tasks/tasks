@@ -24,6 +24,7 @@ import org.tasks.data.dao.PrincipalDao
 import org.tasks.data.dao.TagDao
 import org.tasks.data.dao.TagDataDao
 import org.tasks.data.dao.TaskAttachmentDao
+import org.tasks.data.dao.SearchDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.dao.TaskListMetadataDao
 import org.tasks.data.dao.UpgraderDao
@@ -117,6 +118,7 @@ abstract class Database : RoomDatabase() {
     abstract fun principalDao(): PrincipalDao
     abstract fun completionDao(): CompletionDao
     abstract fun metadataDao(): MetadataDao
+    abstract fun searchDao(): SearchDao
 
     /** @return human-readable database name for debugging
      */

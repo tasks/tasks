@@ -2,12 +2,16 @@ package org.tasks.compose.search
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +21,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -42,20 +47,32 @@ import org.tasks.compose.CollapsingHeader
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.components.SearchBar
 import org.tasks.compose.components.SymbolIcon
+import org.tasks.compose.drawer.FilterItem
+import org.tasks.compose.drawer.MenuRow
 import org.tasks.compose.tasklist.TaskList
 import org.tasks.data.TaskContainer
 import org.tasks.filters.Filter
+import org.tasks.filters.SearchSection
+import org.tasks.filters.searchSection
 import org.tasks.tasklist.TasksResults
 import org.tasks.themes.TasksIcons
 import org.tasks.viewmodel.SearchResults
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
+import tasks.kmp.generated.resources.drawer_filters
+import tasks.kmp.generated.resources.drawer_places
+import tasks.kmp.generated.resources.drawer_tags
+import tasks.kmp.generated.resources.lists
 import tasks.kmp.generated.resources.tasks
 import tasks.kmp.generated.resources.search
 import tasks.kmp.generated.resources.search_no_results
+import tasks.kmp.generated.resources.show_more
 
 const val SEARCH_FIELD_TAG = "search-field"
 const val SEARCH_HEADER_TAG = "search-header"
+const val SEARCH_SECTION_LIMIT = 3
+
+fun searchShowMoreTag(kind: SearchSection) = "search-show-more-$kind"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,10 +95,12 @@ fun SearchScreen(
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
-    val (filter, tasksResults) = results
+    val (filter, tasksResults, matchingFilters) = results
     val listState = rememberSaveable(filter, saver = LazyListState.Saver) { LazyListState() }
+    val sections = remember(matchingFilters) { matchingFilters.groupBy { it.filter.searchSection } }
+    var expandedSections by rememberSaveable(filter) { mutableStateOf(emptyList<SearchSection>()) }
     val tasks = (tasksResults as? TasksResults.Results)?.tasks
-    val hasResults = query.isNotBlank() && tasks != null && tasks.size > 0
+    val hasResults = query.isNotBlank() && tasks != null && (tasks.size > 0 || matchingFilters.isNotEmpty())
     val header = remember { CollapsingHeader() }
     LaunchedEffect(query, filter, hasResults) {
         header.expand()
@@ -131,6 +150,32 @@ fun SearchScreen(
                         onToggleSubtasks = onToggleSubtasks,
                         onFilterClick = onFilterClick,
                         is24Hour = is24Hour,
+                        header = {
+                            if (matchingFilters.isNotEmpty()) {
+                                FILTER_SECTIONS.forEach { kind ->
+                                    section(
+                                        kind = kind,
+                                        matches = sections[kind].orEmpty(),
+                                        key = { it.key() },
+                                        expanded = kind in expandedSections,
+                                        onExpand = { expandedSections = expandedSections + kind },
+                                    ) { item ->
+                                        FilterItem(
+                                            item = item,
+                                            onClick = {
+                                                keyboard?.hide()
+                                                onFilterClick(item.filter)
+                                            },
+                                        )
+                                    }
+                                }
+                                if (tasks.size > 0) {
+                                    item(key = "tasks-header") {
+                                        SectionTitle(stringResource(Res.string.tasks))
+                                    }
+                                }
+                            }
+                        },
                     )
                 }
             }
@@ -178,6 +223,71 @@ fun SearchScreen(
         if (query.isEmpty()) {
             delay(100)
             focusRequester.requestFocus()
+        }
+    }
+}
+
+private val FILTER_SECTIONS = listOf(
+    SearchSection.FILTER,
+    SearchSection.TAG,
+    SearchSection.PLACE,
+    SearchSection.LIST,
+)
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+}
+
+private fun <T> LazyListScope.section(
+    kind: SearchSection,
+    matches: List<T>,
+    key: (T) -> Any,
+    expanded: Boolean,
+    onExpand: () -> Unit,
+    row: @Composable (T) -> Unit,
+) {
+    if (matches.isEmpty()) return
+    val showAll = expanded || matches.size <= SEARCH_SECTION_LIMIT + 1
+    item(key = "header-$kind") {
+        SectionTitle(
+            stringResource(
+                when (kind) {
+                    SearchSection.LIST -> Res.string.lists
+                    SearchSection.TAG -> Res.string.drawer_tags
+                    SearchSection.PLACE -> Res.string.drawer_places
+                    SearchSection.FILTER -> Res.string.drawer_filters
+                }
+            )
+        )
+    }
+    items(
+        items = if (showAll) matches else matches.take(SEARCH_SECTION_LIMIT),
+        key = { "$kind-${key(it)}" },
+    ) { row(it) }
+    if (!showAll) {
+        item(key = "more-$kind") {
+            MenuRow(
+                modifier = Modifier.testTag(searchShowMoreTag(kind)),
+                onClick = onExpand,
+            ) {
+                SymbolIcon(
+                    name = TasksIcons.KEYBOARD_ARROW_DOWN,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(
+                    text = stringResource(Res.string.show_more),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }

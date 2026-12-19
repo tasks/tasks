@@ -2,6 +2,7 @@ package org.tasks.viewmodel
 
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.coroutineScope
@@ -10,7 +11,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -25,8 +25,11 @@ import org.mockito.kotlin.stub
 import org.tasks.InMemoryDataStore
 import org.tasks.MainDispatcherRule
 import org.tasks.TaskListTest
+import org.tasks.compose.drawer.DrawerItem
 import org.tasks.data.TaskContainer
+import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
+import org.tasks.filters.TagFilter
 import org.tasks.filters.EmptyFilter
 import org.tasks.filters.SearchFilter
 import org.tasks.preferences.TasksPreferences
@@ -34,6 +37,7 @@ import org.tasks.service.TaskCompleter
 import org.tasks.tasklist.HeaderFormatter
 import org.tasks.tasklist.TasksResults
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 
 class SearchViewModelTest : TaskListTest() {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
@@ -52,7 +56,9 @@ class SearchViewModelTest : TaskListTest() {
         }
     }
 
-    private fun viewModel() = SearchViewModel(
+    private fun viewModel(
+        searchFilters: suspend (String) -> List<DrawerItem.Filter> = { emptyList() },
+    ) = SearchViewModel(
         taskDao = taskDao,
         taskDeleter = mock(),
         deletionDao = mock(),
@@ -60,6 +66,7 @@ class SearchViewModelTest : TaskListTest() {
         taskCompleter = taskCompleter,
         tasksPreferences = TasksPreferences(InMemoryDataStore()),
         headerFormatter = HeaderFormatter(mock()),
+        searchFilters = searchFilters,
     ).also {
         created.add(it)
         viewModels.put("vm${viewModels.keys().size}", it)
@@ -170,6 +177,24 @@ class SearchViewModelTest : TaskListTest() {
         viewModel.assertSettlesOn("more milk")
     }
 
+    @Test
+    fun publishesMatchingListsForTheTrimmedQuery() = runBlocking {
+        val searched = mutableListOf<String>()
+        val viewModel = viewModel { query ->
+            searched.add(query)
+            listOf(groceries)
+        }
+
+        viewModel.setQuery(" groc ")
+
+        assertEquals(listOf(groceries), withTimeout(5_000) { viewModel.results.first { it.matchingFilters.isNotEmpty() }.matchingFilters })
+        assertEquals(listOf("groc"), searched)
+
+        viewModel.setQuery("")
+
+        assertEquals(emptyList<DrawerItem.Filter>(), withTimeout(5_000) { viewModel.results.first { it.matchingFilters.isEmpty() }.matchingFilters })
+    }
+
     private suspend fun SearchViewModel.recordingResults(
         block: suspend (List<SearchResults>) -> Unit,
     ) = coroutineScope {
@@ -179,10 +204,53 @@ class SearchViewModelTest : TaskListTest() {
         job.cancel()
     }
 
+    private val groceries =
+        DrawerItem.Filter(title = "Groceries", icon = null, filter = TagFilter(TagData(name = "Groceries")))
+
+    @Test
+    fun holdsTasksUntilSlowListMatchesArrive() = runBlocking {
+        newTask("groc")
+        val gate = CompletableDeferred<Unit>()
+        val viewModel = viewModel {
+            gate.await()
+            listOf(groceries)
+        }
+
+        viewModel.recordingResults { seen ->
+            viewModel.setQuery("groc")
+            withTimeout(5_000) { viewModel.state.first { it.tasksFilter is SearchFilter } }
+            delay(200)
+            assertEquals(listOf(SearchResults()), seen)
+
+            gate.complete(Unit)
+            viewModel.assertSettlesOn("groc")
+
+            assertEquals(2, seen.size)
+            assertEquals(listOf(groceries), seen.last().matchingFilters)
+        }
+    }
+
+    @Test
+    fun refreshesMatchingListsWhenTasksChange() = runBlocking {
+        val count = AtomicInteger()
+        val viewModel = viewModel { listOf(groceries.copy(count = count.incrementAndGet())) }
+
+        viewModel.setQuery("groc")
+        withTimeout(5_000) { viewModel.results.first { it.matchingFilters.singleOrNull()?.count == 1 } }
+
+        viewModel.invalidate()
+        withTimeout(5_000) { viewModel.results.first { it.matchingFilters.singleOrNull()?.count == 2 } }
+        Unit
+    }
+
     @Test
     fun typingSearchesOnceItSettles() = runBlocking {
         newTask("groc")
-        val viewModel = viewModel()
+        val searched = CopyOnWriteArrayList<String>()
+        val viewModel = viewModel { query ->
+            searched.add(query)
+            listOf(groceries)
+        }
 
         viewModel.recordingResults { seen ->
             listOf("g", "gr", "gro", "groc").forEach {
@@ -191,8 +259,29 @@ class SearchViewModelTest : TaskListTest() {
             }
             viewModel.assertSettlesOn("groc")
 
+            assertEquals(listOf("groc"), searched)
             assertEquals(2, seen.size)
         }
+    }
+
+    @Test
+    fun keepsTheOldResultsUntilTheNewOnesAreReady() = runBlocking {
+        newTask("milk")
+        newTask("bread")
+        val gate = CompletableDeferred<Unit>()
+        val viewModel = viewModel { query ->
+            if (query == "bread") gate.await()
+            emptyList()
+        }
+        viewModel.setQuery("milk")
+        viewModel.assertResults("milk")
+
+        viewModel.setQuery("bread")
+        withTimeout(5_000) { viewModel.state.first { (it.tasksFilter as? SearchFilter)?.query == "bread" } }
+        assertEquals(setOf("milk"), viewModel.titles())
+
+        gate.complete(Unit)
+        viewModel.assertSettlesOn("bread")
     }
 
     @Test
