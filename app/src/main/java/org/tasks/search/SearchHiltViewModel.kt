@@ -1,0 +1,37 @@
+package org.tasks.search
+
+import dagger.hilt.android.lifecycle.HiltViewModel
+import org.tasks.broadcast.ComposeRefreshBroadcaster
+import org.tasks.data.TaskSaver
+import org.tasks.data.dao.DeletionDao
+import org.tasks.data.dao.TaskDao
+import org.tasks.preferences.Preferences
+import org.tasks.preferences.TasksPreferences
+import org.tasks.service.TaskCompleter
+import org.tasks.service.TaskDeleter
+import org.tasks.tasklist.HeaderFormatter
+import org.tasks.viewmodel.SearchViewModel
+import javax.inject.Inject
+
+@HiltViewModel
+class SearchHiltViewModel @Inject constructor(
+    taskDao: TaskDao,
+    taskDeleter: TaskDeleter,
+    deletionDao: DeletionDao,
+    taskSaver: TaskSaver,
+    taskCompleter: TaskCompleter,
+    tasksPreferences: TasksPreferences,
+    headerFormatter: HeaderFormatter,
+    preferences: Preferences,
+    composeRefreshBroadcaster: ComposeRefreshBroadcaster,
+) : SearchViewModel(
+    taskDao = taskDao,
+    taskDeleter = taskDeleter,
+    deletionDao = deletionDao,
+    taskSaver = taskSaver,
+    taskCompleter = taskCompleter,
+    tasksPreferences = tasksPreferences,
+    headerFormatter = headerFormatter,
+    queryPreferences = preferences,
+    refreshFlow = composeRefreshBroadcaster.refreshes,
+)

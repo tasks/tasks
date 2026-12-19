@@ -1,0 +1,118 @@
+package org.tasks.search
+
+import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
+import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
+import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+import org.tasks.compose.home.SystemBarScrim
+import org.tasks.compose.chips.ChipDataProvider
+import org.tasks.compose.home.TaskDetailPane
+import org.tasks.compose.home.rememberTaskPaneNavigator
+import org.tasks.compose.search.SearchScreen
+import org.tasks.data.SubtaskTreeRegistry
+import org.tasks.data.entity.Task
+import org.tasks.filters.Filter
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+fun SearchRoute(
+    task: Task?,
+    chipDataProvider: ChipDataProvider,
+    subtaskTrees: SubtaskTreeRegistry,
+    onTaskClick: (Task) -> Unit,
+    onCompleteTask: () -> Unit,
+    onFilterClick: (Filter) -> Unit,
+    onBack: () -> Unit,
+    viewModel: SearchHiltViewModel = hiltViewModel(),
+) {
+    val query by viewModel.query.collectAsStateWithLifecycle()
+    val results by viewModel.results.collectAsStateWithLifecycle()
+    val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
+        .collectAsStateWithLifecycle(initialValue = emptyMap())
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val windowInsets = WindowInsets.systemBars.asPaddingValues()
+    val navigator = rememberTaskPaneNavigator(task)
+    val isListVisible =
+        navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Expanded
+    val isDetailVisible =
+        navigator.scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Expanded
+    BackHandler(enabled = task == null) {
+        if (isDetailVisible && !isListVisible && navigator.canNavigateBack()) {
+            scope.launch { navigator.navigateBack() }
+        } else {
+            onBack()
+        }
+    }
+    Box(modifier = Modifier.fillMaxSize()) {
+        ListDetailPaneScaffold(
+            directive = navigator.scaffoldDirective,
+            value = navigator.scaffoldValue,
+            listPane = {
+                SearchScreen(
+                    query = query,
+                    results = results,
+                    chipDataProvider = chipDataProvider,
+                    deletions = deletions,
+                    onQueryChange = viewModel::setQuery,
+                    onBack = onBack,
+                    onTaskClick = { onTaskClick(it.task) },
+                    onCompleteTask = { container, completed ->
+                        viewModel.onCompleteTask(container, completed)
+                        if (completed) {
+                            onCompleteTask()
+                        }
+                    },
+                    onToggleGroup = viewModel::toggleCollapsed,
+                    onToggleSubtasks = viewModel::toggleSubtasks,
+                    onFilterClick = onFilterClick,
+                    is24Hour = DateFormat.is24HourFormat(context),
+                    containerColor = MaterialTheme.colorScheme.background,
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.background)
+                        .windowInsetsPadding(
+                            WindowInsets.systemBars.only(
+                                if (isDetailVisible) WindowInsetsSides.Start else WindowInsetsSides.Horizontal
+                            )
+                        ),
+                )
+            },
+            detailPane = {
+                TaskDetailPane(
+                    task = task,
+                    showPlaceholder = isListVisible && isDetailVisible,
+                    windowInsets = windowInsets,
+                )
+            },
+        )
+        SystemBarScrim(
+            modifier = Modifier
+                .windowInsetsTopHeight(WindowInsets.systemBars)
+                .align(Alignment.TopCenter),
+        )
+    }
+}

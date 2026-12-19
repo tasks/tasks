@@ -787,9 +787,13 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 true
             }
             R.id.menu_search -> {
-                if (!search.isActionViewExpanded) {
-                    search.isVisible = true
-                    search.expandActionView()
+                lifecycleScope.launch {
+                    parentFragmentManager.fragments
+                        .filterIsInstance<TaskEditFragment>()
+                        .firstOrNull()
+                        ?.save(remove = false)
+                    mainViewModel.setTask(null)
+                    mainViewModel.openSearch()
                 }
                 true
             }

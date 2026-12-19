@@ -9,6 +9,9 @@ object HomeDestination
 object BoardDestination
 
 @Serializable
+object SearchDestination
+
+@Serializable
 object WelcomeDestination
 
 @Serializable

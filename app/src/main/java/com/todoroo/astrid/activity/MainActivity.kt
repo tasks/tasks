@@ -10,6 +10,9 @@ import org.tasks.board.BoardEditViewModelFactory
 import org.tasks.board.BoardRoute
 import org.tasks.board.BoardViewModelFactory
 import org.tasks.compose.BoardDestination
+import org.tasks.compose.SearchDestination
+import org.tasks.compose.chips.ChipDataProvider
+import org.tasks.search.SearchRoute
 import org.tasks.compose.edit.TaskEditDependencies
 import org.tasks.compose.home.rememberDrawerAddHandler
 import org.tasks.compose.home.rememberTaskPaneNavigator
@@ -49,6 +52,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -161,6 +166,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var taskEditDependencies: TaskEditDependencies
     @Inject lateinit var pendingSaves: PendingTaskSaves
     @Inject lateinit var subtaskTrees: SubtaskTreeRegistry
+    @Inject lateinit var chipDataProvider: ChipDataProvider
     @JvmField @Inject var gitHubSponsorClient: GitHubSponsorClient? = null
     @JvmField @Inject var storeBillingProvider: StoreBillingProvider? = null
 
@@ -168,6 +174,7 @@ class MainActivity : AppCompatActivity() {
     private var currentNightMode = 0
     private var currentPro = false
     private var actionMode: ActionMode? = null
+    private var navController: NavController? = null
     private var isReady = false
     private var upgrading = false
 
@@ -207,9 +214,18 @@ class MainActivity : AppCompatActivity() {
                     primary = theme.themeColor.primaryColor,
                 ) {
                     val navController = rememberNavController()
+                        .also { this@MainActivity.navController = it }
                     LaunchedEffect(navController) {
                         viewModel.openBoard.collect {
                             navController.navigate(BoardDestination) { launchSingleTop = true }
+                        }
+                    }
+                    LaunchedEffect(navController) {
+                        viewModel.openSearch.collect {
+                            firebase.logEvent(AnalyticsEvents.SEARCH)
+                            actionMode?.finish()
+                            actionMode = null
+                            navController.navigate(SearchDestination) { launchSingleTop = true }
                         }
                     }
                     val hasAccount = viewModel
@@ -326,6 +342,36 @@ class MainActivity : AppCompatActivity() {
                                 treeRegistry = subtaskTrees,
                                 caldavDao = caldavDao,
                                 newListAccounts = viewModel,
+                            )
+                        }
+                        composable<SearchDestination> { backStackEntry ->
+                            if (hasAccount != true) {
+                                return@composable
+                            }
+                            val state = viewModel.state.collectAsStateWithLifecycle().value
+                            SearchRoute(
+                                task = state.task,
+                                chipDataProvider = chipDataProvider,
+                                subtaskTrees = subtaskTrees,
+                                onTaskClick = {
+                                    intent.removeExtra(REMOVE_TASK)
+                                    intent.removeExtra(FINISH_AFFINITY)
+                                    viewModel.setTask(it)
+                                },
+                                onCompleteTask = { firebase.completeTask("search") },
+                                onFilterClick = { filter ->
+                                    lifecycleScope.launch {
+                                        closeTask()
+                                        viewModel.setFilter(filter)
+                                        navController.popBackStackIfCurrent(backStackEntry)
+                                    }
+                                },
+                                onBack = {
+                                    lifecycleScope.launch {
+                                        closeTask()
+                                        navController.popBackStackIfCurrent(backStackEntry)
+                                    }
+                                },
                             )
                         }
                         composable<WelcomeDestination> {
@@ -680,7 +726,7 @@ class MainActivity : AppCompatActivity() {
         if (upgrading) {
             return
         }
-        handleIntent()
+        handleIntent(newIntent = true)
     }
 
     private fun showUpgrading(splashScreen: SplashScreen) {
@@ -739,10 +785,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun handleIntent() {
+    private suspend fun closeTask() {
+        supportFragmentManager.fragments
+            .filterIsInstance<TaskEditFragment>()
+            .firstOrNull()
+            ?.save(remove = false)
+        viewModel.setTask(null)
+    }
+
+    private suspend fun closeSearch() {
+        val navController = navController ?: return
+        if (navController.currentDestination?.hasRoute<SearchDestination>() == true) {
+            closeTask()
+            navController.popBackStack<SearchDestination>(inclusive = true)
+        }
+    }
+
+    private fun handleIntent(newIntent: Boolean = false) {
         lifecycleScope.launch {
             val filter = intent.getFilter
                 ?: intent.getFilterString?.let { defaultFilterProvider.getFilterFromPreference(it) }
+            if (newIntent && filter != null) {
+                closeSearch()
+            }
             val task = getTaskToLoad(filter)
             viewModel.setFilter(
                 filter = filter ?: viewModel.state.value.filter,

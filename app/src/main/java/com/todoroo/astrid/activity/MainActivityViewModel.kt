@@ -73,6 +73,13 @@ class MainActivityViewModel @Inject constructor(
         _openBoard.trySend(Unit)
     }
 
+    private val _openSearch = Channel<Unit>(Channel.CONFLATED)
+    val openSearch = _openSearch.receiveAsFlow()
+
+    fun openSearch() {
+        _openSearch.trySend(Unit)
+    }
+
     companion object {
         private const val EXTRA_TASK = "extra_task"
         private const val KEY_WAS_IN_ONBOARDING = "was_in_onboarding"
