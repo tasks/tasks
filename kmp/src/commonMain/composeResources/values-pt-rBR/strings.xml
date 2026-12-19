@@ -786,4 +786,8 @@
     <string name="board_settings_preview">Aguar as plantas</string>
     <string name="board_size_larger">Maior</string>
     <string name="collapse_group">Minimizar</string>
+    <string name="mark_incomplete">Marca incompleta</string>
+    <string name="persistent_notifications_setup">Configurar notificações persistentes</string>
+    <string name="persistent_notifications_setup_summary">No Android 14 e posterior, as tarefas precisam de uma isenção para evitar que os lembretes sejam deslizados</string>
+    <string name="hidden_task_count">+%1$s</string>
 </resources>
