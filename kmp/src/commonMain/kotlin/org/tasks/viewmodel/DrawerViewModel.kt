@@ -20,17 +20,13 @@ import kotlinx.coroutines.launch
 import org.tasks.billing.PurchaseState
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.throttleLatest
-import org.tasks.data.NO_COUNT
-import org.tasks.data.count
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.TaskDao
-import org.tasks.filters.CaldavFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterProvider
 import org.tasks.filters.NavigationDrawerSubheader
 import org.tasks.filters.SignInPrompt
 import org.tasks.preferences.TasksPreferences
-import org.tasks.kmp.org.tasks.themes.ColorProvider
 
 private const val TAG = "DrawerViewModel"
 
@@ -107,25 +103,7 @@ open class DrawerViewModel(
         filterProvider
             .allFilters()
             .filter { it.title.contains(query, ignoreCase = true) }
-            .map { item ->
-                DrawerItem.Filter(
-                    title = item.title,
-                    icon = item.resolveIcon(purchaseState),
-                    color = if (purchaseState.purchasedThemes() || ColorProvider.isFreeColor(item.tint)) item.tint else 0,
-                    adjustColor = item.tint != 0,
-                    count = item.count.takeIf { it != NO_COUNT } ?: try {
-                        taskDao.count(item)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Logger.e(e, tag = TAG) { "Failed to count tasks" }
-                        0
-                    },
-                    selected = selectedFilter?.let { item.areItemsTheSame(it) } ?: false,
-                    shareCount = if (item is CaldavFilter) item.principals else 0,
-                    filter = item,
-                )
-            }
+            .map { it.toDrawerItem(purchaseState, taskDao, selectedFilter) }
             .let { filters ->
                 _state.update { it.copy(searchItems = filters.toPersistentList()) }
             }
@@ -141,21 +119,7 @@ open class DrawerViewModel(
     private suspend fun org.tasks.filters.FilterListItem.toDrawerItem(
         selectedFilter: Filter?,
     ): DrawerItem = when (this) {
-        is Filter -> DrawerItem.Filter(
-            title = title,
-            icon = resolveIcon(purchaseState),
-            color = if (purchaseState.purchasedThemes() || ColorProvider.isFreeColor(tint)) tint else 0,
-            adjustColor = tint != 0,
-            count = count.takeIf { it != NO_COUNT } ?: try {
-                taskDao.count(this)
-            } catch (e: Exception) {
-                Logger.e(e, tag = TAG) { "Failed to count tasks" }
-                0
-            },
-            selected = selectedFilter?.let { areItemsTheSame(it) } ?: false,
-            shareCount = if (this is CaldavFilter) principals else 0,
-            filter = this,
-        )
+        is Filter -> toDrawerItem(purchaseState, taskDao, selectedFilter)
         is NavigationDrawerSubheader -> DrawerItem.Header(
             title = title ?: "",
             collapsed = isCollapsed,
