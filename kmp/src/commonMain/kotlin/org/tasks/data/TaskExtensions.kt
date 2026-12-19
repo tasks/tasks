@@ -9,6 +9,7 @@ import org.tasks.time.daysUntil
 import org.tasks.time.dueDateOverdue
 import org.tasks.time.endOfDay
 import org.tasks.time.minusDays
+import org.tasks.time.noon
 import org.tasks.time.plusDays
 import org.tasks.time.shiftFollowingDueDate
 import org.tasks.time.startOfDay
@@ -44,6 +45,17 @@ fun Task.createHideUntil(setting: Int, customDate: Long): Long {
         date.startOfDay()
     }
 }
+
+/**
+ * Checks whether a start is a "Due time" start equal to its all-day due date at local noon.
+ *
+ * Returns false when `due` is 0 or negative.
+ *
+ * @param start the task's `hideUntil`, in epoch millis
+ * @param due the task's `dueDate`, in epoch millis
+ */
+internal fun isStartPinnedToDueAtNoon(start: Long, due: Long): Boolean =
+    due > 0 && start == due && due == due.noon()
 
 fun Task.setDueDateAdjustingHideUntil(newDueDate: Long, shiftWithinDay: Boolean = false) {
     if (dueDate > 0 && hideUntil > 0) {

@@ -3,6 +3,7 @@ package org.tasks.sync.microsoft
 import co.touchlab.kermit.Logger
 import org.tasks.data.createDueDate
 import org.tasks.data.createHideUntil
+import org.tasks.data.isStartPinnedToDueAtNoon
 import org.tasks.data.setDueDateAdjustingHideUntil
 import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.TagData
@@ -16,7 +17,6 @@ import org.tasks.repeats.Recur
 import org.tasks.repeats.Weekday
 import org.tasks.time.DateTime
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
-import org.tasks.time.noon
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -90,7 +90,7 @@ object MicrosoftConverter {
                 // Reverses the noon -> midnight cleanup from 44d78d2ba7 only for canonical-noon
                 // dues: a start at noon can be a "Due time" start the user chose; the legacy
                 // midnight case stays floored
-                val startDatePinnedToNoon = startDatePinnedToDueDate && dueDate == dueDate.noon()
+                val startDatePinnedToNoon = isStartPinnedToDueAtNoon(hideUntil, dueDate)
                 setDueDateAdjustingHideUntil(createDueDate(Task.URGENCY_SPECIFIC_DAY, it))
                 if (startDatePinnedToDueDate) {
                     hideUntil = if (startDatePinnedToNoon) {

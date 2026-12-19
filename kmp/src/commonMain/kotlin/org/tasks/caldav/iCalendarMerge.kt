@@ -13,6 +13,7 @@ import org.tasks.data.entity.Task.Priority.Companion.LOW
 import org.tasks.data.entity.Task.Priority.Companion.MEDIUM
 import org.tasks.data.entity.Task.Priority.Companion.NONE
 import org.tasks.data.entity.Task.Status
+import org.tasks.data.isStartPinnedToDueAtNoon
 import org.tasks.data.setRecurrence
 import org.tasks.date.DateTimeUtils.newDateTime
 import org.tasks.icalendar.ICalDate
@@ -23,7 +24,6 @@ import org.tasks.icalendar.toICalDate
 import org.tasks.repeats.Recur
 import org.tasks.time.DateTime.Companion.UTC
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
-import org.tasks.time.noon
 import org.tasks.time.startOfSecond
 
 fun org.tasks.data.entity.Task.applyRemote(
@@ -132,7 +132,7 @@ private fun org.tasks.data.entity.Task.applyDates(remote: VTodo, local: VTodo?) 
     // A "Due time" start on an all-day due date is stored as an unmarked local-noon
     // dueDate with hideUntil == dueDate; the DATE wire format carries neither the noon
     // nor the intent, so snapshot the pair before either field is merged
-    val wasPinnedAtNoon = oldDue > 0 && oldStart == oldDue && oldDue == oldDue.noon()
+    val wasPinnedAtNoon = isStartPinnedToDueAtNoon(oldStart, oldDue)
     val dueApplied = local == null || local.due.matchesDue(this)
     if (dueApplied) {
         dueDate = remote.due.toDueMillis()

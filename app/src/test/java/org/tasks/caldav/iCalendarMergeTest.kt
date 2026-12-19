@@ -652,6 +652,24 @@ class iCalendarMergeTest {
     }
 
     @Test
+    fun statelessTimedStartWithSameDayDueImportsAllDayStart() {
+        val day = DateTime(2027, 6, 10)
+        // the start equals its timed due (seconds > 0): a "Due time" start, but not at an
+        // unmarked local noon, so it is not the noon-pinned start that applyDates tracks
+        val task = newTask(with(TaskMaker.DUE_TIME, day.withHourOfDay(15)))
+            .apply { hideUntil = dueDate }
+        val remote = newIcal(with(DUE_DATE, day), with(START_DATE, day), with(TITLE, "Title"))
+
+        // no cached VTODO (OpenTasks): the DATE pair takes the literal import
+        task.applyRemote(remote = remote, local = null).let {
+            assertEquals("Title", it.title) // proves the remote was merged
+            assertEquals(day.allDay(), it.dueDate)
+            assertEquals(day.startOfDay().millis, it.hideUntil)
+            assertNotEquals(it.dueDate, it.hideUntil) // no pin is acquired
+        }
+    }
+
+    @Test
     fun remoteStartTimeAppliesToNoonPinnedTask() {
         val due = newDateTime()
         val start = due.startOfDay().withHourOfDay(9)
