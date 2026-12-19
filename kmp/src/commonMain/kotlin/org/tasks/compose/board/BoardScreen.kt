@@ -63,6 +63,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.layout.layout
 import tasks.kmp.generated.resources.collapse_group
 import tasks.kmp.generated.resources.expand_group
+import tasks.kmp.generated.resources.hidden_task_count
 import tasks.kmp.generated.resources.task_count
 import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -1263,11 +1264,14 @@ private fun SortGroupHeader(
             )
         }
         if (collapsed && hidden > 0) {
+            val description = pluralStringResource(Res.plurals.task_count, hidden, hidden)
             Text(
-                text = pluralStringResource(Res.plurals.task_count, hidden, hidden),
+                text = stringResource(Res.string.hidden_task_count, formatNumber(hidden)),
                 style = style.copy(fontWeight = FontWeight.Normal, color = ink.copy(alpha = HIDDEN_ALPHA)),
                 maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .semantics { contentDescription = description },
             )
         }
     }

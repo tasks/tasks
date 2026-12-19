@@ -1684,11 +1684,11 @@ class BoardScreenTest {
             assertEquals(BoardColumn.TODO to 0L, toggled)
             onAllNodesWithText("urgent", useUnmergedTree = true).assertCountEquals(0)
             onNodeWithText("someday", useUnmergedTree = true).assertExists()
-            onNodeWithText("1 task", useUnmergedTree = true).assertExists()
+            onNodeWithText("+1", useUnmergedTree = true).assertExists()
             onNodeWithText("High priority").performClick()
             waitForIdle()
             onNodeWithText("urgent", useUnmergedTree = true).assertExists()
-            onAllNodesWithText("1 task", useUnmergedTree = true).assertCountEquals(0)
+            onAllNodesWithText("+1", useUnmergedTree = true).assertCountEquals(0)
         }
     }
 
@@ -1778,7 +1778,8 @@ class BoardScreenTest {
                 collapsed = setOf(BoardColumn.TODO to 0L),
             )
         )
-        onNodeWithText("4 tasks", useUnmergedTree = true).assertExists()
+        onNodeWithText("+4", useUnmergedTree = true).assertExists()
+        onNodeWithContentDescription("4 tasks", useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -1795,7 +1796,7 @@ class BoardScreenTest {
                 ),
                 onDrop = { result = it },
             )
-            onNodeWithText("1 task", useUnmergedTree = true).assertExists()
+            onNodeWithText("+1", useUnmergedTree = true).assertExists()
             mainClock.autoAdvance = false
             onNodeWithText("mover", useUnmergedTree = true).performMouseInput {
                 moveTo(center)
@@ -1803,8 +1804,8 @@ class BoardScreenTest {
                 repeat(20) { moveBy(Offset(500f, 0f) / 20f) }
             }
             mainClock.advanceTimeBy(1_000)
-            onNodeWithText("1 task", useUnmergedTree = true).assertExists()
-            onAllNodesWithText("2 tasks", useUnmergedTree = true).assertCountEquals(0)
+            onNodeWithText("+1", useUnmergedTree = true).assertExists()
+            onAllNodesWithText("+2", useUnmergedTree = true).assertCountEquals(0)
             onRoot().performMouseInput { release() }
             mainClock.autoAdvance = true
             waitForIdle()
