@@ -774,4 +774,8 @@
     <string name="collapse_group">Groep inklappen</string>
     <string name="works_with_xr_description">Kanban-achtige borden vastzetten</string>
     <string name="board_settings_preview">Geef de planten water</string>
+    <string name="mark_incomplete">Markeren als onvoltooid</string>
+    <string name="persistent_notifications_setup">Permanente meldingen instellen</string>
+    <string name="persistent_notifications_setup_summary">Op Android 14 en hoger heeft Tasks een uitzondering nodig om te voorkomen dat herinneringen worden weggeveegd</string>
+    <string name="hidden_task_count">+%1$s</string>
 </resources>
