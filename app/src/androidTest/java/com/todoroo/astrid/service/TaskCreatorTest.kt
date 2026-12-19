@@ -57,6 +57,38 @@ class TaskCreatorTest : InjectingTestCase() {
     }
 
     @Test
+    fun setDefaultStartWithFilterDueTime() = runBlocking {
+        preferences.setString(R.string.p_default_hideUntil_key, Task.HIDE_UNTIL_DUE_TIME.toString())
+        val task = freezeAt(DateTime(2021, 2, 4, 14, 56, 34, 126)) {
+            taskCreator.create(mapOf(
+                    DUE_DATE.name!! to VALUE_EOD
+            ), null)
+        }
+
+        assertEquals(
+                createDueDate(URGENCY_SPECIFIC_DAY, DateTime(2021, 2, 4).millis),
+                task.dueDate
+        )
+        assertEquals(task.dueDate, task.hideUntil)
+    }
+
+    @Test
+    fun setDefaultStartWithFilterDueTimeTomorrow() = runBlocking {
+        preferences.setString(R.string.p_default_hideUntil_key, Task.HIDE_UNTIL_DUE_TIME.toString())
+        val task = freezeAt(DateTime(2021, 2, 4, 14, 56, 34, 126)) {
+            taskCreator.create(mapOf(
+                    DUE_DATE.name!! to VALUE_EOD_TOMORROW
+            ), null)
+        }
+
+        assertEquals(
+                createDueDate(URGENCY_SPECIFIC_DAY, DateTime(2021, 2, 5).millis),
+                task.dueDate
+        )
+        assertEquals(task.dueDate, task.hideUntil)
+    }
+
+    @Test
     fun setStartAndDueFromPreferences() = runBlocking {
         preferences.setString(R.string.p_default_urgency_key, Task.URGENCY_TODAY.toString())
         preferences.setString(R.string.p_default_hideUntil_key, Task.HIDE_UNTIL_DUE.toString())
