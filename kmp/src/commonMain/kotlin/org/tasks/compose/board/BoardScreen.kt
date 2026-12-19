@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import org.tasks.kmp.formatNumber
 import org.tasks.kmp.org.tasks.themes.ColorProvider
@@ -29,9 +28,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
-import tasks.kmp.generated.resources.lists
-import androidx.compose.material3.IconButton
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Surface
@@ -40,9 +36,7 @@ import org.tasks.xr.SpatialSidePanel
 import org.tasks.xr.PanelSide
 import androidx.compose.runtime.CompositionLocalProvider
 import tasks.kmp.generated.resources.close
-import tasks.kmp.generated.resources.new_task
 import tasks.kmp.generated.resources.settings
-import tasks.kmp.generated.resources.sort_mode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -209,10 +203,16 @@ fun BoardScreen(
     val spatial = LocalSpatialControls.current
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings: (() -> Unit)? = onSettingsChange?.takeIf { settings != null }?.let { { showSettings = true } }
-    val actions: @Composable () -> Unit = {
-        BoardActions(spatial = spatial, onSettings = openSettings, onClose = onBack, onFullSpaceRequested = onFullSpaceRequested)
-    }
     val fullSpace = spatial?.isFullSpace == true
+    val actions: @Composable () -> Unit = {
+        BoardActions(
+            spatial = spatial,
+            fullSpace = fullSpace,
+            onSettings = openSettings,
+            onClose = onBack,
+            onFullSpaceRequested = onFullSpaceRequested,
+        )
+    }
     DisposableEffect(spatial) {
         val registration = spatial?.holdFullSpace()
         onDispose { registration?.release() }
@@ -266,26 +266,6 @@ fun BoardScreen(
             .background(boardPalette().board)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
     ) {
-        if (fullSpace) {
-            DockedPanel(spatial = spatial, side = PanelSide.BOTTOM, width = 560.dp, background = false) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ControlBar(
-                        title = state.title,
-                        spatial = spatial,
-                        onMenu = if (startPanel != null) {
-                            { showDockedPanel = !showDockedPanel }
-                        } else {
-                            null
-                        },
-                        onNewTask = onNewTask,
-                        onSort = onSort,
-                        onSettings = openSettings,
-                        onClose = onBack,
-                        onFullSpaceRequested = onFullSpaceRequested,
-                    )
-                }
-            }
-        }
         CompositionLocalProvider(LocalBoardSettings provides (settings ?: BoardSettings())) {
         key(state.key) {
         Whiteboard(
@@ -295,16 +275,16 @@ fun BoardScreen(
             onCardClick = onCardClick,
             onToggleSubtasks = onToggleSubtasks,
             onToggleGroup = onToggleGroup,
-            title = if (fullSpace) null else state.title,
+            title = state.title,
             titleTint = state.tint,
-            onMenuClick = if (startPanel != null) {
-                { showPicker = true }
-            } else {
-                null
+            onMenuClick = when {
+                startPanel == null -> null
+                fullSpace -> { { showDockedPanel = !showDockedPanel } }
+                else -> { { showPicker = true } }
             },
-            actions = if (fullSpace) null else actions,
-            onNewTask = if (fullSpace) null else onNewTask,
-            onSort = if (fullSpace) null else onSort,
+            actions = actions,
+            onNewTask = onNewTask,
+            onSort = onSort,
             onBoardTap = if (dockEditor && editor != null) onDismissEditor else null,
             openWhileDragging = fullSpace,
             modifier = Modifier
@@ -341,18 +321,13 @@ private fun DockedPanel(
     spatial: SpatialControls,
     side: PanelSide,
     width: Dp,
-    background: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     SpatialSidePanel(spatial = spatial, side = side, width = width) {
-        if (background) {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                content()
-            }
-        } else {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.fillMaxSize(),
+        ) {
             content()
         }
     }
@@ -370,78 +345,24 @@ private fun DialogSurface(width: Dp, height: Dp, content: @Composable () -> Unit
 }
 
 @Composable
-private fun ControlBar(
-    title: String,
-    spatial: SpatialControls,
-    onMenu: (() -> Unit)?,
-    onNewTask: (() -> Unit)?,
-    onSort: (() -> Unit)?,
-    onSettings: (() -> Unit)?,
-    onClose: () -> Unit,
-    onFullSpaceRequested: (Boolean) -> Unit,
-) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
-        ) {
-            if (onMenu != null) {
-                IconButton(onClick = onMenu) {
-                    SymbolIcon(TasksIcons.MENU, contentDescription = stringResource(Res.string.lists))
-                }
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .widthIn(max = 320.dp)
-                    .padding(horizontal = 8.dp),
-            )
-            if (onNewTask != null) {
-                IconButton(onClick = onNewTask) {
-                    SymbolIcon(TasksIcons.ADD, contentDescription = stringResource(Res.string.new_task))
-                }
-            }
-            if (onSort != null) {
-                IconButton(onClick = onSort) {
-                    SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = stringResource(Res.string.sort_mode))
-                }
-            }
-            IconButton(onClick = {
-                onFullSpaceRequested(false)
-                spatial.requestHomeSpace()
-            }) {
-                SymbolIcon(TasksIcons.CLOSE_FULLSCREEN, contentDescription = stringResource(Res.string.board_home_space))
-            }
-            if (onSettings != null) {
-                IconButton(onClick = onSettings) {
-                    SymbolIcon(TasksIcons.SETTINGS, contentDescription = stringResource(Res.string.settings))
-                }
-            }
-            IconButton(onClick = onClose) {
-                SymbolIcon(TasksIcons.CLEAR, contentDescription = stringResource(Res.string.close))
-            }
-        }
-    }
-}
-
-@Composable
 private fun BoardActions(
     spatial: SpatialControls?,
+    fullSpace: Boolean,
     onSettings: (() -> Unit)?,
     onClose: () -> Unit,
     onFullSpaceRequested: (Boolean) -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (spatial != null) {
+        if (spatial != null && fullSpace) {
+            OrbiterButton(
+                icon = TasksIcons.CLOSE_FULLSCREEN,
+                contentDescription = stringResource(Res.string.board_home_space),
+                onClick = {
+                    onFullSpaceRequested(false)
+                    spatial.requestHomeSpace()
+                },
+            )
+        } else if (spatial != null) {
             OrbiterButton(
                 icon = TasksIcons.OPEN_IN_FULL,
                 contentDescription = stringResource(Res.string.board_full_space),

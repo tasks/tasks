@@ -49,6 +49,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.performClick
@@ -1381,6 +1382,43 @@ class BoardScreenTest {
             onRoot().performTouchInput { swipe(Offset(width / 2f, height - 10f), Offset(width / 2f - 200f, height - 10f)) }
         }
         assertEquals(0, dismissed)
+    }
+
+    @Test
+    fun fullSpaceUsesTheBoardToolbarAndCornerActions() {
+        val spatial = PanelHostingSpatialControls()
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f), LocalSpatialControls provides spatial) {
+                    MaterialTheme {
+                        spatial.Panels()
+                        BoardScreen(
+                            state = state(canReorder = false),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            startPanel = { Text("picker") },
+                            onNewTask = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            onNodeWithText("Board").assertIsDisplayed()
+            onNodeWithContentDescription("New task").assertIsDisplayed()
+            onNodeWithContentDescription("Switch to Home Space").assertIsDisplayed()
+            onNodeWithContentDescription("Switch to Full Space").assertDoesNotExist()
+            onNodeWithText("picker", useUnmergedTree = true).assertExists()
+            onNodeWithContentDescription("Navigation drawer").performClick()
+            waitForIdle()
+            onNodeWithText("picker", useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithContentDescription("Navigation drawer").performClick()
+            waitForIdle()
+            onNodeWithText("picker", useUnmergedTree = true).assertExists()
+            onNodeWithContentDescription("Switch to Home Space").performClick()
+            waitForIdle()
+            onNodeWithContentDescription("Switch to Full Space").assertIsDisplayed()
+        }
     }
 
     @Test
