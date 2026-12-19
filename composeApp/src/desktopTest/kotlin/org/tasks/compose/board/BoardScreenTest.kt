@@ -54,7 +54,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.performClick
 import org.tasks.xr.LocalSpatialControls
-import org.tasks.xr.OrbiterAnchor
 import org.tasks.xr.PanelRegistration
 import org.tasks.xr.PanelSide
 import org.tasks.xr.SidePanel
@@ -1270,9 +1269,6 @@ class BoardScreenTest {
         override fun showSidePanel(side: PanelSide, panel: SidePanel) = PanelRegistration {}
 
         @Composable
-        override fun Orbiter(anchor: OrbiterAnchor, content: @Composable () -> Unit) = content()
-
-        @Composable
         override fun Dialog(onDismiss: () -> Unit, options: SpatialDialogOptions, content: @Composable () -> Unit) =
             content()
     }
@@ -1292,9 +1288,6 @@ class BoardScreenTest {
         fun Panels() {
             panels.toList().forEach { key(it) { it.content() } }
         }
-
-        @Composable
-        override fun Orbiter(anchor: OrbiterAnchor, content: @Composable () -> Unit) = content()
 
         @Composable
         override fun Dialog(onDismiss: () -> Unit, options: SpatialDialogOptions, content: @Composable () -> Unit) =

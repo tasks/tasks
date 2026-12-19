@@ -354,7 +354,7 @@ private fun BoardActions(
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (spatial != null && fullSpace) {
-            OrbiterButton(
+            BoardButton(
                 icon = TasksIcons.CLOSE_FULLSCREEN,
                 contentDescription = stringResource(Res.string.board_home_space),
                 onClick = {
@@ -363,7 +363,7 @@ private fun BoardActions(
                 },
             )
         } else if (spatial != null) {
-            OrbiterButton(
+            BoardButton(
                 icon = TasksIcons.OPEN_IN_FULL,
                 contentDescription = stringResource(Res.string.board_full_space),
                 onClick = {
@@ -373,13 +373,13 @@ private fun BoardActions(
             )
         }
         if (onSettings != null) {
-            OrbiterButton(
+            BoardButton(
                 icon = TasksIcons.SETTINGS,
                 contentDescription = stringResource(Res.string.settings),
                 onClick = onSettings,
             )
         }
-        OrbiterButton(
+        BoardButton(
             icon = TasksIcons.CLEAR,
             contentDescription = stringResource(Res.string.close),
             onClick = onClose,
@@ -388,7 +388,7 @@ private fun BoardActions(
 }
 
 @Composable
-private fun OrbiterButton(icon: String, contentDescription: String, onClick: () -> Unit) {
+private fun BoardButton(icon: String, contentDescription: String, onClick: () -> Unit) {
     FilledTonalIconButton(
         onClick = onClick,
         shape = CircleShape,

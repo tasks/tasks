@@ -30,8 +30,6 @@ import androidx.xr.compose.subspace.SpatialPanel
 import androidx.xr.compose.subspace.SubspaceComposable
 import androidx.xr.compose.platform.LocalSession
 import androidx.xr.compose.platform.LocalSpatialCapabilities
-import androidx.xr.compose.spatial.Orbiter as XrOrbiter
-import androidx.xr.compose.spatial.OrbiterPosition
 import androidx.xr.compose.spatial.SpatialDialog
 import androidx.xr.compose.spatial.SpatialDialogProperties
 import androidx.xr.compose.spatial.PlanarEmbeddedSubspace
@@ -44,11 +42,7 @@ import androidx.xr.compose.subspace.SpatialMainPanel
 import androidx.xr.compose.subspace.layout.SubspaceModifier
 import androidx.xr.compose.subspace.layout.height
 import androidx.xr.compose.subspace.layout.movable
-import androidx.xr.compose.subspace.layout.requiredHeight
 import androidx.xr.compose.subspace.layout.requiredWidth
-import androidx.xr.compose.subspace.layout.rotate
-import androidx.xr.compose.subspace.SpatialBox
-import androidx.xr.compose.subspace.SpatialColumn
 import androidx.xr.compose.subspace.layout.ResizePolicy
 import androidx.xr.compose.subspace.layout.resizable
 import androidx.xr.compose.subspace.layout.width
@@ -104,19 +98,6 @@ private class XrSpatialControls(
         val stack = panels.getValue(side)
         stack.add(panel)
         return PanelRegistration { stack.removeAll { it === panel } }
-    }
-
-    @Composable
-    override fun Orbiter(anchor: OrbiterAnchor, content: @Composable () -> Unit) {
-        XrOrbiter(
-            when (anchor) {
-                OrbiterAnchor.TOP_CENTER -> OrbiterPosition.TopCenter()
-                OrbiterAnchor.TOP_END -> OrbiterPosition.TopEnd()
-                OrbiterAnchor.BOTTOM_CENTER -> OrbiterPosition.BottomCenter()
-            },
-        ) {
-            content()
-        }
     }
 
     @Composable
@@ -177,9 +158,8 @@ private fun XrHost(content: @Composable () -> Unit) {
         if (fullSpace != null) {
             val start = fullSpace.panel(PanelSide.START)
             val end = fullSpace.panel(PanelSide.END)
-            val bottom = fullSpace.panel(PanelSide.BOTTOM)
-            if (start != null || end != null || bottom != null) {
-                SidePanels(start, end, bottom)
+            if (start != null || end != null) {
+                SidePanels(start, end)
             }
         }
     }
@@ -210,7 +190,7 @@ private val VolumeSizeSaver = Saver<IntVolumeSize?, IntArray>(
 )
 
 @Composable
-private fun SidePanels(start: SidePanel?, end: SidePanel?, bottom: SidePanel?) {
+private fun SidePanels(start: SidePanel?, end: SidePanel?) {
     val density = LocalDensity.current
     val size = LocalWindowInfo.current.containerSize
     val mainWidth = with(density) { size.width.toDp() }
@@ -229,34 +209,10 @@ private fun SidePanels(start: SidePanel?, end: SidePanel?, bottom: SidePanel?) {
             end?.let { SidePanelSlot(it, height) }
             Gap(slot - (end?.width ?: 0.dp), height)
         }
-        if (bottom != null) {
-            val padding = BOTTOM_PANEL_HEIGHT + BOTTOM_PANEL_GAP
-            SpatialColumn(
-                modifier = SubspaceModifier.requiredHeight(height + padding * 2),
-            ) {
-                SpatialSpacer(SubspaceModifier.requiredHeight(padding + height + BOTTOM_PANEL_GAP))
-                SpatialBox(
-                    modifier = SubspaceModifier.rotate(pitch = BOTTOM_PANEL_TILT, yaw = 0f, roll = 0f),
-                ) {
-                    SpatialPanel(
-                        modifier = SubspaceModifier
-                            .requiredWidth(bottom.width)
-                            .requiredHeight(BOTTOM_PANEL_HEIGHT),
-                    ) {
-                        bottom.content()
-                    }
-                }
-            }
-        }
     }
 }
 
 private val SIDE_PANEL_GAP = 24.dp
-
-private val BOTTOM_PANEL_HEIGHT = 72.dp
-private val BOTTOM_PANEL_GAP = 16.dp
-
-private const val BOTTOM_PANEL_TILT = -30f
 
 private val SIDE_PANEL_CURVE_RADIUS = 1500.dp
 

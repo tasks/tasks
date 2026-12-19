@@ -41,7 +41,6 @@ import org.tasks.xr.SpatialControls
 import org.tasks.xr.SidePanel
 import org.tasks.xr.PanelSide
 import org.tasks.xr.PanelRegistration
-import org.tasks.xr.OrbiterAnchor
 import org.tasks.xr.LocalSpatialControls
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.runtime.DisposableEffect
@@ -222,9 +221,6 @@ class SortSheetComponentsTest {
         override fun requestHomeSpace() {}
         override fun holdFullSpace() = PanelRegistration {}
         override fun showSidePanel(side: PanelSide, panel: SidePanel) = PanelRegistration {}
-
-        @Composable
-        override fun Orbiter(anchor: OrbiterAnchor, content: @Composable () -> Unit) = content()
 
         @Composable
         override fun Dialog(onDismiss: () -> Unit, options: SpatialDialogOptions, content: @Composable () -> Unit) {
