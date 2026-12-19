@@ -113,6 +113,8 @@ fun SearchScreen(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
     is24Hour: Boolean = false,
+    focusRequested: Boolean = false,
+    onFocusHandled: () -> Unit = {},
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -126,7 +128,7 @@ fun SearchScreen(
     val hasResults = query.isNotBlank() && tasks != null && (tasks.size > 0 || hasSections)
     val searched = (filter as? SearchFilter)?.scope
     val header = remember { CollapsingHeader() }
-    LaunchedEffect(query, filter, hasResults) {
+    LaunchedEffect(query, filter, hasResults, focusRequested) {
         header.expand()
     }
     LaunchedEffect(listState.canScrollBackward) {
@@ -282,6 +284,13 @@ fun SearchScreen(
         if (query.isEmpty()) {
             delay(100)
             focusRequester.requestFocus()
+        }
+    }
+    LaunchedEffect(focusRequested) {
+        if (focusRequested) {
+            delay(100)
+            focusRequester.requestFocus()
+            onFocusHandled()
         }
     }
 }

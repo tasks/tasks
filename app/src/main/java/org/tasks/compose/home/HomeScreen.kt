@@ -109,6 +109,7 @@ fun HomeScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         TaskListDrawer(
                             drawerOpen = drawerState.isOpen,
+                            showSearchButton = false,
                             drawerState = drawerViewModelState,
                             onQueryChange = { drawerViewModel.setMenuQuery(it) },
                             onClick = {

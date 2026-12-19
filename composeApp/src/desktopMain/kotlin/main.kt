@@ -7,14 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -46,6 +38,7 @@ import org.tasks.App
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.compose.StableWindowSize
+import org.tasks.compose.isSearchShortcut
 import org.tasks.themes.BaseTheme
 import org.tasks.themes.isDarkTheme
 import org.tasks.jobs.BackgroundWork
@@ -342,9 +335,8 @@ fun main() {
             // be lost silently - and a save slow enough to notice would read as a hung window.
             visible = windowReady && !closing,
             onPreviewKeyEvent = { event ->
-                event.type == KeyEventType.KeyDown && event.key == Key.K &&
-                    event.isCtrlPressed && !event.isAltPressed && !event.isMetaPressed &&
-                    !event.isShiftPressed && searchShortcuts.subscriptionCount.value > 0 &&
+                event.isSearchShortcut() &&
+                    searchShortcuts.subscriptionCount.value > 0 &&
                     searchShortcuts.tryEmit(Unit)
             },
         ) {

@@ -5,11 +5,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -78,6 +80,8 @@ class SearchScreenTest {
     private fun results(vararg tasks: TaskContainer) =
         TasksResults.Results(SectionedDataSource(tasks = tasks.toList()))
 
+    private lateinit var focusManager: FocusManager
+
     private class Calls {
         val queries = mutableListOf<String>()
         val opened = mutableListOf<Long>()
@@ -103,11 +107,14 @@ class SearchScreenTest {
         scope: Filter? = null,
         searchEverything: Boolean = true,
         searched: () -> String = query,
+        focusRequested: () -> Boolean = { false },
+        onFocusHandled: () -> Unit = {},
         comments: List<TaskMatch> = emptyList(),
         attachments: List<TaskMatch> = emptyList(),
         chips: ChipDataProvider = chips(),
         currentTasks: () -> TasksResults = { tasks },
     ) = setContent {
+        focusManager = LocalFocusManager.current
         MaterialTheme {
             SearchScreen(
                 query = query(),
@@ -124,6 +131,8 @@ class SearchScreenTest {
                 onToggleGroup = {},
                 onToggleSubtasks = { _, _ -> },
                 onFilterClick = { calls.filters.add(it) },
+                focusRequested = focusRequested(),
+                onFocusHandled = onFocusHandled,
             )
         }
     }
@@ -141,6 +150,26 @@ class SearchScreenTest {
         show(query = "zzz", tasks = results())
 
         waitUntil { onAllNodes(hasText("No results")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun aFocusRequestReturnsToTheFieldEachTime() = runComposeUiTest {
+        var requested by mutableStateOf(false)
+        show(
+            query = { "milk" },
+            tasks = results(milk),
+            focusRequested = { requested },
+            onFocusHandled = { requested = false },
+        )
+        onNodeWithTag(SEARCH_FIELD_TAG).assertIsNotFocused()
+
+        repeat(2) {
+            runOnIdle { requested = true }
+            waitUntil { !requested }
+            onNodeWithTag(SEARCH_FIELD_TAG).assertIsFocused()
+            runOnIdle { focusManager.clearFocus() }
+            onNodeWithTag(SEARCH_FIELD_TAG).assertIsNotFocused()
+        }
     }
 
     @Test
