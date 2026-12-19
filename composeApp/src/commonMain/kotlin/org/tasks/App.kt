@@ -167,6 +167,7 @@ import org.tasks.compose.accounts.Platform
 import org.tasks.compose.accounts.requiresPro
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.tasklist.TaskList
+import org.tasks.compose.CollapsingHeader
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.drawer.DrawerItemInset
 import org.tasks.compose.drawer.SearchButtonSize
@@ -2180,37 +2181,11 @@ private fun TaskListPane(
     )
     val density = androidx.compose.ui.platform.LocalDensity.current
 
-    var topBarHeight by remember { mutableStateOf(0.dp) }
-    var topBarHeightPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    var topBarOffsetPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     // Custom scroll-to-hide for the overlaid TopAppBar. The TopAppBar is positioned as an
     // overlay via graphicsLayer (rather than in a Scaffold topBar slot) so the list content
     // draws underneath it as it scrolls off-screen. Built-in scroll behaviors require the
     // Scaffold slot, which reserves space and pushes content down instead of overlapping.
-    val topBarScrollConnection = remember {
-        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
-            override fun onPreScroll(
-                available: androidx.compose.ui.geometry.Offset,
-                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
-            ): androidx.compose.ui.geometry.Offset {
-                if (available.y > 0f) {
-                    topBarOffsetPx = (topBarOffsetPx + available.y).coerceIn(-topBarHeightPx, 0f)
-                }
-                return androidx.compose.ui.geometry.Offset.Zero
-            }
-
-            override fun onPostScroll(
-                consumed: androidx.compose.ui.geometry.Offset,
-                available: androidx.compose.ui.geometry.Offset,
-                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
-            ): androidx.compose.ui.geometry.Offset {
-                if (consumed.y < 0f) {
-                    topBarOffsetPx = (topBarOffsetPx + consumed.y).coerceIn(-topBarHeightPx, 0f)
-                }
-                return androidx.compose.ui.geometry.Offset.Zero
-            }
-        }
-    }
+    val topBar = remember { CollapsingHeader() }
 
     // When switching to another list, reveal the overlay top bar and floating toolbar
     // again — otherwise a new list that doesn't fill the screen can leave them stuck
@@ -2236,7 +2211,7 @@ private fun TaskListPane(
         if (previous == null || previous == current) {
             return@LaunchedEffect
         }
-        topBarOffsetPx = 0f
+        topBar.expand()
         floatingToolbarScrollBehavior.state.offset = 0f
         floatingToolbarScrollBehavior.state.contentOffset = 0f
         listState.scrollToItem(0)
@@ -2246,7 +2221,7 @@ private fun TaskListPane(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
-            .nestedScroll(topBarScrollConnection)
+            .nestedScroll(topBar)
             .nestedScroll(floatingToolbarScrollBehavior),
     ) {
         // During pane transitions the listPane can briefly be composed with a zero or
@@ -2265,7 +2240,7 @@ private fun TaskListPane(
                 chipDataProvider = chipDataProvider,
                 deletions = deletions,
                 listState = listState,
-                topPadding = topBarHeight,
+                topPadding = with(density) { topBar.height.toDp() },
                 onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
                 onCompleteTask = { task, newState ->
                     viewModel.onCompleteTask(task, newState)
@@ -2292,11 +2267,8 @@ private fun TaskListPane(
         )
         TopAppBar(
             modifier = Modifier
-                .onSizeChanged { size ->
-                    topBarHeightPx = size.height.toFloat()
-                    topBarHeight = with(density) { size.height.toDp() }
-                }
-                .graphicsLayer { translationY = topBarOffsetPx },
+                .onSizeChanged { topBar.resize(it.height) }
+                .graphicsLayer { translationY = topBar.offset },
             windowInsets = WindowInsets(top = statusBarTop),
             title = {
                 Text(
