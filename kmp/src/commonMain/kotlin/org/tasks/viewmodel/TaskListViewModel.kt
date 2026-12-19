@@ -3,8 +3,10 @@ package org.tasks.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.todoroo.astrid.core.SortHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.tasks.compose.throttleLatest
 import org.tasks.data.TaskContainer
 import org.tasks.data.TaskListQuery.getQuery
@@ -54,6 +57,13 @@ internal fun QueryPreferences.showingEveryCompletedTask(): QueryPreferences =
 
         override var showCompletedSubtasks: Boolean
             get() = true
+            set(_) {}
+    }
+
+internal fun QueryPreferences.withoutGroups(): QueryPreferences =
+    object : QueryPreferences by this {
+        override var groupMode: Int
+            get() = SortHelper.GROUP_NONE
             set(_) {}
     }
 
@@ -132,7 +142,9 @@ open class TaskListViewModel(
 
     fun onCompleteTask(taskContainer: TaskContainer, newState: Boolean) {
         viewModelScope.launch {
-            taskCompleter.setComplete(taskContainer.task, newState)
+            withContext(NonCancellable) {
+                taskCompleter.setComplete(taskContainer.task, newState)
+            }
         }
     }
 
