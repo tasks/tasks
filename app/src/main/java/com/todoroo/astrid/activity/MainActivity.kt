@@ -12,6 +12,7 @@ import org.tasks.board.BoardViewModelFactory
 import org.tasks.compose.BoardDestination
 import org.tasks.compose.edit.TaskEditDependencies
 import org.tasks.compose.home.rememberDrawerAddHandler
+import org.tasks.compose.home.rememberTaskPaneNavigator
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.dao.tasksOrgAccount
 import android.app.ActivityOptions
@@ -30,12 +31,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
-import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldRole
-import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth
-import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,7 +42,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat.getParcelableExtra
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -614,24 +610,8 @@ class MainActivity : AppCompatActivity() {
                             val drawerState = rememberDrawerState(
                                 initialValue = DrawerValue.Closed,
                             )
-                            val navigator = rememberListDetailPaneScaffoldNavigator(
-                                calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(
-                                    windowAdaptiveInfo = currentWindowAdaptiveInfo(),
-                                ).copy(
-                                    horizontalPartitionSpacerSize = 0.dp,
-                                    verticalPartitionSpacerSize = 0.dp,
-                                )
-                            )
+                            val navigator = rememberTaskPaneNavigator(state.task)
                             val keyboard = LocalSoftwareKeyboardController.current
-                            LaunchedEffect(state.task) {
-                                val pane = if (state.task == null) {
-                                    ThreePaneScaffoldRole.Secondary
-                                } else {
-                                    ThreePaneScaffoldRole.Primary
-                                }
-                                Timber.d("Navigating to $pane")
-                                navigator.navigateTo(pane = pane)
-                            }
 
                             val isDetailVisible =
                                 navigator.scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Expanded
