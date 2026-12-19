@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -1592,6 +1593,54 @@ class BoardScreenTest {
                 val width = header.fetchSemanticsNode().boundsInRoot.width
                 assertTrue("$title is $width wide", width > 2 * 280f)
             }
+        }
+    }
+
+    @Test
+    fun longSortGroupHeaderShrinksInsteadOfTruncating() {
+        val wrapped = "A longer sort group header that wraps"
+        val long = "A very long sort group header that would not fit on two lines at the full size"
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(
+                                    BoardColumn.TODO to listOf(
+                                        grouped(81, "first", 0),
+                                        grouped(82, "second", 1),
+                                        grouped(83, "third", 2),
+                                    ),
+                                ),
+                                loading = false,
+                                groupMode = SortHelper.SORT_IMPORTANCE,
+                                headers = mapOf(0L to long, 1L to "Short", 2L to wrapped),
+                            ),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            fun layout(text: String): TextLayoutResult {
+                val results = mutableListOf<TextLayoutResult>()
+                onNodeWithText(text, useUnmergedTree = true)
+                    .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+                return results.single()
+            }
+            fun TextLayoutResult.lineHeight() = getLineBottom(0) - getLineTop(0)
+            val short = layout("Short")
+            val two = layout(wrapped)
+            val shrunk = layout(long)
+            assertEquals(2, two.lineCount)
+            assertEquals(short.lineHeight(), two.lineHeight(), 0.5f)
+            assertEquals(2, shrunk.lineCount)
+            assertFalse(shrunk.isLineEllipsized(1))
+            assertTrue(shrunk.lineHeight() < short.lineHeight())
         }
     }
 

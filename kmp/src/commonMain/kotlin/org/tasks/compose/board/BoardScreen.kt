@@ -79,6 +79,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -1217,12 +1218,14 @@ private fun SortGroupHeader(
     val settings = LocalBoardSettings.current
     val expand = stringResource(Res.string.expand_group)
     val collapse = stringResource(Res.string.collapse_group)
+    val maxFontSize = GROUP_HEADER_SIZE * settings.textSize.scale
     val style = TextStyle(
         color = ink,
         fontFamily = settings.font.family,
         fontWeight = FontWeight.Bold,
-        fontSize = GROUP_HEADER_SIZE * settings.textSize.scale,
+        fontSize = maxFontSize,
     )
+    val lineHeight = with(LocalDensity.current) { (maxFontSize * HEADER_LINE_HEIGHT.value).toDp() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -1245,13 +1248,20 @@ private fun SortGroupHeader(
                 onClick(label = if (collapsed) expand else collapse) { onClick(); true }
             },
     ) {
-        Text(
-            text = title,
-            style = style,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = lineHeight),
+        ) {
+            Text(
+                text = title,
+                style = style,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(minFontSize = MIN_HEADER_SIZE, maxFontSize = maxFontSize),
+            )
+        }
         if (collapsed && hidden > 0) {
             Text(
                 text = pluralStringResource(Res.plurals.task_count, hidden, hidden),
