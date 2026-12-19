@@ -1143,6 +1143,12 @@ private fun NoteColumn(
     extraBottom: Dp = 0.dp,
     content: @Composable (BoardCard) -> Unit,
 ) = with(geometry) {
+    val atTop by remember(state) {
+        derivedStateOf { state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0 }
+    }
+    if (atTop) {
+        remember(groups) { state.requestScrollToItem(0) }
+    }
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Fixed(lanes),
         state = state,

@@ -178,6 +178,42 @@ class BoardScreenTest {
         assertEquals(parent, result!!.card)
     }
 
+    @Test
+    fun hoveringOverDoneMakesRoomAtTheTop() {
+        val finished = listOf(done) + (1L..11L).map { card(100 + it, "finished $it", completed = true) }
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state(canReorder = true).let {
+                                it.copy(columns = it.columns + (BoardColumn.DONE to finished))
+                            },
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            fun top(title: String) = onNodeWithText(title, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+            val before = top("done")
+            mainClock.autoAdvance = false
+            onNodeWithText("alpha", useUnmergedTree = true).performMouseInput {
+                moveTo(center)
+                press()
+                repeat(20) { moveBy(Offset(650f, 0f) / 20f) }
+            }
+            mainClock.advanceTimeBy(1_000)
+            val during = top("done")
+            onRoot().performMouseInput { release() }
+            mainClock.advanceTimeBy(1_000)
+            mainClock.autoAdvance = true
+            assertTrue("done moved from $before to $during", during - before > 100f)
+        }
+    }
+
     private fun dragSubtaskWithinStack(canReorderSubtasks: Boolean, by: Float): BoardDrop? {
         val subtasks = (1L..3L).map {
             BoardCard(TaskContainer(task = Task(id = 90 + it, title = "s$it", parent = 90)), 0, level = 1)
