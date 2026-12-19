@@ -37,7 +37,7 @@ object SearchIndexes {
         }
 
     private fun Field.contains(term: String): Criterion =
-        Accents.globs(term).map(::glob).reduce { either, other -> Criterion.or(either, other) }
+        Criterion.or(Accents.globs(term).map(::glob))
 
     private fun Table.matching(phrase: String): Query =
         Query.select(column("rowid")).from(this).where(Field.field(name()).match(phrase))
