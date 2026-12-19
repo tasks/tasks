@@ -26,6 +26,9 @@ interface Notifier {
 
     suspend fun cancelAll(reason: CancelReason)
 
+    /** Update an already visible reminder without triggering a new alert. */
+    suspend fun refreshNotification(taskId: Long) {}
+
     fun triggerNotifications()
 
     suspend fun updateTimerNotification()

@@ -86,6 +86,8 @@ class TaskSaver(
         val completionDateModified = task.completionDate != (original?.completionDate ?: 0)
         val deletionDateModified = task.deletionDate != (original?.deletionDate ?: 0)
         val justCompleted = completionDateModified && task.isCompleted
+        val notificationContentChanged = original != null &&
+                (task.priority != original.priority || task.title != original.title)
         if (task.calendarURI?.isNotBlank() == true) {
             backgroundWork.updateCalendar(task)
         }
@@ -96,6 +98,8 @@ class TaskSaver(
         }
         if (task.dueDate != original?.dueDate && task.dueDate > currentTimeMillis()) {
             notifier.cancel(task.id, CancelReason.DUE_DATE_CHANGE)
+        } else if (notificationContentChanged && !task.isCompleted && !task.isDeleted) {
+            notifier.refreshNotification(task.id)
         }
         if (completionDateModified || deletionDateModified) {
             locationService.updateGeofences(task.id)
