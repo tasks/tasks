@@ -43,3 +43,9 @@ data class PricingDestination(
     val mode: PricingMode? = null,
     val resumeSignIn: Boolean = false,
 ) : NavKey
+
+@Serializable
+data object SearchDestination : NavKey
+
+val NavKey?.isTaskListPane: Boolean
+    get() = this is TaskListDestination || this is SearchDestination

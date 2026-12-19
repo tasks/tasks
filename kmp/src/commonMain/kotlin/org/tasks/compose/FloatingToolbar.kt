@@ -21,6 +21,7 @@ import org.tasks.themes.floatingBarColors
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.navigation_drawer
 import tasks.kmp.generated.resources.new_task
+import tasks.kmp.generated.resources.search
 import tasks.kmp.generated.resources.sort_mode
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -30,6 +31,7 @@ fun FloatingToolbar(
     onMenuClick: () -> Unit,
     onSortClick: () -> Unit,
     showSortButton: Boolean = true,
+    onSearchClick: (() -> Unit)? = null,
     onAddClick: () -> Unit,
     scrollBehavior: FloatingToolbarScrollBehavior? = null,
     fabContainerColor: Color = Color.Unspecified,
@@ -74,6 +76,11 @@ fun FloatingToolbar(
         if (showSortButton) {
             IconButton(onClick = onSortClick) {
                 SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = stringResource(Res.string.sort_mode))
+            }
+        }
+        if (onSearchClick != null) {
+            IconButton(onClick = onSearchClick) {
+                SymbolIcon(TasksIcons.SEARCH, contentDescription = stringResource(Res.string.search))
             }
         }
     }

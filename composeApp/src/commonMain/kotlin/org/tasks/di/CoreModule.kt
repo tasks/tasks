@@ -137,6 +137,7 @@ import org.tasks.viewmodel.ReminderChange
 import org.tasks.viewmodel.SortSettingsViewModel
 import org.tasks.viewmodel.TaskDefaultsViewModel
 import org.tasks.viewmodel.TaskEditViewModel
+import org.tasks.viewmodel.SearchViewModel
 import org.tasks.viewmodel.TaskListViewModel
 import org.tasks.board.BoardViewModel
 import org.tasks.filters.Filter
@@ -782,6 +783,19 @@ val coreModule: Module = module {
     }
     viewModel {
         TaskListViewModel(
+            taskDao = get(),
+            taskDeleter = get(),
+            deletionDao = get(),
+            taskSaver = get(),
+            taskCompleter = get(),
+            tasksPreferences = get(),
+            headerFormatter = get(),
+            queryPreferences = get(),
+            refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
+        )
+    }
+    viewModel {
+        SearchViewModel(
             taskDao = get(),
             taskDeleter = get(),
             deletionDao = get(),

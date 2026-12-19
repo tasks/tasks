@@ -44,6 +44,7 @@ object AnalyticsEvents {
     const val SHOWED_PURCHASE_DIALOG = "showed_purchase_dialog"
     const val SIGN_IN_ERROR = "sign_in_error"
     const val SIGN_IN_PROVIDER_SELECTED = "sign_in_provider_selected"
+    const val SEARCH = "search"
     const val SETTINGS_CLICK = "settings_click"
     const val SORT_CHANGE = "sort_change"
     const val SYNC_ADD_ACCOUNT = "sync_add_account"

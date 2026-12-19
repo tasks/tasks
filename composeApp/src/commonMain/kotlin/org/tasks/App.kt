@@ -172,6 +172,8 @@ import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.drawer.DrawerItemInset
 import org.tasks.compose.drawer.SearchButtonSize
 import org.tasks.compose.drawer.TaskListDrawer
+import org.tasks.compose.search.SearchScreen
+import org.tasks.viewmodel.SearchViewModel
 import org.tasks.compose.horizontalResizeCursor
 import org.tasks.compose.platformNavigationBarsPadding
 import org.tasks.compose.platformSidebarInsets
@@ -418,6 +420,7 @@ fun App(
                             subclass(TaskEditDestination::class, TaskEditDestination.serializer())
                             subclass(SettingsDestination::class, SettingsDestination.serializer())
                             subclass(BoardDestination::class, BoardDestination.serializer())
+                            subclass(SearchDestination::class, SearchDestination.serializer())
                             subclass(LinkDesktopDestination::class, LinkDesktopDestination.serializer())
                             subclass(RestorePurchasesDestination::class, RestorePurchasesDestination.serializer())
                             subclass(PricingDestination::class, PricingDestination.serializer())
@@ -504,7 +507,7 @@ fun App(
             }
 
             val topDestination = backStack.lastOrNull()
-            val showChrome = topDestination is TaskListDestination || topDestination is TaskEditDestination
+            val showChrome = topDestination.isTaskListPane || topDestination is TaskEditDestination
             val hasDetailOpen = topDestination is TaskEditDestination
 
             val density = LocalDensity.current
@@ -595,7 +598,7 @@ fun App(
             val paneDirective = rememberHeldPaneDirective(
                 directive = windowPaneDirective,
                 showing = backStack.lastOrNull().let {
-                    it is TaskListDestination || it is TaskEditDestination
+                    it.isTaskListPane || it is TaskEditDestination
                 },
             )
             val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
@@ -669,13 +672,36 @@ fun App(
                 }
             }
 
+            fun closeSearch() {
+                Snapshot.withMutableSnapshot {
+                    val searchIndex = backStack.indexOfLast { it is SearchDestination }
+                    if (searchIndex >= 0 && backStack.drop(searchIndex + 1).all { it is TaskEditDestination }) {
+                        while (backStack.size > searchIndex) {
+                            backStack.removeLastOrNull()
+                        }
+                    }
+                }
+            }
+
+            fun openSearch() {
+                if (backStack.none { it is SearchDestination }) {
+                    reporting.logEvent(AnalyticsEvents.SEARCH)
+                }
+                Snapshot.withMutableSnapshot {
+                    while (backStack.lastOrNull() is TaskEditDestination) {
+                        backStack.removeLastOrNull()
+                    }
+                    backStack.push(SearchDestination)
+                }
+            }
+
             fun openTask(destination: TaskEditDestination): Boolean {
                 // The detail entry has to sit directly on the list entry: ListDetailSceneStrategy
                 // walks back from the top and stops at the first entry belonging to another scene,
                 // so anything wedged in between collapses the scene to the editor alone and leaves
                 // back pointing at that screen instead of the list.
                 return Snapshot.withMutableSnapshot {
-                    val listIndex = backStack.indexOfLast { it is TaskListDestination }
+                    val listIndex = backStack.indexOfLast { it.isTaskListPane }
                     // No task list on the stack at all means this request has outlived the screen it
                     // came from: the last account went away and onboarding replaced everything.
                     // Rebuilding the stack here destroyed that onboarding - or an in-flight sign-in
@@ -769,6 +795,7 @@ fun App(
             val currentCelebrations by rememberUpdatedState(celebrations)
             val currentCoveredByPaywall by rememberUpdatedState(coveredByPaywall)
             val currentListPickerViewModel by rememberUpdatedState(listPickerViewModel)
+            val currentPaneDirective by rememberUpdatedState(paneDirective)
 
             fun closeEditorsUnderBoard() {
                 Snapshot.withMutableSnapshot {
@@ -835,6 +862,7 @@ fun App(
                             chromeScope.launch { materialDrawerState.close() }
                         }
                         closeDetail()
+                        closeSearch()
                     }
                     is DrawerItem.Header -> drawerViewModel?.toggleCollapsed(item.header)
                     is DrawerItem.SignIn -> {}
@@ -890,6 +918,7 @@ fun App(
                 },
                 materialDrawerState = materialDrawerState,
                 hasDetailOpen = hasDetailOpen,
+                isSearchOpen = topDestination is SearchDestination,
                 twoPaneLayout = twoPaneLayout,
                 wideLayout = wideLayout,
                 showSidebar = showSidebar,
@@ -1026,10 +1055,31 @@ fun App(
                                 onCreateTask = onCreateTask,
                                 onMenuClick = onMenuClick,
                                 onBoardClick = { backStack.push(BoardDestination) },
+                                onSearchClick = { openSearch() },
                             )
                         } else {
                             LoadingPane()
                         }
+                    }
+                    entry<SearchDestination>(
+                        metadata = ListDetailSceneStrategy.listPane(
+                            detailPlaceholder = { NoTaskSelected() },
+                        ) + ListDetailSceneStrategy.preferredPaneSize(
+                            width = listPaneWidth,
+                        ),
+                    ) {
+                        PlatformBackHandler(
+                            enabled = !hasDetailOpen && currentPaneDirective.maxHorizontalPartitions > 1,
+                            onBack = { closeSearch() },
+                        )
+                        SearchEntry(
+                            onBack = { closeSearch() },
+                            onTaskClick = { destination -> openTaskFromList(destination) },
+                            onFilterClick = { filter ->
+                                taskListViewModel?.setFilter(filter)
+                                closeSearch()
+                            },
+                        )
                     }
                     entry<TaskEditDestination>(
                         metadata = ListDetailSceneStrategy.detailPane(),
@@ -1451,6 +1501,7 @@ fun App(
                     drawerViewModel?.updateFilters()
                     created?.let { newFilter ->
                         taskListViewModel?.setFilter(newFilter)
+                        closeSearch()
                         if (shouldCreateTask) {
                             navigateToNewTask(newFilter, taskAfterListSource, taskAfterListTitle)
                         }
@@ -1529,6 +1580,7 @@ fun App(
                         drawerViewModel?.updateFilters()
                         created?.let { tag ->
                             taskListViewModel?.setFilter(TagFilter(tag))
+                            closeSearch()
                         }
                     },
                     onSubscribe = { source ->
@@ -1579,6 +1631,7 @@ private fun TaskListChrome(
     onSidebarResizeFinished: () -> Unit,
     materialDrawerState: DrawerState,
     hasDetailOpen: Boolean,
+    isSearchOpen: Boolean,
     twoPaneLayout: Boolean,
     wideLayout: Boolean,
     showSidebar: Boolean,
@@ -1769,7 +1822,7 @@ private fun TaskListChrome(
         // open: TaskEditScreen keeps its own back handler armed for as long as it is composed, so
         // back/escape closes the editor before it collapses the sidebar.
         PlatformBackHandler(
-            enabled = visible && wideLayout && showSidebar && sidebarExpanded && !hasDetailOpen,
+            enabled = visible && wideLayout && showSidebar && sidebarExpanded && !hasDetailOpen && !isSearchOpen,
         ) {
             onSetSidebarExpanded(false)
         }
@@ -1812,6 +1865,7 @@ private fun TaskListScreen(
     onCreateTask: () -> Unit,
     onMenuClick: () -> Unit,
     onBoardClick: () -> Unit,
+    onSearchClick: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     val chipDataProvider = koinInject<ChipDataProvider>()
@@ -1853,6 +1907,7 @@ private fun TaskListScreen(
             reporting.boardOpened(state.filter, AnalyticsEvents.SOURCE_TOOLBAR, xr = spatial != null)
             onBoardClick()
         },
+        onSearchClick = onSearchClick,
         modifier = Modifier.fillMaxSize(),
     )
 
@@ -1917,6 +1972,47 @@ private fun TaskListScreen(
                 onSubscribe = onSubscribe,
             )
         }
+    }
+}
+
+@Composable
+private fun SearchEntry(
+    onBack: () -> Unit,
+    onTaskClick: (TaskEditDestination) -> Unit,
+    onFilterClick: (Filter) -> Unit,
+) {
+    val viewModel = koinViewModel<SearchViewModel>()
+    val query by viewModel.query.collectAsState()
+    val results by viewModel.results.collectAsState()
+    val chipDataProvider = koinInject<ChipDataProvider>()
+    val reporting = koinInject<Reporting>()
+    val subtaskTrees = koinInject<SubtaskTreeRegistry>()
+    val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
+        .collectAsState(initial = emptyMap())
+    Box(modifier = Modifier.fillMaxSize()) {
+        SearchScreen(
+            query = query,
+            results = results,
+            chipDataProvider = chipDataProvider,
+            deletions = deletions,
+            onQueryChange = viewModel::setQuery,
+            onBack = onBack,
+            onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
+            onCompleteTask = { task, newState ->
+                viewModel.onCompleteTask(task, newState)
+                if (newState) {
+                    reporting.completeTask("search")
+                }
+            },
+            onToggleGroup = viewModel::toggleCollapsed,
+            onToggleSubtasks = viewModel::toggleSubtasks,
+            onFilterClick = onFilterClick,
+            is24Hour = org.tasks.time.is24HourFormat(),
+        )
+        StatusBarScrim(
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
     }
 }
 
@@ -2183,6 +2279,7 @@ private fun TaskListPane(
     onTaskClick: (TaskEditDestination) -> Unit,
     onCreateTask: () -> Unit,
     onBoardClick: () -> Unit,
+    onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -2321,6 +2418,7 @@ private fun TaskListPane(
             showMenuButton = showMenuButton,
             onMenuClick = onMenuClick,
             onSortClick = onShowSortSheet,
+            onSearchClick = onSearchClick,
             onAddClick = onCreateTask,
             scrollBehavior = floatingToolbarScrollBehavior,
             fabContainerColor = Color(themeColor.primaryColor),
