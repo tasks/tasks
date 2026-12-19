@@ -93,6 +93,7 @@ open class TaskListViewModel(
         val now: Long = currentTimeMillis(),
         val searchQuery: String? = null,
         val tasks: TasksResults = TasksResults.Loading,
+        val tasksFilter: Filter? = null,
         val syncOngoing: Boolean = false,
         val collapsed: Set<Long> = setOf(SectionedDataSource.HEADER_COMPLETED),
     )
@@ -122,7 +123,7 @@ open class TaskListViewModel(
         return completed
     }
 
-    fun queryPreferences(filter: Filter): QueryPreferences =
+    open fun queryPreferences(filter: Filter): QueryPreferences =
         if (isPerListSortEnabled) {
             FilterPreferences(queryPreferences, tasksPreferences, filter.key())
         } else {
@@ -175,7 +176,7 @@ open class TaskListViewModel(
             .launchIn(viewModelScope)
 
         _state
-            .map { it.copy(tasks = TasksResults.Loading) }
+            .map { it.copy(tasks = TasksResults.Loading, tasksFilter = null) }
             .distinctUntilChanged()
             .throttleLatest(333)
             .map { queriedState ->
@@ -216,7 +217,10 @@ open class TaskListViewModel(
                         it.searchQuery == queriedState.searchQuery &&
                         it.collapsed == queriedState.collapsed
                     ) {
-                        it.copy(tasks = TasksResults.Results(dataSource))
+                        it.copy(
+                            tasks = TasksResults.Results(dataSource),
+                            tasksFilter = queriedState.filter,
+                        )
                     } else {
                         it
                     }
