@@ -29,6 +29,7 @@ import org.tasks.makers.iCalMaker.CREATED_AT
 import org.tasks.makers.iCalMaker.DESCRIPTION
 import org.tasks.makers.iCalMaker.DT_STAMP
 import org.tasks.makers.iCalMaker.DUE_DATE
+import org.tasks.makers.iCalMaker.DUE_TIME
 import org.tasks.makers.iCalMaker.LAST_MODIFIED
 import org.tasks.makers.iCalMaker.PARENT
 import org.tasks.makers.iCalMaker.PRIORITY
@@ -463,6 +464,159 @@ class iCalendarMergeTest {
             assertEquals("Title", it.title) // proves the remote was merged
             assertEquals(start.allDay(), it.dueDate)
             assertEquals(pinnedStart, it.hideUntil) // the pre-merge start: noon, not start of day
+        }
+    }
+
+    @Test
+    fun appliedDueDateMoveReplacesNoonStartWithAllDayStart() {
+        val start = DateTime(2027, 6, 10)
+        val movedDue = start.plusDays(4)
+        // cached base: a same-day DATE pair
+        val base = newIcal(with(START_DATE, start), with(DUE_DATE, start))
+        val task = newNoonPinnedTask(start)
+        // remote: the start stays on its day, the due DATE moves days later
+        val remote = newIcal(with(START_DATE, start), with(DUE_DATE, movedDue), with(TITLE, "Title"))
+
+        task.applyRemote(remote = remote, local = base).let {
+            assertEquals("Title", it.title) // proves the remote was merged
+            assertEquals(movedDue.allDay(), it.dueDate)
+            // the pin is cleared to the applied all-day start; a noon that no due equals
+            // would be an orphaned state the app never produces on purpose
+            assertEquals(start.startOfDay().millis, it.hideUntil)
+        }
+    }
+
+    @Test
+    fun appliedDueRemovalReplacesNoonStartWithAllDayStart() {
+        val start = DateTime(2027, 6, 10)
+        // cached base: a same-day DATE pair
+        val base = newIcal(with(START_DATE, start), with(DUE_DATE, start))
+        val task = newNoonPinnedTask(start)
+        // remote: the start stays on its day, the due is removed
+        val remote = newIcal(with(START_DATE, start), with(TITLE, "Title"))
+
+        task.applyRemote(remote = remote, local = base).let {
+            assertEquals("Title", it.title) // proves the remote was merged
+            assertEquals(0L, it.dueDate) // the remote due removal still applies
+            assertEquals(start.startOfDay().millis, it.hideUntil)
+        }
+    }
+
+    @Test
+    fun appliedSameDayTimedDueKeepsStartAtDueTime() {
+        val start = DateTime(2027, 6, 10)
+        val timedDue = start.withHourOfDay(15)
+        // cached base: a same-day DATE pair
+        val base = newIcal(with(START_DATE, start), with(DUE_DATE, start))
+        val task = newNoonPinnedTask(start)
+        // remote: the start stays on its day, the due becomes a timed DATE-TIME on that day
+        val remote = newIcal(with(START_DATE, start), with(DUE_TIME, timedDue), with(TITLE, "Title"))
+
+        task.applyRemote(remote = remote, local = base).let {
+            assertEquals("Title", it.title) // proves the remote was merged
+            assertEquals(timedDue.withSecondOfMinute(1).withMillisOfSecond(0).millis, it.dueDate)
+            // still "Due time": the due gained a time on the day it was already on, and
+            // the start follows it
+            assertEquals(it.dueDate, it.hideUntil)
+        }
+    }
+
+    @Test
+    fun appliedLaterTimedDueReplacesNoonStartWithAllDayStart() {
+        val start = DateTime(2027, 6, 10)
+        val timedDue = start.plusDays(3).withHourOfDay(15)
+        // cached base: a same-day DATE pair
+        val base = newIcal(with(START_DATE, start), with(DUE_DATE, start))
+        val task = newNoonPinnedTask(start)
+        // remote: the start stays on its day, the due becomes a timed DATE-TIME days later
+        val remote = newIcal(with(START_DATE, start), with(DUE_TIME, timedDue), with(TITLE, "Title"))
+
+        task.applyRemote(remote = remote, local = base).let {
+            assertEquals("Title", it.title) // proves the remote was merged
+            assertEquals(timedDue.withSecondOfMinute(1).withMillisOfSecond(0).millis, it.dueDate)
+            assertEquals(start.startOfDay().millis, it.hideUntil)
+        }
+    }
+
+    @Test
+    fun rejectedDueWithMatchingDatePairKeepsLocalNoonStart() {
+        val start = DateTime(2027, 6, 10)
+        val cachedDue = start.plusDays(2)
+        // cached base: an independent DATE start D and a later DATE due
+        val base = newIcal(with(START_DATE, start), with(DUE_DATE, cachedDue))
+        // local: the due was moved onto the start and "Due time" picked, not yet pushed
+        val task = newNoonPinnedTask(start)
+        val pinnedStart = task.hideUntil
+        // remote: a matching DATE pair on the start's day; the pair cannot apply because
+        // the local due edit is pending, so the rejected due keeps the noon start
+        val remote = newIcal(with(START_DATE, start), with(DUE_DATE, start), with(TITLE, "Title"))
+
+        task.applyRemote(remote = remote, local = base).let {
+            assertEquals("Title", it.title) // proves the remote was merged
+            assertEquals(start.allDay(), it.dueDate)
+            assertEquals(pinnedStart, it.hideUntil) // noon, not the floored start of day
+        }
+    }
+
+    @Test
+    fun followUpStartMoveAppliesAfterAppliedDueMove() {
+        val start = DateTime(2027, 6, 10)
+        val movedDue = start.plusDays(4)
+        val base = newIcal(with(START_DATE, start), with(DUE_DATE, start))
+        val task = newNoonPinnedTask(start)
+        // first sync: the remote moves the due, clearing the pin to the all-day start
+        task.applyRemote(
+            remote = newIcal(with(START_DATE, start), with(DUE_DATE, movedDue)),
+            local = base,
+        )
+        val movedStart = start.plusDays(2)
+        // second sync: a later remote moves the start; the cache matches the merged state
+        val nextBase = newIcal(with(START_DATE, start), with(DUE_DATE, movedDue))
+        task.applyRemote(
+            remote = newIcal(with(START_DATE, movedStart), with(DUE_DATE, movedDue), with(TITLE, "Title")),
+            local = nextBase,
+        ).let {
+            assertEquals("Title", it.title) // proves the remote start edit was merged
+            assertEquals(movedDue.allDay(), it.dueDate)
+            assertEquals(movedStart.startOfDay().millis, it.hideUntil)
+        }
+    }
+
+    @Test
+    fun appliedDueDateMoveWithoutCachedTodoImportsAllDayStart() {
+        val start = DateTime(2027, 6, 10)
+        val movedDue = start.plusDays(4)
+        val remote = newIcal(with(START_DATE, start), with(DUE_DATE, movedDue), with(TITLE, "Title"))
+
+        // no cached VTODO (OpenTasks)
+        newNoonPinnedTask(start)
+            .applyRemote(remote = remote, local = null)
+            .let {
+                assertEquals("Title", it.title)
+                assertEquals(movedDue.allDay(), it.dueDate)
+                assertEquals(start.startOfDay().millis, it.hideUntil)
+            }
+    }
+
+    @Test
+    fun statelessSameDayTimedDueImportsAllDayStartOnEveryPull() {
+        val start = DateTime(2027, 6, 10)
+        val timedDue = start.withHourOfDay(15)
+        val remote = newIcal(with(START_DATE, start), with(DUE_TIME, timedDue), with(TITLE, "Title"))
+        val task = newNoonPinnedTask(start)
+
+        // no cached VTODO (OpenTasks): every pull takes the literal import
+        val first = task.applyRemote(remote = remote, local = null)
+        assertEquals("Title", first.title)
+        assertEquals(timedDue.withSecondOfMinute(1).withMillisOfSecond(0).millis, first.dueDate)
+        assertEquals(start.startOfDay().millis, first.hideUntil)
+        val firstDue = first.dueDate
+        val firstStart = first.hideUntil
+        task.applyRemote(remote = remote, local = null).let {
+            assertEquals(timedDue.withSecondOfMinute(1).withMillisOfSecond(0).millis, it.dueDate)
+            assertEquals(firstDue, it.dueDate) // the second application equals the first
+            assertEquals(start.startOfDay().millis, it.hideUntil)
+            assertEquals(firstStart, it.hideUntil)
         }
     }
 
