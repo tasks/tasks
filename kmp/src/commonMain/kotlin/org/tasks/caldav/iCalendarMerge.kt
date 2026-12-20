@@ -141,32 +141,41 @@ private fun org.tasks.data.entity.Task.applyDates(remote: VTodo, local: VTodo?) 
     if (startApplied) {
         hideUntil = remote.dtStart.toStartMillis(this)
     }
-    if (wasPinnedAtNoon && dueApplied && startApplied && remote.hasMatchingDatePair) {
+    val bothApplied = dueApplied && startApplied
+    if (wasPinnedAtNoon && bothApplied && remote.hasMatchingDatePair) {
         // echo or paired move: keep the start equal to the due, at the resulting local noon
         hideUntil = dueDate
     }
-    if (
-        wasPinnedAtNoon &&
+    val startStayedOnPinnedDay = wasPinnedAtNoon &&
         startApplied &&
         remote.dtStart == oldStart.toICalDate()
-    ) {
-        val remoteDue = remote.due
-        // The remote start stayed on the pinned day, so it carries no new start intent.
-        // - rejected remote due: the local edit wins, keep the noon start pinned to it
-        // - all-day due on the start's day: that is a matching DATE pair, already handled
-        //   above; a timed due on that day keeps "Due time" by following it (cached
-        //   merges only: a stateless merge has no cached copy to confirm the pin, so it
-        //   takes the literal import and stays the same on every pull)
-        // - applied due moved to another day or removed: keep the already-applied all-day
-        //   start. An unmarked noon that equals no due is a state the app never produces
-        //   on purpose: the picker would lose "Due time" and the cached-DATE matcher
-        //   would normally never match the noon again, ignoring later remote start edits
-        hideUntil = when {
-            !dueApplied -> oldStart
-            local != null && remoteDue is ICalDate.DateTime &&
-                remoteDue.localMillis().toICalDate() == oldStart.toICalDate() -> dueDate
-            else -> hideUntil
-        }
+    if (startStayedOnPinnedDay) {
+        hideUntil = pinnedStartAfterMerge(remote, local, dueApplied, oldStart)
+    }
+}
+
+private fun org.tasks.data.entity.Task.pinnedStartAfterMerge(
+    remote: VTodo,
+    local: VTodo?,
+    dueApplied: Boolean,
+    oldStart: Long,
+): Long {
+    val remoteDue = remote.due
+    // The remote start stayed on the pinned day, so it carries no new start intent.
+    // - rejected remote due: the local edit wins, keep the noon start pinned to it
+    // - all-day due on the start's day: that is a matching DATE pair, already handled
+    //   by applyDates; a timed due on that day keeps "Due time" by following it (cached
+    //   merges only: a stateless merge has no cached copy to confirm the pin, so it
+    //   takes the literal import and stays the same on every pull)
+    // - applied due moved to another day or removed: keep the already-applied all-day
+    //   start. An unmarked noon that equals no due is a state the app never produces
+    //   on purpose: the picker would lose "Due time" and the cached-DATE matcher
+    //   would normally never match the noon again, ignoring later remote start edits
+    return when {
+        !dueApplied -> oldStart
+        local != null && remoteDue is ICalDate.DateTime &&
+            remoteDue.localMillis().toICalDate() == oldStart.toICalDate() -> dueDate
+        else -> hideUntil
     }
 }
 
