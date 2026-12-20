@@ -30,6 +30,7 @@ import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.markdownAnimations
+import com.mikepenz.markdown.model.parseMarkdown
 import com.todoroo.astrid.core.SortHelper
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.themes.isDarkTheme
@@ -144,7 +145,7 @@ fun TaskRow(
                     else -> MaterialTheme.colorScheme.onSurface
                 }
                 Markdown(
-                    content = task.title ?: "",
+                    state = remember(task.title) { parseMarkdown(task.title ?: "") },
                     colors = markdownColor(text = titleColor),
                     typography = markdownTypography(
                         paragraph = MaterialTheme.typography.bodyLarge.copy(
@@ -184,9 +185,9 @@ fun TaskRow(
                 val mdTypography = markdownTypography(
                     paragraph = MaterialTheme.typography.bodyMedium,
                 )
+                val visible = if (expanded || !hasMore) content else lines.take(2).joinToString("\n")
                 Markdown(
-                    content = if (expanded || !hasMore) content
-                              else lines.take(2).joinToString("\n"),
+                    state = remember(visible) { parseMarkdown(visible) },
                     colors = mdColors,
                     typography = mdTypography,
                     animations = markdownAnimations(

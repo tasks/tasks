@@ -1,7 +1,10 @@
 package org.tasks.compose.tasklist
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -36,6 +39,7 @@ class TaskRowTest {
 
     private fun task(
         title: String = "Buy milk",
+        notes: String? = null,
         children: Int = 0,
         uncompletedChildren: Int = children,
         completed: Boolean = false,
@@ -44,6 +48,7 @@ class TaskRowTest {
         task = Task(
             id = 1,
             title = title,
+            notes = notes,
             remoteId = "uuid-1",
             completionDate = if (completed) 1 else 0,
         ),
@@ -171,6 +176,20 @@ class TaskRowTest {
         onNodeWithText("2").assertIsNotEnabled()
 
         assertEquals(0, clicks.foldedAway)
+    }
+
+    @Test
+    fun aRowIsItsFullHeightFromTheStart() = runComposeUiTest {
+        val heights = mutableListOf<Int>()
+        setContent {
+            Box(Modifier.onSizeChanged { heights.add(it.height) }) {
+                Row(task(notes = "Two litres", children = 2), doomed = false, clicks = Clicks())
+            }
+        }
+        waitUntil { onAllNodes(hasText("Two litres")).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+
+        assertEquals(1, heights.size)
     }
 
     @Test
