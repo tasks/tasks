@@ -84,7 +84,7 @@
     <string name="calendar_event_not_found">Kalenderhändelsen hittades inte</string>
     <string name="gcal_completed_title">%s (slutförd)</string>
     <string name="CFC_gtasks_list_text">I listan: ?</string>
-    <string name="gtasks_GTA_clear_completed">Ta bort slutförda</string>
+    <string name="gtasks_GTA_clear_completed">Rensa slutförda</string>
     <string name="gtasks_GLA_authenticating">Autentiserar…</string>
     <string name="gtasks_error_accountNotFound">Kontot %s hittades inte – logga ut och sedan in igen i inställningarna för Google Tasks.</string>
     <string name="premium_record_audio">Spela in en ljudanteckning</string>
@@ -392,4 +392,8 @@
     <string name="read_more">Läs mer</string>
     <string name="per_list_sort_title">Sortering per lista</string>
     <string name="sort_options">Sorteringsalternativ</string>
+    <string name="write_permission_label">Ändra uppgifter</string>
+    <string name="permission_write_tasks">Lägg till, ändra och ta bort dina uppgifter, listor, taggar och platser</string>
+    <string name="shortcut_creation_failed">Det gick inte att lägga till genvägen</string>
+    <string name="syncing_tasks">Synkroniserar uppgifter</string>
 </resources>
