@@ -141,6 +141,9 @@ open class TaskListViewModel(
         }
 
     fun onCompleteTask(taskContainer: TaskContainer, newState: Boolean) {
+        if (taskContainer.isReadOnly) {
+            return
+        }
         viewModelScope.launch {
             withContext(NonCancellable) {
                 taskCompleter.setComplete(taskContainer.task, newState)
