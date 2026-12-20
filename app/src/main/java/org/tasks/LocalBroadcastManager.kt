@@ -9,6 +9,9 @@ import com.todoroo.astrid.api.AstridApiConstants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -53,6 +56,16 @@ class LocalBroadcastManager @Inject constructor(
 
     fun registerTaskCompletedReceiver(broadcastReceiver: BroadcastReceiver?) {
         localBroadcastManager.registerReceiver(broadcastReceiver!!, IntentFilter(TASK_COMPLETED))
+    }
+
+    val taskCompletions: Flow<Intent> = callbackFlow {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                trySend(intent)
+            }
+        }
+        registerTaskCompletedReceiver(receiver)
+        awaitClose { unregisterReceiver(receiver) }
     }
 
     fun registerPreferenceReceiver(broadcastReceiver: BroadcastReceiver?) {

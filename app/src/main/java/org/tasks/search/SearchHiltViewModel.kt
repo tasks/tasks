@@ -1,6 +1,7 @@
 package org.tasks.search
 
 import dagger.hilt.android.lifecycle.HiltViewModel
+import org.tasks.LocalBroadcastManager
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.data.TaskSaver
 import org.tasks.data.dao.DeletionDao
@@ -9,6 +10,7 @@ import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.service.TaskCompleter
 import org.tasks.service.TaskDeleter
+import org.tasks.tasklist.CompletionMessages
 import org.tasks.tasklist.HeaderFormatter
 import org.tasks.viewmodel.SearchViewModel
 import javax.inject.Inject
@@ -24,6 +26,8 @@ class SearchHiltViewModel @Inject constructor(
     headerFormatter: HeaderFormatter,
     preferences: Preferences,
     composeRefreshBroadcaster: ComposeRefreshBroadcaster,
+    localBroadcastManager: LocalBroadcastManager,
+    val completionMessages: CompletionMessages,
 ) : SearchViewModel(
     taskDao = taskDao,
     taskDeleter = taskDeleter,
@@ -34,4 +38,6 @@ class SearchHiltViewModel @Inject constructor(
     headerFormatter = headerFormatter,
     queryPreferences = preferences,
     refreshFlow = composeRefreshBroadcaster.refreshes,
-)
+) {
+    val taskCompletions = localBroadcastManager.taskCompletions
+}

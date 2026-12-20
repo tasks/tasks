@@ -8,11 +8,17 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
@@ -26,8 +32,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.flowWithLifecycle
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.tasks.R
 import org.tasks.compose.home.SystemBarScrim
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.home.TaskDetailPane
@@ -55,6 +68,24 @@ fun SearchRoute(
         .collectAsStateWithLifecycle(initialValue = emptyMap())
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(viewModel, context, lifecycle) {
+        viewModel.taskCompletions
+            .flowWithLifecycle(lifecycle, Lifecycle.State.RESUMED)
+            .collectLatest { intent ->
+                val message = viewModel.completionMessages.create(context, intent)
+                    ?: return@collectLatest
+                val result = snackbar.showSnackbar(
+                    message = message.text,
+                    actionLabel = context.getString(R.string.DLG_undo),
+                    duration = SnackbarDuration.Short,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    withContext(NonCancellable) { message.undo() }
+                }
+            }
+    }
     val windowInsets = WindowInsets.systemBars.asPaddingValues()
     val navigator = rememberTaskPaneNavigator(task)
     val isListVisible =
@@ -73,33 +104,42 @@ fun SearchRoute(
             directive = navigator.scaffoldDirective,
             value = navigator.scaffoldValue,
             listPane = {
-                SearchScreen(
-                    query = query,
-                    results = results,
-                    chipDataProvider = chipDataProvider,
-                    deletions = deletions,
-                    onQueryChange = viewModel::setQuery,
-                    onBack = onBack,
-                    onTaskClick = { onTaskClick(it.task) },
-                    onCompleteTask = { container, completed ->
-                        viewModel.onCompleteTask(container, completed)
-                        if (completed) {
-                            onCompleteTask()
-                        }
-                    },
-                    onToggleGroup = viewModel::toggleCollapsed,
-                    onToggleSubtasks = viewModel::toggleSubtasks,
-                    onFilterClick = onFilterClick,
-                    is24Hour = DateFormat.is24HourFormat(context),
-                    containerColor = MaterialTheme.colorScheme.background,
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.background)
-                        .windowInsetsPadding(
-                            WindowInsets.systemBars.only(
-                                if (isDetailVisible) WindowInsetsSides.Start else WindowInsetsSides.Horizontal
-                            )
-                        ),
-                )
+                Box {
+                    SearchScreen(
+                        query = query,
+                        results = results,
+                        chipDataProvider = chipDataProvider,
+                        deletions = deletions,
+                        onQueryChange = viewModel::setQuery,
+                        onBack = onBack,
+                        onTaskClick = { onTaskClick(it.task) },
+                        onCompleteTask = { container, completed ->
+                            viewModel.onCompleteTask(container, completed)
+                            if (completed) {
+                                onCompleteTask()
+                            }
+                        },
+                        onToggleGroup = viewModel::toggleCollapsed,
+                        onToggleSubtasks = viewModel::toggleSubtasks,
+                        onFilterClick = onFilterClick,
+                        is24Hour = DateFormat.is24HourFormat(context),
+                        containerColor = MaterialTheme.colorScheme.background,
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.background)
+                            .windowInsetsPadding(
+                                WindowInsets.systemBars.only(
+                                    if (isDetailVisible) WindowInsetsSides.Start else WindowInsetsSides.Horizontal
+                                )
+                            ),
+                    )
+                    SnackbarHost(
+                        hostState = snackbar,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .imePadding(),
+                    )
+                }
             },
             detailPane = {
                 TaskDetailPane(
