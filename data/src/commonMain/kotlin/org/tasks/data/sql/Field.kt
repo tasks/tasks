@@ -21,6 +21,10 @@ open class Field(expression: String) : DBObject(expression) {
 
     fun like(value: String?): Criterion = UnaryCriterion.like(this, value)
 
+    fun glob(value: String): Criterion = UnaryCriterion.glob(this, value)
+
+    fun match(value: String): Criterion = UnaryCriterion.match(this, value)
+
     fun `in`(query: Query?): Criterion {
         val field = this
         return object : Criterion(Operator.`in`) {

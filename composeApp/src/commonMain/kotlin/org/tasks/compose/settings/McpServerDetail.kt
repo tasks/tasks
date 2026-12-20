@@ -67,7 +67,7 @@ import tasks.kmp.generated.resources.mcp_tools_group_lists
 import tasks.kmp.generated.resources.mcp_tools_group_places
 import tasks.kmp.generated.resources.mcp_tools_group_reminders
 import tasks.kmp.generated.resources.mcp_tools_group_tags
-import tasks.kmp.generated.resources.mcp_tools_group_tasks
+import tasks.kmp.generated.resources.tasks
 import tasks.kmp.generated.resources.mcp_tools_summary
 import tasks.kmp.generated.resources.mcp_clipboard_note
 import tasks.kmp.generated.resources.mcp_connect
@@ -406,7 +406,7 @@ private fun ToolRow(
 }
 
 private fun McpToolGroup.label() = when (this) {
-    McpToolGroup.Tasks -> Res.string.mcp_tools_group_tasks
+    McpToolGroup.Tasks -> Res.string.tasks
     McpToolGroup.Lists -> Res.string.mcp_tools_group_lists
     McpToolGroup.Tags -> Res.string.mcp_tools_group_tags
     McpToolGroup.Places -> Res.string.mcp_tools_group_places

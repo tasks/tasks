@@ -19,6 +19,12 @@ abstract class Criterion(val operator: Operator) {
             }
         }
 
+        fun or(criterions: List<Criterion>): Criterion {
+            return object : Criterion(Operator.or) {
+                override fun populate() = criterions.joinToString(" OR ").ifEmpty { "0" }
+            }
+        }
+
         fun exists(query: Query): Criterion {
             return object : Criterion(Operator.exists) {
                 override fun populate() = "EXISTS ($query)"

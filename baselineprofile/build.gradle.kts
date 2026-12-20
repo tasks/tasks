@@ -10,6 +10,7 @@ plugins {
 extensions.configure<TestExtension> {
     namespace = "org.tasks.baselineprofile"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

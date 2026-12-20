@@ -27,6 +27,7 @@
     <string name="show_unstarted">Vidigi nekomencitajn</string>
     <string name="show_completed">Vidigi finitajn</string>
     <string name="search_no_results">Neniu rezultoj</string>
+    <string name="action_create_new_task">Krei novan taskon</string>
     <string name="subscription_required_description">Pagu laŭeble nur $1 (usona) por malŝlosi ĉiujn funkciojn</string>
     <string name="add_task">Aldoni taskon</string>
     <string name="wear_install_app">Instali en poŝtelefonon</string>
@@ -606,7 +607,7 @@
     <string name="mcp_access_read_only">Nurlega</string>
     <string name="mcp_access_read_write">Lega kaj skriba</string>
     <string name="mcp_tools">Iloj</string>
-    <string name="mcp_tools_group_tasks">Taksoj</string>
+    <string name="tasks">Taksoj</string>
     <string name="mcp_endpoint">Adreso de Servilo</string>
     <string name="mcp_reveal">Montri</string>
     <string name="works_with_tasks">Funkcias per Tasks.org</string>

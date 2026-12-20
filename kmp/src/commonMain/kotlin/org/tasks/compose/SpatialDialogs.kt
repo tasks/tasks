@@ -238,6 +238,7 @@ fun TasksModalBottomSheet(
     containerColor: Color = BottomSheetDefaults.ContainerColor,
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
     properties: ModalBottomSheetProperties = ModalBottomSheetDefaults.properties,
+    sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val spatial = rememberSpatialDialogHost()
@@ -246,6 +247,7 @@ fun TasksModalBottomSheet(
             onDismissRequest = onDismissRequest,
             modifier = modifier,
             sheetState = sheetState,
+            sheetMaxWidth = sheetMaxWidth,
             containerColor = containerColor,
             scrimColor = scrimColor,
             properties = properties,
@@ -259,7 +261,7 @@ fun TasksModalBottomSheet(
                 .consumeWindowInsets(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                 .then(modifier)
                 .dialogPaneTitle()
-                .widthIn(min = DialogMinWidth, max = BottomSheetDefaults.SheetMaxWidth)
+                .widthIn(min = DialogMinWidth, max = sheetMaxWidth)
                 .heightIn(max = SheetMaxHeight),
             shape = RoundedCornerShape(28.dp),
             color = containerColor,

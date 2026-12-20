@@ -14,6 +14,20 @@ internal class Throttle(
         private val sleeper: (Long) -> Unit = { Thread.sleep(it) }) {
     private val throttle: LongArray = LongArray(ratePerPeriod)
     private var oldest = 0
+    private val pending = HashMap<String, suspend () -> Unit>()
+
+    fun run(key: String, runnable: suspend () -> Unit) {
+        synchronized(pending) {
+            val waiting = pending.containsKey(key)
+            pending[key] = runnable
+            if (waiting) {
+                return
+            }
+        }
+        run {
+            synchronized(pending) { pending.remove(key) }?.invoke()
+        }
+    }
 
     @Synchronized
     fun run(runnable: suspend () -> Unit) {

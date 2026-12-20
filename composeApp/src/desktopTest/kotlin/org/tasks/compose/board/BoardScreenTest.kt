@@ -21,6 +21,9 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.onRoot
@@ -40,16 +43,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.performClick
 import org.tasks.xr.LocalSpatialControls
-import org.tasks.xr.OrbiterAnchor
 import org.tasks.xr.PanelRegistration
 import org.tasks.xr.PanelSide
 import org.tasks.xr.SidePanel
@@ -174,6 +178,42 @@ class BoardScreenTest {
         assertEquals(parent, result!!.card)
     }
 
+    @Test
+    fun hoveringOverDoneMakesRoomAtTheTop() {
+        val finished = listOf(done) + (1L..11L).map { card(100 + it, "finished $it", completed = true) }
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = state(canReorder = true).let {
+                                it.copy(columns = it.columns + (BoardColumn.DONE to finished))
+                            },
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            fun top(title: String) = onNodeWithText(title, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+            val before = top("done")
+            mainClock.autoAdvance = false
+            onNodeWithText("alpha", useUnmergedTree = true).performMouseInput {
+                moveTo(center)
+                press()
+                repeat(20) { moveBy(Offset(650f, 0f) / 20f) }
+            }
+            mainClock.advanceTimeBy(1_000)
+            val during = top("done")
+            onRoot().performMouseInput { release() }
+            mainClock.advanceTimeBy(1_000)
+            mainClock.autoAdvance = true
+            assertTrue("done moved from $before to $during", during - before > 100f)
+        }
+    }
+
     private fun dragSubtaskWithinStack(canReorderSubtasks: Boolean, by: Float): BoardDrop? {
         val subtasks = (1L..3L).map {
             BoardCard(TaskContainer(task = Task(id = 90 + it, title = "s$it", parent = 90)), 0, level = 1)
@@ -218,6 +258,7 @@ class BoardScreenTest {
                         onBack = {},
                         onDismissEditor = {},
                         onSort = { sorts++ },
+                        onNewTask = {},
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -392,7 +433,7 @@ class BoardScreenTest {
 
     @Test
     fun dropBetweenCardsInAnotherColumn() {
-        val drop = drag(canReorder = true, title = "charlie", by = Offset(300f, -260f))!!
+        val drop = drag(canReorder = true, title = "charlie", by = Offset(300f, -322f))!!
 
         assertEquals(BoardColumn.IN_PROGRESS, drop.column)
         assertNull(drop.previous)
@@ -415,7 +456,7 @@ class BoardScreenTest {
 
     @Test
     fun wideBoardDropsIntoSecondLane() {
-        val drop = drag(canReorder = true, title = "charlie", by = Offset(280f, -120f), width = 1800)!!
+        val drop = drag(canReorder = true, title = "charlie", by = Offset(280f, -148f), width = 1800)!!
 
         assertEquals(BoardColumn.TODO, drop.column)
         assertEquals(a, drop.previous)
@@ -500,6 +541,47 @@ class BoardScreenTest {
             waitForIdle()
         }
         assertEquals(parent, toggled)
+    }
+
+    @Test
+    fun subtaskChipTakesTheFourthLine() {
+        val title = (1..6).joinToString(" ") { "alpha bravo charlie delta echo foxtrot golf hotel india juliett" }
+        val parent = BoardCard(
+            TaskContainer(task = Task(id = 50, title = title, isCollapsed = true), children = 2),
+            color = 0,
+            subtaskCount = 2,
+        )
+        val plain = BoardCard(TaskContainer(task = Task(id = 51, title = title)), color = 0)
+        runDesktopComposeUiTest(width = 1000, height = 900) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(
+                                    BoardColumn.TODO to listOf(parent),
+                                    BoardColumn.IN_PROGRESS to listOf(plain),
+                                ),
+                                loading = false,
+                            ),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            val (withChip, without) = onAllNodesWithText(title, useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .map { it.boundsInRoot }
+                .sortedBy { it.left }
+            val chip = onNodeWithText("2", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertEquals(without.width, withChip.width, 3f)
+            assertEquals(4f / 3f, without.height / withChip.height, 0.05f)
+            assertTrue(chip.top >= withChip.bottom)
+        }
     }
 
     @Test
@@ -763,6 +845,7 @@ class BoardScreenTest {
                                     androidx.compose.material3.Text("pick me")
                                 }
                             },
+                            onNewTask = {},
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -771,9 +854,66 @@ class BoardScreenTest {
             onNodeWithText("pick me", useUnmergedTree = true).assertDoesNotExist()
             onNodeWithText("Board", useUnmergedTree = true).performTouchInput { click(center) }
             waitForIdle()
+            onNodeWithText("pick me", useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithContentDescription("Navigation drawer").performClick()
+            waitForIdle()
             onNodeWithText("pick me", useUnmergedTree = true).performTouchInput { click(center) }
             waitForIdle()
             onNodeWithText("pick me", useUnmergedTree = true).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun theToolbarSitsInTheBottomCenterOfTheBoard() {
+        var newTasks = 0
+        var sorts = 0
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent { NewTaskBoard(onNewTask = { newTasks++ }, onSort = { sorts++ }) }
+            val fab = onNodeWithContentDescription("New task").getBoundsInRoot()
+            val sort = onNodeWithContentDescription("Sort").getBoundsInRoot()
+            assertEquals(500f, ((sort.left + fab.right) / 2).value, 12f)
+            assertTrue(fab.bottom.value in 670f..684f)
+            onNodeWithContentDescription("New task").performClick()
+            onNodeWithContentDescription("Sort").performClick()
+            waitForIdle()
+        }
+        assertEquals(1, newTasks)
+        assertEquals(1, sorts)
+    }
+
+    @Test
+    fun theLastToDoNoteScrollsClearOfTheToolbar() {
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent { NewTaskBoard(onNewTask = {}) }
+            onNodeWithContentDescription("To do").performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 5000f) }
+            waitForIdle()
+            val last = onNodeWithText("task 12", useUnmergedTree = true).getBoundsInRoot()
+            assertTrue(last.bottom.value <= 700f - 16f - 64f)
+        }
+    }
+
+    @Test
+    fun theBoardHasNoSeparateSortButtonOutsideTheToolbar() {
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent { NewTaskBoard(onNewTask = {}, onSort = {}) }
+            onAllNodesWithContentDescription("Sort").assertCountEquals(1)
+        }
+    }
+
+    @Composable
+    private fun NewTaskBoard(onNewTask: () -> Unit, onSort: (() -> Unit)? = null) {
+        CompositionLocalProvider(LocalDensity provides Density(1f)) {
+            MaterialTheme {
+                BoardScreen(
+                    state = BoardViewModel.State(title = "Board", key = "one", columns = mapOf(BoardColumn.TODO to many()), loading = false),
+                    onDrop = {},
+                    onBack = {},
+                    onDismissEditor = {},
+                    onNewTask = onNewTask,
+                    onSort = onSort,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
 
@@ -1129,9 +1269,6 @@ class BoardScreenTest {
         override fun showSidePanel(side: PanelSide, panel: SidePanel) = PanelRegistration {}
 
         @Composable
-        override fun Orbiter(anchor: OrbiterAnchor, content: @Composable () -> Unit) = content()
-
-        @Composable
         override fun Dialog(onDismiss: () -> Unit, options: SpatialDialogOptions, content: @Composable () -> Unit) =
             content()
     }
@@ -1151,9 +1288,6 @@ class BoardScreenTest {
         fun Panels() {
             panels.toList().forEach { key(it) { it.content() } }
         }
-
-        @Composable
-        override fun Orbiter(anchor: OrbiterAnchor, content: @Composable () -> Unit) = content()
 
         @Composable
         override fun Dialog(onDismiss: () -> Unit, options: SpatialDialogOptions, content: @Composable () -> Unit) =
@@ -1244,6 +1378,43 @@ class BoardScreenTest {
     }
 
     @Test
+    fun fullSpaceUsesTheBoardToolbarAndCornerActions() {
+        val spatial = PanelHostingSpatialControls()
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f), LocalSpatialControls provides spatial) {
+                    MaterialTheme {
+                        spatial.Panels()
+                        BoardScreen(
+                            state = state(canReorder = false),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            startPanel = { Text("picker") },
+                            onNewTask = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            onNodeWithText("Board").assertIsDisplayed()
+            onNodeWithContentDescription("New task").assertIsDisplayed()
+            onNodeWithContentDescription("Switch to Home Space").assertIsDisplayed()
+            onNodeWithContentDescription("Switch to Full Space").assertDoesNotExist()
+            onNodeWithText("picker", useUnmergedTree = true).assertExists()
+            onNodeWithContentDescription("Navigation drawer").performClick()
+            waitForIdle()
+            onNodeWithText("picker", useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithContentDescription("Navigation drawer").performClick()
+            waitForIdle()
+            onNodeWithText("picker", useUnmergedTree = true).assertExists()
+            onNodeWithContentDescription("Switch to Home Space").performClick()
+            waitForIdle()
+            onNodeWithContentDescription("Switch to Full Space").assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun pickerStaysClosedAfterFullSpaceRoundTrip() {
         val spatial = FakeSpatialControls()
         runDesktopComposeUiTest(width = 1000, height = 700) {
@@ -1256,12 +1427,13 @@ class BoardScreenTest {
                             onBack = {},
                             onDismissEditor = {},
                             startPanel = { Text("picker") },
+                            onNewTask = {},
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
             }
-            onNodeWithText("Board", useUnmergedTree = true).performClick()
+            onNodeWithContentDescription("Navigation drawer").performClick()
             waitForIdle()
             onNodeWithText("picker", useUnmergedTree = true).assertExists()
             spatial.requestFullSpace()
@@ -1492,6 +1664,54 @@ class BoardScreenTest {
     }
 
     @Test
+    fun longSortGroupHeaderShrinksInsteadOfTruncating() {
+        val wrapped = "A longer sort group header that wraps"
+        val long = "A very long sort group header that would not fit on two lines at the full size"
+        runDesktopComposeUiTest(width = 1000, height = 700) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    MaterialTheme {
+                        BoardScreen(
+                            state = BoardViewModel.State(
+                                title = "Board",
+                                columns = mapOf(
+                                    BoardColumn.TODO to listOf(
+                                        grouped(81, "first", 0),
+                                        grouped(82, "second", 1),
+                                        grouped(83, "third", 2),
+                                    ),
+                                ),
+                                loading = false,
+                                groupMode = SortHelper.SORT_IMPORTANCE,
+                                headers = mapOf(0L to long, 1L to "Short", 2L to wrapped),
+                            ),
+                            onDrop = {},
+                            onBack = {},
+                            onDismissEditor = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            fun layout(text: String): TextLayoutResult {
+                val results = mutableListOf<TextLayoutResult>()
+                onNodeWithText(text, useUnmergedTree = true)
+                    .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+                return results.single()
+            }
+            fun TextLayoutResult.lineHeight() = getLineBottom(0) - getLineTop(0)
+            val short = layout("Short")
+            val two = layout(wrapped)
+            val shrunk = layout(long)
+            assertEquals(2, two.lineCount)
+            assertEquals(short.lineHeight(), two.lineHeight(), 0.5f)
+            assertEquals(2, shrunk.lineCount)
+            assertFalse(shrunk.isLineEllipsized(1))
+            assertTrue(shrunk.lineHeight() < short.lineHeight())
+        }
+    }
+
+    @Test
     fun tappingSortGroupHeaderTogglesItsCards() {
         var state by mutableStateOf(
             BoardViewModel.State(
@@ -1531,11 +1751,11 @@ class BoardScreenTest {
             assertEquals(BoardColumn.TODO to 0L, toggled)
             onAllNodesWithText("urgent", useUnmergedTree = true).assertCountEquals(0)
             onNodeWithText("someday", useUnmergedTree = true).assertExists()
-            onNodeWithText("1 task", useUnmergedTree = true).assertExists()
+            onNodeWithText("+1", useUnmergedTree = true).assertExists()
             onNodeWithText("High priority").performClick()
             waitForIdle()
             onNodeWithText("urgent", useUnmergedTree = true).assertExists()
-            onAllNodesWithText("1 task", useUnmergedTree = true).assertCountEquals(0)
+            onAllNodesWithText("+1", useUnmergedTree = true).assertCountEquals(0)
         }
     }
 
@@ -1625,7 +1845,8 @@ class BoardScreenTest {
                 collapsed = setOf(BoardColumn.TODO to 0L),
             )
         )
-        onNodeWithText("4 tasks", useUnmergedTree = true).assertExists()
+        onNodeWithText("+4", useUnmergedTree = true).assertExists()
+        onNodeWithContentDescription("4 tasks", useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -1642,7 +1863,7 @@ class BoardScreenTest {
                 ),
                 onDrop = { result = it },
             )
-            onNodeWithText("1 task", useUnmergedTree = true).assertExists()
+            onNodeWithText("+1", useUnmergedTree = true).assertExists()
             mainClock.autoAdvance = false
             onNodeWithText("mover", useUnmergedTree = true).performMouseInput {
                 moveTo(center)
@@ -1650,8 +1871,8 @@ class BoardScreenTest {
                 repeat(20) { moveBy(Offset(500f, 0f) / 20f) }
             }
             mainClock.advanceTimeBy(1_000)
-            onNodeWithText("1 task", useUnmergedTree = true).assertExists()
-            onAllNodesWithText("2 tasks", useUnmergedTree = true).assertCountEquals(0)
+            onNodeWithText("+1", useUnmergedTree = true).assertExists()
+            onAllNodesWithText("+2", useUnmergedTree = true).assertCountEquals(0)
             onRoot().performMouseInput { release() }
             mainClock.autoAdvance = true
             waitForIdle()

@@ -25,6 +25,7 @@
     <string name="today">Vandaag</string>
     <string name="today_lowercase">vandaag</string>
     <string name="search_no_results">Geen resultaten</string>
+    <string name="action_create_new_task">Nieuwe taak aanmaken</string>
     <string name="subscription_required_description">Ontgrendel alle functies voor maar $1 USD/jaar</string>
     <string name="add_task">Taak toevoegen</string>
     <string name="show_unstarted">Niet-gestarte weergeven</string>
@@ -653,7 +654,7 @@
     <string name="mcp_tools">Hulpmiddelen</string>
     <string name="mcp_tools_summary">Een hulpmiddel dat u uitschakelt, wordt nooit aan de assistent aangeboden, dus deze kan u niet vragen het weer aan te zetten. Start de server opnieuw op.</string>
     <string name="mcp_tools_enabled">%1$d van %2$d ingeschakeld</string>
-    <string name="mcp_tools_group_tasks">Taken</string>
+    <string name="tasks">Taken</string>
     <string name="mcp_tools_group_accounts">Accounts synchroniseren</string>
     <string name="mcp_connect">Verbinding maken met een assistent</string>
     <string name="mcp_connect_summary">Kopieer dit naar uw assistent en start het vervolgens opnieuw op. Het token is al inbegrepen, dus hou het privé.</string>
@@ -773,4 +774,8 @@
     <string name="collapse_group">Groep inklappen</string>
     <string name="works_with_xr_description">Kanban-achtige borden vastzetten</string>
     <string name="board_settings_preview">Geef de planten water</string>
+    <string name="mark_incomplete">Markeren als onvoltooid</string>
+    <string name="persistent_notifications_setup">Permanente meldingen instellen</string>
+    <string name="persistent_notifications_setup_summary">Op Android 14 en hoger heeft Tasks een uitzondering nodig om te voorkomen dat herinneringen worden weggeveegd</string>
+    <string name="hidden_task_count">+%1$s</string>
 </resources>

@@ -137,6 +137,7 @@ import org.tasks.viewmodel.ReminderChange
 import org.tasks.viewmodel.SortSettingsViewModel
 import org.tasks.viewmodel.TaskDefaultsViewModel
 import org.tasks.viewmodel.TaskEditViewModel
+import org.tasks.viewmodel.SearchViewModel
 import org.tasks.viewmodel.TaskListViewModel
 import org.tasks.board.BoardViewModel
 import org.tasks.filters.Filter
@@ -775,12 +776,26 @@ val coreModule: Module = module {
             queryPreferences = get(),
             refreshBroadcaster = get(),
             purchaseState = get(),
+            reporting = get(),
             formatHeaders = get<HeaderFormatter>()::headerStrings,
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
         )
     }
     viewModel {
         TaskListViewModel(
+            taskDao = get(),
+            taskDeleter = get(),
+            deletionDao = get(),
+            taskSaver = get(),
+            taskCompleter = get(),
+            tasksPreferences = get(),
+            headerFormatter = get(),
+            queryPreferences = get(),
+            refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
+        )
+    }
+    viewModel {
+        SearchViewModel(
             taskDao = get(),
             taskDeleter = get(),
             deletionDao = get(),
@@ -817,7 +832,7 @@ val coreModule: Module = module {
             treeRegistry = get(),
             subtaskWriter = get(),
             createTask = { remoteId ->
-                newTaskCreator.create(remoteId, destination.listId, destination.tagUuid)
+                newTaskCreator.create(remoteId, destination.listId, destination.tagUuid, destination.title)
             },
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
         )
@@ -829,11 +844,12 @@ val coreModule: Module = module {
             syncAdapters = get(),
         )
     }
-    viewModel {
+    viewModel { params ->
         SortSettingsViewModel(
             preferences = get(),
             reporting = get(),
             refreshBroadcaster = get(),
+            source = params.getOrNull<String>(),
         )
     }
     viewModel {

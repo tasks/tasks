@@ -27,6 +27,7 @@
     <string name="show_unstarted">Показать неначатые</string>
     <string name="show_completed">Показать завершённые</string>
     <string name="search_no_results">Нет результатов</string>
+    <string name="action_create_new_task">Создать новую задачу</string>
     <string name="wear_install_app">Установить на телефон</string>
     <string name="wear_unknown_error">Неизвестная ошибка</string>
     <string name="add_task">Добавить задачу</string>
@@ -506,7 +507,7 @@
     <string name="works_with_sync">Приложения для синхронизации</string>
     <string name="works_with_servers">Самостоятельный хостинг</string>
     <string name="works_with_mobile">Мобильные приложения</string>
-    <string name="works_with_desktop_apps">Настольные приложения</string>
+    <string name="works_with_desktop_apps">Приложения для ПК</string>
     <string name="works_with_wearables">Носимые устройства</string>
     <string name="works_with_services">Сервисы управления задачами</string>
     <string name="works_with_launchers">Лаунчеры</string>

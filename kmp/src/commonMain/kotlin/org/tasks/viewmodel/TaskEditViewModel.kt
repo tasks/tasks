@@ -1066,7 +1066,7 @@ class TaskEditViewModel(
         }
     }
 
-    fun markComplete() {
+    fun toggleCompleted() {
         if (!_saving.compareAndSet(expect = false, update = true)) return
         viewModelScope.launch {
             try {
@@ -1086,7 +1086,7 @@ class TaskEditViewModel(
                 if (snapshot.task.id > 0 && !snapshot.deleted) {
                     try {
                         pendingSaves.withLock(lockKey) {
-                            taskCompleter.setComplete(snapshot.task.id, true)
+                            taskCompleter.setComplete(snapshot.task.id, !snapshot.task.isCompleted)
                         }
                     } catch (e: CancellationException) {
                         throw e

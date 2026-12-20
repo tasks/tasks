@@ -1,5 +1,6 @@
 package org.tasks.board
 
+import org.tasks.analytics.Reporting
 import android.content.Context
 import android.text.format.DateFormat
 import com.todoroo.astrid.alarms.AlarmService
@@ -65,6 +66,7 @@ object BoardModule {
         googleTaskDao: GoogleTaskDao,
         refreshBroadcaster: RefreshBroadcaster,
         purchaseState: PurchaseState,
+        reporting: Reporting,
         composeRefreshBroadcaster: ComposeRefreshBroadcaster,
         headerFormatter: HeaderFormatter,
     ) = BoardViewModelFactory { filter ->
@@ -82,6 +84,7 @@ object BoardModule {
             },
             refreshBroadcaster = refreshBroadcaster,
             purchaseState = purchaseState,
+            reporting = reporting,
             formatHeaders = headerFormatter::headerStrings,
             refreshFlow = composeRefreshBroadcaster.refreshes,
         )

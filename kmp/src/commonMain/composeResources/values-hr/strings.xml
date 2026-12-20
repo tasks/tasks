@@ -15,6 +15,7 @@
     <string name="drawer_places">Mjesta</string>
     <string name="drawer_local_lists">Popisi na uređaju</string>
     <string name="search_no_results">Nema rezultata</string>
+    <string name="action_create_new_task">Stvori novi zadatak</string>
     <string name="subscription_required_description">Otključaj sve funkcije za samo 1 $ godišnje</string>
     <string name="tmrw">Sutra</string>
     <string name="tomorrow_abbrev_lowercase">sutra</string>

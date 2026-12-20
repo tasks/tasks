@@ -15,12 +15,14 @@ data class TaskEditDestination(
     val tagUuid: String? = null,
     val isSubtaskDraft: Boolean = false,
     val inheritParentStatus: Boolean = false,
+    val title: String? = null,
 ) : NavKey
 
-fun newTaskDestination(filter: Filter?): TaskEditDestination =
+fun newTaskDestination(filter: Filter?, title: String? = null): TaskEditDestination =
     TaskEditDestination(
         taskId = 0L,
         remoteId = UUIDHelper.newUUID(),
         listId = (filter as? CaldavFilter)?.calendar?.id,
         tagUuid = (filter as? TagFilter)?.uuid,
+        title = title,
     )

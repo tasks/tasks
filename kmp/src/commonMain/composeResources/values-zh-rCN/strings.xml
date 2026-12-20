@@ -2,6 +2,7 @@
 <resources>
     <string name="search">搜索</string>
     <string name="search_no_results">无结果</string>
+    <string name="action_create_new_task">新建任务</string>
     <string name="subscription_required_description">最低每年 1 美元解锁所有功能</string>
     <string name="filter_my_tasks">我的任务</string>
     <string name="filter_notifications">通知</string>
@@ -648,7 +649,7 @@
     <string name="mcp_tools">工具</string>
     <string name="mcp_tools_summary">您关闭的工具永远不会提供给助手，因此助手无法要求您将其重新开启。请重启服务器。</string>
     <string name="mcp_tools_enabled">已开启 %1$d 个（共 %2$d 个）</string>
-    <string name="mcp_tools_group_tasks">任务</string>
+    <string name="tasks">任务</string>
     <string name="mcp_tools_group_accounts">同步账号</string>
     <string name="mcp_connect">连接助手</string>
     <string name="mcp_connect_summary">将此内容复制到您的助手中，然后重启助手。令牌已包含其中，请务必保密。</string>
@@ -765,4 +766,8 @@
     <string name="board">板</string>
     <string name="expand_group">展开组</string>
     <string name="collapse_group">折叠组</string>
+    <string name="mark_incomplete">标记为未完成</string>
+    <string name="persistent_notifications_setup">设置持久化通知</string>
+    <string name="persistent_notifications_setup_summary">在 Android 14 和之后版本上，需要豁免 Tasks 以免通知被划走</string>
+    <string name="hidden_task_count">+%1$s</string>
 </resources>

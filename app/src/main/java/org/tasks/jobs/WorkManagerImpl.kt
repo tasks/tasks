@@ -260,7 +260,10 @@ class WorkManagerImpl(
         }
         val scheduledFor = if (delay > 0) time else currentTimeMillis()
         Timber.d("$key: expedited=$expedited ${printTimestamp(scheduledFor)} (${printDuration(delay)})")
-        enqueue(workManager.beginUniqueWork(key, REPLACE, builder.build()))
+        val continuation = workManager.beginUniqueWork(key, REPLACE, builder.build())
+        throttle.run(key) {
+            continuation.enqueue()
+        }
     }
 
     private fun enqueue(builder: WorkRequest.Builder<*, *>) {

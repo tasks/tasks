@@ -2,6 +2,8 @@
 
 package org.tasks.board
 
+import org.tasks.analytics.AnalyticsEvents
+import org.tasks.analytics.Reporting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -128,6 +130,7 @@ class BoardViewModel(
     private val queryPreferences: QueryPreferences,
     private val refreshBroadcaster: RefreshBroadcaster,
     private val purchaseState: PurchaseState,
+    private val reporting: Reporting,
     private val formatHeaders: suspend (values: Set<Long>, groupMode: Int) -> Map<Long, String>,
     refreshFlow: Flow<Unit> = emptyFlow(),
 ) : ViewModel() {
@@ -362,6 +365,10 @@ class BoardViewModel(
         }
     }
 
+    fun onFullSpaceRequested(enter: Boolean) {
+        reporting.boardFullSpace(enter)
+    }
+
     fun toggleGroup(column: BoardColumn, header: Long) {
         _state.update {
             val group = column to header
@@ -445,6 +452,9 @@ class BoardViewModel(
         val completed = column == BoardColumn.DONE
         if (updated.isCompleted != completed) {
             taskCompleter.setComplete(updated, completed)
+            if (completed) {
+                reporting.completeTask(AnalyticsEvents.SOURCE_BOARD)
+            }
         }
         return saved && suppressRefresh
     }

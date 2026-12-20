@@ -30,11 +30,13 @@ import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.markdownAnimations
+import com.mikepenz.markdown.model.parseMarkdown
 import com.todoroo.astrid.core.SortHelper
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.themes.isDarkTheme
 import org.tasks.data.INDENT_STEP_DP
 import org.tasks.compose.priorityColor
+import org.tasks.compose.rememberToday
 import org.tasks.compose.chips.Chip
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.chips.ChipGroup
@@ -49,7 +51,6 @@ import org.tasks.filters.PlaceFilter
 import org.tasks.filters.TagFilter
 import org.tasks.kmp.formatTime
 import org.tasks.kmp.org.tasks.time.DateFormatter
-import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.dueDateOverdue
 import org.tasks.time.startOfDay
 import tasks.kmp.generated.resources.Res
@@ -124,11 +125,12 @@ fun TaskRow(
             )
         }
         Column(modifier = Modifier.weight(1f).padding(top = 12.dp, bottom = 12.dp)) {
-            val dueDateText = remember(task.dueDate, groupMode, is24Hour, dateFormatter) {
+            val today = rememberToday()
+            val dueDateText = remember(task.dueDate, groupMode, is24Hour, dateFormatter, today) {
                 if (!task.hasDueDate()) {
                     null
                 } else if (groupMode == SortHelper.SORT_DUE
-                    && (task.sortGroup ?: 0) >= currentTimeMillis().startOfDay()
+                    && (task.sortGroup ?: 0) >= today
                 ) {
                     if (task.hasDueTime()) formatTime(task.dueDate, is24Hour) else null
                 } else {
@@ -144,7 +146,7 @@ fun TaskRow(
                     else -> MaterialTheme.colorScheme.onSurface
                 }
                 Markdown(
-                    content = task.title ?: "",
+                    state = remember(task.title) { parseMarkdown(task.title ?: "") },
                     colors = markdownColor(text = titleColor),
                     typography = markdownTypography(
                         paragraph = MaterialTheme.typography.bodyLarge.copy(
@@ -184,9 +186,9 @@ fun TaskRow(
                 val mdTypography = markdownTypography(
                     paragraph = MaterialTheme.typography.bodyMedium,
                 )
+                val visible = if (expanded || !hasMore) content else lines.take(2).joinToString("\n")
                 Markdown(
-                    content = if (expanded || !hasMore) content
-                              else lines.take(2).joinToString("\n"),
+                    state = remember(visible) { parseMarkdown(visible) },
                     colors = mdColors,
                     typography = mdTypography,
                     animations = markdownAnimations(

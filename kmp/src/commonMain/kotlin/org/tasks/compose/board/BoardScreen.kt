@@ -1,5 +1,10 @@
 package org.tasks.compose.board
 
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import org.tasks.compose.FloatingToolbar
+import androidx.compose.material3.FloatingToolbarDefaults
+import org.tasks.themes.rememberThemeColor
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
@@ -11,7 +16,6 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import org.tasks.kmp.formatNumber
 import org.tasks.kmp.org.tasks.themes.ColorProvider
@@ -24,9 +28,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
-import tasks.kmp.generated.resources.lists
-import androidx.compose.material3.IconButton
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Surface
@@ -35,9 +36,7 @@ import org.tasks.xr.SpatialSidePanel
 import org.tasks.xr.PanelSide
 import androidx.compose.runtime.CompositionLocalProvider
 import tasks.kmp.generated.resources.close
-import tasks.kmp.generated.resources.new_task
 import tasks.kmp.generated.resources.settings
-import tasks.kmp.generated.resources.sort_mode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -58,10 +57,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.layout.layout
 import tasks.kmp.generated.resources.collapse_group
 import tasks.kmp.generated.resources.expand_group
+import tasks.kmp.generated.resources.hidden_task_count
 import tasks.kmp.generated.resources.task_count
 import org.jetbrains.compose.resources.pluralStringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
@@ -71,9 +69,12 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -94,7 +95,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -198,14 +198,21 @@ fun BoardScreen(
     onSettingsChange: ((update: (BoardSettings) -> BoardSettings) -> Unit)? = null,
     onNewTask: (() -> Unit)? = null,
     onSort: (() -> Unit)? = null,
+    onFullSpaceRequested: (Boolean) -> Unit = {},
 ) {
     val spatial = LocalSpatialControls.current
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings: (() -> Unit)? = onSettingsChange?.takeIf { settings != null }?.let { { showSettings = true } }
-    val actions: @Composable () -> Unit = {
-        BoardActions(spatial = spatial, onNewTask = onNewTask, onSort = onSort, onSettings = openSettings, onClose = onBack)
-    }
     val fullSpace = spatial?.isFullSpace == true
+    val actions: @Composable () -> Unit = {
+        BoardActions(
+            spatial = spatial,
+            fullSpace = fullSpace,
+            onSettings = openSettings,
+            onClose = onBack,
+            onFullSpaceRequested = onFullSpaceRequested,
+        )
+    }
     DisposableEffect(spatial) {
         val registration = spatial?.holdFullSpace()
         onDispose { registration?.release() }
@@ -256,28 +263,9 @@ fun BoardScreen(
     Row(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
+            .background(boardPalette().board)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
     ) {
-        if (fullSpace) {
-            DockedPanel(spatial = spatial, side = PanelSide.BOTTOM, width = 560.dp, background = false) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ControlBar(
-                        title = state.title,
-                        spatial = spatial,
-                        onMenu = if (startPanel != null) {
-                            { showDockedPanel = !showDockedPanel }
-                        } else {
-                            null
-                        },
-                        onNewTask = onNewTask,
-                        onSort = onSort,
-                        onSettings = openSettings,
-                        onClose = onBack,
-                    )
-                }
-            }
-        }
         CompositionLocalProvider(LocalBoardSettings provides (settings ?: BoardSettings())) {
         key(state.key) {
         Whiteboard(
@@ -287,14 +275,16 @@ fun BoardScreen(
             onCardClick = onCardClick,
             onToggleSubtasks = onToggleSubtasks,
             onToggleGroup = onToggleGroup,
-            title = if (fullSpace) null else state.title,
+            title = state.title,
             titleTint = state.tint,
-            onTitleClick = if (startPanel != null) {
-                { showPicker = true }
-            } else {
-                null
+            onMenuClick = when {
+                startPanel == null -> null
+                fullSpace -> { { showDockedPanel = !showDockedPanel } }
+                else -> { { showPicker = true } }
             },
-            actions = if (fullSpace) null else actions,
+            actions = actions,
+            onNewTask = onNewTask,
+            onSort = onSort,
             onBoardTap = if (dockEditor && editor != null) onDismissEditor else null,
             openWhileDragging = fullSpace,
             modifier = Modifier
@@ -331,18 +321,13 @@ private fun DockedPanel(
     spatial: SpatialControls,
     side: PanelSide,
     width: Dp,
-    background: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     SpatialSidePanel(spatial = spatial, side = side, width = width) {
-        if (background) {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                content()
-            }
-        } else {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.fillMaxSize(),
+        ) {
             content()
         }
     }
@@ -360,103 +345,41 @@ private fun DialogSurface(width: Dp, height: Dp, content: @Composable () -> Unit
 }
 
 @Composable
-private fun ControlBar(
-    title: String,
-    spatial: SpatialControls,
-    onMenu: (() -> Unit)?,
-    onNewTask: (() -> Unit)?,
-    onSort: (() -> Unit)?,
-    onSettings: (() -> Unit)?,
-    onClose: () -> Unit,
-) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
-        ) {
-            if (onMenu != null) {
-                IconButton(onClick = onMenu) {
-                    SymbolIcon(TasksIcons.MENU, contentDescription = stringResource(Res.string.lists))
-                }
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .widthIn(max = 320.dp)
-                    .padding(horizontal = 8.dp),
-            )
-            if (onNewTask != null) {
-                IconButton(onClick = onNewTask) {
-                    SymbolIcon(TasksIcons.ADD, contentDescription = stringResource(Res.string.new_task))
-                }
-            }
-            if (onSort != null) {
-                IconButton(onClick = onSort) {
-                    SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = stringResource(Res.string.sort_mode))
-                }
-            }
-            IconButton(onClick = spatial::requestHomeSpace) {
-                SymbolIcon(TasksIcons.CLOSE_FULLSCREEN, contentDescription = stringResource(Res.string.board_home_space))
-            }
-            if (onSettings != null) {
-                IconButton(onClick = onSettings) {
-                    SymbolIcon(TasksIcons.SETTINGS, contentDescription = stringResource(Res.string.settings))
-                }
-            }
-            IconButton(onClick = onClose) {
-                SymbolIcon(TasksIcons.CLEAR, contentDescription = stringResource(Res.string.close))
-            }
-        }
-    }
-}
-
-@Composable
 private fun BoardActions(
     spatial: SpatialControls?,
-    onNewTask: (() -> Unit)?,
-    onSort: (() -> Unit)?,
+    fullSpace: Boolean,
     onSettings: (() -> Unit)?,
     onClose: () -> Unit,
+    onFullSpaceRequested: (Boolean) -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (onNewTask != null) {
-            OrbiterButton(
-                icon = TasksIcons.ADD,
-                contentDescription = stringResource(Res.string.new_task),
-                onClick = onNewTask,
+        if (spatial != null && fullSpace) {
+            BoardButton(
+                icon = TasksIcons.CLOSE_FULLSCREEN,
+                contentDescription = stringResource(Res.string.board_home_space),
+                onClick = {
+                    onFullSpaceRequested(false)
+                    spatial.requestHomeSpace()
+                },
             )
-        }
-        if (onSort != null) {
-            OrbiterButton(
-                icon = TasksIcons.SWAP_VERT,
-                contentDescription = stringResource(Res.string.sort_mode),
-                onClick = onSort,
-            )
-        }
-        if (spatial != null) {
-            OrbiterButton(
+        } else if (spatial != null) {
+            BoardButton(
                 icon = TasksIcons.OPEN_IN_FULL,
                 contentDescription = stringResource(Res.string.board_full_space),
-                onClick = spatial::requestFullSpace,
+                onClick = {
+                    onFullSpaceRequested(true)
+                    spatial.requestFullSpace()
+                },
             )
         }
         if (onSettings != null) {
-            OrbiterButton(
+            BoardButton(
                 icon = TasksIcons.SETTINGS,
                 contentDescription = stringResource(Res.string.settings),
                 onClick = onSettings,
             )
         }
-        OrbiterButton(
+        BoardButton(
             icon = TasksIcons.CLEAR,
             contentDescription = stringResource(Res.string.close),
             onClick = onClose,
@@ -465,7 +388,7 @@ private fun BoardActions(
 }
 
 @Composable
-private fun OrbiterButton(icon: String, contentDescription: String, onClick: () -> Unit) {
+private fun BoardButton(icon: String, contentDescription: String, onClick: () -> Unit) {
     FilledTonalIconButton(
         onClick = onClick,
         shape = CircleShape,
@@ -492,6 +415,14 @@ private data class Drag(
     val pointerId: PointerId,
 )
 
+private suspend fun AwaitPointerEventScope.awaitReleaseOnFinalPass(id: PointerId): PointerInputChange? {
+    while (true) {
+        val change = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == id } ?: return null
+        if (change.isConsumed) return null
+        if (!change.pressed) return change
+    }
+}
+
 private data class Hover(
     val stack: Long,
     val note: Long,
@@ -508,6 +439,7 @@ private data class StackHit(
 private class BoardGeometry(
     val width: Float,
     val height: Float,
+    val bottomInset: Float,
     hasTitle: Boolean,
     textScale: Float,
     noteScale: Float,
@@ -592,12 +524,13 @@ private class StackShape(
     }
 
     fun hit(position: Offset): StackHit? {
-        fun label(rect: Rect) = rect.contains(position) &&
-            position.x >= rect.right - labelSize.width && position.y >= rect.bottom - labelSize.height
+        fun label(rect: Rect, start: Boolean) = rect.contains(position) &&
+            position.y >= rect.bottom - labelSize.height &&
+            if (start) position.x <= rect.left + labelSize.width else position.x >= rect.right - labelSize.width
         areas.forEachIndexed { i, (note, rect, sheets) ->
             if (sheets.any { it.contains(position) }) {
                 val carried = if (i == 0) card.subtasks else card.subtasks.carriedBy(i - 1)
-                return StackHit(note, rect.topLeft, carried, note.subtaskCount > 0 && label(rect))
+                return StackHit(note, rect.topLeft, carried, note.subtaskCount > 0 && label(rect, start = i == 0))
             }
         }
         return null
@@ -623,10 +556,7 @@ private const val UNDERLINE_SEED = 11
 private val LONG_PRESS_TYPES = setOf(PointerType.Touch, PointerType.Stylus, PointerType.Eraser)
 
 private val MIN_TITLE_WIDTH = 160.dp
-private val TITLE_SHAPE = RoundedCornerShape(16.dp)
-private val TITLE_ICON_GAP = 4.dp
-private val TITLE_ICON_SIZE = 32.dp
-private val TITLE_ICON_SPACE = TITLE_ICON_GAP + TITLE_ICON_SIZE
+private val TOOLBAR_MARGIN = 16.dp
 
 @Composable
 private fun Whiteboard(
@@ -638,8 +568,10 @@ private fun Whiteboard(
     onToggleGroup: (BoardColumn, Long) -> Unit,
     title: String?,
     titleTint: Int,
-    onTitleClick: (() -> Unit)?,
+    onMenuClick: (() -> Unit)?,
     actions: (@Composable () -> Unit)?,
+    onNewTask: (() -> Unit)? = null,
+    onSort: (() -> Unit)? = null,
     onBoardTap: (() -> Unit)? = null,
     openWhileDragging: Boolean = false,
     modifier: Modifier = Modifier,
@@ -657,6 +589,7 @@ private fun Whiteboard(
     var actionsWidth by remember { mutableIntStateOf(0) }
     val gridStates = COLUMNS.associateWith { rememberLazyStaggeredGridState() }
     val palette = boardPalette()
+    val themeColor = rememberThemeColor(titleTint)
     val boardSettings = LocalBoardSettings.current
     val textScale = boardSettings.textSize.scale
     val noteScale = boardSettings.noteSize.scale
@@ -678,10 +611,7 @@ private fun Whiteboard(
         if (title != null && settingsLoaded) {
             val actionsInset = with(LocalDensity.current) { actionsWidth.toDp() } + 8.dp
             val centered = maxWidth - actionsInset * 2 >= MIN_TITLE_WIDTH
-            val titleInteraction = remember { MutableInteractionSource() }
-            val titleInk = titleTint.takeIf { it != 0 }
-                ?.let { Color(ColorProvider.getColor(it, isDark = isDarkBoard(), adjust = true)) }
-                ?: palette.marker
+            val titleInk = Color(themeColor.primaryColor)
             Box(
                 modifier = Modifier
                     .align(if (centered) Alignment.TopCenter else Alignment.TopStart)
@@ -690,35 +620,12 @@ private fun Whiteboard(
                         top = 12.dp,
                         start = if (centered) actionsInset else 12.dp,
                         end = actionsInset,
-                    )
-                    .then(
-                        if (onTitleClick != null) {
-                            Modifier.clickable(
-                                interactionSource = titleInteraction,
-                                indication = null,
-                                role = Role.Button,
-                                onClick = onTitleClick,
-                            )
-                        } else {
-                            Modifier
-                        }
                     ),
             ) {
-                if (onTitleClick != null) {
-                    Box(
-                        Modifier
-                            .matchParentSize()
-                            .clip(TITLE_SHAPE)
-                            .indication(titleInteraction, ripple())
-                    )
-                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
-                    if (onTitleClick != null && centered) {
-                        Spacer(Modifier.width(TITLE_ICON_SPACE))
-                    }
                     Text(
                         text = title,
                         color = titleInk,
@@ -730,14 +637,6 @@ private fun Whiteboard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (onTitleClick != null) {
-                        SymbolIcon(
-                            TasksIcons.ARROW_DROP_DOWN,
-                            contentDescription = null,
-                            tint = palette.marker,
-                            modifier = Modifier.padding(start = TITLE_ICON_GAP).size(TITLE_ICON_SIZE),
-                        )
-                    }
                 }
             }
         }
@@ -746,10 +645,12 @@ private fun Whiteboard(
             return@BoxWithConstraints
         }
         val density = LocalDensity.current
-        val geometry = remember(constraints.maxWidth, constraints.maxHeight, title != null, textScale, noteScale, density) {
+        val bottomInset = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).getBottom(density)
+        val geometry = remember(constraints.maxWidth, constraints.maxHeight, bottomInset, title != null, textScale, noteScale, density) {
             BoardGeometry(
                 width = constraints.maxWidth.toFloat(),
                 height = constraints.maxHeight.toFloat(),
+                bottomInset = bottomInset.toFloat(),
                 hasTitle = title != null,
                 textScale = textScale,
                 noteScale = noteScale,
@@ -905,7 +806,7 @@ private fun Whiteboard(
                 val position = pointer.value
                 val column = geometry.column(board(active.center(position, geometry)).x)
                 val nearTop = position.y < geometry.clipTop + edge
-                val nearBottom = position.y > geometry.height - edge
+                val nearBottom = position.y > geometry.height - geometry.bottomInset - edge
                 when {
                     nearTop && topArmed -> gridStates.getValue(column).dispatchRawDelta(-delta)
                     nearBottom && bottomArmed -> gridStates.getValue(column).dispatchRawDelta(delta)
@@ -959,7 +860,7 @@ private fun Whiteboard(
                         if (down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) {
                             return@awaitEachGesture
                         }
-                        val up = waitForUpOrCancellation(PointerEventPass.Final) ?: return@awaitEachGesture
+                        val up = awaitReleaseOnFinalPass(down.id) ?: return@awaitEachGesture
                         if (!blocked &&
                             (up.position - down.position).getDistance() <= viewConfiguration.touchSlop &&
                             up.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis
@@ -988,6 +889,7 @@ private fun Whiteboard(
                     },
                     isCollapsed = { state.isCollapsed(column, it) },
                     onToggleGroup = { onToggleGroup(column, it) },
+                    extraBottom = if (onNewTask != null) FloatingToolbarDefaults.ContainerSize + TOOLBAR_MARGIN else 0.dp,
                     modifier = Modifier
                         .offset { IntOffset(geometry.columnX(column.ordinal).roundToInt(), geometry.clipTop.roundToInt()) }
                         .size(viewportWidth, viewportHeight)
@@ -1107,6 +1009,22 @@ private fun Whiteboard(
                 }
             }
         }
+        if (onNewTask != null) {
+            FloatingToolbar(
+                showMenuButton = onMenuClick != null,
+                onMenuClick = { onMenuClick?.invoke() },
+                onSortClick = { onSort?.invoke() },
+                showSortButton = onSort != null,
+                onAddClick = onNewTask,
+                fabContainerColor = Color(themeColor.primaryColor),
+                fabContentColor = Color(themeColor.onPrimaryColor),
+                filterTint = titleTint,
+                modifier = Modifier
+                    .zIndex(3f)
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = with(density) { geometry.bottomInset.toDp() } + TOOLBAR_MARGIN),
+            )
+        }
         if (current != null) {
             val group = current.group()
             val height = geometry.height(group)
@@ -1143,8 +1061,15 @@ private fun NoteColumn(
     isCollapsed: (Long) -> Boolean,
     onToggleGroup: (Long) -> Unit,
     modifier: Modifier,
+    extraBottom: Dp = 0.dp,
     content: @Composable (BoardCard) -> Unit,
 ) = with(geometry) {
+    val atTop by remember(state) {
+        derivedStateOf { state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0 }
+    }
+    if (atTop) {
+        remember(groups) { state.requestScrollToItem(0) }
+    }
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Fixed(lanes),
         state = state,
@@ -1152,7 +1077,7 @@ private fun NoteColumn(
             start = laneStart.toDp(),
             end = laneStart.toDp(),
             top = (areaTop - clipTop).toDp(),
-            bottom = padding.toDp(),
+            bottom = (padding + bottomInset).toDp() + extraBottom,
         ),
         verticalItemSpacing = spacing.toDp(),
         horizontalArrangement = Arrangement.spacedBy(spacing.toDp()),
@@ -1221,12 +1146,14 @@ private fun SortGroupHeader(
     val settings = LocalBoardSettings.current
     val expand = stringResource(Res.string.expand_group)
     val collapse = stringResource(Res.string.collapse_group)
+    val maxFontSize = GROUP_HEADER_SIZE * settings.textSize.scale
     val style = TextStyle(
         color = ink,
         fontFamily = settings.font.family,
         fontWeight = FontWeight.Bold,
-        fontSize = GROUP_HEADER_SIZE * settings.textSize.scale,
+        fontSize = maxFontSize,
     )
+    val lineHeight = with(LocalDensity.current) { (maxFontSize * HEADER_LINE_HEIGHT.value).toDp() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -1249,19 +1176,29 @@ private fun SortGroupHeader(
                 onClick(label = if (collapsed) expand else collapse) { onClick(); true }
             },
     ) {
-        Text(
-            text = title,
-            style = style,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (collapsed && hidden > 0) {
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = lineHeight),
+        ) {
             Text(
-                text = pluralStringResource(Res.plurals.task_count, hidden, hidden),
+                text = title,
+                style = style,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(minFontSize = MIN_HEADER_SIZE, maxFontSize = maxFontSize),
+            )
+        }
+        if (collapsed && hidden > 0) {
+            val description = pluralStringResource(Res.plurals.task_count, hidden, hidden)
+            Text(
+                text = stringResource(Res.string.hidden_task_count, formatNumber(hidden)),
                 style = style.copy(fontWeight = FontWeight.Normal, color = ink.copy(alpha = HIDDEN_ALPHA)),
                 maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .semantics { contentDescription = description },
             )
         }
     }
@@ -1514,8 +1451,10 @@ private fun StickyNote(
     }
     val padding = 10.dp
     val lineHeight = STICKY_LINE_HEIGHT * settings.textSize.scale
+    val chipRow = !textAtBottom && children > 0
     val lines = with(LocalDensity.current) {
-        ((height - padding * 2).toPx() / lineHeight.toPx()).toInt().coerceIn(1, 3)
+        val chips = if (chipRow) CHIP_ROW_HEIGHT else 0.dp
+        ((height - padding * 2 - chips).toPx() / lineHeight.toPx()).toInt().coerceIn(1, 4)
     }
     Box(
         modifier = modifier
@@ -1567,16 +1506,22 @@ private fun StickyNote(
                 lineHeight = lineHeight,
                 maxLines = if (textAtBottom) 1 else lines,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .align(if (textAtBottom) Alignment.BottomStart else Alignment.CenterStart)
-                    .padding(end = if (children > 0) TOGGLE_RESERVED else 0.dp),
+                modifier = when {
+                    textAtBottom -> Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(end = if (children > 0) TOGGLE_RESERVED else 0.dp)
+                    chipRow -> Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(bottom = CHIP_ROW_HEIGHT)
+                    else -> Modifier.align(Alignment.CenterStart)
+                },
             )
             if (children > 0) {
                 SubtaskToggle(
                     count = children,
                     expanded = card.subtasksExpanded,
                     ink = paper.ink(),
-                    modifier = Modifier.align(Alignment.BottomEnd),
+                    modifier = Modifier.align(if (chipRow) Alignment.BottomStart else Alignment.BottomEnd),
                 )
             }
         }
@@ -1714,6 +1659,7 @@ private fun BoardCard.pileLayers() = when {
 
 private val STICKY_PADDING_X = 12.dp
 private val TOGGLE_RESERVED = 56.dp
+private val CHIP_ROW_HEIGHT = 28.dp
 private const val MAX_INDENT_LEVELS = 3
 
 private data class BoardPalette(
@@ -1732,7 +1678,7 @@ private fun boardPalette(): BoardPalette {
 
 private val StickyYellow = Color(0xFFFFF27A)
 
-internal val STICKY_HEIGHT = 104.dp
+internal val STICKY_HEIGHT = 132.dp
 internal val STICKY_TEXT_SIZE = 20.sp
 internal val STICKY_LINE_HEIGHT = 22.sp
 

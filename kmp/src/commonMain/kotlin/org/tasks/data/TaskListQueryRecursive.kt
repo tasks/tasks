@@ -41,11 +41,28 @@ internal object TaskListQueryRecursive {
             subtaskPreference == SortHelper.SORT_MANUAL -> SortHelper.SORT_CALDAV
             else -> subtaskPreference
         }
+        val bestMatch = filter.scores
+            .takeIf { it.isNotEmpty() }
+            ?.let { scores ->
+                """
+                    match_scores AS MATERIALIZED (${scores.joinToString(" UNION ALL ")}),
+                    best_match AS MATERIALIZED (
+                        SELECT task, SUM(score) AS score FROM match_scores GROUP BY task
+                    ),
+                """.trimIndent()
+            }
         val completedMode = preferences.completedMode
         val groupAscending =
             preferences.groupAscending && groupMode != SortHelper.GROUP_NONE
         val sortAscending =
-            preferences.sortAscending && sortMode != SortHelper.SORT_GTASKS && sortMode != SortHelper.SORT_CALDAV
+            bestMatch != null ||
+                (preferences.sortAscending && sortMode != SortHelper.SORT_GTASKS && sortMode != SortHelper.SORT_CALDAV)
+        val tieBreakMode = if (bestMatch != null) SortHelper.SORT_AUTO else sortMode
+        val primarySort = if (bestMatch != null) {
+            "IFNULL(best_match.score, 0)"
+        } else {
+            SortHelper.orderSelectForSortTypeRecursive(sortMode, false)
+        }
         val subtaskAscending =
             preferences.subtaskAscending && subtaskMode != SortHelper.SORT_GTASKS && subtaskMode != SortHelper.SORT_CALDAV
         val completedAtBottom = preferences.completedTasksAtBottom
@@ -67,19 +84,20 @@ internal object TaskListQueryRecursive {
             "0"
         }
         val query = """
-            WITH RECURSIVE recursive_tasks AS (
+            WITH RECURSIVE ${bestMatch ?: ""}
+            recursive_tasks AS (
                 SELECT
                     tasks._id AS task,
                     $parentCompleted AS parent_complete,
                     0 AS subtask_complete,
-                    $completionSort AS completion_sort,
+                    ${if (bestMatch == null) completionSort else "0"} AS completion_sort,
                     0 AS parent,
                     tasks.collapsed AS collapsed,
                     0 AS hidden,
                     0 AS indent,
                     UPPER(tasks.title) AS sort_title,
                     ${SortHelper.orderSelectForSortTypeRecursive(groupMode, true)} AS primary_group,
-                    ${SortHelper.orderSelectForSortTypeRecursive(sortMode, false)} AS primary_sort,
+                    $primarySort AS primary_sort,
                     NULL as secondary_sort,
                     ${SortHelper.getSortGroup(groupMode)} AS sort_group,
                     '/' || tasks._id || '/' as recursive_path
@@ -94,6 +112,7 @@ internal object TaskListQueryRecursive {
                         ""
                     }
                 }
+                ${bestMatch?.let { "LEFT JOIN best_match ON best_match.task = tasks._id" } ?: ""}
                 $parentQuery
                 UNION ALL SELECT
                     tasks._id AS task,
@@ -121,7 +140,7 @@ internal object TaskListQueryRecursive {
                     ${if (completedAtBottom) "subtask_complete," else ""}
                     completion_sort ${if (preferences.completedAscending) "" else "DESC"},
                     ${SortHelper.orderForGroupTypeRecursive(groupMode, groupAscending)},
-                    ${SortHelper.orderForSortTypeRecursive(sortMode, sortAscending, subtaskMode, subtaskAscending)}
+                    ${SortHelper.orderForSortTypeRecursive(tieBreakMode, sortAscending, subtaskMode, subtaskAscending)}
             ),
             max_indent AS (
                 SELECT

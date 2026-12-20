@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
@@ -45,6 +46,8 @@ fun TaskList(
     onToggleSubtasks: (Long, Boolean) -> Unit = { _, _ -> },
     onFilterClick: (Filter) -> Unit = {},
     is24Hour: Boolean = false,
+    header: LazyListScope.() -> Unit = {},
+    footer: LazyListScope.() -> Unit = {},
 ) {
     val dateFormatter = rememberDateFormatter(is24Hour)
     LazyColumn(
@@ -55,6 +58,7 @@ fun TaskList(
             bottom = 88.dp, // floating toolbar clearance
         ),
     ) {
+        header()
         items(
             count = tasks.size,
             key = { if (tasks.isHeader(it)) -it.toLong() else tasks.getItem(it).id },
@@ -87,6 +91,7 @@ fun TaskList(
                 onFilterClick = onFilterClick,
             )
         }
+        footer()
     }
 }
 

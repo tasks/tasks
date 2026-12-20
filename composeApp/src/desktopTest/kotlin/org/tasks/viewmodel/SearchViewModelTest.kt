@@ -1,0 +1,225 @@
+package org.tasks.viewmodel
+
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.mockito.kotlin.any
+import org.mockito.kotlin.doSuspendableAnswer
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.stub
+import org.tasks.InMemoryDataStore
+import org.tasks.MainDispatcherRule
+import org.tasks.TaskListTest
+import org.tasks.data.TaskContainer
+import org.tasks.data.entity.Task
+import org.tasks.filters.EmptyFilter
+import org.tasks.filters.SearchFilter
+import org.tasks.preferences.TasksPreferences
+import org.tasks.service.TaskCompleter
+import org.tasks.tasklist.HeaderFormatter
+import org.tasks.tasklist.TasksResults
+import java.util.concurrent.CopyOnWriteArrayList
+
+class SearchViewModelTest : TaskListTest() {
+    @get:Rule val mainDispatcherRule = MainDispatcherRule()
+
+    private val taskCompleter = mock<TaskCompleter>()
+    private val viewModels = ViewModelStore()
+    private val created = mutableListOf<SearchViewModel>()
+
+    @After
+    fun clearViewModels() {
+        viewModels.clear()
+        runBlocking {
+            withTimeout(10_000) {
+                created.forEach { it.viewModelScope.coroutineContext.job.join() }
+            }
+        }
+    }
+
+    private fun viewModel() = SearchViewModel(
+        taskDao = taskDao,
+        taskDeleter = mock(),
+        deletionDao = mock(),
+        taskSaver = mock(),
+        taskCompleter = taskCompleter,
+        tasksPreferences = TasksPreferences(InMemoryDataStore()),
+        headerFormatter = HeaderFormatter(mock()),
+    ).also {
+        created.add(it)
+        viewModels.put("vm${viewModels.keys().size}", it)
+    }
+
+    private fun SearchViewModel.titles(): Set<String?>? =
+        (results.value.tasks as? TasksResults.Results)?.tasks?.let { tasks ->
+            (0 until tasks.size)
+                .filterNot { tasks.isHeader(it) }
+                .map { tasks.getItem(it).title }
+                .toSet()
+        }
+
+    private suspend fun SearchViewModel.awaitFilter(): SearchFilter = withTimeout(5_000) {
+        results.mapNotNull { it.filter as? SearchFilter }.first()
+    }
+
+    private suspend fun SearchViewModel.assertResults(vararg expected: String) {
+        try {
+            withTimeout(5_000) { results.first { titles().orEmpty() == expected.toSet() } }
+        } catch (e: TimeoutCancellationException) {
+            assertEquals(expected.toSet(), titles().orEmpty())
+        }
+    }
+
+    private suspend fun SearchViewModel.assertSettlesOn(vararg expected: String) {
+        assertResults(*expected)
+        delay(500)
+        assertEquals(expected.toSet(), titles().orEmpty())
+    }
+
+    @Test
+    fun leavingSearchDoesNotInterruptACompletion() = runBlocking {
+        val started = CompletableDeferred<Unit>()
+        val saved = CompletableDeferred<Unit>()
+        var completed = false
+        taskCompleter.stub {
+            onBlocking { setComplete(any<Task>(), any(), any()) } doSuspendableAnswer {
+                started.complete(Unit)
+                saved.await()
+                completed = true
+            }
+        }
+        val viewModel = viewModel()
+
+        viewModel.onCompleteTask(TaskContainer(task = Task(id = 1)), true)
+        withTimeout(10_000) { started.await() }
+        viewModels.clear()
+        saved.complete(Unit)
+        withTimeout(10_000) { viewModel.viewModelScope.coroutineContext.job.join() }
+
+        assertTrue(completed)
+    }
+
+    @Test
+    fun blankQueryMatchesNothing() = runBlocking {
+        newTask("milk")
+        val viewModel = viewModel()
+
+        viewModel.setQuery("   ")
+
+        assertTrue(viewModel.state.value.filter is EmptyFilter)
+        viewModel.assertSettlesOn()
+    }
+
+    @Test
+    fun queryIsTrimmedForTheFilterButKeptForTheField() = runBlocking {
+        val viewModel = viewModel()
+
+        viewModel.setQuery(" milk ")
+
+        assertEquals(" milk ", viewModel.query.value)
+        assertEquals("milk", viewModel.awaitFilter().query)
+    }
+
+    @Test
+    fun matchesTitlesAndNotes() = runBlocking {
+        newTask("buy milk")
+        newTask("eggs").also { taskDao.update(it.copy(notes = "oat milk")) }
+        newTask("bread")
+        val viewModel = viewModel()
+
+        viewModel.setQuery("milk")
+
+        viewModel.assertResults("buy milk", "eggs")
+    }
+
+    @Test
+    fun clearingTheQueryClearsTheResults() = runBlocking {
+        newTask("milk")
+        val viewModel = viewModel()
+        viewModel.setQuery("milk")
+        viewModel.assertResults("milk")
+
+        viewModel.setQuery("")
+
+        viewModel.assertSettlesOn()
+    }
+
+    @Test
+    fun skipsDeletedTasks() = runBlocking {
+        newTask("milk").also { taskDao.update(it.copy(deletionDate = 1)) }
+        newTask("more milk")
+        val viewModel = viewModel()
+
+        viewModel.setQuery("milk")
+
+        viewModel.assertSettlesOn("more milk")
+    }
+
+    private suspend fun SearchViewModel.recordingResults(
+        block: suspend (List<SearchResults>) -> Unit,
+    ) = coroutineScope {
+        val seen = CopyOnWriteArrayList<SearchResults>()
+        val job = launch(Dispatchers.Unconfined) { results.collect { seen.add(it) } }
+        block(seen)
+        job.cancel()
+    }
+
+    @Test
+    fun typingSearchesOnceItSettles() = runBlocking {
+        newTask("groc")
+        val viewModel = viewModel()
+
+        viewModel.recordingResults { seen ->
+            listOf("g", "gr", "gro", "groc").forEach {
+                viewModel.setQuery(it)
+                delay(20)
+            }
+            viewModel.assertSettlesOn("groc")
+
+            assertEquals(2, seen.size)
+        }
+    }
+
+    @Test
+    fun ranksByBestMatchWithoutGroups() = runBlocking {
+        newTask("a long reminder about picking up milk", dueDate = 1_700_000_000_000)
+        newTask("milk")
+        val viewModel = viewModel()
+
+        viewModel.setQuery("milk")
+        viewModel.assertResults("milk", "a long reminder about picking up milk")
+
+        val tasks = (viewModel.results.value.tasks as TasksResults.Results).tasks
+        assertEquals(false, tasks.groupsEnabled)
+        assertEquals(
+            listOf("milk", "a long reminder about picking up milk"),
+            (0 until tasks.size).map { tasks.getItem(it).title },
+        )
+    }
+
+    @Test
+    fun aLoneQuoteIsNotASearch() = runBlocking {
+        newTask("milk")
+        val viewModel = viewModel()
+
+        viewModel.setQuery("\"")
+
+        viewModel.assertSettlesOn()
+        assertEquals(SearchResults(), viewModel.results.value)
+    }
+}

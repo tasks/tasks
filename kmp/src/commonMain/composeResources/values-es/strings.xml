@@ -2,6 +2,7 @@
 <resources>
     <string name="search">Buscar</string>
     <string name="search_no_results">Sin resultados</string>
+    <string name="action_create_new_task">Crear nueva tarea</string>
     <string name="subscription_required_description">Desbloquea todas las funciones por tan solo $1 USD al año</string>
     <string name="filter_my_tasks">Mis tareas</string>
     <string name="filter_notifications">Notificaciones</string>

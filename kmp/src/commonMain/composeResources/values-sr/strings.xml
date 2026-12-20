@@ -3,6 +3,7 @@
     <string name="settings">Подешавања</string>
     <string name="search">Претражи</string>
     <string name="search_no_results">Нема резултата</string>
+    <string name="action_create_new_task">Креирај нови задатак</string>
     <string name="subscription_required_description">Откључај све функционалности за само 1 USD годишње</string>
     <string name="filter_my_tasks">Моји задаци</string>
     <string name="filter_notifications">Обавештења</string>
@@ -607,7 +608,7 @@
     <string name="mcp_tools">Алати</string>
     <string name="mcp_tools_summary">Алат који искључиш никада није доступан асистенту, тако да он не може да те пита да га поново укључиш. Рестартује сервер.</string>
     <string name="mcp_tools_enabled">%1$d од %2$d укључено</string>
-    <string name="mcp_tools_group_tasks">Задаци</string>
+    <string name="tasks">Задаци</string>
     <string name="mcp_tools_group_accounts">Синхронизуј налоге</string>
     <string name="mcp_connect">Повежи асистента</string>
     <string name="mcp_connect_summary">Копирај ово свом асистенту, па онда изврши рестарт. Токен је већ укључен, па га задржи у приватности.</string>

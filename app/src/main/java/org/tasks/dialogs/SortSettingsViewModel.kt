@@ -35,6 +35,7 @@ class SortSettingsViewModel @Inject constructor(
         ?: appPreferences,
     reporting = firebase,
     refreshBroadcaster = refreshBroadcaster,
+    source = savedStateHandle.get<String>(SortSettingsActivity.EXTRA_SOURCE),
 ) {
     private val widgetPreferences = savedStateHandle
         .get<Int>(SortSettingsActivity.EXTRA_WIDGET_ID)

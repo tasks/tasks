@@ -1,6 +1,6 @@
-### 15.15-beta01 (2026-12-17)
+### 15.15 (2026-12-20)
 
-* New Board view (Desktop and Android XR) [#1882](https://github.com/tasks/tasks/issues/1882)
+* New Board view (Desktop, tablets, foldables, and Android XR) [#1882](https://github.com/tasks/tasks/issues/1882)
   * Kanban-style board with To Do, In Progress, and Done columns
   * Synchronized via iCalendar STATUS (Tasks.org Cloud, CalDAV, DAVx5, EteSync)
   * Customize sticky note font, font size, and note size
@@ -36,10 +36,11 @@ Update translations:
   * German - Jonas Armonies, @ArkaKhorchidian
   * Greek - Elias Potter
   * Italian - @ppasserini
-  * Japanese - poske57
+  * Japanese - poske57, falihax
   * Korean - justcontributor
   * Macedonian - @stojkovskistefan
   * Romanian - Igor Sorocean
+  * Russian - Vik
   * Turkish - @emintufan, @HakanYilmazzz
   * Ukrainian - @IhorHordiichuk
 

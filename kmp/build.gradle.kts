@@ -146,7 +146,7 @@ kotlin {
             implementation(libs.ktor.serialization)
             api(compose.components.resources)
             implementation(compose.foundation)
-            implementation(compose.material3)
+            implementation(libs.jetbrains.material3)
             implementation(compose.runtime)
             implementation(libs.jetbrains.compose.ui.tooling.preview)
             implementation(libs.confettikit)
@@ -253,6 +253,7 @@ compose.resources {
 android {
     namespace = "org.tasks.kmp"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     buildFeatures {
         buildConfig = true
@@ -297,5 +298,12 @@ android {
     dependencies {
         coreLibraryDesugaring(libs.desugar.jdk.libs)
         debugImplementation(compose.uiTooling)
+    }
+}
+
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("androidx.sqlite:sqlite-bundled"))
+            .using(module("androidx.sqlite:sqlite-bundled-jvm:${libs.androidx.sqlite.get().version}"))
     }
 }

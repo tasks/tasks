@@ -48,6 +48,7 @@ android {
     }
 
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         testApplicationId = "org.tasks.test"

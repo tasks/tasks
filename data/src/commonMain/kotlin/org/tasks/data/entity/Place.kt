@@ -84,8 +84,6 @@ data class Place(
         const val TABLE_NAME = "places"
         val TABLE = Table(TABLE_NAME)
         val UID = TABLE.column("uid")
-        val NAME = TABLE.column("name")
-        val ADDRESS = TABLE.column("address")
 
         /** Returns distance in meters between two coordinates using the haversine formula. */
         fun distanceBetween(

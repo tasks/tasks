@@ -14,9 +14,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.savedstate.compose.LocalSavedStateRegistryOwner
 import androidx.compose.ui.unit.Dp
 
-enum class OrbiterAnchor { TOP_CENTER, TOP_END, BOTTOM_CENTER }
-
-enum class PanelSide { START, END, BOTTOM }
+enum class PanelSide { START, END }
 
 class SidePanel(val width: Dp, val content: @Composable () -> Unit)
 
@@ -41,9 +39,6 @@ interface SpatialControls {
     fun holdFullSpace(): PanelRegistration
 
     fun showSidePanel(side: PanelSide, panel: SidePanel): PanelRegistration
-
-    @Composable
-    fun Orbiter(anchor: OrbiterAnchor, content: @Composable () -> Unit)
 
     @Composable
     fun Dialog(

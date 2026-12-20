@@ -55,13 +55,19 @@ fun rememberDateFormatter(is24Hour: Boolean): DateFormatter? {
 }
 
 @Composable
+fun rememberToday(): Long {
+    val today by todayFlow.collectAsState()
+    return today
+}
+
+@Composable
 fun rememberRelativeDateTime(
     timestamp: Long,
     is24Hour: Boolean,
     style: DateStyle = DateStyle.FULL,
     alwaysDisplayFullDate: Boolean = false,
 ): String {
-    val today by todayFlow.collectAsState()
+    val today = rememberToday()
     val formatter = rememberDateFormatter(is24Hour)
     return remember(timestamp, is24Hour, style, alwaysDisplayFullDate, today, formatter) {
         formatter?.relativeDateTime(

@@ -113,6 +113,7 @@
     <string name="tos_updated_title">Foydalanish shartlarimiz yangilandi.</string>
     <string name="search">Qidirish</string>
     <string name="search_no_results">Natija topilmadi</string>
+    <string name="action_create_new_task">Yangi vazifa yaratish</string>
     <string name="password_required">Oʻron talab qilinadi</string>
     <string name="caldav_home_set_not_found">Uy manzili topilmadi</string>
     <string name="subscription_required_description">Barcha funksiyalarni yiliga atigi 1 AQSh dollaridan boshlab oching</string>

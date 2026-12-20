@@ -2,6 +2,7 @@
 <resources>
     <string name="search">Search</string>
     <string name="search_no_results">No results</string>
+    <string name="action_create_new_task">Create new task</string>
     <string name="password_required">Password required</string>
     <string name="caldav_home_set_not_found">Home set not found</string>
     <string name="subscription_required_description">Unlock all features for as little as $1 USD/year</string>
@@ -222,7 +223,7 @@
     <string name="mcp_tools">Tools</string>
     <string name="mcp_tools_summary">A tool you switch off is never offered to the assistant, so it cannot ask you to turn it back on. Restarts the server.</string>
     <string name="mcp_tools_enabled">%1$d of %2$d switched on</string>
-    <string name="mcp_tools_group_tasks">Tasks</string>
+    <string name="tasks">Tasks</string>
     <string name="mcp_tools_group_lists">Lists</string>
     <string name="mcp_tools_group_tags">Tags</string>
     <string name="mcp_tools_group_places">Places</string>
@@ -646,6 +647,7 @@
     <string name="menu_discard_changes">Discard changes</string>
     <string name="more_options">More options</string>
     <string name="mark_completed">Mark completed</string>
+    <string name="mark_incomplete">Mark incomplete</string>
     <string name="quiet_hours_in_effect">Quiet hours are in effect</string>
     <string name="troubleshooting">Troubleshooting</string>
     <string name="notification_troubleshooting_summary">Tap here if you are having trouble with notifications</string>
@@ -773,6 +775,7 @@
     <string name="expand_subtasks">Expand subtasks</string>
     <string name="collapse_subtasks">Collapse subtasks</string>
     <string name="expand_group">Expand group</string>
+    <string name="hidden_task_count">+%1$s</string>
     <string name="collapse_group">Collapse group</string>
     <string name="lists">Lists</string>
     <string name="guest_create_list_message">You currently have guest access to shared lists. To create and sync your own private lists to the cloud, you'll need a Tasks.org subscription. Or, you can create a free local list that stays on this device.</string>

@@ -14,6 +14,7 @@ open class SortSettingsViewModel(
     private val preferences: QueryPreferences,
     private val reporting: Reporting,
     private val refreshBroadcaster: RefreshBroadcaster,
+    private val source: String? = null,
 ) : ViewModel() {
     data class ViewState(
         val manualSort: Boolean,
@@ -217,6 +218,7 @@ open class SortSettingsViewModel(
             AnalyticsEvents.SORT_CHANGE,
             AnalyticsEvents.PARAM_TYPE to setting,
             PARAM_VALUE to value.toString(),
+            *listOfNotNull(source?.let { AnalyticsEvents.PARAM_SOURCE to it }).toTypedArray(),
         )
     }
 

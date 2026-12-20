@@ -2,10 +2,13 @@ package org.tasks
 
 import org.tasks.compose.showBoardButton
 import org.tasks.compose.edit.FloatingToolbarBottomMargin
+import org.tasks.compose.FloatingToolbar
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
 import org.tasks.viewmodel.rememberAccountViewModelStoreOwner
 import org.tasks.compose.resolvePersistedWidth
+import org.koin.core.parameter.parametersOf
+import org.tasks.board.boardOpened
 import org.tasks.compose.LoadingPane
 import org.tasks.compose.NoTaskSelected
 import org.tasks.compose.components.SymbolIcon
@@ -38,9 +41,7 @@ import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
@@ -86,7 +87,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
@@ -110,6 +110,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import co.touchlab.kermit.Logger
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -166,10 +167,13 @@ import org.tasks.compose.accounts.Platform
 import org.tasks.compose.accounts.requiresPro
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.tasklist.TaskList
+import org.tasks.compose.CollapsingHeader
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.drawer.DrawerItemInset
 import org.tasks.compose.drawer.SearchButtonSize
 import org.tasks.compose.drawer.TaskListDrawer
+import org.tasks.compose.search.SearchScreen
+import org.tasks.viewmodel.SearchViewModel
 import org.tasks.compose.horizontalResizeCursor
 import org.tasks.compose.platformNavigationBarsPadding
 import org.tasks.compose.platformSidebarInsets
@@ -253,7 +257,6 @@ import org.tasks.tasklist.TasksResults
 import org.tasks.kmp.org.tasks.themes.ColorProvider.BLUE_500
 import org.tasks.themes.BaseTheme
 import org.tasks.themes.ThemeColorSpring
-import org.tasks.themes.floatingBarColors
 import org.tasks.themes.rememberThemeColor
 import org.tasks.themes.isDarkTheme
 import org.tasks.themes.TasksTheme
@@ -301,6 +304,7 @@ fun App(
     environments: List<TasksServerEnvironment.Environment> = emptyList(),
     currentEnvironment: String = TasksServerEnvironment.ENV_PRODUCTION,
     onSelectEnvironment: (String) -> Unit = {},
+    searchShortcuts: Flow<Unit>? = null,
 ) {
     val uriHandler = remember(openUrl) {
         object : androidx.compose.ui.platform.UriHandler {
@@ -416,6 +420,7 @@ fun App(
                             subclass(TaskEditDestination::class, TaskEditDestination.serializer())
                             subclass(SettingsDestination::class, SettingsDestination.serializer())
                             subclass(BoardDestination::class, BoardDestination.serializer())
+                            subclass(SearchDestination::class, SearchDestination.serializer())
                             subclass(LinkDesktopDestination::class, LinkDesktopDestination.serializer())
                             subclass(RestorePurchasesDestination::class, RestorePurchasesDestination.serializer())
                             subclass(PricingDestination::class, PricingDestination.serializer())
@@ -495,14 +500,14 @@ fun App(
                 koinViewModel<FilterPickerViewModel>(
                     viewModelStoreOwner = accountScope,
                     key = "list_picker",
-                    parameters = { org.koin.core.parameter.parametersOf(true) },
+                    parameters = { parametersOf(true) },
                 )
             } else {
                 null
             }
 
             val topDestination = backStack.lastOrNull()
-            val showChrome = topDestination is TaskListDestination || topDestination is TaskEditDestination
+            val showChrome = topDestination.isTaskListPane || topDestination is TaskEditDestination
             val hasDetailOpen = topDestination is TaskEditDestination
 
             val density = LocalDensity.current
@@ -593,7 +598,7 @@ fun App(
             val paneDirective = rememberHeldPaneDirective(
                 directive = windowPaneDirective,
                 showing = backStack.lastOrNull().let {
-                    it is TaskListDestination || it is TaskEditDestination
+                    it.isTaskListPane || it is TaskEditDestination
                 },
             )
             val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
@@ -620,6 +625,8 @@ fun App(
             val isDarkChrome = isDarkTheme()
             var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
             var createTaskAfterList by rememberSaveable { mutableStateOf(false) }
+            var taskAfterListSource by rememberSaveable { mutableStateOf("fab") }
+            var taskAfterListTitle by rememberSaveable { mutableStateOf<String?>(null) }
             var showNewTag by rememberSaveable { mutableStateOf(false) }
             var celebrations by rememberSaveable { mutableIntStateOf(0) }
             LaunchedEffect(celebrating) {
@@ -665,13 +672,36 @@ fun App(
                 }
             }
 
+            fun closeSearch() {
+                Snapshot.withMutableSnapshot {
+                    val searchIndex = backStack.indexOfLast { it is SearchDestination }
+                    if (searchIndex >= 0 && backStack.drop(searchIndex + 1).all { it is TaskEditDestination }) {
+                        while (backStack.size > searchIndex) {
+                            backStack.removeLastOrNull()
+                        }
+                    }
+                }
+            }
+
+            fun openSearch() {
+                if (backStack.none { it is SearchDestination }) {
+                    reporting.logEvent(AnalyticsEvents.SEARCH)
+                }
+                Snapshot.withMutableSnapshot {
+                    while (backStack.lastOrNull() is TaskEditDestination) {
+                        backStack.removeLastOrNull()
+                    }
+                    backStack.push(SearchDestination)
+                }
+            }
+
             fun openTask(destination: TaskEditDestination): Boolean {
                 // The detail entry has to sit directly on the list entry: ListDetailSceneStrategy
                 // walks back from the top and stops at the first entry belonging to another scene,
                 // so anything wedged in between collapses the scene to the editor alone and leaves
                 // back pointing at that screen instead of the list.
                 return Snapshot.withMutableSnapshot {
-                    val listIndex = backStack.indexOfLast { it is TaskListDestination }
+                    val listIndex = backStack.indexOfLast { it.isTaskListPane }
                     // No task list on the stack at all means this request has outlived the screen it
                     // came from: the last account went away and onboarding replaced everything.
                     // Rebuilding the stack here destroyed that onboarding - or an in-flight sign-in
@@ -765,6 +795,7 @@ fun App(
             val currentCelebrations by rememberUpdatedState(celebrations)
             val currentCoveredByPaywall by rememberUpdatedState(coveredByPaywall)
             val currentListPickerViewModel by rememberUpdatedState(listPickerViewModel)
+            val currentPaneDirective by rememberUpdatedState(paneDirective)
 
             fun closeEditorsUnderBoard() {
                 Snapshot.withMutableSnapshot {
@@ -777,18 +808,29 @@ fun App(
                 }
             }
 
-            fun navigateToNewTask(filter: Filter? = currentTaskListState?.filter) {
-                reporting.addTask("fab")
-                openTask(newTaskDestination(filter))
+            fun navigateToNewTask(
+                filter: Filter? = currentTaskListState?.filter,
+                source: String = "fab",
+                title: String? = null,
+            ) {
+                reporting.addTask(source)
+                openTask(newTaskDestination(filter, title))
             }
 
-            fun createTask(createAfterList: Boolean, open: () -> Unit) {
+            fun createTask(
+                createAfterList: Boolean,
+                source: String = "fab",
+                title: String? = null,
+                open: () -> Unit,
+            ) {
                 chromeScope.launch {
                     if (currentHasWritableList) {
                         open()
                     } else {
                         val account = chromeCaldavDao.getOrCreateAccountForNewList(tasksAccountDataRepository)
                         createTaskAfterList = createAfterList
+                        taskAfterListSource = source
+                        taskAfterListTitle = title
                         newListAccountId = account.id
                     }
                 }
@@ -820,6 +862,7 @@ fun App(
                             chromeScope.launch { materialDrawerState.close() }
                         }
                         closeDetail()
+                        closeSearch()
                     }
                     is DrawerItem.Header -> drawerViewModel?.toggleCollapsed(item.header)
                     is DrawerItem.SignIn -> {}
@@ -875,11 +918,13 @@ fun App(
                 },
                 materialDrawerState = materialDrawerState,
                 hasDetailOpen = hasDetailOpen,
+                isSearchOpen = topDestination is SearchDestination,
                 twoPaneLayout = twoPaneLayout,
                 wideLayout = wideLayout,
                 showSidebar = showSidebar,
                 canExpandSidebar = canExpandSidebar,
                 visible = showChrome,
+                searchShortcuts = searchShortcuts,
                 onDrawerItemClick = onDrawerItemClick,
                 onAddClick = onAddClick,
             ) {
@@ -1010,10 +1055,31 @@ fun App(
                                 onCreateTask = onCreateTask,
                                 onMenuClick = onMenuClick,
                                 onBoardClick = { backStack.push(BoardDestination) },
+                                onSearchClick = { openSearch() },
                             )
                         } else {
                             LoadingPane()
                         }
+                    }
+                    entry<SearchDestination>(
+                        metadata = ListDetailSceneStrategy.listPane(
+                            detailPlaceholder = { NoTaskSelected() },
+                        ) + ListDetailSceneStrategy.preferredPaneSize(
+                            width = listPaneWidth,
+                        ),
+                    ) {
+                        PlatformBackHandler(
+                            enabled = !hasDetailOpen && currentPaneDirective.maxHorizontalPartitions > 1,
+                            onBack = { closeSearch() },
+                        )
+                        SearchEntry(
+                            onBack = { closeSearch() },
+                            onTaskClick = { destination -> openTaskFromList(destination) },
+                            onFilterClick = { filter ->
+                                taskListViewModel?.setFilter(filter)
+                                closeSearch()
+                            },
+                        )
                     }
                     entry<TaskEditDestination>(
                         metadata = ListDetailSceneStrategy.detailPane(),
@@ -1058,7 +1124,9 @@ fun App(
                             LaunchedEffect(Unit) {
                                 closeEditorsUnderBoard()
                             }
-                            val sortViewModel = koinViewModel<SortSettingsViewModel>()
+                            val sortViewModel = koinViewModel<SortSettingsViewModel>(key = AnalyticsEvents.SOURCE_BOARD) {
+                                parametersOf(AnalyticsEvents.SOURCE_BOARD)
+                            }
                             val sortState by sortViewModel.state.collectAsState()
                             var showSortSheet by remember { mutableStateOf(false) }
                             SortSheetHost(
@@ -1071,7 +1139,7 @@ fun App(
                             BoardPane(
                                 onSort = { showSortSheet = true },
                                 filter = filter,
-                                createViewModel = { koin.get<BoardViewModel> { org.koin.core.parameter.parametersOf(it) } },
+                                createViewModel = { koin.get<BoardViewModel> { parametersOf(it) } },
                                 editors = editors,
                                 tasksPreferences = tasksPreferences,
                                 drawerState = currentDrawerState,
@@ -1433,8 +1501,9 @@ fun App(
                     drawerViewModel?.updateFilters()
                     created?.let { newFilter ->
                         taskListViewModel?.setFilter(newFilter)
+                        closeSearch()
                         if (shouldCreateTask) {
-                            navigateToNewTask(newFilter)
+                            navigateToNewTask(newFilter, taskAfterListSource, taskAfterListTitle)
                         }
                     }
                 },
@@ -1511,6 +1580,7 @@ fun App(
                         drawerViewModel?.updateFilters()
                         created?.let { tag ->
                             taskListViewModel?.setFilter(TagFilter(tag))
+                            closeSearch()
                         }
                     },
                     onSubscribe = { source ->
@@ -1561,12 +1631,14 @@ private fun TaskListChrome(
     onSidebarResizeFinished: () -> Unit,
     materialDrawerState: DrawerState,
     hasDetailOpen: Boolean,
+    isSearchOpen: Boolean,
     twoPaneLayout: Boolean,
     wideLayout: Boolean,
     showSidebar: Boolean,
     /** False where the window is too narrow to hold an expanded sidebar beside the panes. */
     canExpandSidebar: Boolean,
     visible: Boolean,
+    searchShortcuts: Flow<Unit>?,
     onDrawerItemClick: (DrawerItem) -> Unit,
     onAddClick: (DrawerItem.Header) -> Unit,
     onCloudSignIn: () -> Unit,
@@ -1580,6 +1652,23 @@ private fun TaskListChrome(
     // clearing every nav entry's ViewModelStore and saved state along with it.
     val currentContent by rememberUpdatedState(content)
     val movableContent = remember { movableContentOf { currentContent() } }
+
+    val showsModalDrawer = visible && !(wideLayout && canExpandSidebar)
+    var searchPending by remember(visible, showsModalDrawer) { mutableStateOf(false) }
+    val expandSidebar by rememberUpdatedState({
+        if (!sidebarExpanded) onSetSidebarExpanded(true)
+    })
+    LaunchedEffect(visible, showsModalDrawer, searchShortcuts) {
+        if (!visible) return@LaunchedEffect
+        searchShortcuts?.collect {
+            if (showsModalDrawer) {
+                if (!materialDrawerState.isOpen) materialDrawerState.open()
+            } else {
+                expandSidebar()
+            }
+            searchPending = true
+        }
+    }
 
     // Used wherever the permanent sidebar can't carry list names: narrow windows, and wide windows
     // where the panes leave room for the rail but never for an expanded sidebar.
@@ -1608,6 +1697,9 @@ private fun TaskListChrome(
                     // state the decorator would preserve.
                     listState = modalDrawerListState,
                     searchButtonInset = SearchButtonInset,
+                    onSearchRequestHandled = if (searchPending && materialDrawerState.isOpen) {
+                        { searchPending = false }
+                    } else null,
                 )
                 val drawerScrimColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.8f)
                 StatusBarScrim(
@@ -1626,7 +1718,6 @@ private fun TaskListChrome(
     // shown. That is not only the window crossing the sidebar boundary: the sheet's own sign-in row
     // pushes a screen without closing the drawer, which hides the chrome entirely, and backing out
     // of that used to land on the task list under a fully open drawer and scrim nobody asked for.
-    val showsModalDrawer = visible && !(wideLayout && canExpandSidebar)
     LaunchedEffect(showsModalDrawer) {
         if (!showsModalDrawer && materialDrawerState.isOpen) {
             materialDrawerState.close()
@@ -1672,6 +1763,9 @@ private fun TaskListChrome(
                         },
                         listState = sidebarListState,
                         searchButtonInset = SearchButtonInset,
+                        onSearchRequestHandled = if (searchPending && !showsModalDrawer && sidebarExpanded) {
+                            { searchPending = false }
+                        } else null,
                     )
                     val sidebarScrimColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
                     StatusBarScrim(
@@ -1728,7 +1822,7 @@ private fun TaskListChrome(
         // open: TaskEditScreen keeps its own back handler armed for as long as it is composed, so
         // back/escape closes the editor before it collapses the sidebar.
         PlatformBackHandler(
-            enabled = visible && wideLayout && showSidebar && sidebarExpanded && !hasDetailOpen,
+            enabled = visible && wideLayout && showSidebar && sidebarExpanded && !hasDetailOpen && !isSearchOpen,
         ) {
             onSetSidebarExpanded(false)
         }
@@ -1771,10 +1865,12 @@ private fun TaskListScreen(
     onCreateTask: () -> Unit,
     onMenuClick: () -> Unit,
     onBoardClick: () -> Unit,
+    onSearchClick: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     val chipDataProvider = koinInject<ChipDataProvider>()
     val reporting = koinInject<Reporting>()
+    val spatial = LocalSpatialControls.current
     val sortViewModel = koinViewModel<SortSettingsViewModel>()
     val sortState by sortViewModel.state.collectAsState()
     var showSortSheet by remember { mutableStateOf(false) }
@@ -1807,7 +1903,11 @@ private fun TaskListScreen(
         showTagSettings = editableTagFilter != null,
         onTagSettingsClick = { editableTagFilter?.let { editTagUuid = it.uuid } },
         onCreateTask = onCreateTask,
-        onBoardClick = onBoardClick,
+        onBoardClick = {
+            reporting.boardOpened(state.filter, AnalyticsEvents.SOURCE_TOOLBAR, xr = spatial != null)
+            onBoardClick()
+        },
+        onSearchClick = onSearchClick,
         modifier = Modifier.fillMaxSize(),
     )
 
@@ -1876,6 +1976,47 @@ private fun TaskListScreen(
 }
 
 @Composable
+private fun SearchEntry(
+    onBack: () -> Unit,
+    onTaskClick: (TaskEditDestination) -> Unit,
+    onFilterClick: (Filter) -> Unit,
+) {
+    val viewModel = koinViewModel<SearchViewModel>()
+    val query by viewModel.query.collectAsState()
+    val results by viewModel.results.collectAsState()
+    val chipDataProvider = koinInject<ChipDataProvider>()
+    val reporting = koinInject<Reporting>()
+    val subtaskTrees = koinInject<SubtaskTreeRegistry>()
+    val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
+        .collectAsState(initial = emptyMap())
+    Box(modifier = Modifier.fillMaxSize()) {
+        SearchScreen(
+            query = query,
+            results = results,
+            chipDataProvider = chipDataProvider,
+            deletions = deletions,
+            onQueryChange = viewModel::setQuery,
+            onBack = onBack,
+            onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
+            onCompleteTask = { task, newState ->
+                viewModel.onCompleteTask(task, newState)
+                if (newState) {
+                    reporting.completeTask("search")
+                }
+            },
+            onToggleGroup = viewModel::toggleCollapsed,
+            onToggleSubtasks = viewModel::toggleSubtasks,
+            onFilterClick = onFilterClick,
+            is24Hour = org.tasks.time.is24HourFormat(),
+        )
+        StatusBarScrim(
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
+    }
+}
+
+@Composable
 private fun TaskEditEntry(
     destination: TaskEditDestination,
     celebrations: Int,
@@ -1892,11 +2033,11 @@ private fun TaskEditEntry(
 ) {
     val taskEditViewModel = if (viewModelStoreOwner != null) {
         koinViewModel<TaskEditViewModel>(viewModelStoreOwner = viewModelStoreOwner) {
-            org.koin.core.parameter.parametersOf(destination)
+            parametersOf(destination)
         }
     } else {
         koinViewModel<TaskEditViewModel> {
-            org.koin.core.parameter.parametersOf(destination)
+            parametersOf(destination)
         }
     }
     val isDark = isDarkTheme()
@@ -2138,6 +2279,7 @@ private fun TaskListPane(
     onTaskClick: (TaskEditDestination) -> Unit,
     onCreateTask: () -> Unit,
     onBoardClick: () -> Unit,
+    onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -2149,37 +2291,11 @@ private fun TaskListPane(
     )
     val density = androidx.compose.ui.platform.LocalDensity.current
 
-    var topBarHeight by remember { mutableStateOf(0.dp) }
-    var topBarHeightPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    var topBarOffsetPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     // Custom scroll-to-hide for the overlaid TopAppBar. The TopAppBar is positioned as an
     // overlay via graphicsLayer (rather than in a Scaffold topBar slot) so the list content
     // draws underneath it as it scrolls off-screen. Built-in scroll behaviors require the
     // Scaffold slot, which reserves space and pushes content down instead of overlapping.
-    val topBarScrollConnection = remember {
-        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
-            override fun onPreScroll(
-                available: androidx.compose.ui.geometry.Offset,
-                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
-            ): androidx.compose.ui.geometry.Offset {
-                if (available.y > 0f) {
-                    topBarOffsetPx = (topBarOffsetPx + available.y).coerceIn(-topBarHeightPx, 0f)
-                }
-                return androidx.compose.ui.geometry.Offset.Zero
-            }
-
-            override fun onPostScroll(
-                consumed: androidx.compose.ui.geometry.Offset,
-                available: androidx.compose.ui.geometry.Offset,
-                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
-            ): androidx.compose.ui.geometry.Offset {
-                if (consumed.y < 0f) {
-                    topBarOffsetPx = (topBarOffsetPx + consumed.y).coerceIn(-topBarHeightPx, 0f)
-                }
-                return androidx.compose.ui.geometry.Offset.Zero
-            }
-        }
-    }
+    val topBar = remember { CollapsingHeader() }
 
     // When switching to another list, reveal the overlay top bar and floating toolbar
     // again — otherwise a new list that doesn't fill the screen can leave them stuck
@@ -2205,7 +2321,7 @@ private fun TaskListPane(
         if (previous == null || previous == current) {
             return@LaunchedEffect
         }
-        topBarOffsetPx = 0f
+        topBar.expand()
         floatingToolbarScrollBehavior.state.offset = 0f
         floatingToolbarScrollBehavior.state.contentOffset = 0f
         listState.scrollToItem(0)
@@ -2215,7 +2331,7 @@ private fun TaskListPane(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
-            .nestedScroll(topBarScrollConnection)
+            .nestedScroll(topBar)
             .nestedScroll(floatingToolbarScrollBehavior),
     ) {
         // During pane transitions the listPane can briefly be composed with a zero or
@@ -2234,7 +2350,7 @@ private fun TaskListPane(
                 chipDataProvider = chipDataProvider,
                 deletions = deletions,
                 listState = listState,
-                topPadding = topBarHeight,
+                topPadding = with(density) { topBar.height.toDp() },
                 onTaskClick = { task -> onTaskClick(TaskEditDestination(task.id, task.uuid)) },
                 onCompleteTask = { task, newState ->
                     viewModel.onCompleteTask(task, newState)
@@ -2261,11 +2377,8 @@ private fun TaskListPane(
         )
         TopAppBar(
             modifier = Modifier
-                .onSizeChanged { size ->
-                    topBarHeightPx = size.height.toFloat()
-                    topBarHeight = with(density) { size.height.toDp() }
-                }
-                .graphicsLayer { translationY = topBarOffsetPx },
+                .onSizeChanged { topBar.resize(it.height) }
+                .graphicsLayer { translationY = topBar.offset },
             windowInsets = WindowInsets(top = statusBarTop),
             title = {
                 Text(
@@ -2305,6 +2418,7 @@ private fun TaskListPane(
             showMenuButton = showMenuButton,
             onMenuClick = onMenuClick,
             onSortClick = onShowSortSheet,
+            onSearchClick = onSearchClick,
             onAddClick = onCreateTask,
             scrollBehavior = floatingToolbarScrollBehavior,
             fabContainerColor = Color(themeColor.primaryColor),
@@ -2393,7 +2507,7 @@ private fun CaldavListSettingsDialog(
 ) {
     val viewModel = koinViewModel<CaldavCalendarSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
+        parameters = { parametersOf(isDark, account, calendar) },
     )
     val state by viewModel.state.collectAsState()
 
@@ -2440,7 +2554,7 @@ private fun LocalListSettingsDialog(
 ) {
     val viewModel = koinViewModel<LocalListSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
+        parameters = { parametersOf(isDark, account, calendar) },
     )
     val state by viewModel.state.collectAsState()
     val showBanner by viewModel.showBanner.collectAsState()
@@ -2506,7 +2620,7 @@ private fun GoogleTaskListSettingsDialog(
 ) {
     val viewModel = koinViewModel<GoogleTaskListSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
+        parameters = { parametersOf(isDark, account, calendar) },
     )
     CaldavListSettingsDialog(viewModel, onDismiss, onDeleted, onSubscribe)
 }
@@ -2524,7 +2638,7 @@ private fun MicrosoftListSettingsDialog(
 ) {
     val viewModel = koinViewModel<MicrosoftListSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
+        parameters = { parametersOf(isDark, account, calendar) },
     )
     CaldavListSettingsDialog(viewModel, onDismiss, onDeleted, onSubscribe)
 }
@@ -2586,7 +2700,7 @@ private fun EtebaseListSettingsDialog(
 ) {
     val viewModel = koinViewModel<EtebaseCalendarSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, account, calendar) },
+        parameters = { parametersOf(isDark, account, calendar) },
     )
     val state by viewModel.state.collectAsState()
 
@@ -2631,7 +2745,7 @@ private fun TagSettingsDialog(
 ) {
     val viewModel = koinViewModel<TagSettingsViewModel>(
         key = viewModelKey,
-        parameters = { org.koin.core.parameter.parametersOf(isDark, tagData) },
+        parameters = { parametersOf(isDark, tagData) },
     )
     val state by viewModel.viewState.collectAsState()
 
@@ -2663,59 +2777,6 @@ private fun TagSettingsDialog(
                 onSubscribe(AnalyticsEvents.SOURCE_COLORS)
             },
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun FloatingToolbar(
-    showMenuButton: Boolean = true,
-    onMenuClick: () -> Unit,
-    onSortClick: () -> Unit,
-    onAddClick: () -> Unit,
-    scrollBehavior: androidx.compose.material3.FloatingToolbarScrollBehavior? = null,
-    fabContainerColor: Color = Color.Unspecified,
-    fabContentColor: Color = Color.Unspecified,
-    filterTint: Int = 0,
-    modifier: Modifier = Modifier,
-) {
-    val barColors = floatingBarColors(filterTint)
-    val resolvedFabContainer by animateColorAsState(
-        targetValue = fabContainerColor.takeOrElse { MaterialTheme.colorScheme.primaryContainer },
-        animationSpec = ThemeColorSpring,
-        label = "fabContainerColor",
-    )
-    val resolvedFabContent by animateColorAsState(
-        targetValue = fabContentColor.takeOrElse { MaterialTheme.colorScheme.onPrimaryContainer },
-        animationSpec = ThemeColorSpring,
-        label = "fabContentColor",
-    )
-    HorizontalFloatingToolbar(
-        expanded = true,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddClick,
-                containerColor = resolvedFabContainer,
-                contentColor = resolvedFabContent,
-            ) {
-                SymbolIcon(TasksIcons.ADD, contentDescription = "New task")
-            }
-        },
-        colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-            toolbarContainerColor = barColors.container,
-            toolbarContentColor = barColors.content,
-        ),
-        scrollBehavior = scrollBehavior,
-        modifier = modifier,
-    ) {
-        if (showMenuButton) {
-            IconButton(onClick = onMenuClick) {
-                SymbolIcon(TasksIcons.MENU, contentDescription = "Menu")
-            }
-        }
-        IconButton(onClick = onSortClick) {
-            SymbolIcon(TasksIcons.SWAP_VERT, contentDescription = "Sort")
-        }
     }
 }
 

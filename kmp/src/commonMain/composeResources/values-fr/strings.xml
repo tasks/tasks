@@ -2,6 +2,7 @@
 <resources>
     <string name="search">Rechercher</string>
     <string name="search_no_results">Aucun résultat</string>
+    <string name="action_create_new_task">Créer une nouvelle tâche</string>
     <string name="subscription_required_description">Débloquer toutes les fonctionnalités pour $1 USD/an</string>
     <string name="filter_recently_modified">Récemment modifiée</string>
     <string name="filter_my_tasks">Mes tâches</string>
@@ -672,7 +673,7 @@
     <string name="mcp_tools">Outils</string>
     <string name="mcp_tools_summary">Un outil que vous désactivez n'est jamais proposé à l'assistant, celui-ci ne peut donc pas vous demander de le réactiver. Redémarre le serveur.</string>
     <string name="mcp_tools_enabled">%1$d sur %2$d sont activés</string>
-    <string name="mcp_tools_group_tasks">Tâches</string>
+    <string name="tasks">Tâches</string>
     <string name="mcp_tools_group_accounts">Comptes synchronisés</string>
     <string name="mcp_connect">Connectez un assistant</string>
     <string name="mcp_connect_summary">Copiez ça dans votre assistant, puis redémarrez-le. Le jeton est déjà inclus, alors gardez-le privé.</string>
@@ -792,4 +793,8 @@
     <string name="works_with_xr_description">Épinglez des tableaux de type Kanban sur vos murs</string>
     <string name="collapse_group">Réduire le groupe</string>
     <string name="expand_group">Étendre le groupe</string>
+    <string name="mark_incomplete">Marquer comme incomplet</string>
+    <string name="persistent_notifications_setup">Configurer les notifications persistantes</string>
+    <string name="persistent_notifications_setup_summary">Sous Android 14 et versions ultérieures, l\'application « Tasks » nécessite une autorisation spéciale pour empêcher que les rappels ne soient supprimés d\'un simple glissement du doigt</string>
+    <string name="hidden_task_count">+%1$s</string>
 </resources>

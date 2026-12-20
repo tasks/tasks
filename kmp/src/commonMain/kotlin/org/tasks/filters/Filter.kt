@@ -6,6 +6,7 @@ import org.tasks.CommonParcelable
 import org.tasks.data.NO_COUNT
 import org.tasks.data.NO_ORDER
 import org.tasks.data.entity.CaldavCalendar
+import org.tasks.data.sql.Query
 
 
 @Stable
@@ -13,6 +14,8 @@ abstract class Filter : FilterListItem, CommonParcelable {
     open val valuesForNewTasks: String?
         get() = null
     abstract val sql: String?
+    open val scores: List<Query>
+        get() = emptyList()
     open val icon: String?
         get() = null
     abstract val title: String

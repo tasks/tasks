@@ -139,6 +139,7 @@
     <string name="blog_feed_none">Ништо</string>
     <string name="new_filter">Создај нов филтер</string>
     <string name="search_no_results">Нема резултати</string>
+    <string name="action_create_new_task">Создај нова задача</string>
     <string name="password_required">Потребна е лозинка</string>
     <string name="caldav_home_set_not_found">Не е пронајдено домашното множество (home set)</string>
     <string name="subscription_required_description">Отклучете ги сите функции за само $1 USD годишно</string>
@@ -275,7 +276,7 @@
     <string name="mcp_tools_summary">Алатка што ќе ја исклучите никогаш не му се нуди на асистентот, па тој не може да ве замоли повторно да ја вклучите. Серверот се рестартира.</string>
     <string name="mcp_access_advanced_summary">Изберете точно кои алатки може да ги користат асистентите.</string>
     <string name="mcp_tools_enabled">Вклучени %1$d од %2$d</string>
-    <string name="mcp_tools_group_tasks">Задачи</string>
+    <string name="tasks">Задачи</string>
     <string name="mcp_tools_group_accounts">Сметки за синхронизација</string>
     <string name="mcp_connect">Поврзи асистент</string>
     <string name="mcp_connect_summary">Копирајте го ова во вашиот асистент, па рестартирајте го. Токенот е веќе вклучен, затоа чувајте го во тајност.</string>

@@ -33,6 +33,7 @@ data class UserActivity(
 ) : CommonParcelable {
     companion object {
         val TABLE = Table("userActivity")
+        val ID = TABLE.column("_id")
         val TASK = TABLE.column("target_id")
         val MESSAGE = TABLE.column("message")
     }

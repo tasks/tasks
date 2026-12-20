@@ -1,0 +1,440 @@
+package org.tasks.filters
+
+import com.todoroo.astrid.core.SortHelper
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.tasks.TaskListTest
+import org.tasks.data.TaskListQuery
+import org.tasks.data.entity.Tag
+import org.tasks.data.entity.TagData
+import org.tasks.data.entity.Task
+
+class SearchFilterTest : TaskListTest() {
+    private suspend fun search(query: String): Set<String?> =
+        titles(filter = SearchFilter(title = query, query = query)).toSet()
+
+    private suspend fun task(title: String, notes: String? = null): Task =
+        newTask(title).also { task ->
+            if (notes != null) {
+                taskDao.update(task.copy(notes = notes))
+            }
+        }
+
+    @Test
+    fun aVeryLongQueryStillFindsTasks() = runBlocking {
+        newTask("word1")
+
+        assertEquals(setOf("word1"), search((1..2000).joinToString(" ") { "word$it" }))
+    }
+
+    @Test
+    fun matchesInsideAWord() = runBlocking {
+        task("Buy milk")
+        task("bread")
+
+        assertEquals(setOf("Buy milk"), search("ilk"))
+    }
+
+    @Test
+    fun ignoresCase() = runBlocking {
+        task("Buy milk")
+
+        assertEquals(setOf("Buy milk"), search("MILK"))
+    }
+
+    @Test
+    fun ignoresAccents() = runBlocking {
+        task("Drop off at École Saint-Exupéry")
+        task("cafe con leche")
+
+        assertEquals(setOf("Drop off at École Saint-Exupéry"), search("ecole saint-exup"))
+        assertEquals(setOf("cafe con leche"), search("café"))
+    }
+
+    @Test
+    fun matchesNotes() = runBlocking {
+        task("eggs", notes = "the oat milk kind")
+
+        assertEquals(setOf("eggs"), search("oat milk"))
+    }
+
+    @Test
+    fun followsEditsToTheTitle() = runBlocking {
+        val task = task("Buy milk")
+
+        taskDao.update(task.copy(title = "Buy bread"))
+
+        assertEquals(emptySet<String>(), search("milk"))
+        assertEquals(setOf("Buy bread"), search("bread"))
+    }
+
+    @Test
+    fun skipsDeletedTasks() = runBlocking {
+        val task = task("Buy milk")
+
+        taskDao.update(task.copy(deletionDate = 1))
+
+        assertEquals(emptySet<String>(), search("milk"))
+    }
+
+    @Test
+    fun forgetsPurgedTasks() = runBlocking {
+        val task = task("Buy milk")
+        task("more milk")
+
+        db.deletionDao().delete(listOf(task.id)) {}
+
+        assertEquals(setOf("more milk"), search("milk"))
+    }
+
+    @Test
+    fun shortQueriesStillMatch() = runBlocking {
+        task("go to the zoo")
+        task("bread")
+
+        assertEquals(setOf("go to the zoo"), search("zo"))
+    }
+
+    @Test
+    fun shortQueriesIgnoreAccentsAndCase() = runBlocking {
+        val matching = listOf("n\u00E9", "ne\u0301", "N\u00C9E", "need")
+        (matching + "nap").forEach { task(it) }
+
+        listOf("ne", "NE", "n\u00E9", "ne\u0301").forEach {
+            assertEquals(it, matching.toSet(), search(it))
+        }
+    }
+
+    @Test
+    fun shortQueriesMatchAnAccentInTheMiddle() = runBlocking {
+        val matching = listOf("\u00E9a", "e\u0301a", "ea")
+        (matching + "e a").forEach { task(it) }
+
+        listOf("ea", "\u00E9a", "e\u0301a").forEach {
+            assertEquals(it, matching.toSet(), search(it))
+        }
+    }
+
+    @Test
+    fun shortQueriesIgnoreAccentsInNotes() = runBlocking {
+        task("a", notes = "\u00C9t\u00E9")
+
+        assertEquals(setOf("a"), search("et"))
+    }
+
+    @Test
+    fun shortQueriesTreatPatternCharactersAsText() = runBlocking {
+        val titles = listOf("5*", "5?", "5[", "5]", "5%", "5_", "5-", "5^", "5'")
+        (titles + "55").forEach { task(it) }
+
+        titles.forEach { assertEquals(it, setOf(it), search(it)) }
+    }
+
+    @Test
+    fun shortQueriesMatchOtherAlphabetsAndEmoji() = runBlocking {
+        task("\u0414\u0430")
+        task("\uD83C\uDF89 party")
+        task("\uD83C\uDF88 balloon")
+
+        assertEquals(setOf("\u0414\u0430"), search("\u0434\u0410"))
+        assertEquals(setOf("\uD83C\uDF89 party"), search("\uD83C\uDF89"))
+    }
+
+    @Test
+    fun aLoneAccentMarkDoesNotMatchEverything() = runBlocking {
+        task("cafe")
+        task("cafe\u0301")
+
+        assertEquals(setOf("cafe\u0301"), search("\u0301"))
+    }
+
+    @Test
+    fun matchesChineseText() = runBlocking {
+        task("买牛奶")
+        task("面包")
+
+        assertEquals(setOf("买牛奶"), search("牛奶"))
+        assertEquals(setOf("买牛奶"), search("买牛奶"))
+    }
+
+    @Test
+    fun quotesInsideAFragmentOrWordAreHandled() = runBlocking {
+        task("say \"hi\" to mom's friend")
+        task("say hi")
+
+        assertEquals(setOf("say \"hi\" to mom's friend"), search("\"mom's friend\""))
+        assertEquals(setOf("say \"hi\" to mom's friend", "say hi"), search("say \"hi\""))
+    }
+
+    @Test
+    fun ftsSyntaxIsNotInterpreted() = runBlocking {
+        task("milk OR bread")
+        task("milk")
+
+        assertEquals(setOf("milk OR bread"), search("\"milk OR\""))
+        assertEquals(emptySet<String?>(), search("title:milk -milk"))
+    }
+
+    @Test
+    fun doesNotMatchTasksByTheirListName() = runBlocking {
+        caldavDao.update(caldavDao.getCalendar(CALENDAR)!!.copy(name = "Groceries"))
+        task("eggs")
+
+        assertEquals(emptySet<String>(), search("groceries"))
+    }
+
+    @Test
+    fun doesNotMatchTasksByTheirTagName() = runBlocking {
+        val task = task("eggs")
+        db.tagDataDao().insert(TagData(name = "Groceries", remoteId = "tag-1"))
+        db.tagDataDao().insert(listOf(Tag(task = task.id, name = "Groceries", tagUid = "tag-1", taskUid = task.uuid)))
+
+        assertEquals(emptySet<String>(), search("groceries"))
+    }
+
+    @Test
+    fun findsTasksWithEitherWord() = runBlocking {
+        listOf("test", "android", "bread").forEach { task(it) }
+
+        assertEquals(setOf("test", "android"), search("android test"))
+    }
+
+    @Test
+    fun quotesMatchTheExactFragment() = runBlocking {
+        task("android testing strategies")
+        task("test on android")
+        task("android something something test")
+
+        assertEquals(setOf("android testing strategies"), search("\"android test\""))
+    }
+
+    @Test
+    fun syntaxCharactersAreJustText() = runBlocking {
+        task("it's 100% (really) AND* fine")
+
+        listOf("it's", "(really)", "AND*", "NOT fine", "27\" fine").forEach {
+            assertEquals(it, setOf("it's 100% (really) AND* fine"), search(it))
+        }
+    }
+
+    private suspend fun ranked(query: String): List<String?> =
+        titles(filter = SearchFilter(title = query, query = query))
+
+    @Test
+    fun titleMatchesRankAboveNotes() = runBlocking {
+        task("b notes", notes = "milk")
+        task("c milk")
+
+        assertEquals(listOf("c milk", "b notes"), ranked("milk"))
+    }
+
+    @Test
+    fun shorterTitlesRankHigher() = runBlocking {
+        task("a very long title that happens to mention milk somewhere")
+        task("milk")
+
+        assertEquals(
+            listOf("milk", "a very long title that happens to mention milk somewhere"),
+            ranked("milk"),
+        )
+    }
+
+    @Test
+    fun rankingIgnoresTheSortPreference() = runBlocking {
+        newTask("urgent errand, also pick up milk", dueDate = 1_000, priority = Task.Priority.HIGH)
+        task("milk")
+        val filter = SearchFilter(title = "milk", query = "milk")
+
+        listOf(true, false).forEach { ascending ->
+            val preferences = preferences().apply {
+                groupMode = SortHelper.GROUP_NONE
+                sortMode = SortHelper.SORT_IMPORTANCE
+                sortAscending = ascending
+            }
+            assertEquals(
+                listOf("milk", "urgent errand, also pick up milk"),
+                taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter)).map { it.title },
+            )
+        }
+    }
+
+    @Test
+    fun equalMatchesAreAlphabeticalWhateverTheSortPreference() = runBlocking {
+        listOf("z ok", "a ok", "m ok").forEach { task(it) }
+        val filter = SearchFilter(title = "ok", query = "ok")
+
+        listOf(SortHelper.SORT_ALPHA, SortHelper.SORT_AUTO).forEach { sort ->
+            val preferences = preferences().apply {
+                groupMode = SortHelper.GROUP_NONE
+                sortMode = sort
+            }
+            assertEquals(
+                listOf("a ok", "m ok", "z ok"),
+                taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter)).map { it.title },
+            )
+        }
+    }
+
+    @Test
+    fun completedSubtasksKeepTheirOwnOrder() = runBlocking {
+        val parent = task("milk")
+        listOf("first" to 1_000L, "third" to 3_000L, "second" to 2_000L).forEach { (title, completed) ->
+            taskDao.update(newTask(title, parent = parent.id).copy(completionDate = completed))
+        }
+        val preferences = preferences().apply {
+            groupMode = SortHelper.GROUP_NONE
+            completedMode = SortHelper.SORT_COMPLETED
+            completedAscending = false
+        }
+
+        assertEquals(
+            listOf("milk", "third", "second", "first"),
+            taskDao.fetchTasks(TaskListQuery.getQuery(preferences, SearchFilter(title = "milk", query = "milk")))
+                .map { it.title },
+        )
+    }
+
+    @Test
+    fun titleMatchesRankAboveNotesHoweverLongTheirOwnNotesAre() = runBlocking {
+        repeat(50) { task("errand $it", notes = "everyday notes") }
+        task("x", notes = "milk")
+        task("milk", notes = "quick brown foxes jump over lazy dogs ".repeat(50))
+
+        assertEquals(listOf("milk", "x"), ranked("milk"))
+    }
+
+    @Test
+    fun titlesWithCombiningAccentsRankAboveNotes() = runBlocking {
+        repeat(50) { task("errand $it", notes = "everyday notes") }
+        task("x", notes = "ecole")
+        task("e\u0301cole", notes = "quick brown foxes jump over lazy dogs ".repeat(50))
+
+        assertEquals(listOf("e\u0301cole", "x"), ranked("ecole"))
+    }
+
+    @Test
+    fun aVeryLongFragmentStillFindsTasks() = runBlocking {
+        val paragraph = "quick brown foxes jump over lazy dogs ".repeat(500).trim()
+        task("x", notes = "start $paragraph end")
+
+        assertEquals(listOf("x"), ranked("\"$paragraph"))
+    }
+
+    @Test
+    fun shortWordsInTheTitleRankAboveRareWordsInTheNotes() = runBlocking {
+        repeat(200) { task("errand $it", notes = "everyday notes") }
+        task("x", notes = "milk")
+        task("go")
+
+        assertEquals(listOf("go", "x"), ranked("go milk"))
+    }
+
+    @Test
+    fun repeatedWordsStillCountTowardsTheExactPhrase() = runBlocking {
+        task("new york jersey")
+        task("new york new jersey")
+
+        assertEquals(listOf("new york new jersey", "new york jersey"), ranked("new york new jersey"))
+    }
+
+    @Test
+    fun completedMatchesStayAtTheBottomInMatchOrder() = runBlocking {
+        newTask("finished a long time ago: the milk run", completed = true)
+        newTask("milk", completed = true)
+        task("remember to buy some milk")
+
+        assertEquals(
+            listOf("remember to buy some milk", "milk", "finished a long time ago: the milk run"),
+            ranked("milk"),
+        )
+    }
+
+    @Test
+    fun shortQueriesRankTitlesFirst() = runBlocking {
+        task("a", notes = "ok")
+        task("b ok")
+
+        assertEquals(listOf("b ok", "a"), ranked("ok"))
+    }
+
+    @Test
+    fun subtasksStayUnderTheirMatchingParent() = runBlocking {
+        val parent = task("plan the big milk delivery")
+        newTask("call the farm", parent = parent.id)
+        task("milk")
+
+        assertEquals(listOf("milk", "plan the big milk delivery", "call the farm"), ranked("milk"))
+    }
+
+    @Test
+    fun findsTasksWithEitherWordRankingBothFirst() = runBlocking {
+        task("test")
+        task("android")
+        task("bread")
+        task("a long title where the test comes well before any mention of android")
+
+        val results = ranked("android test")
+
+        assertEquals("a long title where the test comes well before any mention of android", results.first())
+        assertEquals(setOf("test", "android"), results.drop(1).toSet())
+    }
+
+    @Test
+    fun wordsSideBySideRankAboveWordsApart() = runBlocking {
+        task("test on android")
+        task("android testing strategies for very large teams and codebases")
+
+        assertEquals(
+            listOf("android testing strategies for very large teams and codebases", "test on android"),
+            ranked("android test"),
+        )
+    }
+
+    @Test
+    fun countsWordsFoundInDifferentPlaces() = runBlocking {
+        task("write down everything about the android release", notes = "needs a test")
+        task("android")
+
+        assertEquals(
+            listOf("write down everything about the android release", "android"),
+            ranked("android test"),
+        )
+    }
+
+    @Test
+    fun shortWordsMatchAlongsideLongerOnes() = runBlocking {
+        task("ml")
+        task("notes", notes = "ml")
+        task("llm")
+        task("bread")
+        task("a long title about using ml to build an llm")
+
+        val results = ranked("ml llm")
+
+        assertEquals("a long title about using ml to build an llm", results.first())
+        assertEquals(setOf("ml", "notes", "llm"), results.drop(1).toSet())
+    }
+
+    @Test
+    fun shortWordsInTheTitleRankAboveNotesAlongsideLongerOnes() = runBlocking {
+        task("a page", notes = "html")
+        task("intro to ml")
+        task("ml and llm")
+
+        assertEquals(listOf("ml and llm", "intro to ml", "a page"), ranked("ml llm"))
+    }
+
+    @Test
+    fun shortWordsAloneMatchEither() = runBlocking {
+        task("go")
+        task("up")
+        task("bread")
+        task("set up before we go")
+
+        val results = ranked("go up")
+
+        assertEquals("set up before we go", results.first())
+        assertEquals(setOf("go", "up"), results.drop(1).toSet())
+    }
+}

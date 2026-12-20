@@ -109,7 +109,7 @@ internal class TaskEditLoader(
         return TaskEditViewModel.State(
             isLoading = false,
             task = task,
-            originalTask = task.copy(),
+            originalTask = if (loaded.isNew && !task.title.isNullOrBlank()) task.copy(title = null) else task.copy(),
             deleted = task.isDeleted,
             list = list,
             originalList = list,

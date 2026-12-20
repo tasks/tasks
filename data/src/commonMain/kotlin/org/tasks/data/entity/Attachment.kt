@@ -7,6 +7,7 @@ import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import org.tasks.data.db.Table
 import org.tasks.data.entity.Task.Companion.NO_ID
 
 @Serializable
@@ -41,4 +42,10 @@ data class Attachment(
     val fileId: Long = NO_ID,
     @ColumnInfo(name = "file_uuid")
     val attachmentUid: String,
-)
+) {
+    companion object {
+        val TABLE = Table("attachment")
+        val TASK = TABLE.column("task")
+        val FILE_UUID = TABLE.column("file_uuid")
+    }
+}

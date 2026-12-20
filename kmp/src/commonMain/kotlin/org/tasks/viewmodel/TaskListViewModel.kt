@@ -3,8 +3,10 @@ package org.tasks.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.todoroo.astrid.core.SortHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.tasks.compose.throttleLatest
 import org.tasks.data.TaskContainer
 import org.tasks.data.TaskListQuery.getQuery
@@ -57,6 +60,13 @@ internal fun QueryPreferences.showingEveryCompletedTask(): QueryPreferences =
             set(_) {}
     }
 
+internal fun QueryPreferences.withoutGroups(): QueryPreferences =
+    object : QueryPreferences by this {
+        override var groupMode: Int
+            get() = SortHelper.GROUP_NONE
+            set(_) {}
+    }
+
 internal suspend fun TaskDao.completedTasksToClear(
     preferences: QueryPreferences,
     filter: Filter,
@@ -93,6 +103,7 @@ open class TaskListViewModel(
         val now: Long = currentTimeMillis(),
         val searchQuery: String? = null,
         val tasks: TasksResults = TasksResults.Loading,
+        val tasksFilter: Filter? = null,
         val syncOngoing: Boolean = false,
         val collapsed: Set<Long> = setOf(SectionedDataSource.HEADER_COMPLETED),
     )
@@ -122,7 +133,7 @@ open class TaskListViewModel(
         return completed
     }
 
-    fun queryPreferences(filter: Filter): QueryPreferences =
+    open fun queryPreferences(filter: Filter): QueryPreferences =
         if (isPerListSortEnabled) {
             FilterPreferences(queryPreferences, tasksPreferences, filter.key())
         } else {
@@ -131,7 +142,9 @@ open class TaskListViewModel(
 
     fun onCompleteTask(taskContainer: TaskContainer, newState: Boolean) {
         viewModelScope.launch {
-            taskCompleter.setComplete(taskContainer.task, newState)
+            withContext(NonCancellable) {
+                taskCompleter.setComplete(taskContainer.task, newState)
+            }
         }
     }
 
@@ -175,7 +188,7 @@ open class TaskListViewModel(
             .launchIn(viewModelScope)
 
         _state
-            .map { it.copy(tasks = TasksResults.Loading) }
+            .map { it.copy(tasks = TasksResults.Loading, tasksFilter = null) }
             .distinctUntilChanged()
             .throttleLatest(333)
             .map { queriedState ->
@@ -216,7 +229,10 @@ open class TaskListViewModel(
                         it.searchQuery == queriedState.searchQuery &&
                         it.collapsed == queriedState.collapsed
                     ) {
-                        it.copy(tasks = TasksResults.Results(dataSource))
+                        it.copy(
+                            tasks = TasksResults.Results(dataSource),
+                            tasksFilter = queriedState.filter,
+                        )
                     } else {
                         it
                     }

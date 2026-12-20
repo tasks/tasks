@@ -1770,7 +1770,7 @@ class TaskEditSubtaskTest : TaskEditViewModelFixture() {
             val draft = buildViewModel(remoteId = subtask.key, isSubtaskDraft = true)
             advanceUntilIdle()
 
-            draft.markComplete()
+            draft.toggleCompleted()
             advanceUntilIdle()
             draft.onCleared()
             advanceUntilIdle()
@@ -1795,7 +1795,7 @@ class TaskEditSubtaskTest : TaskEditViewModelFixture() {
             val draft = buildViewModel(remoteId = subtask.key, isSubtaskDraft = true)
             advanceUntilIdle()
 
-            draft.markComplete()
+            draft.toggleCompleted()
             advanceUntilIdle()
 
             val node = subtaskTrees.get(subtask.key)!!

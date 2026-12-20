@@ -2,15 +2,16 @@
 applicationId = "org.tasks"
 agp = "9.4.1"
 android-compileSdk = "37"
+android-compileSdkMinor = "2"
 android-minSdk = "26"
 android-targetSdk = "36"
 accompanist = "0.37.3"
 activity-compose = "1.13.0"
 appcompat = "1.8.0"
-appfunctions = "1.0.0-rc01"
+appfunctions = "1.0.0"
 coil = "2.7.0"
-compose = "2026.09.00"
-compose-multiplatform = "1.12.2"
+compose = "2026.12.00"
+compose-multiplatform = "1.13.0"
 confettikit = "0.9.0"
 constraintlayout = "2.2.2"
 dagger-hilt = "2.60.1"
@@ -168,7 +169,7 @@ markdown-renderer-m3 = { module = "com.mikepenz:multiplatform-markdown-renderer-
 reorderable = { module = "sh.calvin.reorderable:reorderable", version = "3.1.0" }
 jetbrains-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version = "1.2.0" }
 jetbrains-lifecycle-viewmodel-navigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
-jetbrains-material3 = { module = "org.jetbrains.compose.material3:material3", version = "1.12.0-alpha03" }
+jetbrains-material3 = { module = "org.jetbrains.compose.material3:material3", version = "1.13.0" }
 jetbrains-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "jetbrains-adaptive" }
 jetbrains-adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "jetbrains-adaptive" }
 jetbrains-adaptive-navigation = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation", version.ref = "jetbrains-adaptive" }

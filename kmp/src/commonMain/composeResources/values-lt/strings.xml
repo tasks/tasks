@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="action_create_new_task">Sukurti naują užduotį</string>
     <string name="search">Ieškoti</string>
     <string name="filter_my_tasks">Mano užduotys</string>
     <string name="filter_notifications">Pranešimai</string>
