@@ -71,10 +71,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.todoroo.andlib.utility.AndroidUtilities
 import com.todoroo.astrid.adapter.TaskAdapter
 import com.todoroo.astrid.adapter.TaskAdapterProvider
-import com.todoroo.astrid.api.AstridApiConstants.EXTRAS_OLD_DUE_DATE
-import com.todoroo.astrid.api.AstridApiConstants.EXTRAS_OLD_STATUS
-import com.todoroo.astrid.api.AstridApiConstants.EXTRAS_TASK_ID
-import com.todoroo.astrid.repeats.RepeatTaskHelper
 import com.todoroo.astrid.service.TaskCreator
 import com.todoroo.astrid.service.TaskDuplicator
 import org.tasks.data.TaskMover
@@ -149,9 +145,7 @@ import org.tasks.filters.PlaceFilter
 import org.tasks.filters.SearchFilter
 import org.tasks.filters.TagFilter
 import org.tasks.filters.key
-import org.tasks.kmp.org.tasks.time.DateStyle
 import org.tasks.kmp.org.tasks.time.DateFormatter
-import org.tasks.markdown.MarkdownProvider
 import org.tasks.TasksBuildConfig
 import org.tasks.preferences.Device
 import org.tasks.preferences.MainPreferences
@@ -163,6 +157,7 @@ import org.tasks.service.TaskCompleter
 import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncSource
 import org.tasks.tags.TagPickerActivity
+import org.tasks.tasklist.CompletionMessages
 import org.tasks.tasklist.BannerAdapter
 import org.tasks.tasklist.DragAndDropRecyclerAdapter
 import org.tasks.tasklist.SectionedDataSource
@@ -215,10 +210,9 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     @Inject lateinit var shortcutManager: ShortcutManager
     @Inject lateinit var taskCompleter: TaskCompleter
     @Inject lateinit var firebase: Firebase
-    @Inject lateinit var repeatTaskHelper: RepeatTaskHelper
+    @Inject lateinit var completionMessages: CompletionMessages
     @Inject lateinit var taskListEventBus: TaskListEventBus
     @Inject lateinit var database: Database
-    @Inject lateinit var markdown: MarkdownProvider
     @Inject lateinit var theme: Theme
     @Inject lateinit var tasksAccountDataRepository: TasksAccountDataRepository
 
@@ -1353,65 +1347,10 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private inner class RepeatConfirmationReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             lifecycleScope.launch {
-                val tasks =
-                    (intent.getSerializableExtra(EXTRAS_TASK_ID) as? ArrayList<Long>)
-                        ?.let {
-                            Timber.d("Repeating tasks: $it")
-                            taskDao.fetch(it)
-                        }
-                        ?.filterNot { it.readOnly }
-                        ?.takeIf { it.isNotEmpty() }
-                        ?: return@launch
-                val isRecurringCompletion =
-                    tasks.size == 1 && tasks.first().let { it.isRecurring && !it.isCompleted }
-                val oldDueDate = if (isRecurringCompletion) {
-                    intent.getLongExtra(EXTRAS_OLD_DUE_DATE, 0)
-                } else {
-                    0
-                }
-                @Suppress("UNCHECKED_CAST")
-                val oldStatuses = intent.getSerializableExtra(EXTRAS_OLD_STATUS) as? HashMap<Long, Int>
-                    ?: emptyMap()
-                val undoCompletion = View.OnClickListener {
-                    lifecycleScope.launch {
-                        tasks
-                            .partition { it.isRecurring }
-                            .let { (recurring, notRecurring) ->
-                                recurring.forEach {
-                                    repeatTaskHelper.undoRepeat(
-                                        task = it,
-                                        oldDueDate = oldDueDate,
-                                        oldStatus = oldStatuses[it.id] ?: Task.Status.NEEDS_ACTION,
-                                    )
-                                }
-                                taskCompleter.setComplete(notRecurring, 0L)
-                            }
-                    }
-                }
-                if (isRecurringCompletion) {
-                    val task = tasks.first()
-                    val fullTitle = markdown.markdown(force = true).toMarkdown(task.title)?.toString() ?: ""
-                    val date = DateFormatter.create(context.is24HourFormat).relativeDateTime(
-                        task.dueDate,
-                        DateStyle.LONG,
-                        lowercase = true
-                    )
-                    val maxTitleLength = 30
-                    val title = if (fullTitle.length > maxTitleLength) {
-                        fullTitle.take(maxTitleLength - 1).trimEnd() + "…"
-                    } else {
-                        fullTitle
-                    }
-                    val text = getString(R.string.repeat_snackbar, title, date)
-                    makeSnackbar(text)?.setAction(R.string.DLG_undo, undoCompletion)?.show()
-                } else {
-                    val text = if (tasks.size == 1) {
-                        context.getString(R.string.snackbar_task_completed)
-                    } else {
-                        context.getString(R.string.snackbar_tasks_completed, tasks.size)
-                    }
-                    makeSnackbar(text)?.setAction(R.string.DLG_undo, undoCompletion)?.show()
-                }
+                val message = completionMessages.create(requireContext(), intent) ?: return@launch
+                makeSnackbar(message.text)
+                    ?.setAction(R.string.DLG_undo) { lifecycleScope.launch { message.undo() } }
+                    ?.show()
             }
         }
     }
