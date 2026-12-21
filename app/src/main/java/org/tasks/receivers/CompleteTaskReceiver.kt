@@ -6,9 +6,9 @@ import android.content.Intent
 import org.tasks.service.TaskCompleter
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import org.tasks.analytics.Firebase
 import org.tasks.data.dao.NotificationDao
+import org.tasks.extensions.launchAsync
 import org.tasks.injection.ApplicationScope
 import timber.log.Timber
 import javax.inject.Inject
@@ -23,18 +23,13 @@ class CompleteTaskReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val taskId = intent.getLongExtra(TASK_ID, 0)
         Timber.i("Completing %s", taskId)
-        val pendingResult = goAsync()
-        scope.launch {
-            try {
-                if (!notificationDao.hasNotification(taskId)) {
-                    Timber.e("No notification found for $taskId")
-                    return@launch
-                }
-                taskCompleter.setComplete(taskId)
-                firebase.completeTask("notification")
-            } finally {
-                pendingResult.finish()
+        launchAsync(scope) {
+            if (!notificationDao.hasNotification(taskId)) {
+                Timber.e("No notification found for $taskId")
+                return@launchAsync
             }
+            taskCompleter.setComplete(taskId)
+            firebase.completeTask("notification")
         }
     }
 

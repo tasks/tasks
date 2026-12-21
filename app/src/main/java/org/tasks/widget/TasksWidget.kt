@@ -18,13 +18,13 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.tasks.R
 import org.tasks.compose.FilterSelectionActivity
 import org.tasks.data.dao.TaskDao
 import org.tasks.extensions.estimateParcelSize
+import org.tasks.extensions.launchAsync
 import org.tasks.extensions.setBackgroundColor
 import org.tasks.extensions.setColorFilter
 import org.tasks.extensions.setRipple
@@ -79,24 +79,19 @@ class TasksWidget : AppWidgetProvider() {
         appWidgetIds: List<Int>,
         options: (Int) -> Bundle,
     ) {
-        val pendingResult = goAsync()
-        scope.launch(Dispatchers.IO) {
-            try {
-                updateLock.withLock {
-                    appWidgetIds.forEach { id ->
-                        try {
-                            val remoteViews = createWidget(context, id, options(id))
-                            Timber.d("Widget $id main layout: ${Formatter.formatShortFileSize(context, remoteViews.estimateParcelSize().toLong())}")
-                            appWidgetManager.updateAppWidget(id, remoteViews)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Timber.e(e)
-                        }
+        launchAsync(scope, Dispatchers.IO) {
+            updateLock.withLock {
+                appWidgetIds.forEach { id ->
+                    try {
+                        val remoteViews = createWidget(context, id, options(id))
+                        Timber.d("Widget $id main layout: ${Formatter.formatShortFileSize(context, remoteViews.estimateParcelSize().toLong())}")
+                        appWidgetManager.updateAppWidget(id, remoteViews)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Timber.e(e)
                     }
                 }
-            } finally {
-                pendingResult.finish()
             }
         }
     }

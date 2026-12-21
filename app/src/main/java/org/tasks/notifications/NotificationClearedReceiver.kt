@@ -6,10 +6,10 @@ import android.content.Intent
 import com.todoroo.astrid.alarms.AlarmService
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.analytics.Firebase
 import org.tasks.data.entity.Alarm
+import org.tasks.extensions.launchAsync
 import org.tasks.injection.ApplicationScope
 import org.tasks.preferences.Preferences
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
@@ -33,26 +33,21 @@ class NotificationClearedReceiver : BroadcastReceiver() {
                 Alarm.TYPE_GEO_ENTER, Alarm.TYPE_GEO_EXIT -> true
                 else -> false
             }
-        val pendingResult = goAsync()
-        scope.launch {
-            try {
-                if (preferences.useSwipeToSnooze() && !isLocationReminder) {
-                    firebase.logEvent(R.string.event_notification, R.string.param_type to "auto_snooze")
-                    var snoozeTime = preferences.swipeToSnoozeIntervalMS()
-                    // snoozing for 0ms will cause the alarm service to miss this notification
-                    // so sleep for 1s instead
-                    if (snoozeTime == 0L) snoozeTime = 1000L
-                    alarmService.snooze(
-                        time = currentTimeMillis() + snoozeTime,
-                        taskIds = listOf(notificationId)
-                    )
-                } else {
-                    firebase.logEvent(R.string.event_notification, R.string.param_type to "clear")
-                    notificationManager.cancel(notificationId, CancelReason.DISMISS)
-                    alarmService.markDismissed(listOf(notificationId))
-                }
-            } finally {
-                pendingResult.finish()
+        launchAsync(scope) {
+            if (preferences.useSwipeToSnooze() && !isLocationReminder) {
+                firebase.logEvent(R.string.event_notification, R.string.param_type to "auto_snooze")
+                var snoozeTime = preferences.swipeToSnoozeIntervalMS()
+                // snoozing for 0ms will cause the alarm service to miss this notification
+                // so sleep for 1s instead
+                if (snoozeTime == 0L) snoozeTime = 1000L
+                alarmService.snooze(
+                    time = currentTimeMillis() + snoozeTime,
+                    taskIds = listOf(notificationId)
+                )
+            } else {
+                firebase.logEvent(R.string.event_notification, R.string.param_type to "clear")
+                notificationManager.cancel(notificationId, CancelReason.DISMISS)
+                alarmService.markDismissed(listOf(notificationId))
             }
         }
     }
