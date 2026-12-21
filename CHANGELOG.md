@@ -1,3 +1,28 @@
+### 15.16-beta01 (2026-12-21)
+
+* New search experience on Android and desktop
+  * Search finds tasks, lists, tags, filters, places, comments, and attachment
+    names
+  * Highlight matching words in search results
+  * Search matches individual words, or wrap in quotes for exact match
+  * Limit search to current view [#2503](https://github.com/tasks/tasks/issues/2503)
+  * Results sorted by best match [#2887](https://github.com/tasks/tasks/issues/2887)
+  * Create new task from search query [#1887](https://github.com/tasks/tasks/issues/1887)
+  * Ignore diacritics in search [#4825](https://github.com/tasks/tasks/issues/4825)
+  * Case-insensitive search for more languages [#3619](https://github.com/tasks/tasks/issues/3619)
+
+Android:
+  * Fix crash on Vivo devices running Android 12 or 13
+
+Desktop:
+  * Ctrl-K and Ctrl-F to open search - @repparw [#4904](https://github.com/tasks/tasks/pull/4904)
+
+Update translations:
+  * Brazilian Portuguese - @restlessSangoLeelo
+  * Dutch - AlfredSpijker
+  * French - @FlorianLeChat
+  * Swedish - Daniel Nylander
+
 ### 15.15 (2026-12-20)
 
 * New Board view (Desktop, tablets, foldables, and Android XR) [#1882](https://github.com/tasks/tasks/issues/1882)

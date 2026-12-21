@@ -1,0 +1,12 @@
+* New search experience on Android and desktop
+  * Search finds tasks, lists, tags, filters, places, comments, and attachment
+    names
+  * Highlight matching words in search results
+  * Search matches individual words, or wrap in quotes for exact match
+  * Limit search to current view
+  * Results sorted by best match
+  * Create new task from search query
+  * Ignore diacritics in search
+  * Case-insensitive search for more languages
+* Fix crash on Vivo devices
+* Update translations
