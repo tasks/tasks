@@ -5,6 +5,7 @@ import org.tasks.compose.edit.FloatingToolbarBottomMargin
 import org.tasks.compose.FloatingToolbar
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
+import org.tasks.themes.floatingBarColors
 import org.tasks.viewmodel.rememberAccountViewModelStoreOwner
 import org.tasks.compose.resolvePersistedWidth
 import org.koin.core.parameter.parametersOf
@@ -44,7 +45,9 @@ import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -1751,9 +1754,6 @@ private fun TaskListChrome(
                     // state the decorator would preserve.
                     listState = modalDrawerListState,
                     searchButtonInset = SearchButtonInset,
-                    onSearchRequestHandled = if (searchPending && materialDrawerState.isOpen) {
-                        { searchPending = false }
-                    } else null,
                 )
                 val drawerScrimColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.8f)
                 StatusBarScrim(
@@ -2527,7 +2527,6 @@ private fun TaskListPane(
             showMenuButton = showMenuButton,
             onMenuClick = onMenuClick,
             onSortClick = onShowSortSheet,
-            onSearchClick = onSearchClick,
             onAddClick = onCreateTask,
             searchActive = searchActive,
             onSearchClick = { onSearchActiveChange(!searchActive) },
@@ -2911,12 +2910,12 @@ private fun FloatingToolbar(
 ) {
     val barColors = floatingBarColors(filterTint)
     val resolvedFabContainer by animateColorAsState(
-        targetValue = fabContainerColor.takeOrElse { MaterialTheme.colorScheme.primaryContainer },
+        targetValue = if (fabContainerColor == Color.Unspecified) MaterialTheme.colorScheme.primaryContainer else fabContainerColor,
         animationSpec = ThemeColorSpring,
         label = "fabContainerColor",
     )
     val resolvedFabContent by animateColorAsState(
-        targetValue = fabContentColor.takeOrElse { MaterialTheme.colorScheme.onPrimaryContainer },
+        targetValue = if (fabContentColor == Color.Unspecified) MaterialTheme.colorScheme.onPrimaryContainer else fabContentColor,
         animationSpec = ThemeColorSpring,
         label = "fabContentColor",
     )

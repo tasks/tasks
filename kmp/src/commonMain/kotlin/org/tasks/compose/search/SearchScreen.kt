@@ -237,15 +237,7 @@ fun SearchScreen(
                             keyboard?.hide()
                             focusManager.clearFocus()
                         },
-                        leadingIcon = {
-                            IconButton(onClick = onBack) {
-                                SymbolIcon(
-                                    name = TasksIcons.ARROW_BACK,
-                                    contentDescription = stringResource(Res.string.back),
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        },
+                        onLeadingIconClick = onBack,
                     )
                 }
             }

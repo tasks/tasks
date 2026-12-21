@@ -31,6 +31,8 @@ import org.tasks.data.fetchTasks
 import org.tasks.db.QueryUtils
 import org.tasks.filters.EmptyFilter
 import org.tasks.filters.Filter
+import org.tasks.filters.MyTasksFilter
+import org.tasks.filters.SearchFilter
 import org.tasks.filters.FilterImpl
 import org.tasks.filters.showsSortGroups
 import org.tasks.filters.key
@@ -95,6 +97,7 @@ open class TaskListViewModel(
 
     data class State(
         val filter: Filter = EmptyFilter(),
+        val searchQuery: String? = null,
         val now: Long = currentTimeMillis(),
         val tasks: TasksResults = TasksResults.Loading,
         val tasksFilter: Filter? = null,
@@ -128,7 +131,7 @@ open class TaskListViewModel(
     internal fun queryFilterFor(queriedState: State): Filter = when {
         queriedState.searchQuery == null -> queriedState.filter
         queriedState.searchQuery.isBlank() -> MyTasksFilter(title = "My Tasks")
-        else -> createSearchFilter(queriedState.searchQuery)
+        else -> SearchFilter(title = queriedState.searchQuery!!, query = queriedState.searchQuery!!)
     }
 
     fun invalidate() {
