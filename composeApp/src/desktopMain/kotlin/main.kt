@@ -1,4 +1,8 @@
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +44,7 @@ import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.compose.StableWindowSize
 import org.tasks.compose.isSearchShortcut
 import org.tasks.themes.BaseTheme
+import org.tasks.themes.TasksTheme
 import org.tasks.themes.isDarkTheme
 import org.tasks.jobs.BackgroundWork
 import org.tasks.jobs.RefreshScheduler
@@ -343,12 +348,17 @@ fun main() {
             window.minimumSize = Dimension(MIN_WIDTH.value.toInt(), MIN_HEIGHT.value.toInt())
             val baseTheme by remember { preferences.flow(TasksPreferences.theme, BaseTheme.DEFAULT) }
                 .collectAsState(BaseTheme.DEFAULT)
-            val darkTitleBar = isDarkTheme(baseTheme)
-            LaunchedEffect(window, darkTitleBar) {
-                window.rootPane.putClientProperty(
-                    "apple.awt.windowAppearance",
-                    if (darkTitleBar) "NSAppearanceNameDarkAqua" else "NSAppearanceNameAqua",
-                )
+            TasksTheme(theme = baseTheme) {
+                val darkTitleBar = isDarkTheme(baseTheme)
+                val titleBarColor = MaterialTheme.colorScheme.surface.compositeOver(Color.Black)
+                LaunchedEffect(window, darkTitleBar, titleBarColor) {
+                    window.background = java.awt.Color(titleBarColor.toArgb())
+                    window.rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
+                    window.rootPane.putClientProperty(
+                        "apple.awt.windowAppearance",
+                        if (darkTitleBar) "NSAppearanceNameDarkAqua" else "NSAppearanceNameAqua",
+                    )
+                }
             }
             val reporting = koinInject<Reporting>()
             val sseClient = koinInject<SseClient>()
