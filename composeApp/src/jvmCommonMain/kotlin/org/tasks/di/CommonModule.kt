@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -182,7 +181,6 @@ val commonModule = module {
     factory<CaldavClientFactory> { get<CaldavClientProvider>() }
     factory<Encryption> { get<KeyStoreEncryption>() }
     factory<EtebaseClientFactory> { get<EtebaseClientProvider>() }
-    factoryOf(::EtebaseSynchronizer)
     single { get<OkHttpClientFactory>().oauthClient(foreground = false) }
     factory(SignInOAuthClient) { get<OkHttpClientFactory>().oauthClient(foreground = true) }
     factory {

@@ -22,6 +22,8 @@ import org.mockito.kotlin.verify
 import org.tasks.DatabaseTest
 import org.tasks.InMemoryDataStore
 import org.tasks.analytics.Reporting
+import org.tasks.billing.PaymentRequiredClaim
+import org.tasks.billing.PaymentRequiredOutcome
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_SABREDAV
 import org.tasks.data.entity.CaldavCalendar
@@ -61,6 +63,7 @@ class CalendarUrlSyncTest : DatabaseTest() {
         vtodoCache = mock(),
         accountDataRepository = mock(),
         tagMetadataSync = mock { onBlocking { isPrimary(any()) } doReturn false },
+        paymentRequiredClaim = PaymentRequiredClaim { PaymentRequiredOutcome.NotClaimed },
     )
     private lateinit var account: CaldavAccount
 

@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import co.touchlab.kermit.Logger
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +22,8 @@ import org.tasks.filters.CaldavListCache
 import org.tasks.filters.appearances
 import org.tasks.filters.TagFilter
 
-class ChipDataProvider(
+@Singleton
+class ChipDataProvider @Inject constructor(
     private val caldavLists: CaldavListCache,
     tagDataDao: TagDataDao,
     private val refreshBroadcaster: RefreshBroadcaster,

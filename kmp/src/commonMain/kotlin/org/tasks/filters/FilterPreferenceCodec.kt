@@ -1,12 +1,15 @@
 package org.tasks.filters
 
 import co.touchlab.kermit.Logger
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.FilterDao
 import org.tasks.data.dao.LocationDao
 import org.tasks.data.dao.TagDataDao
 
-class FilterPreferenceCodec(
+@Singleton
+class FilterPreferenceCodec @Inject constructor(
     private val filterDao: FilterDao,
     private val tagDataDao: TagDataDao,
     private val caldavDao: CaldavDao,

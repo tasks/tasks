@@ -12,6 +12,11 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.redacted)
+    alias(libs.plugins.koin.compiler)
+}
+
+koinCompiler {
+    skipDefaultValues = false
 }
 
 redacted {
@@ -162,6 +167,9 @@ kotlin {
             implementation(libs.kotlinx.serialization)
             implementation(libs.material.kolor)
             implementation(libs.qrose)
+            api(libs.koin.core)
+            implementation(libs.koin.annotations)
+            api(libs.koin.jsr330)
         }
     }
     tasks.register("testClasses")

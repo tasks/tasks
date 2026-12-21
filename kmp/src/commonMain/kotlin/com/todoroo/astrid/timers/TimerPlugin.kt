@@ -5,12 +5,13 @@
  */
 package com.todoroo.astrid.timers
 
+import jakarta.inject.Inject
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.entity.Task
 import org.tasks.notifications.Notifier
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 
-class TimerPlugin(
+class TimerPlugin @Inject constructor(
     private val notifier: Notifier,
     private val taskDao: TaskDao,
 ) {

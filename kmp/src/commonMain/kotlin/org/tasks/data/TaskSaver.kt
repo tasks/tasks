@@ -2,6 +2,8 @@ package org.tasks.data
 
 import co.touchlab.kermit.Logger
 import com.todoroo.astrid.timers.TimerPlugin
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.TaskDao
@@ -23,7 +25,8 @@ import org.tasks.notifications.CancelReason
 import org.tasks.notifications.Notifier
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 
-class TaskSaver(
+@Singleton
+class TaskSaver @Inject constructor(
     private val taskDao: TaskDao,
     private val refreshBroadcaster: RefreshBroadcaster,
     private val notifier: Notifier,

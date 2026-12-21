@@ -194,7 +194,6 @@ actual fun platformModule(): Module = module {
             openTaskDao = get(),
         )
     }
-    factoryOf(::VtodoCache)
 }
 
 private fun notifiedKey(account: String, scope: String) =

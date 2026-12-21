@@ -1,6 +1,8 @@
 package org.tasks.service
 
 import co.touchlab.kermit.Logger
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -10,7 +12,8 @@ import kotlinx.coroutines.launch
 import kotlin.concurrent.Volatile
 import kotlin.time.TimeSource
 
-class UpgradeState {
+@Singleton
+class UpgradeState @Inject constructor() {
     private val done = CompletableDeferred<Unit>()
 
     @Volatile

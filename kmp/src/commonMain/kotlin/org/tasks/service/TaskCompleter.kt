@@ -3,6 +3,7 @@ package org.tasks.service
 import co.touchlab.kermit.Logger
 import com.todoroo.astrid.repeats.RepeatTaskHelper
 import com.todoroo.astrid.repeats.RepeatTaskHelper.Companion.computePreviousDueDate
+import jakarta.inject.Inject
 import org.tasks.audio.SoundPlayer
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.calendars.CalendarHelper
@@ -17,7 +18,7 @@ import org.tasks.time.DateTimeUtils2.currentTimeMillis
 
 private const val TAG = "TaskCompleter"
 
-class TaskCompleter(
+class TaskCompleter @Inject constructor(
     private val taskDao: TaskDao,
     private val taskSaver: TaskSaver,
     private val notifier: Notifier,

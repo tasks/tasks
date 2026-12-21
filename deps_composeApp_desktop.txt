@@ -629,6 +629,22 @@
 +|    |         +--- org.jetbrains.compose.ui:ui:1.10.0 -> 1.13.0 (*)
 +|    |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> 2.4.21 (*)
 +|    +--- org.jetbrains.kotlinx:kotlinx-datetime:0.8.0-0.6.x-compat (*)
++|    +--- io.insert-koin:koin-core:4.2.2
++|    |    \--- io.insert-koin:koin-core-jvm:4.2.2
++|    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> 2.4.21 (*)
++|    |         +--- co.touchlab:stately-concurrency:2.1.0
++|    |         |    \--- co.touchlab:stately-concurrency-jvm:2.1.0
++|    |         |         +--- org.jetbrains.kotlin:kotlin-stdlib:1.9.23 -> 2.4.21 (*)
++|    |         |         \--- co.touchlab:stately-strict:2.1.0
++|    |         |              \--- co.touchlab:stately-strict-jvm:2.1.0
++|    |         |                   \--- org.jetbrains.kotlin:kotlin-stdlib:1.9.23 -> 2.4.21 (*)
++|    |         \--- co.touchlab:stately-concurrent-collections:2.1.0
++|    |              \--- co.touchlab:stately-concurrent-collections-jvm:2.1.0
++|    |                   +--- co.touchlab:stately-concurrency:2.1.0 (*)
++|    |                   \--- org.jetbrains.kotlin:kotlin-stdlib:1.9.23 -> 2.4.21 (*)
++|    +--- io.insert-koin:koin-jsr330:2.3.1
++|    |    \--- io.insert-koin:koin-jsr330-jvm:2.3.1
++|    |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> 2.4.21 (*)
 +|    +--- org.jetbrains.kotlin:kotlin-stdlib:2.4.10 -> 2.4.21 (*)
 +|    +--- project ':data' (*)
 +|    +--- androidx.sqlite:sqlite-bundled:2.7.1 (*)
@@ -899,6 +915,12 @@
 +|    |         |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.4.0 -> 2.4.21 (*)
 +|    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.4.0 -> 2.4.21 (*)
 +|    |         \--- org.jetbrains.compose.ui:ui:1.12.1 -> 1.13.0 (*)
++|    +--- io.insert-koin:koin-annotations:4.2.2
++|    |    \--- io.insert-koin:koin-annotations-jvm:4.2.2
++|    |         +--- io.insert-koin:koin-core-annotations:4.2.2
++|    |         |    \--- io.insert-koin:koin-core-annotations-jvm:4.2.2
++|    |         |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> 2.4.21 (*)
++|    |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> 2.4.21 (*)
 +|    +--- dev.zacsweers.redacted:redacted-compiler-plugin-annotations:1.18.0 (*)
 +|    +--- org.mnode.ical4j:ical4j:3.2.19
 +|    |    +--- org.slf4j:slf4j-api:2.0.9 -> 2.0.19
@@ -995,19 +1017,7 @@
 ++--- org.jetbrains.kotlinx:kotlinx-collections-immutable:0.5.2 (*)
 ++--- org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0 (*)
 ++--- co.touchlab:kermit:2.2.0 (*)
-++--- io.insert-koin:koin-core:4.2.2
-+|    \--- io.insert-koin:koin-core-jvm:4.2.2
-+|         +--- org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> 2.4.21 (*)
-+|         +--- co.touchlab:stately-concurrency:2.1.0
-+|         |    \--- co.touchlab:stately-concurrency-jvm:2.1.0
-+|         |         +--- org.jetbrains.kotlin:kotlin-stdlib:1.9.23 -> 2.4.21 (*)
-+|         |         \--- co.touchlab:stately-strict:2.1.0
-+|         |              \--- co.touchlab:stately-strict-jvm:2.1.0
-+|         |                   \--- org.jetbrains.kotlin:kotlin-stdlib:1.9.23 -> 2.4.21 (*)
-+|         \--- co.touchlab:stately-concurrent-collections:2.1.0
-+|              \--- co.touchlab:stately-concurrent-collections-jvm:2.1.0
-+|                   +--- co.touchlab:stately-concurrency:2.1.0 (*)
-+|                   \--- org.jetbrains.kotlin:kotlin-stdlib:1.9.23 -> 2.4.21 (*)
+++--- io.insert-koin:koin-core:4.2.2 (*)
 ++--- io.insert-koin:koin-compose:4.2.2
 +|    \--- io.insert-koin:koin-compose-jvm:4.2.2
 +|         +--- io.insert-koin:koin-core:4.2.2 (*)

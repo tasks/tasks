@@ -3,6 +3,8 @@ package org.tasks.api
 import androidx.room3.immediateTransaction
 import androidx.room3.useReaderConnection
 import androidx.room3.useWriterConnection
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.tasks.api.TasksContract.Accounts
 import org.tasks.api.TasksContract.Reminders
 import org.tasks.api.TasksContract.Lists
@@ -66,7 +68,8 @@ class ApiRow(
     fun longOrNull(column: String): Long? = long(column).takeIf { it != 0L }
 }
 
-class ApiQueryEngine(
+@Singleton
+class ApiQueryEngine @Inject constructor(
     private val database: Database,
 ) {
     suspend fun query(path: String, args: ApiQueryArgs): ApiRows =

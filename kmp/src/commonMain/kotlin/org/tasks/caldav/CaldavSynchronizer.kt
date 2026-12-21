@@ -18,6 +18,7 @@ import at.bitfire.dav4jvm.property.webdav.DisplayName
 import at.bitfire.dav4jvm.property.webdav.GetETag
 import at.bitfire.dav4jvm.property.webdav.GetETag.Companion.fromHttpResponse
 import at.bitfire.dav4jvm.property.webdav.SyncToken
+import jakarta.inject.Inject
 import org.tasks.resources.getString
 import org.tasks.service.TaskDeleter
 import org.tasks.data.dao.DirtyDao
@@ -93,7 +94,7 @@ private const val TAG = "CaldavSync"
 
 private class HomeSetNotFound(val notFound: HttpException) : Exception(notFound)
 
-class CaldavSynchronizer(
+class CaldavSynchronizer @Inject constructor(
     private val caldavDao: CaldavDao,
     private val dirtyDao: DirtyDao,
     private val refreshBroadcaster: RefreshBroadcaster,
@@ -105,8 +106,7 @@ class CaldavSynchronizer(
     private val vtodoCache: VtodoCache,
     private val accountDataRepository: TasksAccountDataRepository,
     private val tagMetadataSync: TagMetadataSync,
-    private val paymentRequiredClaim: PaymentRequiredClaim =
-        PaymentRequiredClaim { PaymentRequiredOutcome.NotClaimed },
+    private val paymentRequiredClaim: PaymentRequiredClaim,
 ) {
     suspend fun sync(account: CaldavAccount, hasPro: Boolean) {
         Logger.d(TAG) { "Synchronizing $account" }

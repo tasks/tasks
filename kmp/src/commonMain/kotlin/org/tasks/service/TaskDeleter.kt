@@ -1,5 +1,6 @@
 package org.tasks.service
 
+import jakarta.inject.Inject
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.tasks.broadcast.RefreshBroadcaster
@@ -15,7 +16,7 @@ import org.tasks.filters.filterPreferencesKey
 import org.tasks.preferences.FilterPreferences.Companion.delete
 import org.tasks.preferences.TasksPreferences
 
-class TaskDeleter(
+class TaskDeleter @Inject constructor(
     private val deletionDao: DeletionDao,
     private val taskDao: TaskDao,
     private val caldavDao: CaldavDao,

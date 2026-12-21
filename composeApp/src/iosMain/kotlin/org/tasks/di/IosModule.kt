@@ -19,7 +19,6 @@ import org.tasks.analytics.Reporting
 import org.tasks.analytics.crashlyticsInstalled
 import org.tasks.analytics.installedAnalytics
 import org.tasks.analytics.logCloudOnboarding
-import org.tasks.api.ApiQueryEngine
 import org.tasks.api.ApiTaskFactory
 import org.tasks.api.ApiWriter
 import org.tasks.api.DatabaseApiTaskFactory
@@ -137,7 +136,6 @@ actual fun platformModule(): Module = module {
     single { TasksPreferences(createDataStore { "$documentsPath/$dataStoreFileName" }) }
     factory { Upgrader(get(), get(), CommonUpgrades.all(get(), get(), get())) }
     factory { FileStorage(documentsPath) }
-    factoryOf(::VtodoCache)
     single<Encryption> { SecureEnclaveEncryption() }
     single<KtorClientFactory> { DarwinKtorClientFactory() }
     factory<CaldavClientProvider> { CaldavClientProvider(get(), get(), get(), get(), get()) }
@@ -307,7 +305,6 @@ actual fun platformModule(): Module = module {
     }
     factory<TaskCleanup> { object : TaskCleanup {} }
     single { get<Database>().apiDao() }
-    single { ApiQueryEngine(get()) }
     single<ApiTaskFactory> {
         DatabaseApiTaskFactory(
             taskDao = get(),

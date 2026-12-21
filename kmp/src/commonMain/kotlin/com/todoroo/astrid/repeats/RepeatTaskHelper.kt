@@ -7,6 +7,7 @@ package com.todoroo.astrid.repeats
 
 import co.touchlab.kermit.Logger
 import com.todoroo.astrid.alarms.AlarmService
+import jakarta.inject.Inject
 import org.tasks.calendars.CalendarHelper
 import org.tasks.data.TaskSaver
 import org.tasks.data.createDueDate
@@ -35,7 +36,7 @@ private const val TAG = "RepeatTaskHelper"
 private val SUBDAY_FREQUENCIES =
     setOf(Frequency.SECONDLY, Frequency.MINUTELY, Frequency.HOURLY)
 
-class RepeatTaskHelper(
+class RepeatTaskHelper @Inject constructor(
     private val calendarHelper: CalendarHelper,
     private val alarmService: AlarmService,
     private val taskSaver: TaskSaver,

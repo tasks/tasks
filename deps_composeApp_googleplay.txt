@@ -1302,6 +1302,10 @@
 +|    |         +--- org.jetbrains.compose.runtime:runtime-saveable:1.10.0 -> 1.13.0 (*)
 +|    |         \--- org.jetbrains.compose.ui:ui:1.10.0 -> 1.13.0 (*)
 +|    +--- org.jetbrains.kotlinx:kotlinx-datetime:0.8.0-0.6.x-compat (*)
++|    +--- io.insert-koin:koin-core:4.2.2 (*)
++|    +--- io.insert-koin:koin-jsr330:2.3.1
++|    |    \--- io.insert-koin:koin-jsr330-jvm:2.3.1
++|    |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> 2.4.21 (*)
 +|    +--- org.jetbrains.kotlin:kotlin-stdlib:2.4.10 -> 2.4.21 (*)
 +|    +--- project ':data' (*)
 +|    +--- io.ktor:ktor-client-auth:3.6.0 -> 3.6.1 (*)
@@ -1560,6 +1564,12 @@
 +|    |         |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.4.0 -> 2.4.21 (*)
 +|    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.4.0 -> 2.4.21 (*)
 +|    |         \--- org.jetbrains.compose.ui:ui:1.12.1 -> 1.13.0 (*)
++|    +--- io.insert-koin:koin-annotations:4.2.2
++|    |    \--- io.insert-koin:koin-annotations-jvm:4.2.2
++|    |         +--- io.insert-koin:koin-core-annotations:4.2.2
++|    |         |    \--- io.insert-koin:koin-core-annotations-jvm:4.2.2
++|    |         |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> 2.4.21 (*)
++|    |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> 2.4.21 (*)
 +|    +--- org.mnode.ical4j:ical4j:3.2.19 (*)
 +|    +--- com.google.apis:google-api-services-tasks:v1-rev20251102-2.0.0
 +|    |    \--- com.google.api-client:google-api-client:2.7.2

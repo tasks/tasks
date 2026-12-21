@@ -30,21 +30,15 @@ import org.tasks.billing.tasksSessionAuthorization
 import org.tasks.viewmodel.ProCardViewModel
 import org.tasks.viewmodel.StripeCheckoutViewModel
 import org.tasks.viewmodel.SubscriptionOnboardingViewModel
-import org.tasks.caldav.CaldavSynchronizer
 import org.tasks.caldav.TasksAccountDataRepository
-import org.tasks.caldav.iCalendar
 import org.tasks.caldav.metadata.TagMetadataActivation
 import org.tasks.caldav.metadata.TagMetadataEditor
 import org.tasks.caldav.metadata.TagMetadataSync
-import org.tasks.service.TaskMigrator
 import org.tasks.viewmodel.EtebaseCalendarSettingsViewModel
 import org.tasks.viewmodel.CaldavCalendarSettingsViewModel
 import org.tasks.viewmodel.MicrosoftListSettingsViewModel
 import org.tasks.viewmodel.TagSettingsViewModel
 import com.todoroo.astrid.alarms.AlarmCalculator
-import com.todoroo.astrid.alarms.AlarmService
-import com.todoroo.astrid.repeats.RepeatTaskHelper
-import com.todoroo.astrid.timers.TimerPlugin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -56,8 +50,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
@@ -72,13 +64,8 @@ import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.calendars.CalendarHelper
 import org.tasks.compose.accounts.SignInSessionViewModel
 import org.tasks.viewmodel.AddAccountViewModel
-import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.data.MergedGeofence
 import org.tasks.data.NewTaskCreator
-import org.tasks.data.SubtaskTreeRegistry
-import org.tasks.data.SubtaskTreeWriter
-import org.tasks.data.TaskMover
-import org.tasks.data.TaskSaver
 import org.tasks.data.db.Database
 import org.tasks.data.entity.Alarm
 import org.tasks.data.entity.Place
@@ -86,9 +73,6 @@ import org.tasks.data.getOrCreateDefaultListFilter
 import org.tasks.extensions.guarded
 import org.tasks.fcm.FcmTokenProvider
 import org.tasks.fcm.PushTokenManager
-import org.tasks.filters.CaldavListCache
-import org.tasks.filters.FilterPreferenceCodec
-import org.tasks.filters.FilterProvider
 import org.tasks.googleapis.DefaultListProvider
 import org.tasks.jobs.RefreshScheduler
 import org.tasks.location.Geocoder
@@ -117,9 +101,6 @@ import org.tasks.filters.key
 import org.tasks.reminders.Random
 import org.tasks.reminders.ReminderControlSetViewModel
 import org.tasks.repeats.RepeatRuleToString
-import org.tasks.service.TaskCompleter
-import org.tasks.service.TaskDeleter
-import org.tasks.service.UpgradeState
 import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncSource
 import org.tasks.tags.TagPickerViewModel
@@ -150,8 +131,8 @@ import org.tasks.data.NewListAccounts
 import org.tasks.data.TasksNewListAccounts
 
 val coreModule: Module = module {
+    includes(org.tasks.di.kmpModule)
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
-    single { UpgradeState() }
     single { PendingTaskSaves(get()) }
     single { org.tasks.TaskRequests() }
     single { Json { ignoreUnknownKeys = true } }
@@ -454,15 +435,6 @@ val coreModule: Module = module {
     }
     single { SyncAdapters(get(), get(), get(), { false }, get(), get(), Dispatchers.IO) }
     factory { AlarmCalculator(Random()) }
-    factoryOf(::AlarmService)
-    factory { RepeatTaskHelper(get(), get(), get()) }
-    factory { TaskCompleter(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    factoryOf(::TimerPlugin)
-    factoryOf(::TaskDeleter)
-    factoryOf(::TaskSaver)
-    factoryOf(::TaskMover)
-    factoryOf(::SubtaskTreeWriter)
-    single { SubtaskTreeRegistry() }
     factory<DefaultListProvider> {
         val caldavDao = get<org.tasks.data.dao.CaldavDao>()
         val tasksPreferences = get<TasksPreferences>()
@@ -477,11 +449,6 @@ val coreModule: Module = module {
             }
         }
     }
-    factory { FilterProvider(get(), get(), get(), get(), get(), get(), get(), get()) }
-    factory { FilterSearch(get(), get(), get(), get()) }
-    singleOf(::CaldavListCache)
-    singleOf(::HeaderFormatter)
-    singleOf(::ChipDataProvider)
     single { RepeatRuleToString(crashReporting = get<Reporting>()) }
     viewModel {
         TaskDefaultsViewModel(
@@ -576,8 +543,6 @@ val coreModule: Module = module {
             calendar = params.get(),
         )
     }
-    singleOf(::TasksServerEnvironment)
-    single { InstallId(get()) }
     single { TasksAccountDataRepository(getOrNull(), get(), get()) }
     single<DesktopLinkClient> {
         val serverEnvironment = get<TasksServerEnvironment>()
@@ -665,9 +630,6 @@ val coreModule: Module = module {
             scope = get(),
         )
     }
-    factoryOf(::TaskMigrator)
-    factoryOf(::iCalendar)
-    factoryOf(::CaldavSynchronizer)
     single {
         TagMetadataSync(
             caldavDao = get(),
@@ -770,14 +732,6 @@ val coreModule: Module = module {
             refreshBroadcaster = get<ComposeRefreshBroadcaster>(),
             listsOnly = params.get(),
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
-        )
-    }
-    single {
-        FilterPreferenceCodec(
-            filterDao = get(),
-            tagDataDao = get(),
-            caldavDao = get(),
-            locationDao = get(),
         )
     }
     single<QueryPreferences> { DataStoreQueryPreferences(get()) }

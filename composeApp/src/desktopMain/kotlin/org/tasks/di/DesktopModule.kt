@@ -17,7 +17,6 @@ import org.tasks.PlatformConfiguration
 import org.tasks.analytics.PostHogReporting
 import org.tasks.analytics.Reporting
 import org.tasks.api.ApiListManager
-import org.tasks.api.ApiQueryEngine
 import org.tasks.api.ApiTaskFactory
 import org.tasks.api.ApiWriter
 import org.tasks.api.DatabaseApiTaskFactory
@@ -248,7 +247,6 @@ actual fun platformModule(): Module = module {
     }
 
     single { get<Database>().apiDao() }
-    single { ApiQueryEngine(get()) }
     single<ApiTaskFactory> {
         DatabaseApiTaskFactory(
             taskDao = get(),
@@ -360,7 +358,6 @@ actual fun platformModule(): Module = module {
             }
         }
     }
-    factoryOf(::VtodoCache)
     single {
         PurchaseEntitlement(
             dataDir = dataDir.path,
