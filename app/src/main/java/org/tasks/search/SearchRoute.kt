@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -70,7 +71,8 @@ fun SearchRoute(
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(viewModel, context, lifecycle) {
+    val undoLabel = stringResource(R.string.DLG_undo)
+    LaunchedEffect(viewModel, context, lifecycle, undoLabel) {
         viewModel.taskCompletions
             .flowWithLifecycle(lifecycle, Lifecycle.State.RESUMED)
             .collectLatest { intent ->
@@ -78,7 +80,7 @@ fun SearchRoute(
                     ?: return@collectLatest
                 val result = snackbar.showSnackbar(
                     message = message.text,
-                    actionLabel = context.getString(R.string.DLG_undo),
+                    actionLabel = undoLabel,
                     duration = SnackbarDuration.Short,
                 )
                 if (result == SnackbarResult.ActionPerformed) {
