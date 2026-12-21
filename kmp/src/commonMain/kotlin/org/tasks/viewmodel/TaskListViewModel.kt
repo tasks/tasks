@@ -33,7 +33,7 @@ import org.tasks.filters.EmptyFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterImpl
 import org.tasks.filters.MyTasksFilter
-import org.tasks.filters.showsSortGroups
+import org.tasks.filters.usesManualOrder
 import org.tasks.filters.SearchFilter
 import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.time.DateFormatter
@@ -201,13 +201,11 @@ open class TaskListViewModel(
                 Triple(taskDao.fetchTasks(getQuery(prefs, filter)), prefs, queriedState)
             }
             .onEach { (tasks, prefs, queriedState) ->
-                val dataSource = SectionedDataSource(
+                val dataSource = sectionedDataSource(
                     tasks = tasks,
-                    disableHeaders = !queriedState.filter.showsSortGroups(prefs),
-                    groupMode = prefs.groupMode,
-                    subtaskMode = prefs.subtaskMode,
+                    filter = queriedState.filter,
+                    prefs = prefs,
                     collapsed = queriedState.collapsed,
-                    completedAtBottom = prefs.completedTasksAtBottom,
                 )
                 if (queriedState.filter.supportsSorting()) {
                     val dateFormatter = DateFormatter.create(is24HourFormat = false)
@@ -244,5 +242,24 @@ open class TaskListViewModel(
 
     companion object {
         private val log = Logger.withTag("TaskListViewModel")
+
+        /**
+         * With manual order there are no group headers, but completed tasks at the bottom
+         * still get the collapsible "Completed" section.
+         */
+        fun sectionedDataSource(
+            tasks: List<TaskContainer>,
+            filter: Filter,
+            prefs: QueryPreferences,
+            collapsed: Set<Long>,
+        ) = SectionedDataSource(
+            tasks = tasks,
+            disableHeaders = filter.disableHeaders(),
+            groupMode = prefs.groupMode,
+            subtaskMode = prefs.subtaskMode,
+            collapsed = collapsed,
+            completedAtBottom = prefs.completedTasksAtBottom,
+            completedSectionOnly = filter.usesManualOrder(prefs),
+        )
     }
 }
