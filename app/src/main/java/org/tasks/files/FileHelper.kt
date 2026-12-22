@@ -26,6 +26,8 @@ import java.io.InputStream
 import java.util.*
 
 object FileHelper {
+    private const val DEFAULT_ATTACHMENT_NAME = "attachment"
+
     fun newFilePickerIntent(
         activity: Activity?,
         initial: Uri?,
@@ -133,7 +135,7 @@ object FileHelper {
         return if (!isNullOrEmpty(extension))
             extension
         else
-            Files.getFileExtension(getFilename(context, uri)!!)
+            getFilename(context, uri)?.let { Files.getFileExtension(it) }
     }
 
     suspend fun fileExists(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO) {
@@ -209,9 +211,20 @@ object FileHelper {
         }
     }
 
+    internal fun extensionSuffix(extension: String?): String = when {
+        extension.isNullOrBlank() -> ""
+        extension.startsWith(".") -> extension
+        else -> ".$extension"
+    }
+
+    internal fun baseName(filename: String?): String =
+        filename
+            ?.let { Files.getNameWithoutExtension(it) }
+            ?.takeIf { it.isNotBlank() }
+            ?: DEFAULT_ATTACHMENT_NAME
+
     suspend fun copyToUri(context: Context, destination: Uri, input: Uri): Uri {
-        val filename = getFilename(context, input)
-        val basename = Files.getNameWithoutExtension(filename!!)
+        val basename = baseName(getFilename(context, input))
         try {
             val output = newFile(
                 context,
@@ -288,18 +301,15 @@ object FileHelper {
 
     private fun getNonCollidingFileName(
             context: Context, uri: Uri, baseName: String, extension: String?): String {
-        var extension = extension
+        val suffix = extensionSuffix(extension)
         var tries = 1
-        if (!extension!!.startsWith(".")) {
-            extension = ".$extension"
-        }
         var tempName = baseName
         when (uri.scheme) {
             ContentResolver.SCHEME_CONTENT -> {
                 val dir = DocumentFile.fromTreeUri(context, uri)
                 val documentFiles = listOf(*dir!!.listFiles())
                 while (true) {
-                    val result = tempName + extension
+                    val result = tempName + suffix
                     if (Iterables.any(documentFiles) { f: DocumentFile? -> f!!.name == result }) {
                         tempName = "$baseName-$tries"
                         tries++
@@ -309,15 +319,15 @@ object FileHelper {
                 }
             }
             ContentResolver.SCHEME_FILE -> {
-                var f = File(uri.path, baseName + extension)
+                var f = File(uri.path, baseName + suffix)
                 while (f.exists()) {
                     tempName = "$baseName-$tries" // $NON-NLS-1$
-                    f = File(uri.path, tempName + extension)
+                    f = File(uri.path, tempName + suffix)
                     tries++
                 }
             }
         }
-        return tempName + extension
+        return tempName + suffix
     }
 
     fun uri2String(uri: Uri?): String {
