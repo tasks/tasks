@@ -117,7 +117,6 @@
     <string name="enabled">Aktiverad</string>
     <string name="font_size">Teckenstorlek</string>
     <string name="customize_edit_screen">Anpassa redigeringsvyn</string>
-    <string name="remove">Ta bort</string>
     <string name="tags">Etiketter</string>
     <string name="date_shortcut_morning">På morgonen</string>
     <string name="date_shortcut_afternoon">På eftermiddagen</string>
@@ -202,8 +201,6 @@
     <string name="tasker_list_notification">Visa avisering</string>
     <string name="help">Hjälp</string>
     <string name="pro_dashclock_extension">DashClock-tillägg</string>
-    <string name="logout">Logga ut</string>
-    <string name="reinitialize_account">Initiera om kontot</string>
     <string name="action_create_new_task">Skapa ny uppgift</string>
     <string name="show_description">Visa beskrivning</string>
     <string name="show_full_description">Visa hela beskrivningen</string>
@@ -248,7 +245,6 @@
     <string name="preferences_advanced">Avancerat</string>
     <string name="show_advanced_settings">Visa avancerade inställningar</string>
     <string name="action_new_task">Ny uppgift</string>
-    <string name="help_and_feedback">Hjälp och synpunkter</string>
     <string name="widget_due_date_hidden">Dolt</string>
     <string name="widget_show_menu">Visa meny</string>
     <string name="CFC_list_name">I lista…</string>
@@ -256,9 +252,6 @@
     <string name="tasks_org_account_required">Tasks.org-konto krävs</string>
     <string name="app_password">Applösenord</string>
     <string name="migrate_count">Migrera %s till Tasks.org</string>
-    <string name="migrating_tasks">Migrerar uppgifter</string>
-    <string name="authentication_required">Autentisering krävs</string>
-    <string name="sign_in_with_google">Logga in med Google</string>
     <string name="authorization_cancelled">Auktoriseringen avbröts</string>
     <string name="privacy">Integritet</string>
     <string name="open_source">Öppen källkod</string>
@@ -281,7 +274,6 @@
     <string name="automatic_backups">Automatisk säkerhetskopiering</string>
     <string name="permission_read_tasks">Fullständig åtkomst till Tasks-databasen</string>
     <string name="reset_sort_order">Återställ sorteringsordningen</string>
-    <string name="local_lists">Lokala listor</string>
     <string name="support_development_subscribe">Lås upp fler funktioner och stöd utvecklingen av fri programvara</string>
     <string name="enjoying_tasks">Gillar du Tasks\?</string>
     <string name="filter_eisenhower_box_4">Inte viktigt och inte brådskande</string>
@@ -384,7 +376,6 @@
     <string name="accept">Acceptera</string>
     <string name="exit">Avsluta</string>
     <string name="email_to_task">E-post till uppgift</string>
-    <string name="email_to_task_address">Din e-postadress</string>
     <string name="banner_subscription_required_body">Betala valfritt belopp för att låsa upp synkronisering med %s</string>
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="per_list_sort_summary">Kom ihåg sorterings- och grupperingsinställningarna separat för varje lista.</string>

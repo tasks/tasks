@@ -145,7 +145,6 @@
     <string name="row_spacing">行間隔</string>
     <string name="customize_edit_screen">編集画面をカスタマイズ</string>
     <string name="add_location">位置情報を追加</string>
-    <string name="remove">削除</string>
     <string name="geofence_radius">ジオフェンスの半径</string>
     <string name="tags">タグ</string>
     <string name="date_shortcut_morning">朝</string>
@@ -199,8 +198,6 @@
     <string name="tasker_list_notification">通知のリスト</string>
     <string name="help">ヘルプ</string>
     <string name="pro_dashclock_extension">Dashclock 拡張</string>
-    <string name="logout">ログアウト</string>
-    <string name="reinitialize_account">再初期化</string>
     <string name="action_create_new_task">新しいタスクを作成</string>
     <string name="show_description">説明を表示</string>
     <string name="show_full_description">すべての説明を表示</string>
@@ -228,7 +225,6 @@
     <string name="add_tags">タグを追加</string>
     <string name="filter_no_tags">タグなし</string>
     <string name="action_new_task">新しいタスク</string>
-    <string name="help_and_feedback">ヘルプとフィードバック</string>
     <string name="theme_system_default">システムデフォルト</string>
     <string name="opacity_row">行の透明度</string>
     <string name="opacity_footer">フッターの透明度</string>
@@ -249,10 +245,8 @@
     <string name="copied_to_clipboard">%sをクリップボードにコピーしました</string>
     <string name="place_settings">場所の設定</string>
     <string name="places">場所</string>
-    <string name="local_lists">ローカルリスト</string>
     <string name="sort_created_group">作成: %s</string>
     <string name="calendar_event_created">%s のカレンダーイベントを作成しました</string>
-    <string name="sign_in_with_google">Google でサインイン</string>
     <string name="share">共有</string>
     <string name="astrid_sort_order">手動で並べ替え (Astrid)</string>
     <string name="SSD_sort_my_order">マイ設定</string>
@@ -265,9 +259,7 @@
     <string name="widget_due_date_hidden">非表示</string>
     <string name="no_app_found">使用できるアプリがありません</string>
     <string name="background_location_permission_required">Tasks は場所に関連したリマインダーを有効にするため、アプリを閉じているときでも位置情報を取得します。</string>
-    <string name="authentication_required">認証が必要です</string>
     <string name="auto_dismiss_datetime_widget">ウィジェット</string>
-    <string name="migrating_tasks">タスクを移行する</string>
     <string name="migrate_count">%s を Tasks.org に移動</string>
     <string name="enjoying_tasks">Tasks を気に入っていだだけましたか？</string>
     <string name="widget_show_dividers">区切り線を表示</string>
@@ -379,7 +371,6 @@
     <string name="import_failed_message">バックアップファイルを読めません</string>
     <string name="import_failed">インポートできませんでした</string>
     <string name="banner_subscription_required_body">%sとの同期をするため、お好みの金額をお支払いください</string>
-    <string name="email_to_task_address">あなたのメールアドレス</string>
     <string name="tos_updated_title">サービス規約を改定しました</string>
     <string name="accept">了承</string>
     <string name="exit">終了する</string>

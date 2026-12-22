@@ -332,14 +332,6 @@
         android:theme="@style/Tasks"
         android:windowSoftInputMode="adjustResize" />
 
-    <activity
-        android:name=".compose.accounts.AddAccountActivity"
-        android:theme="@style/Tasks" />
-
-    <activity
-        android:name=".billing.LinkDesktopActivity"
-        android:theme="@style/Tasks" />
-
     <!-- ======================================================= Receivers = -->
 
     <!-- widgets -->
@@ -478,14 +470,6 @@
     <activity android:name=".activities.FilterSettingsActivity"/>
 
     <activity
-      android:name=".caldav.CaldavSignInActivity"
-      android:theme="@style/Tasks"/>
-
-    <activity
-      android:name=".etebase.EtebaseSignInActivity"
-      android:theme="@style/Tasks" />
-
-    <activity
       android:name=".caldav.CaldavCalendarSettingsActivity"
       android:theme="@style/Tasks"/>
 
@@ -502,11 +486,6 @@
       android:theme="@style/Tasks" />
 
     <activity android:name=".activities.GoogleTaskListSettingsActivity"/>
-
-    <activity
-      android:name="com.todoroo.astrid.gtasks.auth.GtasksLoginActivity"
-      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
-      android:theme="@style/TranslucentDialog"/>
 
     <activity
       android:name=".voice.VoiceCommandActivity"

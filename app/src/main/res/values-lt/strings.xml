@@ -157,7 +157,6 @@
     <string name="row_spacing">Eilutės plotis</string>
     <string name="customize_edit_screen">Pritaikyti redagavimo ekraną</string>
     <string name="add_location">Pridėti vietą</string>
-    <string name="remove">Išmesti</string>
     <string name="geofence_radius">Geofence spindulys</string>
     <string name="tags">Etiketė</string>
     <string name="date_shortcut_morning">Rytas</string>
@@ -211,8 +210,6 @@
     <string name="tasker_list_notification">Rodyti pranešimus</string>
     <string name="help">Pagalba</string>
     <string name="pro_dashclock_extension">Dashclock plėtinys</string>
-    <string name="logout">Atsijungti</string>
-    <string name="reinitialize_account">Inicijuoti iš naujo</string>
     <string name="action_create_new_task">Sukurti naują užduotį</string>
     <string name="show_description">Rodyti aprašymą</string>
     <string name="show_full_description">Rodyti pilną aprašymą</string>
@@ -298,18 +295,14 @@
     <string name="foreground_location">Vietos nustatymas</string>
     <string name="background_location">Foninis vietos nustatymas</string>
     <string name="multi_select_reschedule">Perplanuoti</string>
-    <string name="sign_in_with_google">Prisijungti naudojant Google</string>
     <string name="migrate_count">Migruoti %s į Tasks.org</string>
-    <string name="migrating_tasks">Migruojamos užduotys</string>
     <string name="background_location_permission_required">Tasks renka vietovės duomenis, kad įgalintų priminimus pagal vietovę, net kai programa uždaryta arba nenaudojama.</string>
-    <string name="help_and_feedback">Pagalba ir atsiliepimai</string>
     <string name="location_radius_meters">%s m.</string>
     <string name="subtasks">Antrinės užduotys</string>
     <string name="widget_show_dividers">Rodyti perskyrimus</string>
     <string name="widget_show_title">Rodyti pavadinimą</string>
     <string name="astrid_sort_order_summary">Įgalinti rankinį Astrid rūšiavimo režimą „Mano užduotys“, „Šiandien“ ir etiketėms. Ateityje atnaujinant šis rūšiavimo režimas bus pakeistas į „Mano rūšiavimas“</string>
     <string name="app_password">Programėlės slaptažodis</string>
-    <string name="authentication_required">Autentifikacija privaloma</string>
     <string name="authorization_cancelled">Autorizavimas atšauktas</string>
     <string name="privacy">Privatumas</string>
     <string name="open_source">Atviras kodas</string>
@@ -328,7 +321,6 @@
     <string name="automatic_backups">Automatinės atsarginės kopijos</string>
     <string name="permission_read_tasks">Pilna prieiga prie Tasks duomenų bazės</string>
     <string name="reset_sort_order">Iš naujo nustatyti rūšiavimo tvarką</string>
-    <string name="local_lists">Vietiniai sąrašai</string>
     <string name="sort_modified_group">Modifikuota %s</string>
     <string name="sort_created_group">Sukurta %s</string>
     <string name="support_development_subscribe">Atrakinkite papildomas funkcijas ir palaikykite atvirojo kodo programinę įrangą</string>

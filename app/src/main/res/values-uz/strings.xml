@@ -175,7 +175,6 @@
     <string name="customize_edit_screen">Tahrirlash ekranini sozlash</string>
     <string name="customize_edit_screen_summary">Maydonlar tartibini o‘zgartirish yoki olib tashlash</string>
     <string name="add_location">Joylashuv qo‘shish</string>
-    <string name="remove">Olib tashlash</string>
     <string name="geofence_radius">Geozona radiusi</string>
     <string name="location_radius_meters">%s m (metr)</string>
     <string name="tags">Teglar</string>
@@ -231,7 +230,6 @@
     <string name="tasker_create_task">Vazifa yaratish</string>
     <string name="tasker_list_notification">Ro‘yxat bildirishnomasi</string>
     <string name="help">Yordam</string>
-    <string name="help_and_feedback">Yordam va fikr-mulohazalar</string>
     <string name="back_button_saves_task">Orqaga qaytish tugmasi vazifani saqlaydi</string>
     <string name="show_edit_screen_without_unlock">Qulfni ochmasdan tahrirlash ekranini ko‘rsat</string>
     <string name="show_edit_screen_without_unlock_summary">Qurilma qulfini ochmasdan Tezkor sozlamalar plitasidan foydalanish imkonini beradi</string>
@@ -247,9 +245,7 @@
     <string name="theme_light">**Yorug‘**</string>
     <string name="theme_dark">Qorongʻu</string>
     <string name="pro_dashclock_extension">DashClock kengaytmasi</string>
-    <string name="logout">Chiqish</string>
     <string name="delete_tasks_warning">%s o‘chirib tashlanadi. Bu amalni ortga qaytarib bo‘lmaydi!</string>
-    <string name="reinitialize_account">Qayta boshlash</string>
     <string name="action_create_new_task">Yangi vazifa yaratish</string>
     <string name="action_new_task">Yangi vazifa</string>
     <string name="show_description">Tavsifni ko‘rsat</string>
@@ -306,7 +302,6 @@
     <string name="settings_default">Standart sozlama</string>
     <string name="compact">Ixcham</string>
     <string name="custom_filter_criteria">Saralash mezonlari</string>
-    <string name="local_lists">mahalliy roʻyxatlar</string>
     <string name="reset_sort_order">Saralash tartibini tiklash</string>
     <string name="permission_read_tasks">Tasks maʼlumotlar bazasiga toʻliq kirish</string>
     <string name="permission_write_tasks">Vazifalaringiz, roʻyxatlaringiz, teglaringiz va joylaringizni qoʻshish, oʻzgartirish va oʻchirish</string>
@@ -333,9 +328,6 @@
     <string name="open_source">Ochiq kodli</string>
     <string name="privacy">Maxfiylik</string>
     <string name="authorization_cancelled">Ruxsat bekor qilindi</string>
-    <string name="sign_in_with_google">Google orqali kirish</string>
-    <string name="authentication_required">Autentifikatsiya talab qilinadi</string>
-    <string name="migrating_tasks">Vazifalarni ko\'chirish</string>
     <string name="migrate_count">%s ni Tasks.org\'ga ko\'chirish</string>
     <string name="app_password">Ilova oʻroni</string>
     <string name="custom_filter_and">VA</string>
@@ -369,7 +361,6 @@
     <string name="sort_completion_group">Bajarilish: %s</string>
     <string name="copied_to_clipboard">%s buferga nusxalandi</string>
     <string name="email_to_task">Vazifaga aylantirish uchun e-pochta</string>
-    <string name="email_to_task_address">E-pochta manzilingiz</string>
     <string name="tasks_org_account_required">Tasks.org hisobi talab qilinadi</string>
     <string name="completed">Bajarildi</string>
     <string name="snackbar_task_completed">Vazifa bajarildi</string>

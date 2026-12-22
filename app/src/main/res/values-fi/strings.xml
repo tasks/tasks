@@ -138,7 +138,6 @@
     <string name="font_size">Kirjasimen koko</string>
     <string name="row_spacing">Rivinväli</string>
     <string name="customize_edit_screen">Saadä muokkausnäkymää</string>
-    <string name="remove">Poista</string>
     <string name="tags">Tunnisteet</string>
     <string name="date_shortcut_morning">Aamu</string>
     <string name="date_shortcut_afternoon">Iltapäivä</string>
@@ -187,7 +186,6 @@
     <string name="tasker_create_task">Luo tehtävä</string>
     <string name="tasker_list_notification">Ilmoituslista</string>
     <string name="help">Apua</string>
-    <string name="reinitialize_account">Uudelleenalustus</string>
     <string name="calendar_event_created">Kalenterimerkintä luotu %s varten</string>
     <string name="auto_dismiss_datetime_summary">Päivämäärän ja kellonajan valitsimet sulkeutuvat itsestään valittuasi ajan</string>
     <string name="auto_dismiss_datetime">Sulje päivän ja ajan valitsin itsestään</string>
@@ -219,8 +217,6 @@
     <string name="show_full_description">Näytä koko kuvaus</string>
     <string name="show_description">Näytä kuvaus</string>
     <string name="action_create_new_task">Lisää uusi tehtävä</string>
-    <string name="logout">Kirjaudu ulos</string>
-    <string name="help_and_feedback">Apu &amp; palaute</string>
     <string name="list_separator_with_space">", "</string>
     <string name="url">URL</string>
     <string name="password">Salasana</string>
@@ -295,9 +291,6 @@
     <string name="copied_to_clipboard">%s kopioitu leikepöydälle</string>
     <string name="app_password">Sovelluksen salasana</string>
     <string name="migrate_count">Siirrä %s osoitteeseen Tasks.org</string>
-    <string name="migrating_tasks">Tehtävien siirtäminen</string>
-    <string name="authentication_required">Vaadittu tunnistautuminen</string>
-    <string name="sign_in_with_google">Kirjaudu sisään Googlen avulla</string>
     <string name="your_subscription_expired">Tilauksesi on päättynyt. Tilaa nyt jatkaaksesi palvelua.</string>
     <string name="custom_filter_is_subtask">On alitehtävä</string>
     <string name="custom_filter_has_subtask">Sisältää alitehtäviä</string>
@@ -313,7 +306,6 @@
     <string name="android_auto_backup_device_summary">Sinun on myös valittava varmuuskopiointi laitteen asetusten kautta. Kaikki laitteet eivät tarjoa varmuuskopiointipalvelua.</string>
     <string name="android_auto_backup">Androidin varmuuskopiointipalvelu</string>
     <string name="automatic_backups">Maksimimäärä automaattisia varmuuskopioita</string>
-    <string name="local_lists">Paikalliset luettelot</string>
     <string name="davx5_selection_description">Tehtävien synkronointi DAVx⁵sovelluksen kanssa</string>
     <string name="decsync_selection_description">Tiedostopohjainen synkronointi</string>
     <string name="no_app_found">Yksikään sovellus ei pysty käsittelemään tätä pyyntöä</string>

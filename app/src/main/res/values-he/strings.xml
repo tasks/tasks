@@ -149,7 +149,6 @@
     <string name="row_spacing">מרווח בין שורות</string>
     <string name="customize_edit_screen">התאמה אישית של מסך העריכה</string>
     <string name="add_location">הוספת מיקום</string>
-    <string name="remove">הסרה</string>
     <string name="geofence_radius">רדיוס גדר גאוגרפית</string>
     <string name="location_radius_meters">%s מ\'</string>
     <string name="tags">תגיות</string>
@@ -205,8 +204,6 @@
     <string name="tasker_list_notification">התראת רשימה</string>
     <string name="help">עזרה</string>
     <string name="pro_dashclock_extension">הרחבת Dashclock</string>
-    <string name="logout">התנתקות</string>
-    <string name="reinitialize_account">אתחול מחדש</string>
     <string name="action_create_new_task">יצירת משימה חדשה</string>
     <string name="show_description">הצגת תיאור</string>
     <string name="show_full_description">הצגת תיאור מלא</string>
@@ -234,7 +231,6 @@
     <string name="preferences_advanced">מתקדם</string>
     <string name="whats_new">מה חדש</string>
     <string name="action_new_task">משימה חדשה</string>
-    <string name="help_and_feedback">עזרה &amp; משוב</string>
     <string name="widget_due_date_hidden">מוסתר</string>
     <string name="widget_due_date_below_title">מתחת לכותרת</string>
     <string name="widget_due_date_after_title">לאחר הכותרת</string>
@@ -323,14 +319,10 @@
     <string name="custom_filter_is_subtask">היא תת־משימה</string>
     <string name="custom_filter_has_subtask">יש תתי־משימות</string>
     <string name="always_display_full_date">הצגת תאריך מלא</string>
-    <string name="migrating_tasks">העברת משימות</string>
     <string name="copied_to_clipboard">%s העותק ללוח</string>
     <string name="app_password">סיסמת יישום</string>
     <string name="migrate_count">העברת %s משימות אל Tasks.org</string>
-    <string name="authentication_required">נדרש אימות</string>
-    <string name="sign_in_with_google">להיכנס באמצעות Google</string>
     <string name="authorization_cancelled">הרשאה בוטלה</string>
-    <string name="local_lists">רשימות מקומיות</string>
     <string name="decsync_selection_description">סנכרון מבוסס קובץ</string>
     <string name="start_date">תאריך התחלה</string>
     <string name="filter_criteria_unstarted">לא התחילו</string>
@@ -388,7 +380,6 @@
     <string name="import_failed_message">לא היה ניתן לקרוא קובץ גיבוי</string>
     <string name="banner_subscription_required_body">שלם כפי רצונך כדי לפתוח סנכרון %s</string>
     <string name="email_to_task">דוא\"ל למשימה</string>
-    <string name="email_to_task_address">כתובת הדוא\"ל שלך</string>
     <string name="legal_disclosure_prefix_using">על ידי שימוש ב־Tasks.org</string>
     <string name="tos_updated_title">עדכנו את תנאי השירות שלנו</string>
     <string name="accept">הסכמה</string>

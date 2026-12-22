@@ -37,7 +37,6 @@
     <string name="display_name">Prikaži ime</string>
     <string name="new_tag">Stvori oznaku</string>
     <string name="new_list">Stvori novi popis</string>
-    <string name="help_and_feedback">Pomoć i povratne informacije</string>
     <string name="action_new_task">Novi zadatak</string>
     <string name="add_tags">Dodaj oznake</string>
     <string name="visit_website">Posjeti web stranicu</string>
@@ -45,7 +44,6 @@
     <string name="show_full_description">Pokaži potpuni opis</string>
     <string name="show_description">Pokaži opis</string>
     <string name="action_create_new_task">Stvori novi zadatak</string>
-    <string name="logout">Odjavi se</string>
     <string name="TEA_timer_elap">Proteklo %s</string>
     <string name="no_date">Bez datuma</string>
     <string name="FLA_new_filter">Stvori filtar</string>
@@ -99,7 +97,6 @@
     <string name="enabled">Omogućeno</string>
     <string name="subtasks">Podzadaci</string>
     <string name="tomorrow">Sutra</string>
-    <string name="local_lists">Popisi na uređaju</string>
     <string name="help">Pomoć</string>
     <string name="place_settings">Postavke mjesta</string>
     <string name="places">Mjesta</string>
@@ -113,9 +110,6 @@
     <string name="copied_to_clipboard">%s kopirano u međuspremnik</string>
     <string name="app_password">Lozinka za program</string>
     <string name="migrate_count">Premjesti %s na Tasks.org</string>
-    <string name="migrating_tasks">Migriranje zadataka</string>
-    <string name="authentication_required">Autentifikacija je obavezna</string>
-    <string name="sign_in_with_google">Google prijava</string>
     <string name="authorization_cancelled">Autorizacija prekinuta</string>
     <string name="privacy">Privatnost</string>
     <string name="open_source">Otvoreni kod</string>
@@ -156,7 +150,6 @@
     <string name="location_departed">Otišao/la %s</string>
     <string name="location_arrived">Stigao/la %s</string>
     <string name="linkify_description">Dodaj poveznice na web-stranice, adrese i telefonske brojeve</string>
-    <string name="reinitialize_account">Vrati na početne vrijednosti</string>
     <string name="pro_dashclock_extension">Proširenje sata na preglednoj ploči</string>
     <string name="tasker_list_notification">Obavijest popisa</string>
     <string name="tasker_create_task">Stvori zadatak</string>
@@ -217,7 +210,6 @@
     <string name="date_shortcut_morning">Jutro</string>
     <string name="location_radius_meters">%s m</string>
     <string name="geofence_radius">Radijus geografskog područja</string>
-    <string name="remove">Ukloni</string>
     <string name="row_spacing">Razmak između redaka</string>
     <string name="header_spacing">Razmak</string>
     <string name="miscellaneous">Razno</string>
@@ -391,7 +383,6 @@
     <string name="accept">Prihvati</string>
     <string name="exit">Zatvori</string>
     <string name="email_to_task">E-mail u zadatak</string>
-    <string name="email_to_task_address">Tvoja e-mail adresa</string>
     <string name="read_more">Čitaj više</string>
     <string name="per_list_sort_title">Razvrstanje po popisu</string>
     <string name="p_per_list_sort">razvrstanje_po_popisu</string>

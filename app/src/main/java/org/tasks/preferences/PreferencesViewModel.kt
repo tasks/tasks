@@ -1,6 +1,5 @@
 package org.tasks.preferences
 
-import org.tasks.data.dao.tasksOrgAccount
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
@@ -12,13 +11,10 @@ import com.google.api.services.drive.DriveScopes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tasks.R
 import org.tasks.backup.BackupConstants
-import org.tasks.data.dao.CaldavDao
-import org.tasks.data.entity.CaldavAccount
 import org.tasks.date.DateTimeUtils.newDateTime
 import org.tasks.googleapis.InvokerFactory
 import org.tasks.gtasks.GoogleAccountManager
@@ -32,13 +28,10 @@ class PreferencesViewModel @Inject constructor(
     private val preferences: Preferences,
     private val invokers: InvokerFactory,
     private val googleAccountManager: GoogleAccountManager,
-    private val caldavDao: CaldavDao,
 ) : ViewModel() {
     val lastBackup = MutableLiveData<Long?>()
     val lastDriveBackup = MutableLiveData<Long?>()
     val lastAndroidBackup = MutableLiveData<Long>()
-    val caldavAccounts: Flow<List<CaldavAccount>>
-        get() = caldavDao.watchAccounts()
 
     fun isStale(timestamp: Long?) =
             timestamp != null
@@ -73,9 +66,6 @@ class PreferencesViewModel @Inject constructor(
                     && !preferences.alreadyNotified(account, DriveScopes.DRIVE_FILE)
             return if (enabled) account else null
         }
-
-    suspend fun tasksAccount(): CaldavAccount? =
-        caldavDao.tasksOrgAccount()
 
     fun updateDriveBackup() = viewModelScope.launch {
         if (driveAccount.isNullOrBlank()) {

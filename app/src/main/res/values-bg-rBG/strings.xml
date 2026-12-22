@@ -146,7 +146,6 @@
     <string name="row_spacing">Междуредие</string>
     <string name="customize_edit_screen">Настройване на екрана за редактиране</string>
     <string name="add_location">Добавяне на място</string>
-    <string name="remove">Премахване</string>
     <string name="geofence_radius">Радиус на геозащита</string>
     <string name="location_radius_meters">%s м</string>
     <string name="tags">Етикети</string>
@@ -201,8 +200,6 @@
     <string name="tasker_list_notification">Списък с известия</string>
     <string name="help">Помощ</string>
     <string name="pro_dashclock_extension">Разширение за Dashclock</string>
-    <string name="logout">Изход</string>
-    <string name="reinitialize_account">Повторно инициализиране</string>
     <string name="action_create_new_task">Създаване на задача</string>
     <string name="show_description">Описание</string>
     <string name="show_full_description">Пълно описание</string>
@@ -232,7 +229,6 @@
     <string name="filter_no_priority">Без приоритет</string>
     <string name="filter_no_tags">Без етикет</string>
     <string name="filter_today_only">Само днес</string>
-    <string name="help_and_feedback">Помощ и обратна връзка</string>
     <string name="theme_system_default">Спрямо системата</string>
     <string name="add_tags">Добавяне на етикети</string>
     <string name="place_settings">Настройки на местата</string>
@@ -297,7 +293,6 @@
     <string name="filter_high_priority">Висок приоритет</string>
     <string name="chip_appearance_icon_only">Само икона</string>
     <string name="filter_medium_priority">Среден приоритет</string>
-    <string name="local_lists">Местни списъци</string>
     <string name="background_location_permission_required">Tasks събира данни за местоположението, за да прави напомняния на тази основа, дори и когато приложението е затворено или не се използва.</string>
     <string name="color_wheel">Цветно колело</string>
     <string name="multi_select_reschedule">Пренасрочване</string>
@@ -320,9 +315,7 @@
     <string name="sort_created_group">Създадена %s</string>
     <string name="sort_modified_group">Променена %s</string>
     <string name="tasks_org_account_required">Необходим е профил в Tasks.org</string>
-    <string name="sign_in_with_google">Вход с Google</string>
     <string name="migrate_count">Преместване на %s в Tasks.org</string>
-    <string name="migrating_tasks">Преместване на задачи</string>
     <string name="app_password">Парола на приложението</string>
     <string name="custom_filter_has_reminder">Има напомняне</string>
     <string name="permission_read_tasks">Пълен дистъп до банката данни на Task</string>
@@ -334,7 +327,6 @@
     <string name="completed">Завършена</string>
     <string name="customize_edit_screen_summary">Подреждане или премахване на полета</string>
     <string name="compact">Компакт</string>
-    <string name="authentication_required">Необходимо е удостоверяване</string>
     <string name="snackbar_tasks_completed">%d задачи са завършени</string>
     <string name="dismiss">Отхвърляне</string>
     <string name="hint_customize_edit_title">Твърде много информация\?</string>
@@ -385,7 +377,6 @@
     <string name="import_failed_message">Файлът с резервното копие не може да бъде прочетен</string>
     <string name="banner_subscription_required_body">Платете сума по желание, за да отключите синхронизиране чрез %s</string>
     <string name="email_to_task">Задача от писмо</string>
-    <string name="email_to_task_address">Адрес на ел. поща</string>
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="per_list_sort_title">Запомняне на сортирането по списък</string>
     <string name="per_list_sort_summary">Запазване на настройките на сортиране и групиране за всеки списък поотделно</string>

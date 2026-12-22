@@ -4,10 +4,8 @@ import android.app.Activity.RESULT_OK
 import android.content.Intent
 import android.provider.Settings
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
-import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
@@ -33,7 +31,6 @@ import org.tasks.extensions.Context.openUri
 import org.tasks.extensions.Context.takePersistableUriPermission
 import org.tasks.extensions.Context.toast
 import org.tasks.files.FileHelper
-import org.tasks.preferences.BasePreferences
 import org.tasks.preferences.PreferencesViewModel
 import org.tasks.themes.Theme
 import javax.inject.Inject
@@ -167,20 +164,6 @@ class Backups : Fragment() {
     override fun onResume() {
         super.onResume()
         viewModel.refreshState(preferencesViewModel)
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(surfaceColor)
-            (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        val defaultColor = ContextCompat.getColor(requireContext(), R.color.content_background)
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(defaultColor)
-            (toolbar.parent as? View)?.setBackgroundColor(defaultColor)
-        }
     }
 
     private fun requestGoogleDriveLogin() {

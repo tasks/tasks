@@ -180,7 +180,6 @@ File %1$s contained %2$s.\n\n
   <string name="customize_edit_screen">Customize edit screen</string>
   <string name="customize_edit_screen_summary">Rearrange or remove fields</string>
   <string name="add_location">Add location</string>
-  <string name="remove">Remove</string>
   <string name="geofence_radius">Geofence radius</string>
   <string name="location_radius_meters">%s m</string>
   <string name="tags">Tags</string>
@@ -250,11 +249,8 @@ File %1$s contained %2$s.\n\n
   <string name="tasker_create_task">Create task</string>
   <string name="tasker_list_notification">List notification</string>
   <string name="help">Help</string>
-  <string name="help_and_feedback">Help &amp; feedback</string>
   <string name="pro_dashclock_extension">Dashclock extension</string>
-  <string name="logout">Log out</string>
   <string name="delete_tasks_warning">%s will be deleted. This cannot be undone!</string>
-  <string name="reinitialize_account">Reinitialize</string>
   <string name="action_create_new_task">Create new task</string>
   <string name="action_new_task">New task</string>
   <string name="show_description">Show description</string>
@@ -341,7 +337,6 @@ File %1$s contained %2$s.\n\n
   <string name="sort_created_group">Created %s</string>
   <string name="sort_modified_group">Modified %s</string>
   <string name="sort_completion_group">Completion %s</string>
-  <string name="local_lists">Local lists</string>
   <string name="reset_sort_order">Reset sort order</string>
   <string name="permission_read_tasks">Full access to Tasks database</string>
   <string name="permission_write_tasks">Add, change and delete your tasks, lists, tags and places</string>
@@ -368,14 +363,10 @@ File %1$s contained %2$s.\n\n
   <string name="open_source">Open source</string>
   <string name="privacy">Privacy</string>
   <string name="authorization_cancelled">Authorization cancelled</string>
-  <string name="sign_in_with_google">Sign in with Google</string>
-  <string name="authentication_required">Authentication required</string>
-  <string name="migrating_tasks">Migrating tasks</string>
   <string name="migrate_count">Move %s to Tasks.org</string>
   <string name="app_password">App password</string>
   <string name="copied_to_clipboard">%s copied to clipboard</string>
   <string name="email_to_task">Email to task</string>
-  <string name="email_to_task_address">Your email address</string>
   <string name="tasks_org_account_required">Tasks.org account required</string>
   <string name="completed">Completed</string>
   <string name="snackbar_task_completed">Task completed</string>

@@ -2,14 +2,12 @@ package org.tasks.preferences.fragments
 
 import android.app.Activity.RESULT_OK
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
@@ -27,7 +25,6 @@ import org.tasks.compose.settings.AdvancedScreen
 import org.tasks.extensions.Context.takePersistableUriPermission
 import org.tasks.extensions.Context.toast
 import org.tasks.files.FileHelper
-import org.tasks.preferences.BasePreferences
 import org.tasks.resources.getString
 import org.tasks.themes.Theme
 import tasks.kmp.generated.resources.Res
@@ -234,20 +231,6 @@ class Advanced : Fragment() {
     override fun onResume() {
         super.onResume()
         viewModel.refreshState()
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(surfaceColor)
-            (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        val defaultColor = ContextCompat.getColor(requireContext(), R.color.content_background)
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(defaultColor)
-            (toolbar.parent as? View)?.setBackgroundColor(defaultColor)
-        }
     }
 
 }

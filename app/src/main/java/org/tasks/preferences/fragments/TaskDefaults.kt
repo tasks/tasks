@@ -3,7 +3,6 @@ package org.tasks.preferences.fragments
 import android.app.Activity.RESULT_OK
 import android.content.Intent
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +15,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
@@ -24,7 +22,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import org.tasks.R
 import org.tasks.calendars.CalendarPicker
 import org.tasks.calendars.CalendarPicker.Companion.newCalendarPicker
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
@@ -37,7 +34,6 @@ import org.tasks.data.entity.TagData
 import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.location.LocationPickerActivity
 import org.tasks.location.LocationPickerActivity.Companion.EXTRA_PLACE
-import org.tasks.preferences.BasePreferences
 import org.tasks.repeats.BasicRecurrenceDialog
 import org.tasks.tags.TagPickerActivity
 import org.tasks.tags.TagPickerActivity.Companion.EXTRA_SELECTED
@@ -154,20 +150,6 @@ class TaskDefaults : Fragment() {
     override fun onResume() {
         super.onResume()
         viewModel.refreshState()
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(surfaceColor)
-            (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        val defaultColor = ContextCompat.getColor(requireContext(), R.color.content_background)
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(defaultColor)
-            (toolbar.parent as? View)?.setBackgroundColor(defaultColor)
-        }
     }
 
     companion object {

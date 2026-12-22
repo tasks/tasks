@@ -194,7 +194,6 @@
     <string name="action_new_task">Tasca nova</string>
     <string name="tags">Etiquetes</string>
     <string name="password">Contrasenya</string>
-    <string name="help_and_feedback">Ajuda i comentaris</string>
     <string name="show_full_description">Mostra la descripció completa</string>
     <string name="location_remind_arrival">Recorda a l\'arribar</string>
     <string name="location_departed">Sortida a %s</string>
@@ -218,7 +217,6 @@
     <string name="miscellaneous">Miscel·lània</string>
     <string name="subtasks">Subtasques</string>
     <string name="header_spacing">Espaiat</string>
-    <string name="remove">Elimina</string>
     <string name="move">Mou</string>
     <string name="filter_criteria_unstarted">No iniciades</string>
     <string name="add_attachment">Afegeix un adjunt</string>
@@ -275,9 +273,7 @@
     <string name="dont_add_to_calendar">No afegiu al calendari</string>
     <string name="badges_description">Mostreu un recompte de tasques a la icona del llançador de tasques. No tots els llançadors suporten insígnies.</string>
     <string name="pro_dashclock_extension">Extensió Dashclock</string>
-    <string name="logout">Surt</string>
     <string name="delete_tasks_warning">%s serà eliminat. Això no es pot desfer!</string>
-    <string name="reinitialize_account">Reinicialitzeu</string>
     <string name="banner_app_updated_title">S\'ha actualitzat l\'aplicació</string>
     <string name="banner_app_updated_description">Les tasques s\'han actualitzat a %s. Voleu veure les notes de la versió?</string>
     <string name="caldav_selection_description">Sincronització basada en estàndards oberts d\'Internet</string>
@@ -333,7 +329,6 @@
     <string name="sort_created_group">S\'ha creat %s</string>
     <string name="sort_modified_group">S\'ha modificat %s</string>
     <string name="sort_completion_group">Finalització %s</string>
-    <string name="local_lists">Llistes locals</string>
     <string name="reset_sort_order">Restabliu l\'ordre d\'ordenació</string>
     <string name="permission_read_tasks">Accés complet a la base de dades de Tasks</string>
     <string name="automatic_backups">Còpies de seguretat automàtiques</string>
@@ -359,9 +354,6 @@
     <string name="open_source">Codi obert</string>
     <string name="privacy">Privacitat</string>
     <string name="authorization_cancelled">Autorització cancel·lada</string>
-    <string name="sign_in_with_google">Inicieu sessió amb Google</string>
-    <string name="authentication_required">Es requereix autenticació</string>
-    <string name="migrating_tasks">Migració de tasques</string>
     <string name="migrate_count">Mou %s a Tasks.org</string>
     <string name="app_password">Contrasenya de l\'aplicació</string>
     <string name="copied_to_clipboard">%s copiat al porta-retalls</string>

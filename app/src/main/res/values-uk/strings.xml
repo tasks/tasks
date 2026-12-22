@@ -149,7 +149,6 @@
     <string name="row_spacing">Відстань між рядками</string>
     <string name="customize_edit_screen">Налаштувати вікно редагування</string>
     <string name="add_location">Додати місце</string>
-    <string name="remove">Вилучити</string>
     <string name="geofence_radius">Радіус геозони</string>
     <string name="location_radius_meters">%s м</string>
     <string name="tags">Мітки</string>
@@ -204,8 +203,6 @@
     <string name="tasker_list_notification">Список повідомлень</string>
     <string name="help">Довідка</string>
     <string name="pro_dashclock_extension">Розширення Dashclock</string>
-    <string name="logout">Вийти</string>
-    <string name="reinitialize_account">Ініціалізувати ще раз</string>
     <string name="action_create_new_task">Створити нове завдання</string>
     <string name="show_description">Показувати опис</string>
     <string name="show_full_description">Показувати повний опис</string>
@@ -225,7 +222,6 @@
     <string name="open_map">Відкрити карту</string>
     <string name="choose_new_location">Обрати нове місце</string>
     <string name="invalid_backup_file">Невірний формат файлу резервної копії</string>
-    <string name="help_and_feedback">Довідка і зворотний зв\'язок</string>
     <string name="list_separator_with_space">", "</string>
     <string name="url">URL</string>
     <string name="icon">Піктограма</string>
@@ -257,9 +253,6 @@
     <string name="copied_to_clipboard">%s скопійовано в буфер обміну</string>
     <string name="app_password">Пароль застосунку</string>
     <string name="migrate_count">Перемістити %s на Tasks.org</string>
-    <string name="migrating_tasks">Перенесення завдань</string>
-    <string name="authentication_required">Необхідна аутентифікація</string>
-    <string name="sign_in_with_google">Увійти через Google</string>
     <string name="authorization_cancelled">Авторизацію скасовано</string>
     <string name="your_subscription_expired">Термін дії вашої підписки закінчився. Підпишіться зараз, щоб відновити обслуговування.</string>
     <string name="custom_filter_is_subtask">Підзавдання</string>
@@ -279,7 +272,6 @@
     <string name="automatic_backups">Автоматичне резервне копіювання</string>
     <string name="permission_read_tasks">Повний доступ до бази даних Tasks</string>
     <string name="reset_sort_order">Скинути порядок сортування</string>
-    <string name="local_lists">Локальні списки</string>
     <string name="sort_modified_group">Змінено %s</string>
     <string name="sort_created_group">Створено %s</string>
     <string name="support_development_subscribe">Розблокувати додаткові функції та підтримати програмне забезпечення з відкритим джерельним кодом</string>
@@ -390,7 +382,6 @@
     <string name="sort_options">Сортувати опції</string>
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="banner_subscription_required_body">Платіть скільки хочете, щоб розблокувати синхронізацію %s</string>
-    <string name="email_to_task_address">Ваша адреса е-пошти</string>
     <string name="legal_disclosure_prefix_using">Використовуючи Tasks.org</string>
     <string name="tos_updated_title">Ми оновили Умови користування</string>
     <string name="accept">Прийняти</string>

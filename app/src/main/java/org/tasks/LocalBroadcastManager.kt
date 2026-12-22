@@ -68,20 +68,9 @@ class LocalBroadcastManager @Inject constructor(
         awaitClose { unregisterReceiver(receiver) }
     }
 
-    fun registerPreferenceReceiver(broadcastReceiver: BroadcastReceiver?) {
-        localBroadcastManager.registerReceiver(
-            broadcastReceiver!!,
-            IntentFilter(REFRESH_PREFERENCES)
-        )
-    }
-
     override fun broadcastRefresh() {
         refreshChannel.trySend(Unit)
         composeRefreshBroadcaster.broadcastRefresh()
-    }
-
-    fun broadcastPreferenceRefresh() {
-        localBroadcastManager.sendBroadcast(Intent(REFRESH_PREFERENCES))
     }
 
     override fun broadcastTaskCompleted(ids: List<Long>, oldDueDate: Long, oldStatuses: Map<Long, Int>) {
@@ -111,6 +100,5 @@ class LocalBroadcastManager @Inject constructor(
     companion object {
         const val REFRESH = "${BuildConfig.APPLICATION_ID}.REFRESH"
         private const val TASK_COMPLETED = "${BuildConfig.APPLICATION_ID}.REPEAT"
-        private const val REFRESH_PREFERENCES = "${BuildConfig.APPLICATION_ID}.REFRESH_PREFERENCES"
     }
 }

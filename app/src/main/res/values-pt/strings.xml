@@ -138,7 +138,6 @@
     <string name="font_size">Tamanho das letras</string>
     <string name="row_spacing">Espaçamento entre linhas</string>
     <string name="customize_edit_screen">Personalizar ecrã de edição</string>
-    <string name="remove">Remover</string>
     <string name="tags">Etiquetas</string>
     <string name="date_shortcut_morning">Manhã</string>
     <string name="date_shortcut_afternoon">Tarde</string>
@@ -204,8 +203,6 @@
     <string name="show_full_description">Mostrar descrição completa</string>
     <string name="show_description">Mostrar descrição</string>
     <string name="action_create_new_task">Criar nova tarefa</string>
-    <string name="reinitialize_account">Reinicializar</string>
-    <string name="logout">Sair</string>
     <string name="pro_dashclock_extension">Extensão Dashclock</string>
     <string name="help">Ajuda</string>
     <string name="tasker_list_notification">Listar notificações</string>
@@ -271,7 +268,6 @@
     <string name="theme_system_default">Predefinição do sistema</string>
     <string name="preferences_advanced">Avançado</string>
     <string name="documentation">Documentação</string>
-    <string name="help_and_feedback">Ajuda &amp; sugestões</string>
     <string name="show_advanced_settings">Mostrar configurações avançadas</string>
     <string name="etesync_selection_description">Sincronização com encriptação ponta-a-ponta</string>
     <string name="display_name">Mostrar nome</string>
@@ -296,7 +292,6 @@
     <string name="compact">Compacto</string>
     <string name="caldav_selection_description">Sincronização baseada em padrões abertos da Internet</string>
     <string name="cancel">Cancelar</string>
-    <string name="migrating_tasks">A migrar as tarefas</string>
     <string name="migrate_count">Mover %s para Tasks.org</string>
     <string name="authorization_cancelled">Autorização cancelada</string>
     <string name="custom_filter_is_subtask">É uma subtarefa</string>
@@ -311,8 +306,6 @@
     <string name="tasks_org_account_required">É necessária uma conta no Tasks.org</string>
     <string name="copied_to_clipboard">%s copiado para a área de transferência</string>
     <string name="app_password">Palavra-passe da aplicação</string>
-    <string name="authentication_required">É necessário iniciar sessão</string>
-    <string name="sign_in_with_google">Iniciar sessão com o Google</string>
     <string name="privacy">Privacidade</string>
     <string name="open_source">Código-fonte aberto</string>
     <string name="support">Suporte</string>
@@ -327,7 +320,6 @@
     <string name="android_auto_backup_device_summary">Também tem de optar pelo serviço de cópia de segurança nas configurações do seu aparelho. Nem todos os aparelhos fornecem o serviço de cópia de segurança.</string>
     <string name="android_auto_backup">Serviço de cópia de segurança do Android</string>
     <string name="automatic_backups">Cópias de segurança automáticas</string>
-    <string name="local_lists">Listas locais</string>
     <string name="decsync_selection_description">Sincronização baseada em ficheiro</string>
     <string name="no_app_found">Nenhuma aplicação pode manipular este pedido</string>
     <string name="filter_criteria_unstarted">Não iniciada</string>
@@ -385,7 +377,6 @@
     <string name="per_list_sort_title">Classificação por lista</string>
     <string name="per_list_sort_summary">Lembrar configurações de classificação e grupo para cada lista independentemente</string>
     <string name="email_to_task">Email para tarefa</string>
-    <string name="email_to_task_address">O seu email</string>
     <string name="legal_disclosure_prefix_using">A usar Tasks.org</string>
     <string name="tos_updated_title">Atualizamos os nossos Termos de serviço</string>
     <string name="accept">Aceitar</string>

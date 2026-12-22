@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,7 +22,6 @@ import org.tasks.analytics.Firebase
 import org.tasks.compose.settings.HelpAndFeedbackContent
 import org.tasks.extensions.Context.openUri
 import org.tasks.logging.AndroidLogExporter
-import org.tasks.preferences.BasePreferences
 import org.tasks.preferences.DiagnosticInfo
 import org.tasks.preferences.Preferences
 import org.tasks.themes.Theme
@@ -85,24 +83,6 @@ class HelpAndFeedback : Fragment() {
                     Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 },
             )
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(surfaceColor)
-            (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        val defaultColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.content_background)
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(defaultColor)
-            (toolbar.parent as? View)?.setBackgroundColor(defaultColor)
         }
     }
 }

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="remove">Forigi</string>
     <string name="font_size">Tipara grando</string>
     <string name="notifications">Sciigoj</string>
     <string name="widget_show_menu">Vidigi menuon</string>
@@ -211,7 +210,6 @@
     <string name="widget_header_settings">Kapaj agordoj</string>
     <string name="linkify">Vidigi ligilojn</string>
     <string name="show_advanced_settings">Vidigi altnivelajn agordojn</string>
-    <string name="help_and_feedback">Helpo k pritakso</string>
     <string name="ring_once">Soni unufoje</string>
     <string name="CFC_importance_text">Prioritato almenaŭ estas ?</string>
     <string name="action_new_task">Nova tasko</string>
@@ -219,16 +217,13 @@
     <string name="gtasks_error_accountNotFound">Konto de %s ne trovite —bonvolu elsaluti kaj reensaluti per la agordoj de Google Tasks.</string>
     <string name="now">Nun</string>
     <string name="widget_show_dividers">Vidigi dividilojn</string>
-    <string name="local_lists">Lokaj listoj</string>
     <string name="filter_no_tags">Neniu etikedoj</string>
     <string name="support">Helpo</string>
-    <string name="logout">Elsaluti</string>
     <string name="back">Reen</string>
     <string name="filter_no_priority">Neniu prioritato</string>
     <string name="filter_eisenhower_box_1">Grava kaj urĝa</string>
     <string name="filter_eisenhower_box_2">Grava kaj ne urĝa</string>
     <string name="custom_filter_criteria">Filtrokriterioj</string>
-    <string name="sign_in_with_google">Ensaluti per Google</string>
     <string name="choose_new_location">Elekti novan lokon</string>
     <string name="auto_dismiss_datetime_widget">Fenestraĵo</string>
     <string name="widget_show_checkboxes">Vidigi elektobutonojn</string>
@@ -262,7 +257,6 @@
     <string name="attachment_directory">Dosierujo de Aldonaĵoj</string>
     <string name="list_separator_with_space">", "</string>
     <string name="tasker_create_task">Krei taskon</string>
-    <string name="reinitialize_account">Repravalorizi</string>
     <string name="location_departed">Foriris je %s</string>
     <string name="choose_a_location">Elekti lokon</string>
     <string name="open_map">Malfermi mapon</string>
@@ -327,8 +321,6 @@
     <string name="background_location">Fona loko</string>
     <string name="multi_select_reschedule">Replani</string>
     <string name="authorization_cancelled">Nuligis rajtigon</string>
-    <string name="authentication_required">Bezonas aŭtentigon</string>
-    <string name="migrating_tasks">Transmetas taskojn</string>
     <string name="tasks_org_account_required">Bezonas konton de Tasks.org</string>
     <string name="app_password">Pasvorto de aplikaĵo</string>
     <string name="badges">Signoj</string>
@@ -386,7 +378,6 @@
     <string name="banner_subscription_required_body">Pagu kiel vi volas por malŝlosi sinkronigon per %s</string>
     <string name="per_list_sort_title">Ordigi laŭ listo</string>
     <string name="per_list_sort_summary">Sendepende konservi ordigajn kaj grupajn agordojn de ĉiu listo</string>
-    <string name="email_to_task_address">Via retpoŝtadreso</string>
     <string name="email_to_task">Retpoŝto al tasko</string>
     <string name="p_per_list_sort">ordigi_laŭ_listo</string>
     <string name="read_more">Legi pli</string>

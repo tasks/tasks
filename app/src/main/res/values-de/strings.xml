@@ -141,7 +141,6 @@
     <string name="row_spacing">Zeilenabstand</string>
     <string name="customize_edit_screen">Bearbeitungsbildschirm anpassen</string>
     <string name="add_location">Ort hinzufügen</string>
-    <string name="remove">Entfernen</string>
     <string name="tags">Schlagwörter</string>
     <string name="change_priority">Priorität ändern</string>
     <string name="date_shortcut_morning">Vormittag</string>
@@ -193,8 +192,6 @@
     <string name="tasker_list_notification">Listenbenachrichtigung</string>
     <string name="help">Hilfe</string>
     <string name="pro_dashclock_extension">Dashclock-Erweiterung</string>
-    <string name="logout">Abmelden</string>
-    <string name="reinitialize_account">Neu initialisieren</string>
     <string name="action_create_new_task">Neue Aufgabe erstellen</string>
     <string name="show_description">Beschreibung anzeigen</string>
     <string name="show_full_description">Beschreibung ganz anzeigen</string>
@@ -226,7 +223,6 @@
     <string name="always_display_full_date">Datum ganz anzeigen</string>
     <string name="subtasks">Teilaufgaben</string>
     <string name="display_name">Anzeigename</string>
-    <string name="help_and_feedback">Hilfe &amp; Rückmeldung</string>
     <string name="theme_system_default">Systemstandard</string>
     <string name="caldav_selection_description">Synchronisierung basierend auf offenen Internetstandards</string>
     <string name="etesync_selection_description">Ende-zu-Ende-verschlüsselte Synchronisierung</string>
@@ -319,13 +315,9 @@
     <string name="background_location_permission_required">Tasks sammelt Standortdaten, um standortbezogene Erinnerungen zu ermöglichen, auch wenn die App geschlossen ist oder nicht verwendet wird.</string>
     <string name="decsync_selection_description">Dateibasierte Synchronisierung</string>
     <string name="migrate_count">Verschiebe %s zu Tasks.org</string>
-    <string name="migrating_tasks">Aufgaben werden migriert</string>
-    <string name="authentication_required">Authentifizierung erforderlich</string>
     <string name="authorization_cancelled">Autorisierung abgebrochen</string>
-    <string name="sign_in_with_google">Mit Google anmelden</string>
     <string name="copied_to_clipboard">%s in Zwischenablage kopiert</string>
     <string name="app_password">App-Passwort</string>
-    <string name="local_lists">Lokale Listen</string>
     <string name="filter_criteria_unstarted">Nicht gestartet</string>
     <string name="widget_show_title">Titel anzeigen</string>
     <string name="filter_any_start_date">Jedes Startdatum</string>
@@ -384,7 +376,6 @@
     <string name="import_failed">Import fehlgeschlagen</string>
     <string name="import_failed_message">Sicherungsdatei konnte nicht gelesen werden</string>
     <string name="banner_subscription_required_body">Bezahle, was du möchtest, um die Synchronisierung von %s freizuschalten</string>
-    <string name="email_to_task_address">Deine E-Mail-Adresse</string>
     <string name="email_to_task">E-Mail Aufgabenerstellung</string>
     <string name="per_list_sort_summary">Sortier- und Gruppierungseinstellungen für jede Liste unabhängig speichern</string>
     <string name="per_list_sort_title">Individuelle Listen-Sortierung</string>

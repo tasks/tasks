@@ -191,7 +191,6 @@ dependencies {
     implementation(projects.kmp)
     baselineProfile(projects.baselineprofile)
     implementation(libs.kermit)
-    implementation(libs.androidx.navigation)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.localbroadcastmanager)
@@ -216,7 +215,7 @@ dependencies {
     ksp(libs.dagger.hilt.compiler)
     ksp(libs.androidx.hilt.compiler)
     ksp(libs.androidx.appfunctions.compiler)
-    implementation(libs.androidx.hilt.navigation)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.work)
 
     implementation(libs.androidx.core.remoteviews)

@@ -1,13 +1,11 @@
 package org.tasks.preferences.fragments
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
@@ -17,7 +15,6 @@ import org.tasks.compose.settings.DateAndTimeScreen
 import org.tasks.dialogs.MyTimePickerDialog
 import org.tasks.dialogs.MyTimePickerDialog.Companion.newTimePicker
 import org.tasks.extensions.Context.toast
-import org.tasks.preferences.BasePreferences
 import org.tasks.themes.Theme
 import org.tasks.time.DateTime
 import org.tasks.time.withMillisOfDay
@@ -139,20 +136,6 @@ class DateAndTime : Fragment() {
     override fun onResume() {
         super.onResume()
         viewModel.refreshState()
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(surfaceColor)
-            (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        val defaultColor = ContextCompat.getColor(requireContext(), R.color.content_background)
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(defaultColor)
-            (toolbar.parent as? View)?.setBackgroundColor(defaultColor)
-        }
     }
 
     private fun showTimePicker(prefKey: Int, defaultRes: Int, requestKey: String) {

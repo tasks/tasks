@@ -160,7 +160,6 @@
     <string name="tags">ٹیگز</string>
     <string name="location_radius_meters">%s م</string>
     <string name="geofence_radius">رداس</string>
-    <string name="remove">ختم کریں</string>
     <string name="add_location">لوکیشن لگائیں</string>
     <string name="customize_edit_screen">ایڈٹ سکرین کسٹمائز کریں</string>
     <string name="row_spacing">قطاروں کی سپیسنگ</string>
@@ -234,7 +233,6 @@
     <string name="repeats_from">سے دہراتا ہے</string>
     <string name="list">فہرست</string>
     <string name="badges">نشانات</string>
-    <string name="help_and_feedback">مدداور تجاویز</string>
     <string name="help">مدد</string>
     <string name="tasker_list_notification">لسٹ نوٹیفیکیشنز</string>
     <string name="list_separator_with_space">"، "</string>
@@ -252,8 +250,6 @@
     <string name="show_description">سبسکرپشن دکھائیں</string>
     <string name="action_new_task">نیا ٹاسک</string>
     <string name="action_create_new_task">نیا ٹاسک بنائیں</string>
-    <string name="reinitialize_account">دوبارہ شروع کریں</string>
-    <string name="logout">لاگ آؤٹ</string>
     <string name="pro_dashclock_extension">ڈیش لاک ایکسٹنشن</string>
     <string name="invalid_backup_file">غلط بیک اپ فائل</string>
     <string name="whats_new">نیا کیا ہے</string>

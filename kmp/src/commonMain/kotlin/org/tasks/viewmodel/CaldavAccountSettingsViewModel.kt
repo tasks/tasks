@@ -84,12 +84,6 @@ open class CaldavAccountSettingsViewModel(
         accountId.value = id
     }
 
-    fun setAccount(account: CaldavAccount) {
-        seedFrom(account)
-        accountId.value = account.id
-        viewModelScope.launch { refreshMetadataCatching() }
-    }
-
     private fun seedFrom(account: CaldavAccount) {
         seededAccountId = account.id
         _state.value = CaldavAccountState(

@@ -147,7 +147,6 @@
     <string name="row_spacing">Interlinea</string>
     <string name="customize_edit_screen">Personalizza schermata di modifica</string>
     <string name="add_location">Aggiungi posizione</string>
-    <string name="remove">Elimina</string>
     <string name="geofence_radius">Raggio area geografica</string>
     <string name="tags">Etichette</string>
     <string name="date_shortcut_morning">Mattina</string>
@@ -200,8 +199,6 @@
     <string name="tasker_list_notification">Notifica lista</string>
     <string name="help">Aiuto</string>
     <string name="pro_dashclock_extension">Estensione Dashclock</string>
-    <string name="logout">Esci</string>
-    <string name="reinitialize_account">Reinizializza</string>
     <string name="action_create_new_task">Crea nuova attività</string>
     <string name="show_description">Mostra la descrizione</string>
     <string name="show_full_description">Mostra la descrizione completa</string>
@@ -240,7 +237,6 @@
     <string name="show_advanced_settings">Mostra impostazioni avanzate</string>
     <string name="etesync_selection_description">Sincronizzazione con crittografia end-to-end</string>
     <string name="caldav_selection_description">Sincronizzazione basata su standard aperti di internet</string>
-    <string name="help_and_feedback">Aiuto e suggerimenti</string>
     <string name="url">URL</string>
     <string name="password">Password</string>
     <string name="theme_system_default">Predefinito del sistema</string>
@@ -321,10 +317,7 @@
     <string name="your_subscription_expired">Il tuo abbonamento è scaduto. Abbonati ora per riattivare il servizio.</string>
     <string name="background_location_permission_required">Tasks raccoglie i dati di localizzazione per abilitare i promemoria basati sulla posizione, anche quando è chiusa o non è in uso.</string>
     <string name="authorization_cancelled">Autorizzazione annullata</string>
-    <string name="authentication_required">Autenticazione richiesta</string>
-    <string name="sign_in_with_google">Accedi con Google</string>
     <string name="migrate_count">Sposta %s su Tasks.org</string>
-    <string name="migrating_tasks">Migrazione delle attività in corso</string>
     <string name="decsync_selection_description">Sincronizzazione basata sui file</string>
     <string name="cancel">Annulla</string>
     <string name="ok">OK</string>
@@ -335,7 +328,6 @@
     <string name="start_date">Data di inizio</string>
     <string name="app_password">Password dell\'app</string>
     <string name="copied_to_clipboard">%s copiato</string>
-    <string name="local_lists">Liste locali</string>
     <string name="CFC_startBefore_text">Inizia: \?</string>
     <string name="CFC_startBefore_name">Inizia…</string>
     <string name="widget_show_title">Mostra titolo</string>
@@ -390,7 +382,6 @@
     <string name="import_failed">Importazione non riuscita</string>
     <string name="import_failed_message">Impossibile leggere il file di backup</string>
     <string name="banner_subscription_required_body">Paga quanto vuoi per sbloccare la sincronizzazione %s</string>
-    <string name="email_to_task_address">Il tuo indirizzo email</string>
     <string name="email_to_task">Attività da email</string>
     <string name="per_list_sort_title">Ordinamento per lista</string>
     <string name="per_list_sort_summary">Consente ordinamento e raggruppamento indipendenti per ogni lista</string>

@@ -146,7 +146,6 @@
     <string name="row_spacing">Espaçamento da linha</string>
     <string name="customize_edit_screen">Personalizar tela de edição</string>
     <string name="add_location">Adicionar localização</string>
-    <string name="remove">Remover</string>
     <string name="geofence_radius">Raio de Geofence</string>
     <string name="tags">Etiquetas</string>
     <string name="date_shortcut_morning">Manhã</string>
@@ -200,8 +199,6 @@
     <string name="tasker_list_notification">Listar notificações</string>
     <string name="help">Ajuda</string>
     <string name="pro_dashclock_extension">Extensão Dashclock</string>
-    <string name="logout">Sair</string>
-    <string name="reinitialize_account">Reinicializar</string>
     <string name="action_create_new_task">Criar nova tarefa</string>
     <string name="show_description">Mostrar descrição</string>
     <string name="show_full_description">Mostrar descrição completa</string>
@@ -248,7 +245,6 @@
     <string name="invalid_backup_file">Arquivo de backup inválido</string>
     <string name="whats_new">Novidades</string>
     <string name="action_new_task">Nova tarefa</string>
-    <string name="help_and_feedback">Ajuda &amp; feedback</string>
     <string name="list_separator_with_space">", "</string>
     <string name="url">URL</string>
     <string name="widget_due_date_hidden">Escondido</string>
@@ -320,7 +316,6 @@
     <string name="android_auto_backup_device_summary">Você também deve optar pelo serviço de backup nas configurações do seu dispositivo. Nem todos os dispositivos oferecem serviço de backup.</string>
     <string name="android_auto_backup">Serviço de backup do Android</string>
     <string name="automatic_backups">Backup automático</string>
-    <string name="local_lists">Listas locais</string>
     <string name="decsync_selection_description">Sincronização baseada em arquivo</string>
     <string name="background_location_permission_required">Tasks coleta dados de localização para permitir lembretes baseados em localização, mesmo quando o aplicativo está fechado ou não estiver sendo usado.</string>
     <string name="no_app_found">Nenhum aplicativo pode atender a esta solicitação</string>
@@ -330,9 +325,6 @@
     <string name="copied_to_clipboard">%s copiado para a área de transferência</string>
     <string name="app_password">Senha do aplicativo</string>
     <string name="migrate_count">Mover %s para Tasks.org</string>
-    <string name="migrating_tasks">Migrando tarefas</string>
-    <string name="authentication_required">Autorização necessária</string>
-    <string name="sign_in_with_google">Faça login com Google</string>
     <string name="authorization_cancelled">Autorização cancelada</string>
     <string name="privacy">Privacidade</string>
     <string name="open_source">Código aberto</string>
@@ -387,7 +379,6 @@
     <string name="legal_disclosure_prefix_using">Usando Tasks.org</string>
     <string name="accept">Aceitar</string>
     <string name="email_to_task">Email para tarefa</string>
-    <string name="email_to_task_address">Seu email</string>
     <string name="tos_updated_title">Nós atualizamos nossos Termos de serviço</string>
     <string name="banner_subscription_required_body">Pague o que quiser para desbloquear sincronização %s</string>
     <string name="p_per_list_sort">classificacao_por_lista</string>

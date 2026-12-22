@@ -166,7 +166,6 @@
     <string name="customize_edit_screen">Կարգավորել փոփոխման էկրանը</string>
     <string name="customize_edit_screen_summary">Վերադասավորել կամ ջնջել դաշտերը</string>
     <string name="add_location">Ավելացնել տեղ</string>
-    <string name="remove">Ջնջել</string>
     <string name="location_radius_meters">%sր</string>
     <string name="tags">Թեգեր</string>
     <string name="change_priority">Փոխել առաջնահերթությունը</string>
@@ -235,11 +234,8 @@
     <string name="tasker_create_task">Ստեղծել անելիք</string>
     <string name="tasker_list_notification">Ծանուցումների ցուցակ</string>
     <string name="help">Օգնություն</string>
-    <string name="help_and_feedback">Օգնություն և հետադարձ կապ</string>
     <string name="pro_dashclock_extension">Dashclock ընդլայնումներ</string>
-    <string name="logout">Դուրս գալ</string>
     <string name="delete_tasks_warning">%s կջնջվի։ Սա չեղարկել չի լինի։</string>
-    <string name="reinitialize_account">Վերագործարկել</string>
     <string name="action_create_new_task">Ստեղծել նոր անելիք</string>
     <string name="action_new_task">Նոր անելիք</string>
     <string name="show_description">Ցուցադրել նկարագրությունը</string>
@@ -333,7 +329,6 @@
     <string name="sort_created_group">Ստեղծվեց %s</string>
     <string name="sort_modified_group">Փոփոխվեց %s</string>
     <string name="sort_completion_group">Ավարտվածություն՝ %s</string>
-    <string name="local_lists">Լոկալ ցուցակներ</string>
     <string name="reset_sort_order">Վերականգնել տեսակավորման կարգը</string>
     <string name="permission_read_tasks">Լրիվ մուտք Tasks-ի դատաբազային</string>
     <string name="permission_write_tasks">Ավելացրեք, փոխեք և ջնջեք Ձեր անելիքները, ցուցակները, թեգերը և վայրերը</string>
@@ -360,14 +355,10 @@
     <string name="open_source">Բաց կոդով</string>
     <string name="privacy">Գաղտնիություն</string>
     <string name="authorization_cancelled">Նույնականացումը չեղարկվեց</string>
-    <string name="sign_in_with_google">Մուտք գործել Google-ով</string>
-    <string name="authentication_required">Պետք է նույնականացում</string>
-    <string name="migrating_tasks">Անելիքների միգրացիա</string>
     <string name="migrate_count">Տեղափոխել %s Tasks.org</string>
     <string name="app_password">Ծրագրի գաղտնաբառ</string>
     <string name="copied_to_clipboard">%s պատճենվեց</string>
     <string name="email_to_task">Ստեղծել անելիք Email-ով</string>
-    <string name="email_to_task_address">Ձեր էլ․ հասցեն</string>
     <string name="tasks_org_account_required">Պետք է հաշիվ Tasks.org-ում</string>
     <string name="completed">Ավարտված</string>
     <string name="snackbar_task_completed">Անելիքը ավարտվեց</string>

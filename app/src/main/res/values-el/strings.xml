@@ -82,7 +82,6 @@
     <string name="voice_command_added_task">Η εργασία προστέθηκε</string>
     <string name="today">Σήμερα</string>
     <string name="tomorrow">Αύριο</string>
-    <string name="remove">Αφαίρεση</string>
     <string name="add_location">Προσθήκη τοποθεσίας</string>
     <string name="astrid_sort_order">Μη αυτόματη ταξινόμηση Astrid</string>
     <string name="SSD_sort_my_order">Η παραγγελία μου</string>
@@ -91,7 +90,6 @@
     <string name="cancel">Ακύρωση</string>
     <string name="ok">OK</string>
     <string name="display_name">Εμφανιζόμενο όνομα</string>
-    <string name="help_and_feedback">Βοήθεια &amp; Καταχώρηση απόψεων</string>
     <string name="app_settings">Ρυθμίσεις Εφαρμογής</string>
     <string name="customize_drawer">Προσαρμογή συρταριού</string>
     <string name="astrid_sort_order_summary">Ενεργοποιήστε τη χειροκίνητη λειτουργία ταξινόμησης του Astrid για τις κατηγορίες \'Οι Εργασίες μου\', \'Σήμερα\', και τις ετικέτες. Αυτή η μέθοδος ταξινόμησης θα αντικατασταθεί από την \'Η σειρά μου\' σε μελλοντική ενημέρωση της εφαρμογής</string>
@@ -201,9 +199,7 @@
     <string name="tasker_list_notification">Ειδοποίηση λίστας</string>
     <string name="help">Βοήθεια</string>
     <string name="pro_dashclock_extension">Επέκταση ρολογιού ταμπλό</string>
-    <string name="logout">Αποσύνδεση</string>
     <string name="delete_tasks_warning">%s θα διαγραφεί. Αυτό δεν γίνεται να αναιρεθεί!</string>
-    <string name="reinitialize_account">Εκ νέου αρχικοποίηση</string>
     <string name="action_create_new_task">Δημιουργία νέας εργασίας</string>
     <string name="action_new_task">Νέα εργασία</string>
     <string name="show_description">Εμφάνιση περιγραφής</string>
@@ -281,7 +277,6 @@
     <string name="sort_created_group">Δημιουργήθηκε %s</string>
     <string name="sort_modified_group">Τροποποιήθηκε %s</string>
     <string name="sort_completion_group">Ολοκλήρωση %s</string>
-    <string name="local_lists">Τοπικές λίστες</string>
     <string name="reset_sort_order">Επαναφορά σειράς ταξινόμησης</string>
     <string name="permission_read_tasks">Πλήρης πρόσβαση στη βάση δεδομένων του Tasks</string>
     <string name="automatic_backups">Αυτόματα αντίγραφα ασφαλείας</string>
@@ -307,9 +302,6 @@
     <string name="open_source">Ανοιχτός κώδικας</string>
     <string name="privacy">Ιδιωτικότητα</string>
     <string name="authorization_cancelled">Η εξουσιοδότηση ακυρώθηκε</string>
-    <string name="sign_in_with_google">Συνδεθείτε μέσω Google</string>
-    <string name="authentication_required">Απαιτείται πιστοποίηση ταυτότητας</string>
-    <string name="migrating_tasks">Εργασίες μετακίνησης</string>
     <string name="migrate_count">Μετακίνηση %s στο Tasks.org</string>
     <string name="app_password">Κωδικός εφαρμογής</string>
     <string name="copied_to_clipboard">%s αντιγράφηκε στο πρόχειρο</string>

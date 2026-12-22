@@ -39,11 +39,6 @@ open class GoogleTasksAccountViewModel(
         accountId.value = id
     }
 
-    fun setAccount(account: CaldavAccount) {
-        accountId.value = account.id
-        _state.update { it.copy(account = account, loaded = true) }
-    }
-
     fun delete(onComplete: () -> Unit) {
         viewModelScope.launch {
             _state.value.account?.let { taskDeleter.delete(it) }

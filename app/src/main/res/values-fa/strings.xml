@@ -92,7 +92,6 @@
     <string name="enabled">فعال شده</string>
     <string name="font_size">اندازه فونت</string>
     <string name="row_spacing">فاصله سطرها</string>
-    <string name="remove">حذف</string>
     <string name="tags">برچسب ها</string>
     <string name="date_shortcut_morning">صبح</string>
     <string name="date_shortcut_afternoon">بعدازظهر</string>
@@ -151,7 +150,6 @@
     <string name="CFC_list_name">توی لیست …</string>
     <string name="export_toast">پشتیبان گیری شد %1$s تا %2$s</string>
     <string name="import_progress_read">درحال خواندن تسک %d…</string>
-    <string name="help_and_feedback">راهنما و بازخورد</string>
     <string name="app_settings">تنظیمات برنامه</string>
     <string name="import_summary_message">فایل %1$s شامل%2$s است.\n\n%3$s بازیابی شد،\n%4$s از قبل وجود داشته\n%5$s ایراداتی داشت.</string>
     <string name="import_failed">وارد کردن ناموفق بود</string>
@@ -251,5 +249,4 @@
     <string name="tasker_list_notification">اعلان فهرست</string>
     <string name="help">راهنما</string>
     <string name="pro_dashclock_extension">افزونه DashClock</string>
-    <string name="logout">خروج</string>
 </resources>

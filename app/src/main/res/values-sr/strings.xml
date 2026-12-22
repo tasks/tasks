@@ -25,7 +25,6 @@
     <string name="import_progress_read">Учитавам задатак %d…</string>
     <string name="TLA_menu_settings">Подешавања</string>
     <string name="import_summary_message">Датотека %1$s садржи %2$s.\n\n %3$s увезених,\n %4$s већ постојећих\n %5$s са грешкама</string>
-    <string name="help_and_feedback">Помоћ и повратне информације</string>
     <string name="DLG_hour_minutes">Време (сати : минути)</string>
     <string name="DLG_undo">Поништи</string>
     <string name="WID_dateButtonUnset">Кликни да поставиш</string>
@@ -149,7 +148,6 @@
     <string name="row_spacing">Размак између редова</string>
     <string name="customize_edit_screen_summary">Премести или обриши поља</string>
     <string name="add_location">Додај локацију</string>
-    <string name="remove">Избриши</string>
     <string name="tags">Тагови</string>
     <string name="change_priority">Промени приоритет</string>
     <string name="date_shortcut_morning">Јутро</string>
@@ -204,9 +202,7 @@
     <string name="dont_add_to_calendar">Не додавати у календар</string>
     <string name="tasker_create_task">Креирај задатак</string>
     <string name="help">Помоћ</string>
-    <string name="logout">Одјави се</string>
     <string name="delete_tasks_warning">%s ће бити избрисан. Ово се не може опозвати!</string>
-    <string name="reinitialize_account">Поново иницијализуј</string>
     <string name="action_create_new_task">Креирај нови задатак</string>
     <string name="action_new_task">Нови задатак</string>
     <string name="show_description">Прикажи опис</string>
@@ -331,7 +327,6 @@
     <string name="sort_created_group">Креирано %s</string>
     <string name="sort_modified_group">Модификовано %s</string>
     <string name="sort_completion_group">Завршетак %s</string>
-    <string name="local_lists">Локална листа</string>
     <string name="reset_sort_order">Ресетуј редослед сортирања</string>
     <string name="permission_read_tasks">Потпуни приступ бази података апликације</string>
     <string name="automatic_backups">Аутоматске резервне копије</string>
@@ -357,9 +352,6 @@
     <string name="open_source">Кôд отвореног типа</string>
     <string name="privacy">Приватност</string>
     <string name="authorization_cancelled">Отказана ауторизација</string>
-    <string name="sign_in_with_google">Пријави се путем Гугла</string>
-    <string name="authentication_required">Неопходна аутентикација</string>
-    <string name="migrating_tasks">Мигрирајући задаци</string>
     <string name="migrate_count">Премести %s на Tasks.org</string>
     <string name="app_password">Шифра апликације</string>
     <string name="copied_to_clipboard">%s копирано у привремену меморију</string>
@@ -390,7 +382,6 @@
     <string name="accept">Прихвати</string>
     <string name="tos_updated_title">Ажурирали смо услове коришћења</string>
     <string name="legal_disclosure_prefix_using">Коришћењем Tasks.org</string>
-    <string name="email_to_task_address">Твоја мејл адреса</string>
     <string name="email_to_task">Мејл у задатак</string>
     <string name="per_list_sort_summary">Памти сортирање и групна подешавања за сваку листу независно</string>
     <string name="read_more">Сазнај више</string>

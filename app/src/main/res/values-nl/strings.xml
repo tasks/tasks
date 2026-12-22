@@ -140,7 +140,6 @@
     <string name="row_spacing">Regelafstand</string>
     <string name="customize_edit_screen">Taakscherm aanpassen</string>
     <string name="add_location">Locatie toevoegen</string>
-    <string name="remove">Verwijderen</string>
     <string name="geofence_radius">Geofence-straal</string>
     <string name="tags">Labels</string>
     <string name="date_shortcut_morning">Ochtend</string>
@@ -191,8 +190,6 @@
     <string name="tasker_create_task">Taak maken</string>
     <string name="tasker_list_notification">Lijst melding</string>
     <string name="pro_dashclock_extension">Dashclock extensie</string>
-    <string name="logout">Afmelden</string>
-    <string name="reinitialize_account">Herinitialiseren</string>
     <string name="action_create_new_task">Nieuwe taak aanmaken</string>
     <string name="show_description">Beschrijving weergeven</string>
     <string name="show_full_description">Volledige beschrijving weergeven</string>
@@ -227,7 +224,6 @@
     <string name="caldav_selection_description">Synchroniseren op eigen open source CalDAV-server of bij derden</string>
     <string name="etesync_selection_description">End-to-end versleuteld synchroniseren met EteSync</string>
     <string name="show_advanced_settings">Geavanceerde instellingen weergeven</string>
-    <string name="help_and_feedback">Help &amp; Terugkoppeling</string>
     <string name="documentation">Documentatie (website)</string>
     <string name="preferences_advanced">Geavanceerd</string>
     <string name="theme_system_default">Systeemstandaard</string>
@@ -317,14 +313,10 @@
     <string name="your_subscription_expired">Je abonnement is verlopen. Verleng je abonnement om deze dienst te hervatten.</string>
     <string name="background_location_permission_required">Tasks verzamelt locatiegegevens om locatie-gebaseerde herinneringen mogelijk te maken, zelfs als de app gesloten is of niet gebruikt wordt.</string>
     <string name="authorization_cancelled">Verificatie geannuleerd</string>
-    <string name="sign_in_with_google">Aanmelden met Google</string>
-    <string name="authentication_required">Verificatie verplicht</string>
     <string name="migrate_count">%s verplaatsen naar Tasks.org</string>
-    <string name="migrating_tasks">Taken migreren</string>
     <string name="decsync_selection_description">Synchroniseren op de interne opslag</string>
     <string name="copied_to_clipboard">%s gekopieerd naar klembord</string>
     <string name="app_password">App wachtwoord</string>
-    <string name="local_lists">Lokale lijsten</string>
     <string name="start_date">Begindatum</string>
     <string name="filter_criteria_unstarted">Niet-gestarte</string>
     <string name="no_start_date">Geen begindatum</string>
@@ -383,7 +375,6 @@
     <string name="tos_updated_title">We hebben onze gebruikersvoorwaarden bijgewerkt</string>
     <string name="accept">Accepteren</string>
     <string name="exit">Afsluiten</string>
-    <string name="email_to_task_address">Je e-mailadres</string>
     <string name="email_to_task">Taak maken per e-mail</string>
     <string name="per_list_sort_summary">Instellingen voor sorteren en groeperen voor iedere lijst apart bewaren</string>
     <string name="per_list_sort_title">Sorteren per lijst</string>

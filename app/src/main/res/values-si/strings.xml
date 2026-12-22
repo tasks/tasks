@@ -2,7 +2,6 @@
 <resources>
     <string name="custom_filter_is_subtask">උප කාර්යයක්වේද</string>
     <string name="custom_filter_has_subtask">උප කාර්යයන් ඇත</string>
-    <string name="local_lists">පවත්නා ලැයිස්තු</string>
     <string name="sort_modified_group">වෙනස් කරන ලද %s</string>
     <string name="sort_created_group">සැකසූ %s</string>
     <string name="filter_overdue">නියමිත දිනය පසුවූ</string>
@@ -37,8 +36,6 @@
     <string name="copied_to_clipboard">%s ක්ලිප් පුවරුවට පිටපත් කරන ලදි</string>
     <string name="app_password">යෙදුම් මුරපදය</string>
     <string name="migrate_count">%s Tasks.org වෙත ගෙන යන්න</string>
-    <string name="authentication_required">සත්‍යාපනය අවශ්‍යයි</string>
-    <string name="sign_in_with_google">Google සමඟ පුරනය වන්න</string>
     <string name="authorization_cancelled">අවසරය අවලංගු කරන ලදි</string>
     <string name="privacy">පෞද්ගලිකත්වය</string>
     <string name="open_source">විවෘත මූලාශ්‍රය</string>
@@ -286,9 +283,6 @@
     <string name="show_description">විස්තරය පෙන්වන්න</string>
     <string name="action_new_task">නව කාර්යයක්</string>
     <string name="action_create_new_task">නව කාර්යයක් සාදන්න</string>
-    <string name="reinitialize_account">නැවත ආරම්භ කරන්න</string>
-    <string name="logout">ඉවත් වන්න</string>
-    <string name="help_and_feedback">උදව් සහ ප්‍රතිපෝෂණ</string>
     <string name="help">උදව්</string>
     <string name="tasker_list_notification">ලැයිස්තු දැනුම්දීම</string>
     <string name="tasker_create_task">කාර්යය සාදන්න</string>
@@ -318,7 +312,6 @@
     <string name="date_shortcut_morning">උදෑසන</string>
     <string name="tags">ටැග්</string>
     <string name="location_radius_meters">%s මීටර්</string>
-    <string name="remove">ඉවත් කරන්න</string>
     <string name="add_location">ස්ථානය එක් කරන්න</string>
     <string name="customize_edit_screen">සංස්කරණ තිරය අභිරුචිකරණය කරන්න</string>
     <string name="row_spacing">පේළි පරතරය</string>
@@ -336,7 +329,6 @@
     <string name="widget_show_title">මාතෘකාව පෙන්වන්න</string>
     <string name="widget_show_settings">සැකසුම් පෙන්වන්න</string>
     <string name="widget_show_header">ශීර්ෂකය පෙන්වන්න</string>
-    <string name="migrating_tasks">සංක්‍රමණික කාර්යයන්</string>
     <string name="background_location">පසුබිම් ස්ථානය</string>
     <string name="foreground_location">පෙරබිම ස්ථානය</string>
     <string name="place_settings">ස්ථාන සැකසුම්</string>

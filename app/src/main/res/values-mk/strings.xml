@@ -175,7 +175,6 @@
     <string name="customize_edit_screen">Прилагоди екран за уредување</string>
     <string name="customize_edit_screen_summary">Прередете или отстранете полиња</string>
     <string name="add_location">Додај место</string>
-    <string name="remove">Отстрани</string>
     <string name="geofence_radius">Радиус на геоограда</string>
     <string name="location_radius_meters">%s м</string>
     <string name="tags">Ознаки</string>
@@ -245,11 +244,8 @@
     <string name="tasker_create_task">Создај задача</string>
     <string name="tasker_list_notification">Известување за список</string>
     <string name="help">Помош</string>
-    <string name="help_and_feedback">Помош и повратни информации</string>
     <string name="pro_dashclock_extension">Додаток за Dashclock</string>
-    <string name="logout">Одјави се</string>
     <string name="delete_tasks_warning">Ќе се избрише: %s. Ова не може да се врати!</string>
-    <string name="reinitialize_account">Иницијализирај повторно</string>
     <string name="action_create_new_task">Создај нова задача</string>
     <string name="action_new_task">Нова задача</string>
     <string name="show_description">Прикажи опис</string>
@@ -335,7 +331,6 @@
     <string name="sort_created_group">Создадено %s</string>
     <string name="sort_modified_group">Изменето %s</string>
     <string name="sort_completion_group">Завршено %s</string>
-    <string name="local_lists">Локални списоци</string>
     <string name="reset_sort_order">Ресетирај го редоследот</string>
     <string name="permission_read_tasks">Целосен пристап до базата на податоци на Tasks</string>
     <string name="permission_write_tasks">Додавање, менување и бришење на вашите задачи, списоци, ознаки и места</string>
@@ -362,14 +357,10 @@
     <string name="open_source">Отворен код</string>
     <string name="privacy">Приватност</string>
     <string name="authorization_cancelled">Овластувањето е откажано</string>
-    <string name="sign_in_with_google">Најави се со Google</string>
-    <string name="authentication_required">Потребна е автентикација</string>
-    <string name="migrating_tasks">Се преместуваат задачите</string>
     <string name="migrate_count">Премести %s во Tasks.org</string>
     <string name="app_password">Лозинка за апликација</string>
     <string name="copied_to_clipboard">%s е копирано во таблата со исечоци</string>
     <string name="email_to_task">Е-пошта во задача</string>
-    <string name="email_to_task_address">Вашата адреса за е-пошта</string>
     <string name="tasks_org_account_required">Потребна е сметка на Tasks.org</string>
     <string name="completed">Завршени</string>
     <string name="snackbar_task_completed">Задачата е завршена</string>

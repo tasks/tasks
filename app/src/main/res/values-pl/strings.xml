@@ -147,7 +147,6 @@
     <string name="row_spacing">Odstęp wierszy</string>
     <string name="customize_edit_screen">Dostosuj ekran edycji</string>
     <string name="add_location">Dodaj lokalizację</string>
-    <string name="remove">Usuń</string>
     <string name="geofence_radius">Promień</string>
     <string name="tags">Tagi</string>
     <string name="date_shortcut_morning">Rano</string>
@@ -200,8 +199,6 @@
     <string name="tasker_create_task">Stwórz zadanie</string>
     <string name="tasker_list_notification">Lista powiadomień</string>
     <string name="help">Pomoc</string>
-    <string name="logout">Wyloguj</string>
-    <string name="reinitialize_account">Powiąż ponownie</string>
     <string name="action_create_new_task">Stwórz nowe zadanie</string>
     <string name="show_description">Pokaż opis</string>
     <string name="show_full_description">Pokaż pełen opis</string>
@@ -233,7 +230,6 @@
     <string name="caldav_selection_description">Synchronizacja oparta na otwartych standardach</string>
     <string name="etesync_selection_description">Szyfrowana synchronizacja end-to-end</string>
     <string name="show_advanced_settings">Pokaż ustawienia zaawansowane</string>
-    <string name="help_and_feedback">Pomoc i opinie</string>
     <string name="documentation">Dokumentacja</string>
     <string name="preferences_advanced">Zaawansowane</string>
     <string name="theme_system_default">Domyślny systemowy</string>
@@ -320,17 +316,13 @@
     <string name="always_display_full_date">Pokaż pełną datę</string>
     <string name="cancel">Anuluj</string>
     <string name="ok">OK</string>
-    <string name="authentication_required">Wymagane uwierzytelnienie</string>
-    <string name="sign_in_with_google">Zaloguj z Google</string>
     <string name="background_location_permission_required">Tasks zbiera dane o lokalizacji, nawet gdy aplikacja jest zamknięta lub nie jest używana - to jest potrzebne dla przypomnień opartych o lokalizację.</string>
     <string name="copied_to_clipboard">%s skopiowano do schowka</string>
     <string name="app_password">Hasło aplikacji</string>
     <string name="migrate_count">Przenieś %s do Tasks.org</string>
-    <string name="migrating_tasks">Migrowanie zadań</string>
     <string name="authorization_cancelled">Autoryzacja anulowana</string>
     <string name="your_subscription_expired">Twoja subskrypcja wygasła. Zasubskrybuj teraz, aby wznowić usługę.</string>
     <string name="decsync_selection_description">Synchronizacja oparta na plikach</string>
-    <string name="local_lists">Listy lokalne</string>
     <string name="filter_criteria_unstarted">Nierozpoczęte</string>
     <string name="filter_any_start_date">Dowolna data rozpoczęcia</string>
     <string name="no_start_date">Bez daty rozpoczęcia</string>

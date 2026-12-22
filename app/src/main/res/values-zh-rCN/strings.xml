@@ -137,7 +137,6 @@
     <string name="font_size">字体大小</string>
     <string name="row_spacing">行间距</string>
     <string name="customize_edit_screen">自定义编辑屏幕</string>
-    <string name="remove">移除</string>
     <string name="tags">标签</string>
     <string name="date_shortcut_morning">上午</string>
     <string name="date_shortcut_afternoon">下午</string>
@@ -191,8 +190,6 @@
     <string name="tasker_list_notification">列出通知</string>
     <string name="help">帮助</string>
     <string name="pro_dashclock_extension">Dashclock 扩展</string>
-    <string name="logout">退出登录</string>
-    <string name="reinitialize_account">重新初始化</string>
     <string name="action_create_new_task">新建任务</string>
     <string name="show_description">显示描述</string>
     <string name="show_full_description">显示完整描述</string>
@@ -225,7 +222,6 @@
     <string name="caldav_selection_description">基于开放的互联网标准的同步</string>
     <string name="etesync_selection_description">端到端加密的同步</string>
     <string name="show_advanced_settings">显示高级设置</string>
-    <string name="help_and_feedback">帮助和反馈</string>
     <string name="documentation">文档</string>
     <string name="preferences_advanced">高级</string>
     <string name="theme_system_default">系统默认</string>
@@ -315,14 +311,10 @@
     <string name="your_subscription_expired">你的订阅已到期。现在订阅即可恢复服务。</string>
     <string name="background_location_permission_required">Tasks 收集位置数据，以启用基于位置的提醒，即使应用已关闭或未使用。</string>
     <string name="authorization_cancelled">授权被取消</string>
-    <string name="sign_in_with_google">使用 Google 登录</string>
-    <string name="authentication_required">需要身份验证</string>
     <string name="migrate_count">移动 %s 到 Tasks.org</string>
-    <string name="migrating_tasks">正在迁移任务</string>
     <string name="decsync_selection_description">基于文件的同步</string>
     <string name="copied_to_clipboard">%s 已复制到剪贴板</string>
     <string name="app_password">应用密码</string>
-    <string name="local_lists">本地清单</string>
     <string name="start_date">开始日期</string>
     <string name="filter_criteria_unstarted">尚未开始</string>
     <string name="no_start_date">无开始日期</string>
@@ -382,7 +374,6 @@
     <string name="import_failed">导入失败</string>
     <string name="import_failed_message">无法读取备份文件</string>
     <string name="banner_subscription_required_body">支付您想支付的金额解锁 %s 同步</string>
-    <string name="email_to_task_address">您的电子邮件地址</string>
     <string name="email_to_task">邮件转任务</string>
     <string name="per_list_sort_title">清单单独排序</string>
     <string name="per_list_sort_summary">记住每个清单不同的排序和分组设置</string>

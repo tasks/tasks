@@ -139,7 +139,6 @@
     <string name="row_spacing">Espacement des lignes</string>
     <string name="customize_edit_screen">Personnaliser l\'écran d\'édition</string>
     <string name="add_location">Ajouter un emplacement</string>
-    <string name="remove">Retirer</string>
     <string name="geofence_radius">Rayon de la barrière géographique</string>
     <string name="date_shortcut_morning">Matin</string>
     <string name="date_shortcut_afternoon">Après-midi</string>
@@ -192,8 +191,6 @@
     <string name="tasker_list_notification">Notification de liste</string>
     <string name="help">Aide</string>
     <string name="pro_dashclock_extension">Extension du tableau de bord</string>
-    <string name="logout">Se déconnecter</string>
-    <string name="reinitialize_account">Réinitialiser</string>
     <string name="action_create_new_task">Créer une nouvelle tâche</string>
     <string name="show_description">Afficher la description</string>
     <string name="show_full_description">Afficher la description complète</string>
@@ -233,7 +230,6 @@
     <string name="caldav_selection_description">Synchronisation basée sur des normes d\'Internet ouvertes</string>
     <string name="etesync_selection_description">Synchronisation du chiffrement de bout en bout</string>
     <string name="show_advanced_settings">Afficher les paramètres avancés</string>
-    <string name="help_and_feedback">Aide et remarques</string>
     <string name="documentation">Documentation</string>
     <string name="preferences_advanced">Avancé</string>
     <string name="theme_system_default">Valeur par défaut du système</string>
@@ -323,14 +319,10 @@
     <string name="your_subscription_expired">Votre abonnement a expiré. Veuillez vous réabonnez dès maintenant pour reprendre le service.</string>
     <string name="background_location_permission_required">Tasks collecte des données de localisation pour permettre des rappels basés sur les emplacements, même lorsque l\'application est fermée ou non utilisée.</string>
     <string name="authorization_cancelled">Autorisation annulée</string>
-    <string name="sign_in_with_google">Connectez-vous avec Google</string>
-    <string name="authentication_required">Authentification requise</string>
     <string name="migrate_count">Déplacer %s vers Tasks.org</string>
-    <string name="migrating_tasks">Migration de tâches</string>
     <string name="decsync_selection_description">Synchronisation basée sur les fichiers</string>
     <string name="copied_to_clipboard">%s copié dans le presse-papiers</string>
     <string name="app_password">Mot de passe de l\'application</string>
-    <string name="local_lists">Listes locales</string>
     <string name="start_date">Date de départ</string>
     <string name="filter_criteria_unstarted">Pas débutées</string>
     <string name="no_start_date">Pas de date de début</string>
@@ -391,7 +383,6 @@
     <string name="import_failed">Échec de l\'importation</string>
     <string name="banner_subscription_required_body">Payez ce que vous voulez pour déverrouiller la synchronisation %s</string>
     <string name="email_to_task">Courriel en tâche</string>
-    <string name="email_to_task_address">Votre adresse électronique</string>
     <string name="per_list_sort_title">Tri par liste</string>
     <string name="per_list_sort_summary">Mémoriser les paramètres de tri et de regroupement pour chaque liste séparément</string>
     <string name="p_per_list_sort">per_list_sort</string>

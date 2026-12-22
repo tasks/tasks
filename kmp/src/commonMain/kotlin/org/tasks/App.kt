@@ -156,6 +156,7 @@ import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.deletions
 import org.koin.compose.viewmodel.koinViewModel
 import org.tasks.analytics.AnalyticsEvents
+import org.tasks.analytics.Constants
 import org.tasks.analytics.Reporting
 import org.tasks.analytics.rememberPaywallAnalytics
 import org.tasks.auth.TasksServerEnvironment
@@ -1121,7 +1122,7 @@ fun App(
                                     )
                                     reporting.logEvent(
                                         AnalyticsEvents.SYNC_ADD_ACCOUNT,
-                                        AnalyticsEvents.PARAM_TYPE to "local",
+                                        AnalyticsEvents.PARAM_TYPE to Constants.SYNC_TYPE_LOCAL,
                                     )
                                     appViewModel.continueWithoutSync()
                                 }

@@ -43,8 +43,6 @@ class DefaultFilterProvider @Inject constructor(
                 ?.takeIf { it.isWritable }
                 ?: getAnyList()
 
-    fun setLastViewedFilter(filter: Filter) = setFilterPreference(filter, R.string.p_last_viewed_list)
-
     private suspend fun getLastViewedFilter() = getFilterFromPreference(R.string.p_last_viewed_list)
 
     suspend fun getDefaultOpenFilter() = getFilterFromPreference(R.string.p_default_open_filter)

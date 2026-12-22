@@ -154,7 +154,6 @@
     <string name="font_size">Skriftstørrelse</string>
     <string name="customize_edit_screen">Tilpass redigeringsskjerm</string>
     <string name="add_location">Legg til sted</string>
-    <string name="remove">Fjern</string>
     <string name="geofence_radius">Radius for geogjerde</string>
     <string name="location_radius_meters">%s m</string>
     <string name="date_shortcut_morning">Morgen</string>
@@ -204,8 +203,6 @@
     <string name="tasker_list_notification">Listemerknad</string>
     <string name="help">Hjelp</string>
     <string name="pro_dashclock_extension">Dashclock-utvidelse</string>
-    <string name="logout">Logg ut</string>
-    <string name="reinitialize_account">Last inn på ny</string>
     <string name="action_create_new_task">Opprett nytt gjøremål</string>
     <string name="show_description">Vis beskrivelse</string>
     <string name="show_full_description">Vis full beskrivelse</string>
@@ -230,7 +227,6 @@
     <string name="subtasks">Gjøremålssteg</string>
     <string name="display_name">Visningsnavn</string>
     <string name="show_advanced_settings">Vis avanserte innstillinger</string>
-    <string name="help_and_feedback">Hjelp og tilbakemelding</string>
     <string name="documentation">Dokumentasjon</string>
     <string name="preferences_advanced">Avansert</string>
     <string name="theme_system_default">Systemforvalg</string>
@@ -321,14 +317,10 @@
     <string name="ok">OK</string>
     <string name="your_subscription_expired">Ditt abonnement har utløpt. Abonner nå for å fortsette tjenesten.</string>
     <string name="background_location_permission_required">Tasks samler posisjonsdata for å kunne utløse posisjonsbaserte påminnelser, selv når programmet er lukket eller ikke i bruk.</string>
-    <string name="sign_in_with_google">Logg inn med Google</string>
     <string name="authorization_cancelled">Identietsbekreftelse avbrutt</string>
-    <string name="authentication_required">Identitetsbekreftelse kreves</string>
-    <string name="migrating_tasks">Flytting av gjøremål</string>
     <string name="migrate_count">Flytt %s til Tasks.org</string>
     <string name="decsync_selection_description">Filbasert synkronisering</string>
     <string name="app_password">Programpassord</string>
-    <string name="local_lists">Lokale lister</string>
     <string name="copied_to_clipboard">%s kopiert til utklippstavlen</string>
     <string name="filter_criteria_unstarted">Ikke startet</string>
     <string name="filter_any_start_date">Vilkårlig startdato</string>

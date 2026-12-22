@@ -7,14 +7,10 @@
   <string name="app_package">org.tasks</string>
   <string name="backup_api_key">AEdPqrEAAAAI49v5bBusi_bq1bgLBB1LIsepNV0eBrFkQrBZkw</string>
   <string name="FSA_label">Tasks Shortcut</string>
-  <string name="caldav">CalDAV</string>
-  <string name="etesync">EteSync</string>
   <string name="davx5">DAVx⁵</string>
   <string name="decsync">DecSync CC</string>
   <string name="tasks_org">Tasks.org</string>
   <string name="tasks_org_account">Tasks.org Cloud</string>
-  <string name="gtasks_GPr_header">Google Tasks</string>
-  <string name="microsoft">Microsoft To&#xA0;Do</string>
   <string name="etebase_url">https://api.etebase.com/partner/tasksorg/</string>
   <string name="help_url_sync">https://tasks.org/sync</string>
 
@@ -318,8 +314,6 @@
   <string name="param_sku">sku</string>
   <string name="param_action">action</string>
   <string name="param_label">label</string>
-  <string name="param_selection">selection</string>
-  <string name="event_sync_add_account">sync_add_account</string>
   <string name="event_initial_sync_complete">initial_sync_complete</string>
   <string name="param_task_count">task_count</string>
   <string name="param_import_count">import_count</string>
@@ -334,13 +328,9 @@
   <string name="event_request_review">request_review</string>
   <string name="event_create_shortcut">create_shortcut</string>
   <string name="event_create_widget">create_widget</string>
-  <string name="event_add_account">add_account</string>
   <string name="param_source">source</string>
   <string name="event_accept_tos">accept_tos</string>
   <string name="event_accept_tos_update">accept_tos_update</string>
-  <string name="event_onboarding_complete">onboarding_complete</string>
-  <string name="event_onboarding_name_your_price">onboarding_name_your_price</string>
-  <string name="event_screen_settings">screen_settings</string>
   <string name="event_create_tag">create_tag</string>
   <string name="event_create_filter">create_filter</string>
   <string name="event_create_place">create_place</string>
@@ -353,13 +343,8 @@
   <string name="param_widget_id">widget_id</string>
   <string name="event_multi_select">multi_select</string>
   <string name="param_count">count</string>
-  <string name="event_screen_welcome">screen_welcome</string>
-  <string name="event_screen_add_account">screen_add_account</string>
-  <string name="event_settings_navigation">settings_navigation</string>
-  <string name="event_pro_card">pro_card</string>
   <string name="param_key">key</string>
   <string name="param_type">type</string>
-  <string name="param_screen">screen</string>
   <string name="param_error">error</string>
   <string name="param_value">value</string>
   <string name="p_picker_mode_date">picker_mode_date</string>

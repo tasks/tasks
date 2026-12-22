@@ -34,10 +34,6 @@
     <string name="copied_to_clipboard">%s คัดลอกไปยังคลิปบอร์ดแล้ว</string>
     <string name="app_password">รหัสผ่านของแอป</string>
     <string name="migrate_count">ย้าย %s ไปยัง Tasks.org</string>
-    <string name="migrating_tasks">กําลังโยกย้ายงาน</string>
-    <string name="authentication_required">ต้องการการรับรองความถูกต้อง</string>
-    <string name="sign_in_with_google">ลงชื่อเข้าใช้ด้วย Google</string>
-    <string name="logout">ออกจากระบบ</string>
     <string name="authorization_cancelled">ยกเลิกการตรวจสอบแล้ว</string>
     <string name="privacy">ข้อมูลส่วนบุคคล</string>
     <string name="open_source">เปิดแหล่งที่มา</string>
@@ -60,7 +56,6 @@
     <string name="automatic_backups">การสํารองข้อมูลอัตโนมัติ</string>
     <string name="permission_read_tasks">การเข้าถึงฐานข้อมูลงานอย่างเต็มรูปแบบ</string>
     <string name="reset_sort_order">รีเซ็ตการเรียงลำดับ</string>
-    <string name="local_lists">รายการท้องถิ่น</string>
     <string name="sort_modified_group">แก้ไข %s</string>
     <string name="sort_created_group">สร้าง %s แล้ว</string>
     <string name="support_development_subscribe">ปลดล็อกคุณสมบัติเพิ่มเติมและสนับสนุนซอฟต์แวร์โอเพ่นซอร์ส</string>
@@ -108,9 +103,7 @@
     <string name="show_description">แสดงคำอธิบาย</string>
     <string name="action_new_task">งานใหม่</string>
     <string name="action_create_new_task">สร้างงานใหม่</string>
-    <string name="reinitialize_account">เตรียมใช้งานใหม่</string>
     <string name="pro_dashclock_extension">ส่วนขยาย Dashclock</string>
-    <string name="help_and_feedback">ความช่วยเหลือและคําติชม</string>
     <string name="help">วิธีใช้</string>
     <string name="tasker_list_notification">รายการแจ้งเตือน</string>
     <string name="tasker_create_task">สร้างงาน</string>
@@ -173,7 +166,6 @@
     <string name="tags">แท็ก</string>
     <string name="location_radius_meters">%s เมตร</string>
     <string name="geofence_radius">รัศมี</string>
-    <string name="remove">ลบ</string>
     <string name="add_location">เพิ่มตําแหน่งที่ตั้ง</string>
     <string name="customize_edit_screen">กําหนดหน้าจอแก้ไขเอง</string>
     <string name="row_spacing">ระยะห่างระหว่างแถว</string>

@@ -54,9 +54,6 @@
     <string name="copied_to_clipboard">Đã sao chép %s vào bộ nhớ tạm</string>
     <string name="app_password">Mật khẩu ứng dụng</string>
     <string name="migrate_count">Di chuyển %s đến Tasks.org</string>
-    <string name="migrating_tasks">Đang di cư các công việc</string>
-    <string name="authentication_required">Yêu cầu xác thực</string>
-    <string name="sign_in_with_google">Đăng nhập bằng Google</string>
     <string name="authorization_cancelled">Đã huỷ xác thực</string>
     <string name="privacy">Riêng tư</string>
     <string name="open_source">Mã nguồn mở</string>
@@ -79,7 +76,6 @@
     <string name="automatic_backups">Sao lưu tự động</string>
     <string name="permission_read_tasks">Truy cập đầy đủ vào cơ sở dữ liệu của Tasks</string>
     <string name="reset_sort_order">Đặt lại thứ tự sắp xếp</string>
-    <string name="local_lists">Danh sách cục bộ</string>
     <string name="sort_modified_group">Đã sửa đổi %s</string>
     <string name="sort_created_group">Đã tạo %s</string>
     <string name="support_development_subscribe">Mở khoá các tính năng bổ sung và hỗ trợ phần mềm mã nguồn mở</string>
@@ -156,10 +152,7 @@
     <string name="show_description">Hiện mô tả</string>
     <string name="action_new_task">Công việc mới</string>
     <string name="action_create_new_task">Tạo công việc mới</string>
-    <string name="reinitialize_account">Khởi tạo lại</string>
-    <string name="logout">Đăng xuất</string>
     <string name="pro_dashclock_extension">Phần mở rộng Dashclock</string>
-    <string name="help_and_feedback">Trợ giúp &amp; phản hồi</string>
     <string name="help">Trợ giúp</string>
     <string name="tasker_list_notification">Thông báo danh sách</string>
     <string name="tasker_create_task">Tạo công việc</string>
@@ -225,7 +218,6 @@
     <string name="tags">Thẻ</string>
     <string name="location_radius_meters">%s m</string>
     <string name="geofence_radius">Bán kính</string>
-    <string name="remove">Xoá</string>
     <string name="add_location">Thêm vị trí</string>
     <string name="customize_edit_screen">Tuỳ biến màn hình chỉnh sửa</string>
     <string name="row_spacing">Khoảng cách hàng</string>

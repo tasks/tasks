@@ -105,7 +105,6 @@
     <string name="miscellaneous">Různé</string>
     <string name="enabled">Povoleno</string>
     <string name="font_size">Velikost písma</string>
-    <string name="remove">Odstranit</string>
     <string name="tags">Štítky</string>
     <string name="date_shortcut_morning">Ráno</string>
     <string name="date_shortcut_afternoon">Odpoledne</string>
@@ -202,9 +201,7 @@
     <string name="tasker_list_notification">Vypsat upozornění</string>
     <string name="help">Nápověda</string>
     <string name="icon">Ikona</string>
-    <string name="help_and_feedback">Nápověda a zpětná vazba</string>
     <string name="pro_dashclock_extension">Dashclock rozšíření</string>
-    <string name="logout">Odhlásit se</string>
     <string name="action_create_new_task">Vytvořit nový úkol</string>
     <string name="show_description">Zobrazit popis</string>
     <string name="show_full_description">Zobrazit celý popis</string>
@@ -311,11 +308,9 @@
     <string name="automatic_backups">Automatické zálohování</string>
     <string name="permission_read_tasks">Plný přístup k databázi Tasks</string>
     <string name="reset_sort_order">Obnovit řazení</string>
-    <string name="local_lists">Seznamy jen na tomto zařízení</string>
     <string name="sort_modified_group">Změněno %s</string>
     <string name="sort_created_group">Vytvořeno %s</string>
     <string name="background_location_permission_required">Tato aplikace sbírá údaje o Vaší poloze, aby fungovala upozornění podle polohy i když aplikaci zrovna nepoužíváte.</string>
-    <string name="reinitialize_account">Znovu inicializovat</string>
     <string name="custom_filter_is_subtask">Je podúkol</string>
     <string name="custom_filter_has_subtask">Má podúkoly</string>
     <string name="chip_appearance">Vzhled známek</string>
@@ -325,9 +320,6 @@
     <string name="copied_to_clipboard">%s zkopírováno do schránky</string>
     <string name="app_password">Heslo k aplikaci</string>
     <string name="migrate_count">Přesunout %s do Tasks.org</string>
-    <string name="migrating_tasks">Probíhá přesouvání úkolů</string>
-    <string name="authentication_required">Je vyžadováno ověření se</string>
-    <string name="sign_in_with_google">Přihlášení přes Google</string>
     <string name="authorization_cancelled">Autorizace zrušena</string>
     <string name="privacy">Soukromí</string>
     <string name="open_source">Otevřený zdrojový kód</string>
@@ -391,7 +383,6 @@
     <string name="import_failed_message">Nepodařilo se přečíst soubor zálohy</string>
     <string name="banner_subscription_required_body">Zaplaťte, kolik chcete, pro odemknutí synchronizace %s</string>
     <string name="email_to_task">E-mail na úkol</string>
-    <string name="email_to_task_address">Vaše e-mailová adresa</string>
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="per_list_sort_title">Řazení dle seznamu</string>
     <string name="per_list_sort_summary">Zapamatovat si nastavení řazení a skupin zvlášť pro každý seznam</string>

@@ -8,7 +8,6 @@ import com.google.api.client.googleapis.json.GoogleJsonResponseException
 import com.google.api.services.drive.model.File
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import org.tasks.LocalBroadcastManager
 import org.tasks.R
 import org.tasks.Strings.isNullOrEmpty
 import org.tasks.analytics.Firebase
@@ -33,7 +32,6 @@ class DriveUploader @AssistedInject constructor(
         firebase: Firebase,
         invokers: InvokerFactory,
         private val preferences: Preferences,
-        private val localBroadcastManager: LocalBroadcastManager
 ) : BaseWorker(context, workerParams, firebase) {
     private val drive = invokers.getDriveInvoker()
 
@@ -46,7 +44,6 @@ class DriveUploader @AssistedInject constructor(
             drive.createFile(folder.id, uri)
                     ?.let(BackupConstants::getTimestamp)
                     ?.let { preferences.setLong(R.string.p_backups_drive_last, it) }
-            localBroadcastManager.broadcastPreferenceRefresh()
             if (inputData.getBoolean(EXTRA_PURGE, false)) {
                 drive
                         .getFilesByPrefix(folder.id, "auto.")

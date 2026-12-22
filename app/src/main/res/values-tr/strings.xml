@@ -142,7 +142,6 @@
     <string name="row_spacing">Satır aralığı</string>
     <string name="customize_edit_screen">Düzenleme ekranını özelleştir</string>
     <string name="add_location">Konum ekle</string>
-    <string name="remove">Kaldır</string>
     <string name="geofence_radius">Coğrafi sınır yarıçapı</string>
     <string name="tags">Etiketler</string>
     <string name="date_shortcut_morning">Sabah</string>
@@ -196,8 +195,6 @@
     <string name="tasker_list_notification">Bildirimi listele</string>
     <string name="help">Yardım</string>
     <string name="pro_dashclock_extension">Dashclock eklentisi</string>
-    <string name="logout">Oturumu kapat</string>
-    <string name="reinitialize_account">Yeniden başlat</string>
     <string name="action_create_new_task">Yeni görev oluştur</string>
     <string name="show_description">Açıklamayı göster</string>
     <string name="show_full_description">Tam açıklamayı göster</string>
@@ -227,7 +224,6 @@
     <string name="caldav_selection_description">Açık internet standartlarında eşzamanlama</string>
     <string name="etesync_selection_description">Uçtan uca şifreli eşzamanlama</string>
     <string name="show_advanced_settings">Gelişmiş ayarları göster</string>
-    <string name="help_and_feedback">Yardım ve geri bildirim</string>
     <string name="documentation">Belgelendirme</string>
     <string name="preferences_advanced">Gelişmiş</string>
     <string name="theme_system_default">Sistem öntanımlısı</string>
@@ -317,14 +313,10 @@
     <string name="background_location_permission_required">Tasks, kapalıyken veya kullanılmazken de konuma dayalı anımsatmaları etkinleştirmek için konum verisi toplar.</string>
     <string name="your_subscription_expired">Aboneliğinizin süresi doldu. Hizmeti sürdürmek için şimdi abone olun.</string>
     <string name="authorization_cancelled">Yetkilendirme iptal edildi</string>
-    <string name="sign_in_with_google">Google ile oturum aç</string>
-    <string name="authentication_required">Kimlik doğrulama gerekli</string>
     <string name="migrate_count">%s taneyi Tasks.org\'a taşı</string>
-    <string name="migrating_tasks">Görevler göç ediliyor</string>
     <string name="decsync_selection_description">Dosya tabanlı eşzamanlama</string>
     <string name="copied_to_clipboard">%s panoya kopyalandı</string>
     <string name="app_password">Uygulama parolası</string>
-    <string name="local_lists">Yerel listeler</string>
     <string name="start_date">Başlangıç tarihi</string>
     <string name="filter_criteria_unstarted">Başlamadı</string>
     <string name="no_start_date">Başlangıç tarihi yok</string>
@@ -385,7 +377,6 @@
     <string name="import_failed_message">Yedek dosyası okunamadı</string>
     <string name="banner_subscription_required_body">%s eşzamanlama kilidini açmak için dilediğinizi ödeyin</string>
     <string name="email_to_task">E-postayla görev</string>
-    <string name="email_to_task_address">E-posta adresiniz</string>
     <string name="per_list_sort_title">Liste başına sıralama</string>
     <string name="per_list_sort_summary">Her liste için sıra ve küme ayarlarını ayrı ayrı anımsa</string>
     <string name="read_more">Daha çoğunu oku</string>

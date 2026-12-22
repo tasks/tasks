@@ -73,10 +73,6 @@ open class ProCardViewModel(
         .map { it?.proCard ?: unloadedProCardState }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unloadedProCardState)
 
-    val filteredAccounts: StateFlow<List<CaldavAccount>> = state
-        .map { it?.accounts.orEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
     private val unloadedProCardState: ProCardState
         get() = deriveProCardState(emptyList(), null, null, false, null)
 

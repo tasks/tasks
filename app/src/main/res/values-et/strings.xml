@@ -99,7 +99,6 @@
     <string name="row_spacing">Reavahed</string>
     <string name="customize_edit_screen">Kohanda muutmise vaadet</string>
     <string name="add_location">Lisa asukoht</string>
-    <string name="remove">Eemalda</string>
     <string name="geofence_radius">Geofence\'i raadius</string>
     <string name="location_radius_meters">%s m</string>
     <string name="tags">Sildid</string>
@@ -144,7 +143,6 @@
     <string name="tasker_create_task">Loo ülesanne</string>
     <string name="help">Abiinfo</string>
     <string name="pro_dashclock_extension">Dashclock laiendused</string>
-    <string name="logout">Logi välja</string>
     <string name="action_create_new_task">Loo uus ülesanne</string>
     <string name="show_description">Näita kirjeldust</string>
     <string name="show_full_description">Näita täielikku kirjeldust</string>
@@ -186,7 +184,6 @@
     <string name="filter_high_priority">Kõrge prioriteet</string>
     <string name="filter_medium_priority">Keskmine prioriteet</string>
     <string name="open_source">Avatud lähtekood</string>
-    <string name="authentication_required">Vajalik on autoriseerimine</string>
     <string name="subtasks">Alamülesanne</string>
     <string name="widget_show_menu">Kuva menüü</string>
     <string name="widget_show_title">Kuva pealkirja</string>
@@ -234,7 +231,6 @@
     <string name="filter_today_only">Ainult täna</string>
     <string name="filter_no_priority">Prioriteedita</string>
     <string name="filter_criteria_unstarted">Alustamata</string>
-    <string name="local_lists">Seadme loendid</string>
     <string name="backups_ignore_warnings_summary">Eira varundushoiatusi, kui sa koopiaid ei vaja või sul on varundamiseks enda lahendus</string>
     <plurals name="repeat_times">
         <item quantity="one">kord</item>
@@ -242,13 +238,11 @@
     </plurals>
     <string name="widget_due_date_after_title">Pealkirja järel</string>
     <string name="authorization_cancelled">Autoriseerimine tühisatud</string>
-    <string name="migrating_tasks">Ülesanded on kolimisel</string>
     <string name="decsync_selection_description">Failipõhine sünkrooniseerimine</string>
     <string name="app_password">Rakenduse salasõna</string>
     <string name="TEA_creation_date">Loomise kuupäev</string>
     <string name="header_spacing">Reavahe</string>
     <string name="widget_show_dividers">Kuva eraldajad</string>
-    <string name="help_and_feedback">Abi ja tagasiside</string>
     <string name="ok">OK</string>
     <string name="cancel">Tühista</string>
     <string name="now">Kohe</string>
@@ -312,7 +306,6 @@
         <item quantity="other">%d tundi</item>
     </plurals>
     <string name="no_app_found">Rakendus ei osanud selle päringuga midagi ette võtta</string>
-    <string name="reinitialize_account">Initsialiseeri uuesti</string>
     <string name="location_arrived">Saabusid: %s</string>
     <string name="restart_required">Selle muudatuse jõustamiseks käivita Tasks uuesti</string>
     <string name="show_edit_screen_without_unlock_summary">Võimaldab kiirseadistuste paani kasutamist ilma lukustust eemaldamata</string>
@@ -332,7 +325,6 @@
     <string name="badges_description">Näita ülesannete arvu Tasks rakenduse ikoonil. Palun arvesta et kõik avalehed ja käivitajad ei toeta seda võimalust.</string>
     <string name="copy_multiple_tasks_confirmation">%s on kopeeritud</string>
     <string name="show_edit_screen_without_unlock">Näita muutmisvaadet ka ilma lukustust eemaldamata</string>
-    <string name="sign_in_with_google">Logi sisse Google\'i kasutajakontoga</string>
     <string name="filter_eisenhower_box_2">Tähtis ja mittekiire</string>
     <string name="migrate_count">Teisalda %s teenusesse Tasks.org</string>
     <string name="sort_completion_group">Lõpetatud %s</string>
@@ -384,7 +376,6 @@
     <string name="import_failed_message">Varukoopia faili lugemine ei õnnestunud</string>
     <string name="banner_subscription_required_body">%s rakenduse sünkroonimisfunktsionaalsuse kasutamiseks maksa sulle sobiv summa</string>
     <string name="email_to_task">E-kiri ülesandeks</string>
-    <string name="email_to_task_address">Sinu e-posti aadress</string>
     <string name="per_list_sort_title">Loendikohane järjestus</string>
     <string name="per_list_sort_summary">Järjestuse ja rühmitamise seadistused jäävad salvestuvad iga loendi puhul eraldi</string>
     <string name="read_more">Loe lisaks</string>

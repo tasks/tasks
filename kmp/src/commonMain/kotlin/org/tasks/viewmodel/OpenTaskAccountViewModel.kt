@@ -65,11 +65,6 @@ open class OpenTaskAccountViewModel(
         accountId.value = id
     }
 
-    fun setAccount(account: CaldavAccount) {
-        seedFrom(account)
-        accountId.value = account.id
-    }
-
     private fun seedFrom(account: CaldavAccount) {
         seededAccountId = account.id
         _loaded.value = true

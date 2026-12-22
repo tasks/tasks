@@ -119,7 +119,6 @@
     <string name="font_size">Tamaño da fonte</string>
     <string name="row_spacing">Espazado de fila</string>
     <string name="customize_edit_screen">Personalizar pantalla de edición</string>
-    <string name="remove">Borrar</string>
     <string name="tags">Etiquetas</string>
     <string name="date_shortcut_morning">Mañá</string>
     <string name="date_shortcut_afternoon">Tarde</string>
@@ -217,9 +216,6 @@
     <string name="calendar_event_created">Creouse o evento no calendario para %s</string>
     <string name="select_all">Escoller todo</string>
     <string name="help">Axuda</string>
-    <string name="help_and_feedback">Axuda e soporte</string>
-    <string name="sign_in_with_google">Acceso con Google</string>
-    <string name="authentication_required">Precísase autenticación</string>
     <string name="share">Compartir</string>
     <string name="settings_default">Predefinido</string>
     <string name="migrate_count">Mover %s a Tasks.org</string>
@@ -251,15 +247,12 @@
     <string name="sort_modified_group">Modificada %s</string>
     <string name="last_backup_never">nunca</string>
     <string name="device_settings">Configuracións de dispositivo</string>
-    <string name="migrating_tasks">Migrando as tarefas</string>
     <string name="multi_select_reschedule">Reprogramar</string>
     <string name="SSD_sort_my_order">O meu pedido</string>
     <string name="TEA_control_location">Posición</string>
     <string name="move">Mocer</string>
     <string name="widget_due_date_hidden">Agochar</string>
     <string name="password">Contrasinal</string>
-    <string name="logout">Saír</string>
-    <string name="reinitialize_account">Reiniciar</string>
     <string name="action_new_task">Nova tarefa</string>
     <string name="open_map">Abri mapa</string>
     <string name="back">Atrás</string>
@@ -294,7 +287,6 @@
     <string name="filter_after_today">Despois de hoxe</string>
     <string name="filter_no_tags">Sen etiquetas</string>
     <string name="filter_eisenhower_box_3">Non importantes e urxentes</string>
-    <string name="local_lists">Listas locais</string>
     <string name="reset_sort_order">Reiniciar a forma de ordenar</string>
     <string name="automatic_backups">Copias de seguranza automáticas</string>
     <string name="foreground_location">Posición por defecto</string>

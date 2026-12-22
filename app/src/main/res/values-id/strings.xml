@@ -104,7 +104,6 @@
     <string name="row_spacing">Spasi baris</string>
     <string name="customize_edit_screen">Kostumisasi layar sunting</string>
     <string name="add_location">Tambah lokasi</string>
-    <string name="remove">Hapus</string>
     <string name="location_radius_meters">%s m</string>
     <string name="tags">Tag</string>
     <string name="date_shortcut_morning">Pagi</string>
@@ -174,8 +173,6 @@
     <string name="tasker_create_task">Buat tugas</string>
     <string name="help">Bantuan</string>
     <string name="pro_dashclock_extension">Ekstensi Dashclock</string>
-    <string name="logout">Keluar</string>
-    <string name="reinitialize_account">Inisialisasi ulang</string>
     <string name="action_create_new_task">Buat tugas baru</string>
     <string name="show_description">Tampilkan deskripsi</string>
     <string name="show_full_description">Tampilkan seruluh deskripsi</string>
@@ -193,7 +190,6 @@
     <string name="etesync_selection_description">Enkripsi klien-ke-klien bersumber terbuka</string>
     <string name="theme_wallpaper">Latar</string>
     <string name="show_advanced_settings">Tampilkan pengaturan lanjutan</string>
-    <string name="help_and_feedback">Bantuan &amp; umpanbalik</string>
     <string name="documentation">Dokumentasi</string>
     <string name="preferences_advanced">Lanjutan</string>
     <string name="actfm_picture_clear">Hapus Gambar</string>
@@ -249,9 +245,6 @@
     <string name="copied_to_clipboard">%s disalin ke papan klip</string>
     <string name="app_password">Kata sandi aplikasi</string>
     <string name="migrate_count">Pindahkan %s ke Tasks.org</string>
-    <string name="migrating_tasks">Memindahkan tugas</string>
-    <string name="authentication_required">Otentikasi diperlukan</string>
-    <string name="sign_in_with_google">Masuk dengan Google</string>
     <string name="authorization_cancelled">Otorisasi dibatalkan</string>
     <string name="your_subscription_expired">Langganan Anda telah berakhir. Berlangganan kembali untuk melanjutkan layanan.</string>
     <string name="custom_filter_is_subtask">Adalah subtugas</string>
@@ -271,7 +264,6 @@
     <string name="automatic_backups">Pencadangan otomatis</string>
     <string name="permission_read_tasks">Akses penuh ke database Tasks</string>
     <string name="reset_sort_order">Setel ulang sortir urutan</string>
-    <string name="local_lists">Daftar lokal</string>
     <string name="sort_modified_group">Diubah %s</string>
     <string name="sort_created_group">Dibuat %s</string>
     <string name="support_development_subscribe">Temukan fitur tambahan dan dukung perangkat lunak sumber terbuka</string>
@@ -370,7 +362,6 @@
     <string name="price_per_month_with_currency">%s/bulan</string>
     <string name="price_per_year_with_currency">%s/tahun</string>
     <string name="email_to_task">Email ke tugas</string>
-    <string name="email_to_task_address">Alamat email Anda</string>
     <string name="snackbar_tasks_completed">%d tugas diselesaikan</string>
     <string name="hint_customize_edit_title">Terlalu banyak informasi?</string>
     <string name="enable_alarms">Dapatkan notifikasi pada waktu yang tepat</string>

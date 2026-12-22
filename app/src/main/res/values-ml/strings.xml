@@ -39,7 +39,6 @@
     <string name="import_summary_title">പുനഃസ്ഥാപിച്ചതിന്റെ സംഗ്രഹം</string>
     <string name="SSD_sort_start">ആരംഭ തീയതി പ്രകാരം</string>
     <string name="read_permission_label">ജോലികളുടെ അനുവാദം</string>
-    <string name="help_and_feedback">സംശയവും അഭിപ്രായവും</string>
     <string name="EPr_cal_end_at_due_time">കലണ്ടർ ഇവന്റുകൾ സമയം തികയുമ്പോൾ അവസാനിപ്പിക്കുക</string>
     <string name="day_before_due">തികയുന്നതിന് ഒരു ദിവസം മുൻപ്</string>
     <string name="TEA_control_location">സ്ഥലം</string>

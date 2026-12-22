@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Handler
 import android.provider.Settings
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -14,7 +13,6 @@ import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastTiramisu
 import dagger.hilt.android.AndroidEntryPoint
-import org.tasks.R
 import org.tasks.billing.PurchaseActivity
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
 import org.tasks.compose.FilterSelectionActivity.Companion.registerForFilterPickerResult
@@ -29,7 +27,6 @@ import org.tasks.dialogs.ThemePickerDialog
 import org.tasks.dialogs.ThemePickerDialog.Companion.newThemePickerDialog
 import org.tasks.extensions.Context.openUri
 import org.tasks.locale.LocalePickerDialog
-import org.tasks.preferences.BasePreferences
 import org.tasks.themes.Theme
 import org.tasks.themes.ThemeBase
 import tasks.kmp.generated.resources.Res
@@ -179,23 +176,6 @@ class LookAndFeel : Fragment() {
             themeBaseIndex = theme.themeBase.index,
             themeColorPickerColor = theme.themeColor.pickerColor,
         )
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(surfaceColor)
-            (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        val defaultColor = androidx.core.content.ContextCompat.getColor(
-            requireContext(),
-            R.color.content_background,
-        )
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(defaultColor)
-            (toolbar.parent as? View)?.setBackgroundColor(defaultColor)
-        }
     }
 
     private fun applyBaseTheme(index: Int) {

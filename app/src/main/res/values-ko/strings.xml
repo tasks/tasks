@@ -140,7 +140,6 @@
     <string name="row_spacing">줄 간격</string>
     <string name="customize_edit_screen">할일 편집화면 레이아웃 설정하기</string>
     <string name="add_location">위치 추가</string>
-    <string name="remove">지우기</string>
     <string name="geofence_radius">반경</string>
     <string name="tags">태그</string>
     <string name="date_shortcut_morning">아침</string>
@@ -194,8 +193,6 @@
     <string name="tasker_list_notification">목록 알림</string>
     <string name="help">도움말</string>
     <string name="pro_dashclock_extension">Dashclock 확장프로그램</string>
-    <string name="logout">로그아웃</string>
-    <string name="reinitialize_account">다시 초기화하기</string>
     <string name="action_create_new_task">새 할일 만들기</string>
     <string name="show_description">설명 표시</string>
     <string name="show_full_description">전체 설명 표시</string>
@@ -237,7 +234,6 @@
     <string name="color_wheel">색상환</string>
     <string name="documentation">문서</string>
     <string name="preferences_advanced">고급</string>
-    <string name="help_and_feedback">도움말 및 피드백</string>
     <string name="theme_system_default">시스템 기본설정</string>
     <string name="support_development_subscribe">부가 기능을 해제하고 오픈소스 소프트웨어를 지원하십시오</string>
     <string name="compact">촘촘하게</string>
@@ -310,9 +306,6 @@
     <string name="permission_read_tasks">Tasks 데이터베이스에 대한 전체 액세스</string>
     <string name="background_location_permission_required">앱이 닫히거나 사용하지 않을 때에도 위치 기반 미리 알람이 동작하도록 위치 데이터를 수집합니다.</string>
     <string name="migrate_count">Tasks.org 로 %s 개 이동</string>
-    <string name="migrating_tasks">할일 이전 중</string>
-    <string name="authentication_required">인증 필요</string>
-    <string name="sign_in_with_google">Google로 로그인</string>
     <string name="custom_filter_is_subtask">하위할일</string>
     <string name="custom_filter_has_subtask">하위할일 있음</string>
     <string name="always_display_full_date">일시 간략화하지 않고 그대로 표시</string>
@@ -330,7 +323,6 @@
     <string name="privacy">개인정보</string>
     <string name="open_source">오픈 소스</string>
     <string name="support">지원</string>
-    <string name="local_lists">로컬 목록</string>
     <string name="back">이전</string>
     <string name="decsync_selection_description">파일 기반 동기화</string>
     <string name="filter_criteria_unstarted">시작하지 않음</string>
@@ -386,7 +378,6 @@
     <string name="write_permission_label">할일 편집</string>
     <string name="widget_view_more_tasks">할일 더보기</string>
     <string name="email_to_task">이메일을 할일로</string>
-    <string name="email_to_task_address">내 이메일 주소</string>
     <string name="permission_write_tasks">할일, 목록, 태그, 장소를 추가, 변경, 삭제</string>
     <string name="per_list_sort_title">목록별 정렬</string>
     <string name="per_list_sort_summary">각 목록의 개별 정렬 및 분류 설정 기억</string>

@@ -171,7 +171,6 @@
     <string name="customize_edit_screen">Personalizar pantalla d\'edición</string>
     <string name="customize_edit_screen_summary">Reorganizar o desaniciar campos</string>
     <string name="add_location">Amestar allugamientu</string>
-    <string name="remove">Desaniciar</string>
     <string name="geofence_radius">Radiu de la xeollende</string>
     <string name="location_radius_meters">%s m</string>
     <string name="tags">Etiquetes</string>
@@ -241,11 +240,8 @@
     <string name="tasker_create_task">Amestar xera</string>
     <string name="tasker_list_notification">Llistar avisu</string>
     <string name="help">Aida</string>
-    <string name="help_and_feedback">Aida y comentarios</string>
     <string name="pro_dashclock_extension">Estensión Dashclock</string>
-    <string name="logout">Zarrar sesión</string>
     <string name="delete_tasks_warning">%s desaniciarase. ¡Esto nun se puee desfacer!</string>
-    <string name="reinitialize_account">Reaniciar</string>
     <string name="action_create_new_task">Amestar nueva xera</string>
     <string name="action_new_task">Nueva xera</string>
     <string name="show_description">Amosar descripción</string>

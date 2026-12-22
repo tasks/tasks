@@ -10,8 +10,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -24,8 +22,7 @@ import javax.inject.Inject
 
 private const val EXTRA_TITLE = "extra_title"
 
-abstract class BasePreferences : ThemedInjectingAppCompatActivity(),
-    PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
+abstract class BasePreferences : ThemedInjectingAppCompatActivity() {
 
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var tasksPreferences: TasksPreferences
@@ -94,52 +91,5 @@ abstract class BasePreferences : ThemedInjectingAppCompatActivity(),
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putCharSequence(EXTRA_TITLE, toolbar.title)
-    }
-
-    override fun onPreferenceStartFragment(
-        caller: PreferenceFragmentCompat,
-        pref: Preference
-    ): Boolean = startPreference(
-            caller,
-            supportFragmentManager
-                    .fragmentFactory
-                    .instantiate(classLoader, pref.fragment!!)
-                    .apply { arguments = pref.extras },
-            pref.title!!
-    )
-
-    fun startPreference(
-            caller: PreferenceFragmentCompat,
-            fragment: Fragment,
-            title: CharSequence
-    ): Boolean {
-        firebase.logEvent(
-            R.string.event_settings_navigation,
-            R.string.param_screen to title.toString()
-        )
-        @Suppress("DEPRECATION")
-        fragment.setTargetFragment(caller, 0)
-        supportFragmentManager.beginTransaction()
-                .replace(R.id.settings, fragment)
-                .addToBackStack(null)
-                .commit()
-        toolbar.title = title
-        return true
-    }
-
-    fun startPreference(
-            fragment: Fragment,
-            title: CharSequence
-    ): Boolean {
-        firebase.logEvent(
-            R.string.event_settings_navigation,
-            R.string.param_screen to title.toString()
-        )
-        supportFragmentManager.beginTransaction()
-                .replace(R.id.settings, fragment)
-                .addToBackStack(null)
-                .commit()
-        toolbar.title = title
-        return true
     }
 }

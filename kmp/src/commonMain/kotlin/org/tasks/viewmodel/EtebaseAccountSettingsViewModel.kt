@@ -66,11 +66,6 @@ open class EtebaseAccountSettingsViewModel(
         accountId.value = id
     }
 
-    suspend fun setAccount(account: CaldavAccount) {
-        seedFrom(account)
-        accountId.value = account.id
-    }
-
     private suspend fun seedFrom(account: CaldavAccount) {
         val defaultUrl = getString(Res.string.etebase_url)
         val hasCustomUrl = !account.url.isNullOrBlank() && account.url != defaultUrl

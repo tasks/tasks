@@ -149,7 +149,6 @@
     <string name="row_spacing">Межстрочный интервал</string>
     <string name="customize_edit_screen">Настроить экран редактирования</string>
     <string name="add_location">Добавить место</string>
-    <string name="remove">Удалить</string>
     <string name="geofence_radius">Радиус геозоны</string>
     <string name="location_radius_meters">%s м</string>
     <string name="tags">Теги</string>
@@ -204,8 +203,6 @@
     <string name="tasker_list_notification">Список уведомлений</string>
     <string name="help">Помощь</string>
     <string name="pro_dashclock_extension">Расширение для Dashclock</string>
-    <string name="logout">Отключиться</string>
-    <string name="reinitialize_account">Инициализировать заново</string>
     <string name="action_create_new_task">Создать новую задачу</string>
     <string name="show_description">Показать описание</string>
     <string name="show_full_description">Показать полное описание</string>
@@ -234,7 +231,6 @@
     <string name="caldav_selection_description">Синхронизация, основанная на открытых стандартах</string>
     <string name="etesync_selection_description">Синхронизация с использованием сквозного шифрования</string>
     <string name="show_advanced_settings">Показать расширенные настройки</string>
-    <string name="help_and_feedback">Помощь и обратная связь</string>
     <string name="documentation">Документация</string>
     <string name="preferences_advanced">Расширенные</string>
     <string name="theme_system_default">Как в системе</string>
@@ -324,14 +320,10 @@
     <string name="your_subscription_expired">Срок действия вашей подписки истек. Подпишитесь сейчас, чтобы возобновить обслуживание.</string>
     <string name="background_location_permission_required">Tasks собирает данные геолокации, чтобы активировать напоминания на основе местоположения, даже когда приложение закрыто или не используется.</string>
     <string name="migrate_count">Переместить %s на Tasks.org</string>
-    <string name="migrating_tasks">Перенос задач</string>
-    <string name="authentication_required">Необходима аутентификация</string>
-    <string name="sign_in_with_google">Войти через Google</string>
     <string name="authorization_cancelled">Авторизация отменена</string>
     <string name="decsync_selection_description">Синхронизация с использованием локального файла</string>
     <string name="copied_to_clipboard">%s скопировано в буфер обмена</string>
     <string name="app_password">Пароль приложения</string>
-    <string name="local_lists">Локальные списки</string>
     <string name="start_date">Дата начала</string>
     <string name="filter_criteria_unstarted">Не начавшиеся</string>
     <string name="no_start_date">Нет даты начала</string>
@@ -388,7 +380,6 @@
     <string name="import_failed_message">Не удалось прочитать файл резервной копии</string>
     <string name="sort_options">Параметры сортировки</string>
     <string name="banner_subscription_required_body">Заплатите любую сумму, чтобы разблокировать синхронизацию %s</string>
-    <string name="email_to_task_address">Ваш адрес электронной почты</string>
     <string name="write_permission_label">Изменение задач</string>
     <string name="p_per_list_sort">индивидуальная_сортировка_списков</string>
     <string name="per_list_sort_title">Индивидуальная сортировка списков</string>

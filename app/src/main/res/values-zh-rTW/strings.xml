@@ -151,7 +151,6 @@
     <string name="date_shortcut_morning">早上</string>
     <string name="location_radius_meters">%s m</string>
     <string name="geofence_radius">地理圍欄半徑</string>
-    <string name="remove">移除</string>
     <string name="add_location">新增地點</string>
     <string name="customize_edit_screen">自訂編輯畫面</string>
     <string name="header_spacing">間距</string>
@@ -177,9 +176,6 @@
     <string name="copied_to_clipboard">%s 已複製至剪貼簿</string>
     <string name="app_password">應用程式密碼</string>
     <string name="migrate_count">移動 %s 至 Task.org</string>
-    <string name="migrating_tasks">移入任務</string>
-    <string name="authentication_required">需要授權</string>
-    <string name="sign_in_with_google">使用 Google 登入</string>
     <string name="authorization_cancelled">取消授權</string>
     <string name="custom_filter_is_subtask">為副工作</string>
     <string name="custom_filter_has_subtask">有副工作</string>
@@ -242,8 +238,6 @@
     <string name="show_description">顯示訂閱</string>
     <string name="action_new_task">新工作</string>
     <string name="action_create_new_task">建立新工作</string>
-    <string name="logout">登出</string>
-    <string name="help_and_feedback">幫助與回饋</string>
     <string name="help">幫助</string>
     <string name="tasker_create_task">建立工作</string>
     <string name="dont_add_to_calendar">不要新增至日曆</string>
@@ -322,7 +316,6 @@
     <string name="snackbar_tasks_completed">已完成 %d 項任務</string>
     <string name="chips">顯示元件</string>
     <string name="chip_appearance">元件外觀</string>
-    <string name="reinitialize_account">重新初始化</string>
     <string name="caldav_selection_description">基於開放網際網路標準的同步</string>
     <string name="davx5_selection_description">使用 DAVx⁵ 應用程式同步您的任務</string>
     <string name="show_advanced_settings">顯示進階設定</string>
@@ -335,7 +328,6 @@
     <string name="support">支援</string>
     <string name="privacy">隱私</string>
     <string name="open_source">開源</string>
-    <string name="local_lists">本機清單</string>
     <string name="sort_modified_group">修改於 %s</string>
     <string name="sort_list">依清單</string>
     <string name="your_subscription_expired">您的訂閱已過期。立即訂閱以恢復服務。</string>
@@ -364,7 +356,6 @@
     <string name="price_per_month_with_currency">每月 %s</string>
     <string name="price_per_year_with_currency">每年 %s</string>
     <string name="email_to_task">郵件轉任務</string>
-    <string name="email_to_task_address">您的電子郵件地址</string>
     <string name="enable_alarms">在正確的時間收到通知</string>
     <string name="enable_alarms_description">為確保您在正確的時間收到通知，請在設定中授予設定鬧鐘和提醒的權限</string>
     <string name="legal_disclosure_prefix_using">使用 Tasks.org</string>
