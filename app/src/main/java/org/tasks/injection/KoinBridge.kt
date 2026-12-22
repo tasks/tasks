@@ -43,6 +43,9 @@ import org.tasks.caldav.metadata.TagMetadataEditor
 import org.tasks.caldav.metadata.TagMetadataSync
 import org.tasks.compose.AndroidAppPlatform
 import org.tasks.compose.AppPlatform
+import org.tasks.logging.AndroidLogExporter
+import org.tasks.logging.LogExporter
+import org.tasks.billing.StoreBillingProvider
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.data.NewListAccounts
 import org.tasks.data.SubtaskTreeRegistry
@@ -161,6 +164,8 @@ interface HiltBridge {
     fun composeRefreshBroadcaster(): ComposeRefreshBroadcaster
     fun appPlatform(): AndroidAppPlatform
     fun invokerFactory(): InvokerFactory
+    fun logExporter(): AndroidLogExporter
+    fun storeBillingProvider(): StoreBillingProvider?
 }
 
 fun hiltForwardsModule(bridge: HiltBridge): Module = module {
@@ -234,17 +239,30 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.composeRefreshBroadcaster() }
     factory { bridge.appPlatform() }
     factory { bridge.invokerFactory() }
+    factory { bridge.logExporter() }
     factory<Encryption> { bridge.keyStoreEncryption() }
     factory<EtebaseClientFactory> { bridge.etebaseClientProvider() }
     factory<RefreshEvents> { bridge.composeRefreshBroadcaster() }
     factory<AppPlatform> { bridge.appPlatform() }
+    factory<LogExporter> { bridge.logExporter() }
+}
+
+fun storeBillingModule(provider: StoreBillingProvider?) = module {
+    if (provider != null) {
+        single<StoreBillingProvider> { provider }
+    }
 }
 
 fun Application.startKoinOverHilt() {
     val bridge = EntryPointAccessors.fromApplication(this, HiltBridge::class.java)
     startKoin {
         androidContext(this@startKoinOverHilt)
-        modules(hiltForwardsModule(bridge), appModule, androidAppModule)
+        modules(
+            hiltForwardsModule(bridge),
+            storeBillingModule(bridge.storeBillingProvider()),
+            appModule,
+            androidAppModule,
+        )
     }
 }
 

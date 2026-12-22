@@ -143,7 +143,6 @@ class AppGraphTest {
 
         private val notOnAndroidYet = setOf(
             DesktopLinkClient::class,
-            LogExporter::class,
             McpServerController::class,
         )
     }
