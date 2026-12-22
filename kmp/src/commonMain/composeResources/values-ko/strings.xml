@@ -773,4 +773,12 @@
     <string name="persistent_notifications_setup">지속 알림 설정</string>
     <string name="persistent_notifications_setup_summary">Android 14 이상부터, 리마인더가 밀려서 지워지지 않도록 하려면 Tasks에 예외 설정을 해야 합니다</string>
     <string name="hidden_task_count">+%1$s</string>
+    <string name="search_no_results_in">%1$s 결과 없음</string>
+    <string name="search_comments">댓글</string>
+    <string name="search_everywhere">어디서나</string>
+    <string name="search_this_list">이 목록</string>
+    <string name="search_this_tag">이 태그</string>
+    <string name="search_this_place">이 장소</string>
+    <string name="search_this_filter">이 필터</string>
+    <string name="search_attachments">첨부</string>
 </resources>
