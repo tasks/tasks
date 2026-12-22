@@ -50,6 +50,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -110,6 +112,8 @@ import org.tasks.preferences.adjustForQuietHours
 import org.tasks.preferences.isCurrentlyQuietHours
 import org.tasks.preferences.toAlarmJson
 import org.tasks.preferences.toAlarms
+import org.tasks.preferences.forFilter
+import org.tasks.filters.key
 import org.tasks.reminders.Random
 import org.tasks.reminders.ReminderControlSetViewModel
 import org.tasks.repeats.RepeatRuleToString
@@ -332,6 +336,16 @@ val coreModule: Module = module {
                 tasksPreferences.set(TasksPreferences.placesHideUnused, value)
             override suspend fun lookAndFeelSettings() =
                 tasksPreferences.snapshot().lookAndFeelSettings()
+            override fun lookAndFeelChanges() =
+                tasksPreferences.snapshots.map { it.lookAndFeelSettings() }.distinctUntilChanged()
+            override suspend fun lastViewedList() =
+                tasksPreferences.get(TasksPreferences.lastViewedList, "").takeIf { it.isNotBlank() }
+            override suspend fun setLastViewedList(value: String?) =
+                tasksPreferences.set(TasksPreferences.lastViewedList, value.orEmpty())
+            override suspend fun localListBannerDismissed() =
+                tasksPreferences.get(TasksPreferences.localListBannerDismissed, false)
+            override suspend fun setLocalListBannerDismissed() =
+                tasksPreferences.set(TasksPreferences.localListBannerDismissed, true)
             override suspend fun setTheme(value: Int) =
                 tasksPreferences.set(TasksPreferences.theme, value)
             override suspend fun setThemeColor(value: Int) =
@@ -769,14 +783,15 @@ val coreModule: Module = module {
     single<QueryPreferences> { DataStoreQueryPreferences(get()) }
     single<NewListAccounts> { TasksNewListAccounts(get(), get()) }
     viewModel { params ->
+        val boardFilter = params.get<Filter>()
         BoardViewModel(
-            filter = params.get<Filter>(),
+            filter = boardFilter,
             taskDao = get(),
             taskSaver = get(),
             taskCompleter = get(),
             caldavDao = get(),
             googleTaskDao = get(),
-            queryPreferences = get(),
+            queryPreferences = get<QueryPreferences>().forFilter(get(), boardFilter.key()),
             refreshBroadcaster = get(),
             purchaseState = get(),
             reporting = get(),
@@ -794,6 +809,7 @@ val coreModule: Module = module {
             tasksPreferences = get(),
             headerFormatter = get(),
             queryPreferences = get(),
+            isPerListSortEnabled = get<QueryPreferences>().isPerListSortEnabled,
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
         )
     }
@@ -851,10 +867,10 @@ val coreModule: Module = module {
     }
     viewModel { params ->
         SortSettingsViewModel(
-            preferences = get(),
+            preferences = get<QueryPreferences>().forFilter(get(), params.values.getOrNull(1) as? String),
             reporting = get(),
             refreshBroadcaster = get(),
-            source = params.getOrNull<String>(),
+            source = params.values.getOrNull(0) as? String,
         )
     }
     viewModel {
@@ -888,7 +904,7 @@ val coreModule: Module = module {
             caldavDao = get(),
             taskDeleter = get(),
             reporting = get(),
-            tasksPreferences = get(),
+            appPreferences = get(),
             purchaseState = get(),
             isDark = params.get(),
             account = params.get(),

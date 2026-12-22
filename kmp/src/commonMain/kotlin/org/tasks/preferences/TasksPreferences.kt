@@ -25,6 +25,8 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
 
     suspend fun snapshot(): PreferencesSnapshot = PreferencesSnapshot(dataStore.data.first())
 
+    val snapshots: Flow<PreferencesSnapshot> = dataStore.data.map { PreferencesSnapshot(it) }
+
     fun <T> flow(key: Preferences.Key<T>, defaultValue: T): Flow<T> =
         dataStore.data.map { it[key] ?: defaultValue }
 

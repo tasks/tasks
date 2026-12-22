@@ -125,6 +125,7 @@ import org.tasks.compose.pickers.alarmFromSelection
 import org.tasks.compose.pickers.alarmToSelection
 import org.tasks.preferences.AppPreferences
 import org.tasks.preferences.DatePickerPreferences
+import org.tasks.preferences.LookAndFeelSettings
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import org.jetbrains.compose.resources.stringResource
@@ -254,7 +255,6 @@ import org.tasks.filters.TagFilter
 import org.tasks.kmp.org.tasks.themes.ColorProvider
 import org.tasks.service.UpgradeState
 import org.tasks.tasklist.TasksResults
-import org.tasks.kmp.org.tasks.themes.ColorProvider.BLUE_500
 import org.tasks.themes.BaseTheme
 import org.tasks.themes.FilterTheme
 import org.tasks.themes.ThemeColorSpring
@@ -319,11 +319,11 @@ fun App(
         }
     }
     val tasksPreferences = koinInject<TasksPreferences>()
-    val baseTheme by remember { tasksPreferences.flow(TasksPreferences.theme, BaseTheme.DEFAULT) }
-        .collectAsState(initial = BaseTheme.DEFAULT)
-    val storedColor by remember { tasksPreferences.flow(TasksPreferences.themeColor, BLUE_500) }
-        .collectAsState(initial = BLUE_500)
-    val themeColor = ColorProvider.getColor(storedColor, isDarkTheme(baseTheme), adjust = true)
+    val appPreferences = koinInject<AppPreferences>()
+    val lookAndFeel by remember(appPreferences) { appPreferences.lookAndFeelChanges() }
+        .collectAsState(initial = LookAndFeelSettings())
+    val baseTheme = lookAndFeel.theme
+    val themeColor = ColorProvider.getColor(lookAndFeel.themeColor, isDarkTheme(baseTheme), adjust = true)
     TasksTheme(theme = baseTheme, primary = themeColor) {
         val upgradeState = koinInject<UpgradeState>()
         val upgraded by produceState(upgradeState.isReady) {
@@ -648,7 +648,10 @@ fun App(
                 if (taskListViewModel != null &&
                     taskListViewModel.state.value.filter is EmptyFilter
                 ) {
-                    taskListViewModel.setFilter(startupFilter(tasksPreferences, filterCodec))
+                    val startup = startupFilter(appPreferences, filterCodec)
+                    if (taskListViewModel.state.value.filter is EmptyFilter) {
+                        taskListViewModel.setFilter(startup)
+                    }
                 }
             }
 
@@ -661,7 +664,7 @@ fun App(
                     drawerViewModel?.setSelectedFilter(filter)
                     if (filter !is EmptyFilter && filter !is SearchFilter) {
                         filterCodec.encode(filter)?.let {
-                            tasksPreferences.set(TasksPreferences.lastViewedList, it)
+                            appPreferences.setLastViewedList(it)
                         }
                     }
                 }
@@ -1147,9 +1150,7 @@ fun App(
                             LaunchedEffect(Unit) {
                                 closeEditorsUnderBoard()
                             }
-                            val sortViewModel = koinViewModel<SortSettingsViewModel>(key = AnalyticsEvents.SOURCE_BOARD) {
-                                parametersOf(AnalyticsEvents.SOURCE_BOARD)
-                            }
+                            val sortViewModel = sortSettingsViewModel(AnalyticsEvents.SOURCE_BOARD, filter)
                             val sortState by sortViewModel.state.collectAsState()
                             var showSortSheet by remember { mutableStateOf(false) }
                             SortSheetHost(
@@ -1856,6 +1857,11 @@ private fun TaskListChrome(
 }
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+
+@Composable
+private fun sortSettingsViewModel(source: String?, filter: Filter): SortSettingsViewModel =
+    koinViewModel(key = "$source-${filter.key()}") { parametersOf(source, filter.key()) }
+
 @Composable
 private fun TaskListScreen(
     viewModel: TaskListViewModel,
@@ -1873,7 +1879,7 @@ private fun TaskListScreen(
     val chipDataProvider = koinInject<ChipDataProvider>()
     val reporting = koinInject<Reporting>()
     val spatial = LocalSpatialControls.current
-    val sortViewModel = koinViewModel<SortSettingsViewModel>()
+    val sortViewModel = sortSettingsViewModel(source = null, filter = state.filter)
     val sortState by sortViewModel.state.collectAsState()
     var showSortSheet by remember { mutableStateOf(false) }
     var editListCalendarId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -3249,15 +3255,16 @@ private fun MutableList<NavKey>.push(key: NavKey) {
 }
 
 private suspend fun startupFilter(
-    tasksPreferences: TasksPreferences,
+    appPreferences: AppPreferences,
     filterCodec: FilterPreferenceCodec,
 ): Filter {
-    val stored = if (tasksPreferences.get(TasksPreferences.openLastViewedList, true)) {
-        tasksPreferences.get(TasksPreferences.lastViewedList, "")
+    val lookAndFeel = appPreferences.lookAndFeelSettings()
+    val stored = if (lookAndFeel.openLastViewedList) {
+        appPreferences.lastViewedList()
     } else {
-        tasksPreferences.get(TasksPreferences.defaultOpenFilter, "")
+        lookAndFeel.defaultOpenFilter
     }
-    return filterCodec.decode(stored.takeIf { it.isNotBlank() }) ?: MyTasksFilter.create()
+    return filterCodec.decode(stored?.takeIf { it.isNotBlank() }) ?: MyTasksFilter.create()
 }
 
 private val OnboardingScreen.destination: NavKey

@@ -13,6 +13,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import androidx.preference.PreferenceManager
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.todoroo.astrid.activity.BeastModePreferences
 import com.todoroo.astrid.core.SortHelper
 import org.tasks.BuildConfig
@@ -203,6 +209,27 @@ class Preferences @JvmOverloads constructor(
         defaultOpenFilter = getStringValue(R.string.p_default_open_filter),
         languageTag = null,
     )
+
+    override fun lookAndFeelChanges(): Flow<LookAndFeelSettings> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> trySend(Unit) }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        trySend(Unit)
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+        .conflate()
+        .map { lookAndFeelSettings() }
+        .distinctUntilChanged()
+
+    override suspend fun lastViewedList(): String? = getStringValue(R.string.p_last_viewed_list)
+
+    override suspend fun setLastViewedList(value: String?) =
+        setString(R.string.p_last_viewed_list, value)
+
+    override suspend fun localListBannerDismissed() =
+        getBoolean(R.string.p_local_list_banner_dismissed, false)
+
+    override suspend fun setLocalListBannerDismissed() =
+        setBoolean(R.string.p_local_list_banner_dismissed, true)
 
     override suspend fun setTheme(value: Int) = setInt(R.string.p_theme, value)
 
@@ -696,7 +723,7 @@ class Preferences @JvmOverloads constructor(
     fun <T> getPrefs(c: Class<T>): Map<String, T> =
         prefs.all.filter { (_, value) -> c.isInstance(value) } as Map<String, T>
 
-    val isPerListSortEnabled: Boolean
+    override val isPerListSortEnabled: Boolean
         get() = getBoolean(R.string.p_per_list_sort, false)
 
     override var isManualSort: Boolean
