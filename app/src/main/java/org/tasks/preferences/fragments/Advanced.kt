@@ -89,6 +89,11 @@ class Advanced : Fragment() {
                 onResetPreferences = { viewModel.openResetDialog() },
                 onResetTrustedCertificates = { viewModel.openResetCertificatesDialog() },
                 onDeleteTaskData = { viewModel.openDeleteDataDialog() },
+                newTaskScreens = viewModel.newTaskScreens,
+                onNewTaskScreens = {
+                    viewModel.updateNewTaskScreens(it)
+                    activity?.recreate()
+                },
             )
 
             if (viewModel.showRestartDialog) {

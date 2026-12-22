@@ -13,7 +13,9 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 import org.tasks.data.UUIDHelper
+import org.tasks.data.entity.Place
 import org.tasks.data.entity.Task
+import org.tasks.data.entity.TaskAttachment
 import org.tasks.filters.Filter
 
 class TaskRequests {
@@ -113,10 +115,25 @@ class TaskRequests {
                 task
             }
             drafts.update { current -> current + (draft.uuid to draft) }
-            TaskEditDestination(taskId = 0L, remoteId = draft.uuid)
+            TaskEditDestination(
+                taskId = 0L,
+                remoteId = draft.uuid,
+                draftHasPlaceOrAttachments = draft.hasTransitory(Place.KEY) ||
+                    draft.getTransitory<List<*>>(TaskAttachment.KEY)?.isNotEmpty() == true,
+            )
         } else {
             TaskEditDestination(taskId = task.id, remoteId = task.uuid)
         }
+
+    fun destination(task: Task, filter: Filter?, title: String?): TaskEditDestination {
+        val destination = destination(task)
+        return if (destination.taskId == 0L) {
+            val target = newTaskDestination(filter, title)
+            destination.copy(listId = target.listId, tagUuid = target.tagUuid, title = title)
+        } else {
+            destination
+        }
+    }
 
     fun takeDraft(remoteId: String): Task? {
         var taken: Task? = null

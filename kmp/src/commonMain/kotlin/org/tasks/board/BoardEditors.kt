@@ -71,8 +71,8 @@ class BoardEditorState internal constructor(
         openNew(newTaskDestination(filter))
     }
 
-    fun openDraft(remoteId: String) {
-        openNew(TaskEditDestination(taskId = 0L, remoteId = remoteId))
+    fun openDraft(destination: TaskEditDestination) {
+        openNew(destination)
     }
 
     private fun openNew(destination: TaskEditDestination) {

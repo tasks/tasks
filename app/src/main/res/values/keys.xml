@@ -214,6 +214,7 @@
 
   <string name="p_open_last_viewed_list">open_last_viewed_list</string>
   <string name="p_last_viewed_list">last_viewed_list</string>
+  <string name="p_new_task_screens">new_task_screens</string>
   <string name="p_default_open_filter">default_list</string>
 
   <string name="p_badges_enabled">badges_enabled</string>

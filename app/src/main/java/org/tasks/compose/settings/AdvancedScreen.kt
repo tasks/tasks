@@ -40,6 +40,8 @@ fun AdvancedScreen(
     onResetPreferences: () -> Unit,
     onResetTrustedCertificates: () -> Unit,
     onDeleteTaskData: () -> Unit,
+    newTaskScreens: Boolean,
+    onNewTaskScreens: (Boolean) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -47,6 +49,18 @@ fun AdvancedScreen(
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
     ) {
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
+
+        SettingsItemCard(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
+            SwitchPreferenceRow(
+                title = stringResource(R.string.new_task_screens),
+                icon = TasksIcons.AUTORENEW,
+                summary = stringResource(R.string.new_task_screens_summary),
+                checked = newTaskScreens,
+                onCheckedChange = onNewTaskScreens,
+            )
+        }
+
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 
         // Astrid sort & attachment dir island

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import org.tasks.TaskEditDestination
 import org.tasks.compose.accounts.Platform
 import org.tasks.compose.settings.SettingsDestination
+import org.tasks.data.entity.Task
 import org.tasks.filters.Filter
 
 interface AppPlatform {
@@ -24,7 +25,11 @@ interface AppPlatform {
 
     fun settingsPane(destination: SettingsDestination): (@Composable (Modifier) -> Unit)? = null
 
+    fun hostsTaskEditor(destination: TaskEditDestination): Boolean = false
+
     fun taskEditPane(destination: TaskEditDestination): TaskEditPane? = null
+
+    suspend fun createTask(filter: Filter?, title: String?): Task? = null
 
     fun taskListPane(): TaskListPane? = null
 

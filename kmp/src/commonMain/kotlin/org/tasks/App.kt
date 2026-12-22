@@ -943,7 +943,15 @@ fun App(
                 title: String? = null,
             ) {
                 reporting.addTask(source)
-                openTask(newTaskDestination(filter, title))
+                val tappedOn = backStack.toList()
+                chromeScope.launch {
+                    val draft = appPlatform.createTask(filter, title)
+                    val destination = draft?.let { taskRequests.destination(it, filter, title) }
+                        ?: newTaskDestination(filter, title)
+                    if (backStack.toList() != tappedOn || !openTask(destination)) {
+                        taskRequests.takeDraft(destination.remoteId)
+                    }
+                }
             }
 
             fun createTask(
@@ -1335,7 +1343,12 @@ fun App(
                                 }
                             }
                         }
-                        val hostedEditor = remember(destination) { appPlatform.taskEditPane(destination) }
+                        val hostsEditor = rememberSaveable(destination) {
+                            appPlatform.hostsTaskEditor(destination)
+                        }
+                        val hostedEditor = remember(destination, hostsEditor) {
+                            if (hostsEditor) appPlatform.taskEditPane(destination) else null
+                        }
                         val filterPickerViewModel = listPickerViewModel
                         if (hostedEditor != null) {
                             hostedEditor.Content(
@@ -1428,7 +1441,19 @@ fun App(
                                 onNewTask = {
                                     createTask(createAfterList = false) {
                                         reporting.addTask("board")
-                                        editors.openNew(filter)
+                                        val tappedOn = editors.backStack.toList()
+                                        chromeScope.launch {
+                                            val draft = appPlatform.createTask(filter, null)
+                                            val destination = draft?.let { taskRequests.destination(it, filter, null) }
+                                            val stillOpen = backStack.lastOrNull() is BoardDestination &&
+                                                currentTaskListState?.filter == filter &&
+                                                editors.backStack.toList() == tappedOn
+                                            when {
+                                                !stillOpen -> destination?.let { taskRequests.takeDraft(it.remoteId) }
+                                                destination != null -> editors.openDraft(destination)
+                                                else -> editors.openNew(filter)
+                                            }
+                                        }
                                     }
                                 },
                                 editor = currentListPickerViewModel?.let { filterPickerViewModel ->

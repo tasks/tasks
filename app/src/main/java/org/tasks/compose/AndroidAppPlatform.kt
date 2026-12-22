@@ -55,14 +55,18 @@ import javax.inject.Singleton
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-import dagger.hilt.android.qualifiers.ApplicationContext
-import org.tasks.extensions.Context.is24HourFormat
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import androidx.fragment.compose.AndroidFragment
+import com.todoroo.astrid.service.TaskCreator
+import dagger.hilt.android.qualifiers.ApplicationContext
+import org.tasks.TaskEditDestination
+import org.tasks.data.dao.TaskDao
+import org.tasks.data.entity.Task
 import org.tasks.compose.settings.SettingsDestination
+import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.preferences.fragments.Advanced
 import org.tasks.preferences.fragments.Debug
 import org.tasks.preferences.fragments.HelpAndFeedback
@@ -75,10 +79,8 @@ import org.tasks.preferences.fragments.DateAndTime
 import org.tasks.preferences.fragments.TaskEditPreferences
 import org.tasks.preferences.fragments.TaskListPreferences
 import org.tasks.preferences.fragments.Widgets
-import com.todoroo.astrid.service.TaskCreator
-import org.tasks.TaskEditDestination
-import org.tasks.data.dao.TaskDao
 import javax.inject.Inject
+import timber.log.Timber
 import kotlin.system.exitProcess
 import org.tasks.xr.isXrSupported as deviceSupportsXr
 
@@ -94,6 +96,7 @@ class AndroidAppPlatform @Inject constructor(
     private val workManager: WorkManager,
     private val localBroadcastManager: LocalBroadcastManager,
     private val completionMessages: CompletionMessages,
+    private val taskScreens: TaskScreens,
 ) : AppPlatform {
     private val importingState = MutableStateFlow(false)
 
@@ -295,10 +298,22 @@ class AndroidAppPlatform @Inject constructor(
         else -> null
     }
 
+    override suspend fun createTask(filter: Filter?, title: String?): Task? =
+        try {
+            taskCreator.createWithValues(filter, title, parseTitle = false)
+        } catch (e: IllegalArgumentException) {
+            Timber.e(e)
+            null
+        }
+
+    override fun hostsTaskEditor(destination: TaskEditDestination): Boolean =
+        !taskScreens.useNewEditor(destination)
+
     override fun taskEditPane(destination: TaskEditDestination): TaskEditPane =
         ClassicTaskEditPane(destination, taskDao, taskCreator)
 
-    override fun taskListPane(): TaskListPane = ClassicTaskListPane()
+    override fun taskListPane(): TaskListPane? =
+        if (taskScreens.useNewTaskList) null else ClassicTaskListPane()
 
     private fun fragmentPane(fragment: Class<out Fragment>): @Composable (Modifier) -> Unit =
         { modifier -> AndroidFragment(clazz = fragment, modifier = modifier) }

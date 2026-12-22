@@ -299,6 +299,10 @@ class Preferences @JvmOverloads constructor(
         }
     }
 
+    var useNewTaskScreens: Boolean
+        get() = getBoolean(R.string.p_new_task_screens, false)
+        set(value) = setBoolean(R.string.p_new_task_screens, value)
+
     val isTrackingEnabled: Boolean
         get() = getBoolean(R.string.p_collect_statistics, true)
 

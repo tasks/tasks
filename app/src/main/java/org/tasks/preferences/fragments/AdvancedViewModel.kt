@@ -64,6 +64,8 @@ class AdvancedViewModel @Inject constructor(
         private set
     var showRestartDialog by mutableStateOf(false)
         private set
+    var newTaskScreens by mutableStateOf(false)
+        private set
 
     init {
         refreshState()
@@ -74,6 +76,7 @@ class AdvancedViewModel @Inject constructor(
         refreshAttachmentDirectory()
         calendarEndAtDueTime = preferences.getBoolean(R.string.p_end_at_deadline, true)
         badgesEnabled = preferences.getBoolean(R.string.p_badges_enabled, false)
+        newTaskScreens = preferences.useNewTaskScreens
         viewModelScope.launch {
             val filter = defaultFilterProvider.getBadgeFilter()
             badgeFilterName = filter.title ?: ""
@@ -83,6 +86,11 @@ class AdvancedViewModel @Inject constructor(
     fun updateAstridSort(enabled: Boolean) {
         preferences.setBoolean(R.string.p_astrid_sort_enabled, enabled)
         astridSortEnabled = enabled
+    }
+
+    fun updateNewTaskScreens(enabled: Boolean) {
+        preferences.useNewTaskScreens = enabled
+        newTaskScreens = enabled
     }
 
     val attachmentsDirectory: Uri?

@@ -16,6 +16,7 @@ data class TaskEditDestination(
     val isSubtaskDraft: Boolean = false,
     val inheritParentStatus: Boolean = false,
     val title: String? = null,
+    val draftHasPlaceOrAttachments: Boolean = false,
 ) : NavKey
 
 fun newTaskDestination(filter: Filter?, title: String? = null): TaskEditDestination =
