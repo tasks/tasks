@@ -59,11 +59,6 @@ class DefaultFilterProvider @Inject constructor(
                 getDefaultOpenFilter()
             }
 
-    @Deprecated("use coroutines")
-    fun getFilterFromPreferenceBlocking(prefString: String?) = runBlocking {
-        getFilterFromPreference(prefString)
-    }
-
     suspend fun getFilterFromPreference(resId: Int): Filter =
             getFilterFromPreference(preferences.getStringValue(resId))
 
@@ -73,7 +68,7 @@ class DefaultFilterProvider @Inject constructor(
     private suspend fun getAnyList(): CaldavFilter =
         caldavDao.getOrCreateDefaultListFilter(null).also { defaultList = it }
 
-    private suspend fun getFilterFromPreference(preferenceValue: String?, def: Filter?) = try {
+    suspend fun getFilterFromPreference(preferenceValue: String?, def: Filter?): Filter? = try {
         preferenceValue?.let { loadFilter(it) } ?: def
     } catch (e: Exception) {
         Timber.e(e)

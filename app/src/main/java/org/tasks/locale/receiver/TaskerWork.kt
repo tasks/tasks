@@ -31,13 +31,21 @@ class TaskerWork @AssistedInject constructor(
         val bundle = inputData.toBundle()
         when {
             ListNotificationBundle.isBundleValid(bundle) ->
-                notifier.triggerFilterNotification(defaultFilterProvider.getFilterFromPreference(
-                        bundle.getString(ListNotificationBundle.BUNDLE_EXTRA_STRING_FILTER)))
+                triggerListNotification(ListNotificationBundle.getFilter(bundle))
             TaskCreationBundle.isBundleValid(bundle) ->
                 taskerTaskCreator.handle(TaskCreationBundle(bundle))
             else -> Timber.e("Invalid bundle: $bundle")
         }
         return Result.success()
+    }
+
+    private suspend fun triggerListNotification(preferenceValue: String) {
+        val filter = defaultFilterProvider.getFilterFromPreference(preferenceValue, null)
+        if (filter == null) {
+            Timber.w("Filter no longer exists: $preferenceValue")
+            return
+        }
+        notifier.triggerFilterNotification(filter)
     }
 
     companion object {
