@@ -118,6 +118,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import androidx.window.core.layout.WindowSizeClass
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -313,6 +314,8 @@ fun App(
     currentEnvironment: String = TasksServerEnvironment.ENV_PRODUCTION,
     onSelectEnvironment: (String) -> Unit = {},
     searchShortcuts: Flow<Unit>? = null,
+    onLaunchedTaskClosed: () -> Unit = {},
+    onLaunchedTaskReplaced: () -> Unit = {},
 ) {
     val uriHandler = remember(openUrl) {
         object : androidx.compose.ui.platform.UriHandler {
@@ -769,6 +772,59 @@ fun App(
                 }
             }
 
+            var launchedTask by rememberSaveable { mutableStateOf<String?>(null) }
+            LaunchedEffect(taskRequests, taskListViewModel) {
+                val viewModel = taskListViewModel ?: return@LaunchedEffect
+                taskRequests.launchRequests.collectLatest { launch ->
+                    val closeSearch = launch.filter != null
+                    snapshotFlow { backStack.acceptsLaunch(closeSearch) }.first { it }
+                    if (!taskRequests.consume(launch)) {
+                        return@collectLatest
+                    }
+                    guarded(tag = "App", what = "Failed to launch", fallback = Unit) {
+                        val popped = Snapshot.withMutableSnapshot {
+                            backStack.popForLaunch(closeSearch)
+                        }
+                        if (!popped) {
+                            launch.task?.let { taskRequests.takeDraft(it.remoteId) }
+                            return@guarded
+                        }
+                        launchedTask = null
+                        chromeScope.launch { materialDrawerState.close() }
+                        launch.filter?.let { viewModel.setFilter(it) }
+                        launch.task?.let { destination ->
+                            if (openTask(destination)) {
+                                launchedTask = destination.remoteId
+                            }
+                        }
+                        if (launch.addAccount) {
+                            backStack.push(AddAccountDestination)
+                        }
+                        if (launch.openSettings) {
+                            backStack.push(SettingsDestination)
+                        }
+                    }
+                }
+            }
+            val currentOnLaunchedTaskClosed by rememberUpdatedState(onLaunchedTaskClosed)
+            val currentOnLaunchedTaskReplaced by rememberUpdatedState(onLaunchedTaskReplaced)
+            LaunchedEffect(launchedTask) {
+                val remoteId = launchedTask ?: return@LaunchedEffect
+                snapshotFlow { backStack.hasLaunchedTask(remoteId) }.first { !it }
+                if (launchedTask != remoteId) {
+                    return@LaunchedEffect
+                }
+                launchedTask = null
+                currentOnLaunchedTaskReplaced()
+            }
+
+            fun closeEditor(destination: TaskEditDestination) {
+                if (backStack.closeLaunchedTask(destination, launchedTask)) {
+                    launchedTask = null
+                    currentOnLaunchedTaskClosed()
+                }
+            }
+
             fun applyOpen(action: OpenTask, destination: TaskEditDestination) {
                 when (action) {
                     is OpenTask.Ignore -> Unit
@@ -1214,7 +1270,7 @@ fun App(
                                     backStack.push(PricingDestination(source = source))
                                 },
                                 onListsChanged = { drawerViewModel?.updateFilters() },
-                                onClose = { backStack.closeEditor(destination) },
+                                onClose = { closeEditor(destination) },
                             )
                         } else {
                             LoadingPane()

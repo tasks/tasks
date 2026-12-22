@@ -12,8 +12,12 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.tasks.data.entity.Task
+import org.tasks.filters.MyTasksFilter
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TaskRequestsTest {
@@ -118,5 +122,103 @@ class TaskRequestsTest {
 
     companion object {
         private const val OPEN_TIMEOUT_MS = 5_000L
+    }
+
+    @Test
+    fun aLaunchAskedForBeforeTheAppIsReadyIsStillDelivered() = runTest {
+        val filter = MyTasksFilter.create()
+
+        requests.launch(filter = filter)
+
+        assertSame(filter, requests.launchRequests.first().filter)
+    }
+
+    @Test
+    fun onlyTheLatestPendingLaunchIsDelivered() = runTest {
+        requests.launch(addAccount = true)
+        requests.launch(task = Task(id = 42L, remoteId = "abc"))
+
+        val launch = requests.launchRequests.first()
+
+        assertFalse(launch.addAccount)
+        assertEquals(TaskEditDestination(taskId = 42L, remoteId = "abc"), launch.task)
+    }
+
+    @Test
+    fun anEmptyLaunchIsDropped() = runTest {
+        requests.launch()
+        requests.launch(addAccount = true)
+
+        assertTrue(requests.launchRequests.first().addAccount)
+    }
+
+    @Test
+    fun aSettingsOnlyLaunchIsDelivered() = runTest {
+        requests.launch(openSettings = true)
+
+        val launch = requests.launchRequests.first()
+
+        assertTrue(launch.openSettings)
+        assertFalse(launch.addAccount)
+    }
+
+    @Test
+    fun aNewTaskIsLaunchedAsADraftTheEditorTakesOnce() = runTest {
+        val draft = Task(title = "shared", notes = "from another app", remoteId = "draft")
+
+        requests.launch(task = draft)
+
+        assertEquals(
+            TaskEditDestination(taskId = 0L, remoteId = "draft"),
+            requests.launchRequests.first().task,
+        )
+        assertSame(draft, requests.takeDraft("draft"))
+        assertNull(requests.takeDraft("draft"))
+    }
+
+    @Test
+    fun aDraftWithoutAUuidIsGivenOne() = runTest {
+        requests.launch(task = Task(title = "shared", remoteId = null))
+
+        val remoteId = requests.launchRequests.first().task!!.remoteId
+
+        assertFalse(Task.isUuidEmpty(remoteId))
+        assertEquals("shared", requests.takeDraft(remoteId)?.title)
+    }
+
+    @Test
+    fun aLaunchStaysPendingUntilItIsConsumed() = runTest {
+        requests.launch(openSettings = true)
+        val launch = requests.launchRequests.first()
+
+        assertSame(launch, requests.launchRequests.first())
+        assertTrue(requests.consume(launch))
+        assertFalse(requests.consume(launch))
+    }
+
+    @Test
+    fun aSupersededLaunchCannotBeConsumed() = runTest {
+        requests.launch(openSettings = true)
+        val first = requests.launchRequests.first()
+        requests.launch(addAccount = true)
+
+        assertFalse(requests.consume(first))
+        assertTrue(requests.launchRequests.first().addAccount)
+    }
+
+    @Test
+    fun aSupersededLaunchDropsItsDraft() = runTest {
+        requests.launch(task = Task(title = "first", remoteId = "first"))
+        requests.launch(task = Task(title = "second", remoteId = "second"))
+
+        assertNull(requests.takeDraft("first"))
+        assertEquals("second", requests.takeDraft("second")?.title)
+    }
+
+    @Test
+    fun aSavedTaskLeavesNoDraft() = runTest {
+        requests.launch(task = Task(id = 42L, remoteId = "abc"))
+
+        assertNull(requests.takeDraft("abc"))
     }
 }
