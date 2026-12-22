@@ -4,7 +4,7 @@ import java.lang.management.ManagementFactory
 import java.nio.file.Path
 import kotlin.system.exitProcess
 
-actual fun restartApplication() {
+internal fun restartDesktopApplication() {
     val javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString()
     val classpath = System.getProperty("java.class.path") ?: run {
         exitProcess(0)

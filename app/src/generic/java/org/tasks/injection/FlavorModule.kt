@@ -64,6 +64,7 @@ class FlavorModule {
         appStore = AppStore.FDROID,
         billingProvider = BillingProvider.STRIPE,
         isAndroid = true,
+        supportsColorWheel = true,
         isLibre = true,
         supportsWidgets = true,
         supportsLogExport = true,

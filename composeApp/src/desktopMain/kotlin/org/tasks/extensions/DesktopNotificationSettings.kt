@@ -89,7 +89,7 @@ private fun onPath(binary: String): Boolean =
         ?.any { File(it, binary).canExecute() }
         ?: false
 
-actual fun openSystemNotificationSettings() {
+internal fun openDesktopNotificationSettings() {
     KoinPlatform.getKoin().get<CoroutineScope>().launch(Dispatchers.IO) {
         val command = systemNotificationSettingsCommand()
         if (command == null) {

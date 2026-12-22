@@ -29,7 +29,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.tasks.themes.isDarkTheme
 import org.tasks.billing.PurchaseState
-import org.tasks.broadcast.ComposeRefreshBroadcaster
+import org.tasks.broadcast.RefreshEvents
 import org.tasks.compose.edit.ListPickerDialog
 import org.tasks.extensions.restartApplication
 import org.tasks.filters.Filter
@@ -50,7 +50,7 @@ fun LookAndFeelDetail(
     val viewModel = koinViewModel<LookAndFeelViewModel>()
     val uriHandler = LocalUriHandler.current
     val translationsUrl = stringResource(Res.string.url_translations)
-    val refreshBroadcaster = koinInject<ComposeRefreshBroadcaster>()
+    val refreshBroadcaster = koinInject<RefreshEvents>()
     var showColorPicker by rememberSaveable { mutableStateOf(false) }
     var showFilterPicker by rememberSaveable { mutableStateOf(false) }
 

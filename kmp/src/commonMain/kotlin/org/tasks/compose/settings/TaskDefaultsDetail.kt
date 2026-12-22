@@ -30,7 +30,7 @@ import org.koin.core.parameter.parametersOf
 import org.tasks.themes.isDarkTheme
 import org.tasks.NewListDialogHost
 import org.tasks.billing.PurchaseState
-import org.tasks.broadcast.ComposeRefreshBroadcaster
+import org.tasks.broadcast.RefreshEvents
 import org.tasks.compose.edit.ListPickerDialog
 import org.tasks.compose.edit.RecurrencePickerDialog
 import org.tasks.compose.edit.TagPickerDialog
@@ -68,7 +68,7 @@ fun TaskDefaultsDetail(
     var newListOpenedAt by rememberSaveable { mutableIntStateOf(celebrations) }
     val isDark = isDarkTheme()
     val is24HourFormat = is24HourFormat()
-    val refreshBroadcaster = koinInject<ComposeRefreshBroadcaster>()
+    val refreshBroadcaster = koinInject<RefreshEvents>()
 
     LaunchedEffect(Unit) {
         viewModel.refreshState()

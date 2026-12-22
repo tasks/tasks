@@ -11,6 +11,7 @@ import org.koin.core.parameter.parametersOf
 import org.tasks.board.boardOpened
 import org.tasks.compose.LoadingPane
 import org.tasks.compose.NoTaskSelected
+import org.tasks.compose.AppPlatform
 import org.tasks.compose.components.SymbolIcon
 import org.tasks.compose.components.TooltipIconButton
 import androidx.compose.animation.AnimatedVisibility
@@ -109,6 +110,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import androidx.window.core.layout.WindowSizeClass
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -2412,7 +2414,17 @@ private fun TaskListPane(
                 )
             },
             actions = {
-                if (showBoardButton(spatial = LocalSpatialControls.current != null)) {
+                val mediumWindow = currentWindowAdaptiveInfoV2().windowSizeClass.isAtLeastBreakpoint(
+                    WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND,
+                    WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND,
+                )
+                if (
+                    showBoardButton(
+                        spatial = LocalSpatialControls.current != null,
+                        xr = koinInject<AppPlatform>().isXrSupported,
+                        mediumWindow = mediumWindow,
+                    )
+                ) {
                     val board = stringResource(Res.string.board)
                     TooltipIconButton(tooltip = board, onClick = onBoardClick) {
                         SymbolIcon(TasksIcons.VIEW_KANBAN, contentDescription = board)

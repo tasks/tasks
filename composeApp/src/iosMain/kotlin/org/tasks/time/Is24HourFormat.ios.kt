@@ -1,6 +1,5 @@
 package org.tasks.time
 
-import androidx.compose.runtime.Composable
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
 import platform.Foundation.currentLocale
@@ -12,5 +11,4 @@ private val is24Hour: Boolean by lazy {
     !hourFormat.contains('a')
 }
 
-@Composable
-actual fun is24HourFormat(): Boolean = is24Hour
+internal fun iosIs24HourFormat(): Boolean = is24Hour

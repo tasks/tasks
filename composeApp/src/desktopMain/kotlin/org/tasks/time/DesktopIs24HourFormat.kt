@@ -18,8 +18,7 @@ private val cached: Boolean by lazy {
     }
 }
 
-@androidx.compose.runtime.Composable
-actual fun is24HourFormat(): Boolean = cached
+internal fun desktopIs24HourFormat(): Boolean = cached
 
 private fun macIs24Hour(): Boolean? =
     ProcessBuilder("defaults", "read", "NSGlobalDomain", "AppleICUForce24HourTime")

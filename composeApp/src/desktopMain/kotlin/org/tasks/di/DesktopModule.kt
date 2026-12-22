@@ -34,6 +34,8 @@ import org.tasks.billing.SubscriptionProvider
 import org.tasks.billing.debugProFlow
 import org.tasks.caldav.FileStorage
 import org.tasks.caldav.VtodoCache
+import org.tasks.compose.DesktopAppPlatform
+import org.tasks.compose.AppPlatform
 import org.tasks.compose.accounts.Platform as AccountPlatform
 import org.tasks.data.TaskCreator
 import org.tasks.data.dao.CaldavDao
@@ -173,6 +175,7 @@ private fun resolveLogDir(): File {
 }
 
 actual fun platformModule(): Module = module {
+    single<AppPlatform> { DesktopAppPlatform }
 
     single {
         PlatformConfiguration(

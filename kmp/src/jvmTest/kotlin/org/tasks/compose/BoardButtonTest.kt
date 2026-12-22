@@ -6,6 +6,6 @@ import org.junit.Test
 class BoardButtonTest {
     @Test
     fun theDesktopTaskListOffersTheBoard() {
-        assertTrue(showBoardButton(spatial = false))
+        assertTrue(showBoardButton(spatial = false, xr = false, mediumWindow = false))
     }
 }

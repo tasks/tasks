@@ -314,6 +314,8 @@ dependencies {
     androidTestImplementation(libs.okhttp.mockwebserver)
 
     testImplementation(libs.junit)
+    testImplementation(libs.koin.test)
+    testImplementation(libs.kotlin.reflect)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.make.it.easy)
     testImplementation(libs.androidx.test.core)

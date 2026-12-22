@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-internal fun rememberHeldPaneDirective(
+fun rememberHeldPaneDirective(
     directive: PaneScaffoldDirective,
     showing: Boolean,
 ): PaneScaffoldDirective {

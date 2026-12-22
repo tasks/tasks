@@ -57,6 +57,8 @@ import org.tasks.caldav.CaldavClientProvider
 import org.tasks.caldav.CaldavSynchronizer
 import org.tasks.caldav.FileStorage
 import org.tasks.caldav.VtodoCache
+import org.tasks.compose.IosAppPlatform
+import org.tasks.compose.AppPlatform
 import org.tasks.compose.accounts.Platform
 import org.tasks.data.TaskCreator
 import org.tasks.data.db.CommonMigrations
@@ -102,6 +104,7 @@ internal val documentsPath: String by lazy {
 }
 
 actual fun platformModule(): Module = module {
+    single<AppPlatform> { IosAppPlatform }
     single {
         PlatformConfiguration(
             versionCode = TasksBuildConfig.VERSION_CODE,

@@ -131,6 +131,7 @@ class FlavorModule {
         billingProvider = BillingProvider.GOOGLE_PLAY,
         appStore = AppStore.GOOGLE_PLAY,
         isAndroid = true,
+        supportsColorWheel = true,
         supportsWidgets = true,
         supportsDesktopLinking = true,
         supportsLogExport = true,
