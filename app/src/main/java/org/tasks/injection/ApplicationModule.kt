@@ -4,7 +4,6 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import com.todoroo.astrid.alarms.AlarmCalculator
-import com.todoroo.astrid.alarms.AlarmService
 import com.todoroo.astrid.gcal.GCalHelper
 import com.todoroo.astrid.service.AndroidCleanup
 import com.todoroo.astrid.service.TaskCreator
@@ -53,6 +52,7 @@ import org.tasks.caldav.FileStorage
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.caldav.TasksBasicAuth
 import org.tasks.caldav.VtodoCache
+import org.tasks.caldav.metadata.TagMetadataEditor
 import org.tasks.caldav.metadata.TagMetadataSync
 import org.tasks.calendars.CalendarHelper
 import org.tasks.compose.accounts.Platform
@@ -91,7 +91,6 @@ import org.tasks.http.KtorClientFactory
 import org.tasks.http.OkHttpKtorClientFactory
 import org.tasks.jobs.BackgroundWork
 import org.tasks.jobs.WorkManager
-import org.tasks.location.LocationService
 import org.tasks.notifications.Notifier
 import org.tasks.opentasks.OpenTaskContentObserver
 import org.tasks.opentasks.OpenTasksSynchronizer
@@ -296,16 +295,6 @@ class ApplicationModule {
 
     @Provides
     @Singleton
-    fun providesTagMetadataSync(
-        caldavDao: CaldavDao,
-        tagDataDao: org.tasks.data.dao.TagDataDao,
-        provider: org.tasks.caldav.CaldavClientProvider,
-        vtodoCache: VtodoCache,
-        tasksPreferences: TasksPreferences,
-    ) = TagMetadataSync(caldavDao, tagDataDao, provider, vtodoCache, tasksPreferences)
-
-    @Provides
-    @Singleton
     fun providesKeyStoreEncryption(): KeyStoreEncryption = AndroidKeyStoreEncryption()
 
     @Provides
@@ -319,12 +308,6 @@ class ApplicationModule {
     @Provides
     @Singleton
     fun providesPendingTaskSaves(@ApplicationScope scope: CoroutineScope) = PendingTaskSaves(scope)
-
-    @Provides
-    fun providesNewListAccounts(
-        caldavDao: CaldavDao,
-        accountDataRepository: TasksAccountDataRepository,
-    ): NewListAccounts = TasksNewListAccounts(caldavDao, accountDataRepository)
 
     @Provides
     fun providesPurchaseState(inventory: Inventory): PurchaseState = inventory
@@ -517,6 +500,18 @@ class ApplicationModule {
     ) = BlogFeedChecker(httpClientFactory, tasksPreferences, appPreferences, crashReporting)
 
     @Provides
+    fun providesNewListAccounts(impl: TasksNewListAccounts): NewListAccounts = impl
+
+    @Provides
+    fun providesTagMetadataEditor(impl: TagMetadataSync): TagMetadataEditor = impl
+
+    @Provides
+    fun providesListManager(impl: org.tasks.api.ApiListManager): org.tasks.api.ListManager = impl
+
+    @Provides
+    fun providesCaldavClientFactory(provider: CaldavClientProvider): org.tasks.caldav.CaldavClientFactory = provider
+
+    @Provides
     fun providesPaymentRequiredClaim(
         stripePurchases: dagger.Lazy<StripePurchases>,
     ) = PaymentRequiredClaim { stripePurchases.get().claimForPaymentRequired() }
@@ -622,53 +617,7 @@ class ApplicationModule {
     )
 
     @Provides
-    @Singleton
-    fun providesApiWriter(
-        apiDao: org.tasks.data.dao.ApiDao,
-        taskDao: TaskDao,
-        caldavDao: CaldavDao,
-        tagDao: TagDao,
-        tagDataDao: TagDataDao,
-        alarmDao: AlarmDao,
-        locationDao: LocationDao,
-        taskFactory: org.tasks.api.ApiTaskFactory,
-        taskSaver: TaskSaver,
-        taskCompleter: TaskCompleter,
-        taskMover: org.tasks.data.TaskMover,
-        taskDeleter: TaskDeleter,
-        alarmService: AlarmService,
-        locationService: LocationService,
-        listManager: org.tasks.api.ApiListManager,
-        tagMetadataSync: TagMetadataSync,
-    ) = org.tasks.api.ApiWriter(
-        apiDao = apiDao,
-        taskDao = taskDao,
-        caldavDao = caldavDao,
-        tagDao = tagDao,
-        tagDataDao = tagDataDao,
-        alarmDao = alarmDao,
-        locationDao = locationDao,
-        taskFactory = taskFactory,
-        taskSaver = taskSaver,
-        taskCompleter = taskCompleter,
-        taskMover = taskMover,
-        taskDeleter = taskDeleter,
-        alarmService = alarmService,
-        locationService = locationService,
-        listManager = listManager,
-        tagMetadataEditor = tagMetadataSync,
-    )
-
-    @Provides
     fun providesTaskCleanup(impl: AndroidCleanup): TaskCleanup = impl
-
-    @Provides
-    @Singleton
-    fun providesTasksAccountDataRepository(
-        provider: CaldavClientProvider,
-        caldavDao: CaldavDao,
-        tasksPreferences: TasksPreferences,
-    ) = TasksAccountDataRepository(provider, caldavDao, tasksPreferences)
 
     @Provides
     fun providesPebbleRefresher(

@@ -30,8 +30,6 @@ import org.tasks.billing.tasksSessionAuthorization
 import org.tasks.viewmodel.ProCardViewModel
 import org.tasks.viewmodel.StripeCheckoutViewModel
 import org.tasks.viewmodel.SubscriptionOnboardingViewModel
-import org.tasks.caldav.TasksAccountDataRepository
-import org.tasks.caldav.metadata.TagMetadataActivation
 import org.tasks.caldav.metadata.TagMetadataEditor
 import org.tasks.caldav.metadata.TagMetadataSync
 import org.tasks.viewmodel.EtebaseCalendarSettingsViewModel
@@ -82,7 +80,6 @@ import org.tasks.notifications.CancelReason
 import org.tasks.notifications.Notifier
 import org.tasks.preferences.AppPreferences
 import org.tasks.preferences.DEFAULT_ALARMS_JSON
-import org.tasks.preferences.DataStoreQueryPreferences
 import org.tasks.preferences.DatePickerPreferences
 import org.tasks.preferences.DrawerSettings
 import org.tasks.preferences.InstallId
@@ -127,8 +124,6 @@ import org.tasks.filters.FilterSearch
 import org.tasks.viewmodel.TaskListViewModel
 import org.tasks.board.BoardViewModel
 import org.tasks.filters.Filter
-import org.tasks.data.NewListAccounts
-import org.tasks.data.TasksNewListAccounts
 
 val coreModule: Module = module {
     includes(org.tasks.di.kmpModule)
@@ -543,7 +538,6 @@ val coreModule: Module = module {
             calendar = params.get(),
         )
     }
-    single { TasksAccountDataRepository(getOrNull(), get(), get()) }
     single<DesktopLinkClient> {
         val serverEnvironment = get<TasksServerEnvironment>()
         val purchaseEntitlement = get<PurchaseEntitlement>()
@@ -630,17 +624,7 @@ val coreModule: Module = module {
             scope = get(),
         )
     }
-    single {
-        TagMetadataSync(
-            caldavDao = get(),
-            tagDataDao = get(),
-            provider = get(),
-            vtodoCache = get(),
-            preferences = get(),
-        )
-    }
     factory<TagMetadataEditor> { get<TagMetadataSync>() }
-    factory<TagMetadataActivation> { get<TagMetadataSync>() }
     viewModel {
         ProCardViewModel(
             caldavDao = get(),
@@ -734,8 +718,6 @@ val coreModule: Module = module {
             refreshFlow = get<ComposeRefreshBroadcaster>().refreshes,
         )
     }
-    single<QueryPreferences> { DataStoreQueryPreferences(get()) }
-    single<NewListAccounts> { TasksNewListAccounts(get(), get()) }
     viewModel { params ->
         val boardFilter = params.get<Filter>()
         BoardViewModel(

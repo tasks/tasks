@@ -21,17 +21,24 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.core.definition.Kind
 import org.tasks.api.ApiQueryEngine
+import org.tasks.api.ApiWriter
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.billing.GitHubSponsorClient
 import org.tasks.caldav.CaldavSynchronizer
+import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.caldav.VtodoCache
 import org.tasks.caldav.iCalendar
+import org.tasks.caldav.metadata.TagMetadataActivation
+import org.tasks.caldav.metadata.TagMetadataEditor
+import org.tasks.caldav.metadata.TagMetadataSync
 import org.tasks.compose.chips.ChipDataProvider
+import org.tasks.data.NewListAccounts
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.SubtaskTreeWriter
 import org.tasks.data.TaskMover
 import org.tasks.data.TaskSaver
+import org.tasks.data.TasksNewListAccounts
 import org.tasks.data.db.Database
 import org.tasks.etebase.EtebaseSynchronizer
 import org.tasks.extensions.closeQuietly
@@ -45,7 +52,9 @@ import org.tasks.notifications.DesktopNotifier
 import org.tasks.notifications.NotificationActionHandler
 import org.tasks.notifications.NotificationScheduler
 import org.tasks.notifications.Notifier
+import org.tasks.preferences.DataStoreQueryPreferences
 import org.tasks.preferences.InstallId
+import org.tasks.preferences.QueryPreferences
 import org.tasks.service.DesktopCleanup
 import org.tasks.service.TaskCleanup
 import org.tasks.service.TaskCompleter
@@ -152,6 +161,10 @@ class DesktopWiringTest {
         assertSame(koin.get<SubtaskTreeRegistry>(), koin.get<SubtaskTreeRegistry>())
         assertSame(koin.get<UpgradeState>(), koin.get<UpgradeState>())
         assertSame(koin.get<ApiQueryEngine>(), koin.get<ApiQueryEngine>())
+        assertSame(koin.get<TagMetadataSync>(), koin.get<TagMetadataSync>())
+        assertSame(koin.get<TasksAccountDataRepository>(), koin.get<TasksAccountDataRepository>())
+        assertSame(koin.get<ApiWriter>(), koin.get<ApiWriter>())
+        assertSame(koin.get<QueryPreferences>(), koin.get<QueryPreferences>())
     }
 
     @Test
@@ -170,8 +183,18 @@ class DesktopWiringTest {
         assertNotSame(koin.get<RepeatTaskHelper>(), koin.get<RepeatTaskHelper>())
         assertNotSame(koin.get<FilterProvider>(), koin.get<FilterProvider>())
         assertNotSame(koin.get<FilterSearch>(), koin.get<FilterSearch>())
+        assertNotSame(koin.get<NewListAccounts>(), koin.get<NewListAccounts>())
     }
 
+    @Test
+    fun kmpInterfacesResolveToTheirImplementations() {
+        val koin = start()
+
+        assertTrue(koin.get<QueryPreferences>() is DataStoreQueryPreferences)
+        assertTrue(koin.get<NewListAccounts>() is TasksNewListAccounts)
+        assertSame(koin.get<TagMetadataSync>(), koin.get<TagMetadataActivation>())
+        assertSame(koin.get<TagMetadataSync>(), koin.get<TagMetadataEditor>())
+    }
 
     @Test
     fun kmpSingletonsThatCollectInTheBackgroundAreDeclaredAsSingletons() {

@@ -20,7 +20,6 @@ import org.tasks.analytics.crashlyticsInstalled
 import org.tasks.analytics.installedAnalytics
 import org.tasks.analytics.logCloudOnboarding
 import org.tasks.api.ApiTaskFactory
-import org.tasks.api.ApiWriter
 import org.tasks.api.DatabaseApiTaskFactory
 import org.tasks.api.ListManager
 import org.tasks.api.LocalListManager
@@ -70,7 +69,6 @@ import org.tasks.fcm.FcmTokenProvider
 import org.tasks.googleapis.GoogleTasksAccountSynchronizer
 import org.tasks.googleapis.KtorGoogleTasksApiFactory
 import org.tasks.googleapis.OAuthTokenAccountAccess
-import org.tasks.http.DarwinKtorClientFactory
 import org.tasks.http.KtorClientFactory
 import org.tasks.jobs.BackgroundWork
 import org.tasks.kmp.IosBuildConfig
@@ -137,7 +135,6 @@ actual fun platformModule(): Module = module {
     factory { Upgrader(get(), get(), CommonUpgrades.all(get(), get(), get())) }
     factory { FileStorage(documentsPath) }
     single<Encryption> { SecureEnclaveEncryption() }
-    single<KtorClientFactory> { DarwinKtorClientFactory() }
     factory<CaldavClientProvider> { CaldavClientProvider(get(), get(), get(), get(), get()) }
     single { ApnsTokenProvider(tasksPreferences = get(), installId = get(), scope = get(), pushTokenManager = { get() }, sseClient = { get() }) }
     single {
@@ -317,24 +314,4 @@ actual fun platformModule(): Module = module {
         )
     }
     single<ListManager> { LocalListManager(caldavDao = get(), taskDeleter = get()) }
-    single {
-        ApiWriter(
-            apiDao = get(),
-            taskDao = get(),
-            caldavDao = get(),
-            tagDao = get(),
-            tagDataDao = get(),
-            alarmDao = get(),
-            locationDao = get(),
-            taskFactory = get(),
-            taskSaver = get(),
-            taskCompleter = get(),
-            taskMover = get(),
-            taskDeleter = get(),
-            alarmService = get(),
-            locationService = get(),
-            listManager = get(),
-            tagMetadataEditor = get(),
-        )
-    }
 }

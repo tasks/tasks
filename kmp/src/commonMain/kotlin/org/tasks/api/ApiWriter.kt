@@ -1,6 +1,8 @@
 package org.tasks.api
 
 import com.todoroo.astrid.alarms.AlarmService
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.tasks.api.TasksContract.Accounts
 import org.tasks.api.TasksContract.Reminders
 import org.tasks.api.TasksContract.Lists
@@ -41,7 +43,8 @@ import org.tasks.service.TaskDeleter
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.ONE_MINUTE
 
-class ApiWriter(
+@Singleton
+class ApiWriter @Inject constructor(
     private val apiDao: ApiDao,
     private val taskDao: TaskDao,
     private val caldavDao: CaldavDao,

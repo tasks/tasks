@@ -3,9 +3,12 @@ package org.tasks.preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import com.todoroo.astrid.core.SortHelper
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlinx.coroutines.runBlocking
 
-class DataStoreQueryPreferences(
+@Singleton
+class DataStoreQueryPreferences @Inject constructor(
     private val tasksPreferences: TasksPreferences,
 ) : QueryPreferences {
 

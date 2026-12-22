@@ -18,7 +18,6 @@ import org.tasks.analytics.PostHogReporting
 import org.tasks.analytics.Reporting
 import org.tasks.api.ApiListManager
 import org.tasks.api.ApiTaskFactory
-import org.tasks.api.ApiWriter
 import org.tasks.api.DatabaseApiTaskFactory
 import org.tasks.api.ListManager
 import org.tasks.auth.LoopbackRedirect
@@ -278,26 +277,6 @@ actual fun platformModule(): Module = module {
                     get<GoogleTasksCredentialsProvider>().adapter(account)
                 )
             },
-        )
-    }
-    single {
-        ApiWriter(
-            apiDao = get(),
-            taskDao = get(),
-            caldavDao = get(),
-            tagDao = get(),
-            tagDataDao = get(),
-            alarmDao = get(),
-            locationDao = get(),
-            taskFactory = get(),
-            taskSaver = get(),
-            taskCompleter = get(),
-            taskMover = get(),
-            taskDeleter = get(),
-            alarmService = get(),
-            locationService = get(),
-            listManager = get(),
-            tagMetadataEditor = get(),
         )
     }
     single { DatabaseTasksApi(engine = get(), writer = get()) }
