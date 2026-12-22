@@ -225,19 +225,24 @@ object FileHelper {
 
     suspend fun copyToUri(context: Context, destination: Uri, input: Uri): Uri {
         val basename = baseName(getFilename(context, input))
-        try {
-            val output = newFile(
+        val output = try {
+            newFile(
                 context,
                 destination,
                 getMimeType(context, input),
                 basename,
                 getExtension(context, input)
             )
-            copyStream(context, input, output)
-            return output
         } catch (e: IOException) {
             throw IllegalStateException(e)
         }
+        try {
+            copyStream(context, input, output)
+        } catch (e: Exception) {
+            delete(context, output)
+            throw e
+        }
+        return output
     }
 
     suspend fun isInTree(context: Context, treeUri: Uri, documentUri: Uri): Boolean = withContext(Dispatchers.IO) {
