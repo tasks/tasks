@@ -9,7 +9,7 @@ import org.tasks.auth.PlatformSignIn
 
 class MsalPlatformSignIn(
     private val msal: MsalClient,
-    private val activity: () -> Activity?,
+    private val activity: suspend () -> Activity?,
     private val analytics: Analytics,
 ) : PlatformSignIn {
 

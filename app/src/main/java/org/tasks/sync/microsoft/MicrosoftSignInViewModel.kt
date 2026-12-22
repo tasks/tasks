@@ -15,6 +15,7 @@ import org.tasks.compose.accounts.Platform
 import org.tasks.compose.accounts.SignInSession
 import org.tasks.compose.accounts.SignInState
 import org.tasks.compose.accounts.logSignInError
+import java.lang.ref.WeakReference
 import javax.inject.Inject
 
 @HiltViewModel
@@ -48,7 +49,8 @@ class MicrosoftSignInViewModel @Inject constructor(
         if (state.value == SignInState.Loading || state.value == SignInState.Finishing) {
             return
         }
-        platformSignIn = microsoftSignIn.from(activity)
+        val ref = WeakReference(activity)
+        platformSignIn = microsoftSignIn.from { ref.get() }
         session.signIn(Platform.MICROSOFT, loginHint = username, source = source)
     }
 

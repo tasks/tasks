@@ -57,7 +57,6 @@ import org.tasks.sync.SyncSource
 import org.tasks.sync.microsoft.MsalClient
 import org.tasks.wear.WearRefresher
 import org.tasks.wear.WearRefresherImpl
-import java.lang.ref.WeakReference
 import javax.inject.Singleton
 import org.tasks.sync.microsoft.MicrosoftSignIn
 import org.tasks.sync.microsoft.MsalPlatformSignIn
@@ -105,8 +104,7 @@ class FlavorModule {
         msal: MsalClient,
         firebase: Firebase,
     ): MicrosoftSignIn = MicrosoftSignIn { activity ->
-        val ref = WeakReference(activity)
-        MsalPlatformSignIn(msal, ref::get, firebase)
+        MsalPlatformSignIn(msal, activity, firebase)
     }
 
     @Provides
