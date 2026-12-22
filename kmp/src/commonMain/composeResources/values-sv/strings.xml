@@ -778,4 +778,12 @@
     <string name="mark_incomplete">Markera som ofullständig</string>
     <string name="hidden_task_count">+%1$s</string>
     <string name="tasks">Uppgifter</string>
+    <string name="search_no_results_in">Inga resultat i %1$s</string>
+    <string name="search_comments">Kommentarer</string>
+    <string name="search_everywhere">Överallt</string>
+    <string name="search_this_list">Den här listan</string>
+    <string name="search_this_tag">Denna tagg</string>
+    <string name="search_this_place">Denna plats</string>
+    <string name="search_this_filter">Detta filter</string>
+    <string name="search_attachments">Bilagor</string>
 </resources>
