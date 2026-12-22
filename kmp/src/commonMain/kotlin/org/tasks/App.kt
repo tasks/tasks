@@ -1250,8 +1250,17 @@ fun App(
                     entry<TaskEditDestination>(
                         metadata = ListDetailSceneStrategy.detailPane(),
                     ) { destination ->
+                        val hostedEditor = remember(destination) { appPlatform.taskEditPane(destination) }
                         val filterPickerViewModel = listPickerViewModel
-                        if (filterPickerViewModel != null) {
+                        if (hostedEditor != null) {
+                            hostedEditor.Content(
+                                filter = currentTaskListState?.filter,
+                                onClose = { closeEditor(destination) },
+                                onOpenTask = { applyOpen(replaceTask(backStack, it), it) },
+                                modifier = Modifier.fillMaxSize().imePadding(),
+                                backHandlerEnabled = !materialDrawerState.isOpen,
+                            )
+                        } else if (filterPickerViewModel != null) {
                             TaskEditEntry(
                                 destination = destination,
                                 celebrations = celebrations,

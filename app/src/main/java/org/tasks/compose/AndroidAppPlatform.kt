@@ -72,6 +72,9 @@ import org.tasks.preferences.fragments.DateAndTime
 import org.tasks.preferences.fragments.TaskEditPreferences
 import org.tasks.preferences.fragments.TaskListPreferences
 import org.tasks.preferences.fragments.Widgets
+import com.todoroo.astrid.service.TaskCreator
+import org.tasks.TaskEditDestination
+import org.tasks.data.dao.TaskDao
 import javax.inject.Inject
 import kotlin.system.exitProcess
 import org.tasks.xr.isXrSupported as deviceSupportsXr
@@ -79,6 +82,8 @@ import org.tasks.xr.isXrSupported as deviceSupportsXr
 @Singleton
 class AndroidAppPlatform @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val taskDao: TaskDao,
+    private val taskCreator: TaskCreator,
     private val firebase: Firebase,
     private val tasksPreferences: TasksPreferences,
     private val preferences: Preferences,
@@ -272,6 +277,9 @@ class AndroidAppPlatform @Inject constructor(
         SettingsDestination.Debug -> fragmentPane(Debug::class.java)
         else -> null
     }
+
+    override fun taskEditPane(destination: TaskEditDestination): TaskEditPane =
+        ClassicTaskEditPane(destination, taskDao, taskCreator)
 
     private fun fragmentPane(fragment: Class<out Fragment>): @Composable (Modifier) -> Unit =
         { modifier -> AndroidFragment(clazz = fragment, modifier = modifier) }

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.tasks.TaskEditDestination
 import org.tasks.compose.accounts.Platform
 import org.tasks.compose.settings.SettingsDestination
 import org.tasks.filters.Filter
@@ -20,6 +21,8 @@ interface AppPlatform {
     val isXrSupported: Boolean get() = false
 
     fun settingsPane(destination: SettingsDestination): (@Composable (Modifier) -> Unit)? = null
+
+    fun taskEditPane(destination: TaskEditDestination): TaskEditPane? = null
 
     val importing: StateFlow<Boolean>
         get() = notImporting
@@ -52,3 +55,14 @@ interface AppPlatform {
 }
 
 private val notImporting: StateFlow<Boolean> = MutableStateFlow(false)
+
+interface TaskEditPane {
+    @Composable
+    fun Content(
+        filter: Filter?,
+        onClose: () -> Unit,
+        onOpenTask: (TaskEditDestination) -> Unit,
+        modifier: Modifier,
+        backHandlerEnabled: Boolean,
+    )
+}

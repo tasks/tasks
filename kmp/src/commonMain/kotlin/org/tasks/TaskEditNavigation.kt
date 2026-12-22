@@ -25,6 +25,11 @@ fun openTaskFromList(
     else -> OpenTask.Replace
 }
 
+fun replaceTask(backStack: List<NavKey>, destination: TaskEditDestination): OpenTask {
+    val top = backStack.lastOrNull() as? TaskEditDestination ?: return OpenTask.Ignore
+    return if (top.namesTheSameTaskAs(destination)) OpenTask.Ignore else OpenTask.Replace
+}
+
 fun <T> MutableList<T>.closeEditor(destination: TaskEditDestination) {
     if (lastOrNull() == destination) {
         removeLastOrNull()
