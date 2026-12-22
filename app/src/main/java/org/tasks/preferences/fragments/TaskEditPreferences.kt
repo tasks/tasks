@@ -14,7 +14,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
 import org.tasks.compose.settings.TaskEditScreen
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -30,10 +29,7 @@ class TaskEditPreferences : Fragment() {
         container: ViewGroup?,
         savedInstanceState: android.os.Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             TaskEditScreen(
                 showWithoutUnlockVisible = atLeastOreoMR1(),
                 showLinks = viewModel.showLinks,

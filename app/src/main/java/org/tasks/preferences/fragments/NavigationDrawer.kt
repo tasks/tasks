@@ -13,7 +13,6 @@ import org.tasks.R
 import org.tasks.activities.NavigationDrawerCustomization
 import org.tasks.compose.settings.NavigationDrawerContent
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -29,10 +28,7 @@ class NavigationDrawer : Fragment() {
         container: ViewGroup?,
         savedInstanceState: android.os.Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             NavigationDrawerContent(
                 viewModel = viewModel,
                 onCustomizeDrawer = {

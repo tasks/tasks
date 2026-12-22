@@ -41,7 +41,6 @@ import org.tasks.compose.settings.AndroidMainSettingsScreen
 import org.tasks.compose.settings.ManageSubscriptionSheetContent
 import org.tasks.compose.settings.ProCardState
 import org.tasks.compose.settings.SettingsDestination
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.extensions.Context.openUri
 import android.view.View
@@ -83,10 +82,7 @@ class MainSettingsComposeFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             val filteredAccounts = proCardViewModel.filteredAccounts.collectAsStateWithLifecycle().value
             val proCardState = proCardViewModel.proCardState.collectAsStateWithLifecycle().value
             val environmentLabel = proCardViewModel.environmentLabel.collectAsStateWithLifecycle().value

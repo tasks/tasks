@@ -20,7 +20,6 @@ import org.tasks.R
 import org.tasks.compose.settings.CaldavAccountScreen
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.caldav
@@ -44,10 +43,7 @@ class CaldavAccountFragment : Fragment() {
         LaunchedEffect(Unit) {
             viewModel.setAccount(initialAccount)
         }
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             val state by viewModel.state.collectAsStateWithLifecycle()
             var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
             val navigateBack = { parentFragmentManager.popBackStack(); Unit }

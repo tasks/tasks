@@ -28,7 +28,6 @@ import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.extensions.Context.openChannelNotificationSettings
 import org.tasks.extensions.Context.openUri
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import timber.log.Timber
 import tasks.kmp.generated.resources.Res
@@ -62,10 +61,7 @@ class Notifications : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             LaunchedEffect(Unit) {
                 viewModel.ttsCheckRequests.collect {
                     try {

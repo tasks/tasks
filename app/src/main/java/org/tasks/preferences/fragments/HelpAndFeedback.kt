@@ -28,7 +28,6 @@ import org.tasks.logging.FileLogger
 import org.tasks.preferences.BasePreferences
 import org.tasks.preferences.DiagnosticInfo
 import org.tasks.preferences.Preferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 import kotlin.system.exitProcess
@@ -49,10 +48,7 @@ class HelpAndFeedback : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             HelpAndFeedbackContent(
                 viewModel = viewModel,
                 openUri = { context?.openUri(it) },

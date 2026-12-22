@@ -31,7 +31,6 @@ import org.tasks.dialogs.ThemePickerDialog.Companion.newThemePickerDialog
 import org.tasks.extensions.Context.openUri
 import org.tasks.locale.LocalePickerDialog
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import org.tasks.themes.ThemeBase
 import tasks.kmp.generated.resources.Res
@@ -109,10 +108,7 @@ class LookAndFeel : Fragment() {
         container: ViewGroup?,
         savedInstanceState: android.os.Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             val translationsUrl = stringResource(Res.string.url_translations)
             LookAndFeelScreen(
                 themeName = baseThemeName(viewModel.themeIndex),

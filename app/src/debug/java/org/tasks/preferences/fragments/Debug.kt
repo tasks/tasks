@@ -16,7 +16,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
 import org.tasks.compose.settings.DebugScreen
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -32,10 +31,7 @@ class Debug : Fragment() {
         container: ViewGroup?,
         savedInstanceState: android.os.Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             DebugScreen(
                 strictModeVmEnabled = viewModel.strictModeVmEnabled,
                 strictModeThreadEnabled = viewModel.strictModeThreadEnabled,

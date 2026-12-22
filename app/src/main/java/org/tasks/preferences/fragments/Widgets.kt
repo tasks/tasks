@@ -17,7 +17,6 @@ import org.tasks.R
 import org.tasks.compose.settings.WidgetsScreen
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastS
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import org.tasks.widget.RequestPinWidgetReceiver
 import org.tasks.widget.ShortcutConfigActivity
@@ -37,10 +36,7 @@ class Widgets : Fragment() {
         container: ViewGroup?,
         savedInstanceState: android.os.Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             val context = requireContext()
             val showAddShortcut = ShortcutManagerCompat.isRequestPinShortcutSupported(context)
             val showAddWidget = context.getSystemService(AppWidgetManager::class.java)

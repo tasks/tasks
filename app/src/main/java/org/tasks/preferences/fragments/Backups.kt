@@ -24,7 +24,6 @@ import org.tasks.extensions.Context.toast
 import org.tasks.files.FileHelper
 import org.tasks.preferences.BasePreferences
 import org.tasks.preferences.PreferencesViewModel
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -95,10 +94,7 @@ class Backups : Fragment() {
         container: ViewGroup?,
         savedInstanceState: android.os.Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             BackupsScreen(
                 backupDirSummary = viewModel.backupDirSummary,
                 showBackupDirWarning = viewModel.showBackupDirWarning,

@@ -24,7 +24,6 @@ import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
 import org.tasks.compose.settings.WorksWithScreen
 import org.tasks.extensions.Context.openUri
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -40,10 +39,7 @@ class WorksWith : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             WorksWithScreen(
                 configuration = configuration,
                 hasTasksAccount = inventory.hasTasksAccount,

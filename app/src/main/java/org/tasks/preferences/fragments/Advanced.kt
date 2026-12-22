@@ -29,7 +29,6 @@ import org.tasks.extensions.Context.toast
 import org.tasks.files.FileHelper
 import org.tasks.preferences.BasePreferences
 import org.tasks.resources.getString
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.reset_trusted_certificates
@@ -62,10 +61,7 @@ class Advanced : Fragment() {
         container: ViewGroup?,
         savedInstanceState: android.os.Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             AdvancedScreen(
                 astridSortEnabled = viewModel.astridSortEnabled,
                 attachmentDirSummary = viewModel.attachmentDirSummary,

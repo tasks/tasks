@@ -19,7 +19,6 @@ import tasks.kmp.generated.resources.sign_in
 import org.tasks.preferences.IconPreference
 import org.tasks.sync.microsoft.MicrosoftSignInDialogs
 import org.tasks.sync.microsoft.MicrosoftSignInViewModel
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -39,10 +38,7 @@ class MicrosoftAccount : BaseAccountPreference() {
             ComposeView(requireContext()).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                 setContent {
-                    TasksSettingsTheme(
-                        theme = theme.themeBase.index,
-                        primary = theme.themeColor.primaryColor,
-                    ) {
+                    SettingsTheme(theme) {
                         MicrosoftSignInDialogs(microsoftVM)
                     }
                 }
