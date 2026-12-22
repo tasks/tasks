@@ -2,9 +2,11 @@ package org.tasks.compose
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.tasks.compose.accounts.Platform
+import org.tasks.compose.settings.SettingsDestination
 import org.tasks.filters.Filter
 
 interface AppPlatform {
@@ -16,6 +18,8 @@ interface AppPlatform {
     fun restartApplication()
 
     val isXrSupported: Boolean get() = false
+
+    fun settingsPane(destination: SettingsDestination): (@Composable (Modifier) -> Unit)? = null
 
     val importing: StateFlow<Boolean>
         get() = notImporting

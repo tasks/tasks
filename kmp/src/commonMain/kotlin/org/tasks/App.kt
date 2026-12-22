@@ -27,6 +27,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,6 +82,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.imePadding
@@ -3010,6 +3017,7 @@ private fun SettingsScreen(
         value = navigator.scaffoldValue,
         listPane = {
             Scaffold(
+                contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exceptBottom(),
                 topBar = {
                     TopAppBar(
                         title = { Text(stringResource(Res.string.settings)) },
@@ -3044,6 +3052,9 @@ private fun SettingsScreen(
                             showDesktopLinking = configuration.supportsDesktopLinking
                                     && !purchaseState.hasTasksAccount,
                             onLinkDesktopClick = onLinkDesktopClick,
+                            bottomContent = {
+                                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                            },
                             onAccountClick = { account ->
                                 when {
                                     account.isLocalList -> {
@@ -3139,7 +3150,17 @@ private fun SettingsScreen(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.surface,
             ) {
-                when (selectedContent) {
+                val platformPane = remember(selectedContent) {
+                    (selectedContent as? org.tasks.compose.settings.SettingsDestination)
+                        ?.let { appPlatform.settingsPane(it) }
+                }
+                if (platformPane != null) {
+                    HostedSettingsDetail(
+                        destination = selectedContent as org.tasks.compose.settings.SettingsDestination,
+                        pane = platformPane,
+                        onNavigateBack = { scope.launch { navigator.navigateBack() } },
+                    )
+                } else when (selectedContent) {
                     is org.tasks.compose.settings.SettingsDestination.HelpAndFeedback -> {
                         HelpAndFeedbackDetail(
                             onNavigateBack = {
@@ -3213,39 +3234,11 @@ private fun SettingsScreen(
                         )
                     }
                     is org.tasks.compose.settings.SettingsDestination -> {
-                        Scaffold(
-                            topBar = {
-                                TopAppBar(
-                                    title = {
-                                        Text(stringResource(selectedContent.titleRes))
-                                    },
-                                    navigationIcon = {
-                                        IconButton(
-                                            onClick = {
-                                                scope.launch { navigator.navigateBack() }
-                                            }
-                                        ) {
-                                            SymbolIcon(
-                                                name = TasksIcons.ARROW_BACK,
-                                                contentDescription = stringResource(Res.string.back),
-                                            )
-                                        }
-                                    },
-                                )
-                            },
-                        ) { padding ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(padding),
-                                contentAlignment = androidx.compose.ui.Alignment.Center,
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.not_available_desktop),
-                                    style = MaterialTheme.typography.headlineLarge,
-                                )
-                            }
-                        }
+                        HostedSettingsDetail(
+                            destination = selectedContent,
+                            pane = null,
+                            onNavigateBack = { scope.launch { navigator.navigateBack() } },
+                        )
                     }
                     is LocalAccountSettingsPane -> {
                         LocalAccountSettingsDetail(
@@ -3331,6 +3324,53 @@ private fun <T> MutableList<T>.replaceAllWith(item: T) {
 }
 
 private data class SnoozeRequest(val taskId: Long, val picking: Boolean = false)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HostedSettingsDetail(
+    destination: org.tasks.compose.settings.SettingsDestination,
+    pane: (@Composable (Modifier) -> Unit)?,
+    onNavigateBack: () -> Unit,
+) {
+    Scaffold(
+        contentWindowInsets = if (pane != null) {
+            ScaffoldDefaults.contentWindowInsets.exceptBottom()
+        } else {
+            ScaffoldDefaults.contentWindowInsets
+        },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(destination.titleRes)) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        SymbolIcon(
+                            name = TasksIcons.ARROW_BACK,
+                            contentDescription = stringResource(Res.string.back),
+                        )
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            if (pane != null) {
+                key(destination) {
+                    pane(Modifier.fillMaxSize())
+                }
+            } else {
+                Text(
+                    text = stringResource(Res.string.not_available_desktop),
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun SnoozeRequests() {
@@ -3441,6 +3481,9 @@ private val OnboardingScreen.destination: NavKey
         OnboardingScreen.WELCOME -> WelcomeDestination
         OnboardingScreen.HOME -> TaskListDestination
     }
+
+private fun WindowInsets.exceptBottom() =
+    only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
 
 private data class OnboardingInputs(
     val hasAccount: Boolean?,

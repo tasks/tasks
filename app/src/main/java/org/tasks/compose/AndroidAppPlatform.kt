@@ -56,6 +56,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.tasks.extensions.Context.is24HourFormat
+import androidx.compose.ui.Modifier
+import androidx.fragment.app.Fragment
+import androidx.fragment.compose.AndroidFragment
+import org.tasks.compose.settings.SettingsDestination
+import org.tasks.preferences.fragments.Advanced
+import org.tasks.preferences.fragments.Debug
+import org.tasks.preferences.fragments.HelpAndFeedback
+import org.tasks.preferences.fragments.NavigationDrawer
+import org.tasks.preferences.fragments.TaskDefaults
+import org.tasks.preferences.fragments.Notifications
+import org.tasks.preferences.fragments.LookAndFeel
+import org.tasks.preferences.fragments.Backups
+import org.tasks.preferences.fragments.DateAndTime
+import org.tasks.preferences.fragments.TaskEditPreferences
+import org.tasks.preferences.fragments.TaskListPreferences
+import org.tasks.preferences.fragments.Widgets
 import javax.inject.Inject
 import kotlin.system.exitProcess
 import org.tasks.xr.isXrSupported as deviceSupportsXr
@@ -240,4 +256,23 @@ class AndroidAppPlatform @Inject constructor(
     }
 
     override val isXrSupported: Boolean get() = deviceSupportsXr(context)
+
+    override fun settingsPane(destination: SettingsDestination) = when (destination) {
+        SettingsDestination.TaskList -> fragmentPane(TaskListPreferences::class.java)
+        SettingsDestination.TaskEdit -> fragmentPane(TaskEditPreferences::class.java)
+        SettingsDestination.DateAndTime -> fragmentPane(DateAndTime::class.java)
+        SettingsDestination.Backups -> fragmentPane(Backups::class.java)
+        SettingsDestination.Widgets -> fragmentPane(Widgets::class.java)
+        SettingsDestination.Advanced -> fragmentPane(Advanced::class.java)
+        SettingsDestination.LookAndFeel -> fragmentPane(LookAndFeel::class.java)
+        SettingsDestination.Notifications -> fragmentPane(Notifications::class.java)
+        SettingsDestination.TaskDefaults -> fragmentPane(TaskDefaults::class.java)
+        SettingsDestination.NavigationDrawer -> fragmentPane(NavigationDrawer::class.java)
+        SettingsDestination.HelpAndFeedback -> fragmentPane(HelpAndFeedback::class.java)
+        SettingsDestination.Debug -> fragmentPane(Debug::class.java)
+        else -> null
+    }
+
+    private fun fragmentPane(fragment: Class<out Fragment>): @Composable (Modifier) -> Unit =
+        { modifier -> AndroidFragment(clazz = fragment, modifier = modifier) }
 }
