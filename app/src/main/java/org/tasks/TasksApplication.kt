@@ -41,6 +41,7 @@ import org.tasks.billing.Inventory
 import org.tasks.caldav.CaldavClient
 import org.tasks.data.dao.DirtyDao
 import org.tasks.fcm.PushTokenManager
+import org.tasks.injection.startKoinOverHilt
 import org.tasks.jobs.WorkManager
 import org.tasks.location.LocationService
 import org.tasks.notifications.NotificationManager.Companion.createMiscellaneousNotificationChannel
@@ -84,6 +85,7 @@ class TasksApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        startKoinOverHilt()
         syncComposeResourceLocale()
         buildSetup.setup()
         val defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()

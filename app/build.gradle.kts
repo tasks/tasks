@@ -210,6 +210,7 @@ dependencies {
     implementation(libs.dmfs.jems)
 
     implementation(libs.dagger.hilt)
+    implementation(libs.koin.android)
     ksp(libs.dagger.hilt.compiler)
     ksp(libs.androidx.hilt.compiler)
     ksp(libs.androidx.appfunctions.compiler)

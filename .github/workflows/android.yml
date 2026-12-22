@@ -131,23 +131,17 @@ jobs:
           KEY_STORE: ${{ secrets.GENERIC_KEY_STORE }}
         run: echo "$KEY_STORE" | base64 -d > "$RUNNER_TEMP/generic.jks"
 
-      - name: Build generic and composeApp APKs
+      - name: Build generic APK
         env:
           ORG_GRADLE_PROJECT_tasksStoreFile: ${{ runner.temp }}/generic.jks
           ORG_GRADLE_PROJECT_tasksKeyAlias: ${{ secrets.GENERIC_KEY_ALIAS }}
           ORG_GRADLE_PROJECT_tasksStorePassword: ${{ secrets.GENERIC_KEY_STORE_PASSWORD }}
           ORG_GRADLE_PROJECT_tasksKeyPassword: ${{ secrets.GENERIC_KEY_PASSWORD }}
           ORG_GRADLE_PROJECT_tasks_mapbox_key: ${{ secrets.MAPBOX_KEY }}
-        run: ./gradlew :app:assembleGenericRelease :composeApp:assembleGoogleplayRelease
+        run: ./gradlew :app:assembleGenericRelease
 
       - name: Upload generic APK
         uses: actions/upload-artifact@v7
         with:
           name: app-generic-release.apk
           path: app/build/outputs/apk/generic/release/app-generic-release.apk
-
-      - name: Upload composeApp APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: composeApp-googleplay-release.apk
-          path: composeApp/build/outputs/apk/googleplay/release/composeApp-googleplay-release.apk

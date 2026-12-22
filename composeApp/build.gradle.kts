@@ -1,14 +1,11 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.compose)
     alias(libs.plugins.kotlin.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
-    id("com.google.gms.google-services")
     id("dev.hydraulic.conveyor") version "2.0"
 }
 
@@ -18,13 +15,6 @@ version = appVersionName.let { if (it.count { c -> c == '.' } < 2) "$it.0" else 
 
 kotlin {
     applyDefaultHierarchyTemplate()
-
-    androidTarget {
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
-        }
-    }
 
     jvm("desktop") {
         compilerOptions {
@@ -48,7 +38,6 @@ kotlin {
         val jvmCommonMain by creating {
             dependsOn(commonMain.get())
         }
-        androidMain.get().dependsOn(jvmCommonMain)
         desktopMain.dependsOn(jvmCommonMain)
 
         desktopTest.dependencies {
@@ -91,12 +80,6 @@ kotlin {
             implementation(libs.jetbrains.adaptive.navigation)
             implementation(libs.jetbrains.adaptive.navigation3)
         }
-        androidMain.dependencies {
-            implementation(compose.preview)
-            implementation(libs.androidx.activity.compose)
-            implementation(libs.koin.android)
-            implementation(libs.androidx.browser)
-        }
         iosMain.dependencies {
             implementation(libs.crashkios.crashlytics)
             implementation(libs.kermit.crashlytics)
@@ -117,61 +100,6 @@ kotlin {
     }
 }
 
-android {
-    namespace = "org.tasks"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
-
-    sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
-
-    defaultConfig {
-        applicationId = "org.tasks"
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = appVersionCode
-        versionName = appVersionName
-        resValue("string", "opentasks_authority", "$applicationId.opentasks")
-    }
-    packaging {
-        resources {
-            excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/INDEX.LIST", "META-INF/DEPENDENCIES")
-        }
-    }
-    flavorDimensions += "store"
-    productFlavors {
-        create("googleplay") {
-            isDefault = true
-            dimension = "store"
-        }
-        create("fdroid") {
-            dimension = "store"
-        }
-    }
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
-        }
-    }
-    compileOptions {
-        isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    buildFeatures {
-        compose = true
-        buildConfig = true
-        resValues = true
-    }
-    dependencies {
-        coreLibraryDesugaring(libs.desugar.jdk.libs)
-        debugImplementation(compose.uiTooling)
-        "googleplayImplementation"(projects.googleplay)
-        "googleplayImplementation"(platform(libs.firebase))
-        "googleplayImplementation"(libs.firebase.messaging)
-        "googleplayImplementation"(libs.play.services.code.scanner)
-    }
-}
 
 compose.desktop {
     application {
@@ -219,6 +147,13 @@ if (providers.gradleProperty("release").isPresent) {
             }
         }
     }
+}
+
+val conveyorMachines = setOf(
+    "linuxAmd64", "linuxAarch64", "macAmd64", "macAarch64", "windowsAmd64", "windowsAarch64",
+)
+configurations.named("commonMainImplementation") {
+    setExtendsFrom(extendsFrom.filterNot { it.name in conveyorMachines })
 }
 
 // Conveyor platform-specific Compose runtime dependencies
