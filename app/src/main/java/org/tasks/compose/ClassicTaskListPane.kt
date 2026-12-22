@@ -1,0 +1,102 @@
+package org.tasks.compose
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.fragment.compose.AndroidFragment
+import androidx.fragment.compose.rememberFragmentState
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.todoroo.astrid.activity.MainActivity
+import com.todoroo.astrid.activity.MainActivityViewModel
+import com.todoroo.astrid.activity.TaskListFragment
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
+import org.tasks.TaskRequests
+import org.tasks.filters.Filter
+import org.tasks.kmp.org.tasks.compose.rememberImeState
+
+class ClassicTaskListPane : TaskListPane {
+    @Composable
+    override fun Content(filter: Filter, actions: TaskListPaneActions, modifier: Modifier) {
+        val activity = LocalActivity.current as ComponentActivity
+        val mainViewModel = hiltViewModel<MainActivityViewModel>(viewModelStoreOwner = activity)
+        val taskRequests = koinInject<TaskRequests>()
+        val currentFilter by rememberUpdatedState(filter)
+        val currentActions by rememberUpdatedState(actions)
+
+        LaunchedEffect(filter) {
+            mainViewModel.setFilter(filter, mainViewModel.state.value.task)
+        }
+        LaunchedEffect(mainViewModel) {
+            launch {
+                mainViewModel.state
+                    .map { it.filter }
+                    .distinctUntilChanged()
+                    .drop(1)
+                    .collect { if (it != currentFilter) currentActions.onSelectFilter(it) }
+            }
+            launch {
+                mainViewModel.state
+                    .map { it.task }
+                    .distinctUntilChangedBy { it?.uuid }
+                    .drop(1)
+                    .filterNotNull()
+                    .collect { currentActions.onOpenTask(taskRequests.destination(it)) }
+            }
+            launch { mainViewModel.openBoard.collect { currentActions.onBoardClick() } }
+            launch {
+                mainViewModel.openSearch.collect {
+                    (activity as? MainActivity)?.finishActionMode()
+                    currentActions.onSearchClick()
+                }
+            }
+            launch { mainViewModel.openSettings.collect { currentActions.onSettingsClick() } }
+        }
+
+        val systemBars = WindowInsets.systemBars.asPaddingValues()
+        val keyboardOpen by rememberImeState()
+        val insets = PaddingValues(
+            top = systemBars.calculateTopPadding(),
+            bottom = if (keyboardOpen) 0.dp else systemBars.calculateBottomPadding(),
+        )
+        key(filter) {
+            val fragment = remember { mutableStateOf<TaskListFragment?>(null) }
+            AndroidFragment(
+                clazz = TaskListFragment::class.java,
+                fragmentState = rememberFragmentState(),
+                arguments = remember(filter) {
+                    Bundle().apply {
+                        putParcelable(TaskListFragment.EXTRA_FILTER, filter)
+                    }
+                },
+                modifier = modifier.imePadding(),
+            ) { tlf ->
+                fragment.value = tlf
+                tlf.applyInsets(insets)
+                tlf.setNavigationClickListener { currentActions.onMenuClick() }
+            }
+            LaunchedEffect(fragment.value, insets) {
+                fragment.value?.applyInsets(insets)
+            }
+        }
+    }
+}

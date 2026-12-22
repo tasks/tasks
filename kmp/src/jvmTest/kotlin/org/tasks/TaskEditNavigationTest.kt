@@ -202,4 +202,25 @@ class TaskEditNavigationTest {
             replaceTask(backStack = listOf(list), destination = editor(2)),
         )
     }
+
+    @Test
+    fun aHostedListOpensATaskWhenNoEditorIsOpen() {
+        assertEquals(OpenTask.Replace, showTask(backStack = listOf(list), destination = editor(1)))
+    }
+
+    @Test
+    fun aHostedListReplacesAnotherOpenTask() {
+        assertEquals(
+            OpenTask.Replace,
+            showTask(backStack = listOf(list, editor(1)), destination = editor(2)),
+        )
+    }
+
+    @Test
+    fun aHostedListReportingTheOpenTaskIsIgnored() {
+        assertEquals(
+            OpenTask.Ignore,
+            showTask(backStack = listOf(list, editor(1)), destination = editor(1)),
+        )
+    }
 }

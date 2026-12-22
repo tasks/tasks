@@ -79,6 +79,13 @@ class MainActivityViewModel @Inject constructor(
         _openBoard.trySend(Unit)
     }
 
+    private val _openSettings = Channel<Unit>(Channel.CONFLATED)
+    val openSettings = _openSettings.receiveAsFlow()
+
+    fun openSettings() {
+        _openSettings.trySend(Unit)
+    }
+
     private val _openSearch = Channel<Unit>(Channel.CONFLATED)
     val openSearch = _openSearch.receiveAsFlow()
 

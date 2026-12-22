@@ -24,6 +24,8 @@ interface AppPlatform {
 
     fun taskEditPane(destination: TaskEditDestination): TaskEditPane? = null
 
+    fun taskListPane(): TaskListPane? = null
+
     val importing: StateFlow<Boolean>
         get() = notImporting
 
@@ -55,6 +57,20 @@ interface AppPlatform {
 }
 
 private val notImporting: StateFlow<Boolean> = MutableStateFlow(false)
+
+interface TaskListPane {
+    @Composable
+    fun Content(filter: Filter, actions: TaskListPaneActions, modifier: Modifier)
+}
+
+class TaskListPaneActions(
+    val onMenuClick: () -> Unit,
+    val onSelectFilter: (Filter) -> Unit,
+    val onOpenTask: (TaskEditDestination) -> Unit,
+    val onBoardClick: () -> Unit,
+    val onSearchClick: () -> Unit,
+    val onSettingsClick: () -> Unit,
+)
 
 interface TaskEditPane {
     @Composable

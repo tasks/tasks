@@ -12,6 +12,7 @@ import org.tasks.board.boardOpened
 import org.tasks.compose.LoadingPane
 import org.tasks.compose.NoTaskSelected
 import org.tasks.compose.AppPlatform
+import org.tasks.compose.TaskListPaneActions
 import org.tasks.compose.components.SymbolIcon
 import org.tasks.compose.components.TooltipIconButton
 import androidx.compose.animation.AnimatedVisibility
@@ -1198,7 +1199,31 @@ fun App(
                         // placeholder rather than nothing at all: an empty pane with no chrome
                         // leaves the user nothing to press if that frame ever turns out to last.
                         val viewModel = taskListViewModel
-                        if (viewModel != null && drawerViewModel != null) {
+                        val hostedList = remember { appPlatform.taskListPane() }
+                        val hostedFilter = currentTaskListState?.filter?.takeIf { it !is EmptyFilter }
+                        if (hostedList != null) {
+                            if (viewModel != null && hostedFilter != null) {
+                                hostedList.Content(
+                                    filter = hostedFilter,
+                                    actions = remember {
+                                        TaskListPaneActions(
+                                            onMenuClick = { onMenuClick() },
+                                            onSelectFilter = {
+                                                taskListViewModel?.setFilter(it)
+                                                closeDetail()
+                                            },
+                                            onOpenTask = { applyOpen(showTask(backStack, it), it) },
+                                            onBoardClick = { backStack.push(BoardDestination) },
+                                            onSearchClick = { openSearch() },
+                                            onSettingsClick = { backStack.push(SettingsDestination) },
+                                        )
+                                    },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            } else {
+                                LoadingPane()
+                            }
+                        } else if (viewModel != null && drawerViewModel != null) {
                             TaskListScreen(
                                 viewModel = viewModel,
                                 drawerViewModel = drawerViewModel,

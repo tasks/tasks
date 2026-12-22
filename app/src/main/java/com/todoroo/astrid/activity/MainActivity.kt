@@ -224,8 +224,7 @@ class MainActivity : AppCompatActivity() {
                     LaunchedEffect(navController) {
                         viewModel.openSearch.collect {
                             firebase.logEvent(AnalyticsEvents.SEARCH)
-                            actionMode?.finish()
-                            actionMode = null
+                            finishActionMode()
                             navController.navigate(SearchDestination) { launchSingleTop = true }
                         }
                     }
@@ -679,8 +678,7 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                             LaunchedEffect(state.filter, state.task) {
-                                actionMode?.finish()
-                                actionMode = null
+                                finishActionMode()
                                 if (state.task == null) {
                                     keyboard?.hide()
                                 }
@@ -841,6 +839,11 @@ class MainActivity : AppCompatActivity() {
     override fun onSupportActionModeStarted(mode: ActionMode) {
         super.onSupportActionModeStarted(mode)
         actionMode = mode
+    }
+
+    fun finishActionMode() {
+        actionMode?.finish()
+        actionMode = null
     }
 
     fun restartActivity() {

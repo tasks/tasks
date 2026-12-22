@@ -281,6 +281,8 @@ class AndroidAppPlatform @Inject constructor(
     override fun taskEditPane(destination: TaskEditDestination): TaskEditPane =
         ClassicTaskEditPane(destination, taskDao, taskCreator)
 
+    override fun taskListPane(): TaskListPane = ClassicTaskListPane()
+
     private fun fragmentPane(fragment: Class<out Fragment>): @Composable (Modifier) -> Unit =
         { modifier -> AndroidFragment(clazz = fragment, modifier = modifier) }
 }

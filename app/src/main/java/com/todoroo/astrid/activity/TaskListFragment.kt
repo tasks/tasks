@@ -1160,6 +1160,11 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         finishActionMode()
     }
 
+    override fun onDestroyView() {
+        finishActionMode()
+        super.onDestroyView()
+    }
+
     override fun onDestroyActionMode(mode: ActionMode) {
         this.mode = null
         if (taskAdapter.numSelected > 0) {
