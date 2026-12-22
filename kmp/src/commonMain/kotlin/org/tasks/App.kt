@@ -905,6 +905,12 @@ fun App(
 
             TaskListChrome(
                 onCloudSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
+                onSyncErrorClick = {
+                    if (materialDrawerState.isOpen) {
+                        chromeScope.launch { materialDrawerState.close() }
+                    }
+                    backStack.push(SettingsDestination)
+                },
                 drawerViewModel = drawerViewModel,
                 drawerState = drawerState,
                 // The effective state, not the stored preference: when the window can't hold an
@@ -965,6 +971,15 @@ fun App(
                                 backStack.push(AddAccountDestination)
                             },
                             onContinueWithoutSync = {
+                                reporting.logEvent(
+                                    AnalyticsEvents.ADD_ACCOUNT,
+                                    AnalyticsEvents.PARAM_SOURCE to "onboarding",
+                                    AnalyticsEvents.PARAM_SELECTION to "local",
+                                )
+                                reporting.logEvent(
+                                    AnalyticsEvents.SYNC_ADD_ACCOUNT,
+                                    AnalyticsEvents.PARAM_TYPE to "local",
+                                )
                                 appViewModel.continueWithoutSync()
                             },
                             openLegalUrl = openUrl,
@@ -1026,6 +1041,9 @@ fun App(
                                 // TODO: handle open URL for platform
                             },
                             openLegalUrl = openUrl,
+                            onNameYourPriceInfo = {
+                                reporting.logEvent(AnalyticsEvents.ONBOARDING_NAME_YOUR_PRICE)
+                            },
                         )
                     }
                     entry<CaldavSignInDestination> {
@@ -1230,8 +1248,7 @@ fun App(
                                 if (purchaseState.hasPro) {
                                     backStack.push(LinkDesktopDestination)
                                 } else {
-                                    co.touchlab.kermit.Logger.withTag("App")
-                                        .e { "Link desktop clicked without pro subscription" }
+                                    backStack.push(PricingDestination(source = SOURCE_LINK_DESKTOP))
                                 }
                             },
                             onUpgradeClick = { source ->
@@ -1667,6 +1684,7 @@ private fun TaskListChrome(
     onDrawerItemClick: (DrawerItem) -> Unit,
     onAddClick: (DrawerItem.Header) -> Unit,
     onCloudSignIn: () -> Unit,
+    onSyncErrorClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -1698,7 +1716,7 @@ private fun TaskListChrome(
                     onQueryChange = { drawerViewModel?.setMenuQuery(it) },
                     onClick = onDrawerItemClick,
                     onAddClick = onAddClick,
-                    onErrorClick = { /* TODO: show sync error */ },
+                    onErrorClick = onSyncErrorClick,
                     onSignIn = onCloudSignIn,
                     // Hoisted for the same reason as the sidebar's: this sheet is disposed every
                     // time the drawer closes, and it is not inside a nav entry whose saveable
@@ -1756,7 +1774,7 @@ private fun TaskListChrome(
                         onQueryChange = { drawerViewModel?.setMenuQuery(it) },
                         onClick = onDrawerItemClick,
                         onAddClick = onAddClick,
-                        onErrorClick = { /* TODO: show sync error */ },
+                        onErrorClick = onSyncErrorClick,
                         onSignIn = onCloudSignIn,
                         expanded = sidebarExpanded,
                         onExpandDrawer = {
