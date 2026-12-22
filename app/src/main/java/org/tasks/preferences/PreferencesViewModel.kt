@@ -40,7 +40,7 @@ class PreferencesViewModel @Inject constructor(
     val caldavAccounts: Flow<List<CaldavAccount>>
         get() = caldavDao.watchAccounts()
 
-    private fun isStale(timestamp: Long?) =
+    fun isStale(timestamp: Long?) =
             timestamp != null
                     && preferences.showBackupWarnings()
                     && timestamp < newDateTime().startOfDay().minusDays(2).millis

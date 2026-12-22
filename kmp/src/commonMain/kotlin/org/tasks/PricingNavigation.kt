@@ -10,6 +10,8 @@ internal sealed interface AfterPaywall {
 
     data class Open(val destination: NavKey) : AfterPaywall
 
+    data class OpenUrl(val platform: Platform) : AfterPaywall
+
     data class SignIn(val platform: Platform) : AfterPaywall
 
     data object ResumeSignIn : AfterPaywall
@@ -61,7 +63,7 @@ internal fun afterPaywall(source: String): AfterPaywall = if (source == SOURCE_L
     Platform.ETEBASE -> AfterPaywall.Open(EtebaseSignInDestination)
     Platform.GOOGLE_TASKS -> AfterPaywall.SignIn(Platform.GOOGLE_TASKS)
     Platform.MICROSOFT -> AfterPaywall.SignIn(Platform.MICROSOFT)
-    Platform.DAVX5,
+    Platform.DAVX5 -> AfterPaywall.OpenUrl(Platform.DAVX5)
     Platform.TASKS_ORG,
     null -> AfterPaywall.None
 }

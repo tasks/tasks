@@ -1,6 +1,55 @@
 package org.tasks.compose
 
+import org.tasks.preferences.PreferencesViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.runtime.livedata.observeAsState
 import android.content.Context
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.flowWithLifecycle
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
+import org.tasks.LocalBroadcastManager
+import org.tasks.tasklist.CompletionMessages
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.core.content.IntentCompat
+import androidx.fragment.app.FragmentActivity
+import com.todoroo.astrid.activity.MainActivity
+import org.tasks.dialogs.NewFilterDialog
+import com.todoroo.astrid.adapter.SubheaderClickHandler
+import org.tasks.filters.Filter
+import org.tasks.filters.FilterProvider
+import org.tasks.location.LocationPickerActivity
+import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import org.tasks.R
+import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
+import org.tasks.analytics.Firebase
+import org.tasks.billing.Inventory
+import org.tasks.compose.accounts.Platform
+import org.tasks.files.FileHelper
+import org.tasks.jobs.WorkManager
+import org.tasks.preferences.Preferences
+import org.tasks.preferences.TasksPreferences
+import org.tasks.sync.SyncSource
+import javax.inject.Singleton
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.runtime.Composable
@@ -11,9 +60,170 @@ import javax.inject.Inject
 import kotlin.system.exitProcess
 import org.tasks.xr.isXrSupported as deviceSupportsXr
 
+@Singleton
 class AndroidAppPlatform @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val firebase: Firebase,
+    private val tasksPreferences: TasksPreferences,
+    private val preferences: Preferences,
+    private val inventory: Inventory,
+    private val workManager: WorkManager,
+    private val localBroadcastManager: LocalBroadcastManager,
+    private val completionMessages: CompletionMessages,
 ) : AppPlatform {
+    private val importingState = MutableStateFlow(false)
+
+    override val importing: StateFlow<Boolean> = importingState.asStateFlow()
+
+    @Composable
+    override fun importBackupLauncher(): () -> Unit {
+        val activity = LocalActivity.current as ComponentActivity
+        val viewModel = hiltViewModel<ImportTasksViewModel>(viewModelStoreOwner = activity)
+        val uri by viewModel.importUri.collectAsStateWithLifecycle()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        LaunchedEffect(state) {
+            importingState.value = state !is ImportTasksViewModel.ImportState.Idle
+        }
+        val launcher = rememberLauncherForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                viewModel.setImportUri(result.data?.data)
+            }
+        }
+        uri?.let {
+            ImportTasksDialog(uri = it, viewModel = viewModel, onFinished = { viewModel.reset() })
+        }
+        return {
+            launcher.launch(FileHelper.newFilePickerIntent(activity, preferences.backupDirectory))
+        }
+    }
+
+    override fun manageSubscriptionUrl(): String? =
+        inventory.subscription.value
+            ?.sku
+            ?.takeIf { IS_GOOGLE_PLAY }
+            ?.let { context.getString(R.string.manage_subscription_url, it) }
+
+    @Composable
+    override fun showBackupWarning(): Boolean {
+        val activity = LocalActivity.current as ComponentActivity
+        val viewModel = hiltViewModel<PreferencesViewModel>(viewModelStoreOwner = activity)
+        LaunchedEffect(viewModel) { viewModel.updateBackups() }
+        LifecycleResumeEffect(viewModel) {
+            viewModel.updateBackups()
+            onPauseOrDispose {}
+        }
+        val local by viewModel.lastBackup.observeAsState()
+        val drive by viewModel.lastDriveBackup.observeAsState()
+        val android by viewModel.lastAndroidBackup.observeAsState()
+        return preferences.showBackupWarnings() &&
+                (viewModel.usingPrivateStorage ||
+                        viewModel.isStale(local) ||
+                        (viewModel.isStale(drive) && viewModel.isStale(android)))
+    }
+
+    @Composable
+    override fun needsTermsConsent(): Boolean {
+        val accepted by tasksPreferences
+            .flow(TasksPreferences.acceptedTosVersion, 0)
+            .collectAsStateWithLifecycle(0)
+        return accepted < firebase.getTosVersion()
+    }
+
+    override suspend fun acceptTermsOnWelcome() {
+        if (IS_GOOGLE_PLAY) {
+            firebase.logEvent(R.string.event_accept_tos)
+            acceptTerms()
+        }
+    }
+
+    override suspend fun acceptTerms() {
+        tasksPreferences.set(TasksPreferences.acceptedTosVersion, firebase.getTosVersion())
+    }
+
+    @Composable
+    override fun TermsOfServicePrompt(openUrl: (String) -> Unit) {
+        val activity = LocalActivity.current
+        val scope = rememberCoroutineScope()
+        val current = remember { firebase.getTosVersion() }
+        val accepted by tasksPreferences
+            .flow(TasksPreferences.acceptedTosVersion, 0)
+            .collectAsStateWithLifecycle(current)
+        if (accepted < current && (IS_GOOGLE_PLAY || inventory.hasTasksAccount)) {
+            TosUpdateDialog(
+                isUpdate = accepted > 0,
+                onAccept = {
+                    scope.launch {
+                        firebase.logEvent(R.string.event_accept_tos_update)
+                        acceptTerms()
+                        workManager.sync(SyncSource.ACCOUNT_ADDED)
+                    }
+                },
+                onExit = { activity?.finish() },
+                openUrl = openUrl,
+            )
+        }
+    }
+
+    @Composable
+    override fun TaskCompletionUndo(hostState: SnackbarHostState) {
+        val context = LocalContext.current
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        val undoLabel = context.getString(R.string.DLG_undo)
+        LaunchedEffect(hostState, lifecycle) {
+            localBroadcastManager.taskCompletions
+                .flowWithLifecycle(lifecycle, Lifecycle.State.RESUMED)
+                .collectLatest { intent ->
+                    val message = completionMessages.create(context, intent) ?: return@collectLatest
+                    val result = hostState.showSnackbar(
+                        message = message.text,
+                        actionLabel = undoLabel,
+                        duration = SnackbarDuration.Short,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        withContext(NonCancellable) { message.undo() }
+                    }
+                }
+        }
+    }
+
+    @Composable
+    override fun drawerAddHandler(onFilterCreated: (Filter) -> Unit): (Int) -> Boolean {
+        val activity = LocalActivity.current as FragmentActivity
+        val currentOnFilterCreated by rememberUpdatedState(onFilterCreated)
+        val newPlace = rememberLauncherForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                result.data
+                    ?.let { IntentCompat.getParcelableExtra(it, MainActivity.OPEN_FILTER, Filter::class.java) }
+                    ?.let(currentOnFilterCreated)
+            }
+        }
+        return { requestCode ->
+            when (requestCode) {
+                FilterProvider.REQUEST_NEW_FILTER -> {
+                    NewFilterDialog.newFilterDialog().show(
+                        activity.supportFragmentManager,
+                        SubheaderClickHandler.FRAG_TAG_NEW_FILTER,
+                    )
+                    true
+                }
+                FilterProvider.REQUEST_NEW_PLACE -> {
+                    newPlace.launch(Intent(activity, LocationPickerActivity::class.java))
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    override fun platformUrl(platform: Platform): String? = when (platform) {
+        Platform.DAVX5 -> context.getString(R.string.url_davx5)
+        else -> null
+    }
+
     @Composable
     override fun is24HourFormat(): Boolean = LocalContext.current.is24HourFormat
 

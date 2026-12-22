@@ -78,6 +78,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.zIndex
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -446,21 +451,23 @@ fun App(
                 onDispose { hold?.release() }
             }
 
+            val appPlatform = koinInject<AppPlatform>()
             LaunchedEffect(Unit) {
                 combine(
                     snapshotFlow { hasAccount },
                     snapshotFlow { backStack.isAddingAccount() },
                     tasksPreferences.flow(TasksPreferences.needsCloudOnboarding, false),
-                ) { account, addingAccount, needsCloud ->
-                    Triple(account, addingAccount, needsCloud)
+                    appPlatform.importing,
+                ) { account, addingAccount, needsCloud, importing ->
+                    OnboardingInputs(account, addingAccount, needsCloud, importing)
                 }
                     .distinctUntilChanged()
-                    .collect { (account, addingAccount, needsCloud) ->
+                    .collect { (account, addingAccount, needsCloud, importing) ->
                         val routing = routeOnboarding(
                             state = OnboardingState(wasInOnboarding, wasInCloudOnboarding),
                             hasAccount = account,
                             needsCloudOnboarding = needsCloud,
-                            isImporting = false,
+                            isImporting = importing,
                             isAddingAccount = addingAccount,
                         )
                         val leftCloudOnboarding = wasInCloudOnboarding && !routing.state.wasInCloudOnboarding
@@ -888,9 +895,20 @@ fun App(
                 }
             }
 
+            val platformDrawerAdd = appPlatform.drawerAddHandler { filter ->
+                drawerViewModel?.updateFilters()
+                taskListViewModel?.setFilter(filter)
+                if (materialDrawerState.isOpen) {
+                    chromeScope.launch { materialDrawerState.close() }
+                }
+                closeDetail()
+                closeSearch()
+            }
             val onAddClick: (DrawerItem.Header) -> Unit = { header ->
-                when (header.header.addIntentRc) {
-                    REQUEST_NEW_TAGS -> showNewTag = true
+                val requestCode = header.header.addIntentRc
+                when {
+                    requestCode == REQUEST_NEW_TAGS -> showNewTag = true
+                    platformDrawerAdd?.invoke(requestCode) == true -> Unit
                     else -> header.header.id.toLongOrNull()?.let { newListAccountId = it }
                 }
             }
@@ -902,6 +920,13 @@ fun App(
             // The modal drawer needs its own. With the sidebar pinned to a rail both are composed
             // at once, and two lists can't share one LazyListState.
             val modalDrawerListState = rememberLazyListState()
+
+            if (
+                hasAccount == true &&
+                (showChrome || topDestination is BoardDestination)
+            ) {
+                appPlatform.TermsOfServicePrompt(openUrl)
+            }
 
             TaskListChrome(
                 onCloudSignIn = { showCloudSignIn(AnalyticsEvents.SOURCE_DRAWER) },
@@ -964,23 +989,42 @@ fun App(
                         LaunchedEffect(Unit) {
                             reporting.logEvent(AnalyticsEvents.SCREEN_WELCOME)
                         }
+                        val welcomeScope = rememberCoroutineScope()
+                        val importBackup = appPlatform.importBackupLauncher()
                         WelcomeScreenLayout(
                             showLegalDisclosure = !configuration.isLibre,
-                            showImportBackup = configuration.supportsBackupImport,
+                            showImportBackup = configuration.supportsBackupImport && importBackup != null,
                             onSignIn = {
-                                backStack.push(AddAccountDestination)
+                                welcomeScope.launch {
+                                    appPlatform.acceptTermsOnWelcome()
+                                    backStack.push(AddAccountDestination)
+                                }
                             },
                             onContinueWithoutSync = {
-                                reporting.logEvent(
-                                    AnalyticsEvents.ADD_ACCOUNT,
-                                    AnalyticsEvents.PARAM_SOURCE to "onboarding",
-                                    AnalyticsEvents.PARAM_SELECTION to "local",
-                                )
-                                reporting.logEvent(
-                                    AnalyticsEvents.SYNC_ADD_ACCOUNT,
-                                    AnalyticsEvents.PARAM_TYPE to "local",
-                                )
-                                appViewModel.continueWithoutSync()
+                                welcomeScope.launch {
+                                    appPlatform.acceptTermsOnWelcome()
+                                    reporting.logEvent(
+                                        AnalyticsEvents.ADD_ACCOUNT,
+                                        AnalyticsEvents.PARAM_SOURCE to "onboarding",
+                                        AnalyticsEvents.PARAM_SELECTION to "local",
+                                    )
+                                    reporting.logEvent(
+                                        AnalyticsEvents.SYNC_ADD_ACCOUNT,
+                                        AnalyticsEvents.PARAM_TYPE to "local",
+                                    )
+                                    appViewModel.continueWithoutSync()
+                                }
+                            },
+                            onImportBackup = {
+                                welcomeScope.launch {
+                                    appPlatform.acceptTermsOnWelcome()
+                                    reporting.logEvent(
+                                        AnalyticsEvents.ADD_ACCOUNT,
+                                        AnalyticsEvents.PARAM_SOURCE to "onboarding",
+                                        AnalyticsEvents.PARAM_SELECTION to "import_backup",
+                                    )
+                                    importBackup?.invoke()
+                                }
                             },
                             openLegalUrl = openUrl,
                             environments = environments,
@@ -1000,11 +1044,15 @@ fun App(
                                 }
                             }
                         }
+                        fun requirePurchase(platform: Platform) {
+                            backStack.push(PricingDestination(source = platform.name))
+                        }
                         AddAccountScreen(
                             configuration = configuration,
                             hasTasksAccount = addAccountViewModel.hasTasksAccount,
                             hasPro = addAccountViewModel.hasPro,
-                            needsConsent = false,
+                            needsConsent = appPlatform.needsTermsConsent(),
+                            onConsent = { appPlatform.acceptTerms() },
                             onBack = { backStack.removeLastOrNull() },
                             signIn = { platform ->
                                 reporting.logEvent(
@@ -1013,7 +1061,7 @@ fun App(
                                     AnalyticsEvents.PARAM_SELECTION to platform.name,
                                 )
                                 if (platform.requiresPro(configuration) && !addAccountViewModel.hasPro) {
-                                    backStack.push(PricingDestination(source = platform.name))
+                                    requirePurchase(platform)
                                     return@AddAccountScreen
                                 }
                                 when (platform) {
@@ -1038,7 +1086,16 @@ fun App(
                                 }
                             },
                             openUrl = { platform ->
-                                // TODO: handle open URL for platform
+                                reporting.logEvent(
+                                    AnalyticsEvents.ADD_ACCOUNT,
+                                    AnalyticsEvents.PARAM_SOURCE to "onboarding",
+                                    AnalyticsEvents.PARAM_SELECTION to platform.name,
+                                )
+                                if (platform.requiresPro(configuration) && !addAccountViewModel.hasPro) {
+                                    requirePurchase(platform)
+                                } else {
+                                    appPlatform.platformUrl(platform)?.let(openUrl)
+                                }
                             },
                             openLegalUrl = openUrl,
                             onNameYourPriceInfo = {
@@ -1273,7 +1330,6 @@ fun App(
                         if (showManageSheet) {
                             val provider = subscriptionInfo?.provider
                             val sponsorUrl = stringResource(Res.string.url_sponsor)
-                            val googlePlayUrl = TasksUrls.GOOGLE_PLAY_SUBSCRIPTIONS
                             TasksModalBottomSheet(
                                 onDismissRequest = { showManageSheet = false },
                                 containerColor = MaterialTheme.colorScheme.surface,
@@ -1302,7 +1358,10 @@ fun App(
                                             EntitlementProvider.GITHUB_SPONSOR -> openUrl(sponsorUrl)
                                             EntitlementProvider.APP_STORE ->
                                                 openUrl(TasksUrls.APP_STORE_SUBSCRIPTIONS)
-                                            EntitlementProvider.PLAY, null -> openUrl(googlePlayUrl)
+                                            EntitlementProvider.PLAY, null -> openUrl(
+                                                appPlatform.manageSubscriptionUrl()
+                                                    ?: TasksUrls.GOOGLE_PLAY_SUBSCRIPTIONS
+                                            )
                                         }
                                     },
                                     modifyAction = provider.modifySubscription(),
@@ -1468,6 +1527,7 @@ fun App(
                             }
                             when (next) {
                                 is AfterPaywall.Open -> backStack.push(next.destination)
+                                is AfterPaywall.OpenUrl -> appPlatform.platformUrl(next.platform)?.let(openUrl)
                                 is AfterPaywall.SignIn -> signInSession.signIn(
                                     platform = next.platform,
                                     source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
@@ -2026,7 +2086,17 @@ private fun SearchEntry(
     val subtaskTrees = koinInject<SubtaskTreeRegistry>()
     val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
         .collectAsState(initial = emptyMap())
+    val completionSnackbar = remember { SnackbarHostState() }
+    koinInject<AppPlatform>().TaskCompletionUndo(completionSnackbar)
     Box(modifier = Modifier.fillMaxSize()) {
+        SnackbarHost(
+            hostState = completionSnackbar,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .zIndex(1f)
+                .navigationBarsPadding()
+                .imePadding(),
+        )
         SearchScreen(
             query = query,
             results = results,
@@ -2329,6 +2399,8 @@ private fun TaskListPane(
     val subtaskTrees = koinInject<SubtaskTreeRegistry>()
     val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
         .collectAsState(initial = emptyMap())
+    val completionSnackbar = remember { SnackbarHostState() }
+    koinInject<AppPlatform>().TaskCompletionUndo(completionSnackbar)
     val floatingToolbarScrollBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(
         exitDirection = androidx.compose.material3.FloatingToolbarExitDirection.Bottom,
     )
@@ -2481,6 +2553,15 @@ private fun TaskListPane(
                 .align(Alignment.BottomCenter)
                 .platformNavigationBarsPadding()
                 .padding(16.dp),
+        )
+
+        SnackbarHost(
+            hostState = completionSnackbar,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .zIndex(1f)
+                .platformNavigationBarsPadding()
+                .padding(bottom = 88.dp),
         )
     }
 }
@@ -2849,6 +2930,7 @@ private fun SettingsScreen(
 ) {
     val viewModel = koinViewModel<MainSettingsViewModel>()
     val proCardViewModel = koinViewModel<ProCardViewModel>()
+    val appPlatform = koinInject<AppPlatform>()
     val settingsState by proCardViewModel.state.collectAsState()
     val environmentLabel by proCardViewModel.environmentLabel.collectAsState()
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
@@ -2898,7 +2980,7 @@ private fun SettingsScreen(
                             accounts = settings.accounts,
                             proCardState = settings.proCard,
                             environmentLabel = environmentLabel,
-                            showBackupWarning = false,
+                            showBackupWarning = appPlatform.showBackupWarning(),
                             showWidgets = viewModel.supportsWidgets,
                             showNotifications = configuration.supportsNotifications,
                             showMcpServer = configuration.supportsMcpServer,
@@ -3303,3 +3385,10 @@ private val OnboardingScreen.destination: NavKey
         OnboardingScreen.WELCOME -> WelcomeDestination
         OnboardingScreen.HOME -> TaskListDestination
     }
+
+private data class OnboardingInputs(
+    val hasAccount: Boolean?,
+    val addingAccount: Boolean,
+    val needsCloudOnboarding: Boolean,
+    val importing: Boolean,
+)

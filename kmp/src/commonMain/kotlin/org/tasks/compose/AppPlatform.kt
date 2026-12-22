@@ -1,6 +1,11 @@
 package org.tasks.compose
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.tasks.compose.accounts.Platform
+import org.tasks.filters.Filter
 
 interface AppPlatform {
     @Composable
@@ -11,4 +16,35 @@ interface AppPlatform {
     fun restartApplication()
 
     val isXrSupported: Boolean get() = false
+
+    val importing: StateFlow<Boolean>
+        get() = notImporting
+
+    @Composable
+    fun importBackupLauncher(): (() -> Unit)? = null
+
+    fun manageSubscriptionUrl(): String? = null
+
+    @Composable
+    fun showBackupWarning(): Boolean = false
+
+    @Composable
+    fun needsTermsConsent(): Boolean = false
+
+    suspend fun acceptTermsOnWelcome() {}
+
+    suspend fun acceptTerms() {}
+
+    @Composable
+    fun TermsOfServicePrompt(openUrl: (String) -> Unit) {}
+
+    fun platformUrl(platform: Platform): String? = null
+
+    @Composable
+    fun TaskCompletionUndo(hostState: SnackbarHostState) {}
+
+    @Composable
+    fun drawerAddHandler(onFilterCreated: (Filter) -> Unit): ((requestCode: Int) -> Boolean)? = null
 }
+
+private val notImporting: StateFlow<Boolean> = MutableStateFlow(false)
