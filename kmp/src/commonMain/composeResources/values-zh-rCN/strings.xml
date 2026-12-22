@@ -770,4 +770,12 @@
     <string name="persistent_notifications_setup">设置持久化通知</string>
     <string name="persistent_notifications_setup_summary">在 Android 14 和之后版本上，需要豁免 Tasks 以免通知被划走</string>
     <string name="hidden_task_count">+%1$s</string>
+    <string name="search_no_results_in">%1$s 中没有结果</string>
+    <string name="search_comments">注释</string>
+    <string name="search_everywhere">所有位置</string>
+    <string name="search_this_list">此清单</string>
+    <string name="search_this_tag">此标签</string>
+    <string name="search_this_place">此地点</string>
+    <string name="search_this_filter">此过滤器</string>
+    <string name="search_attachments">附件</string>
 </resources>
