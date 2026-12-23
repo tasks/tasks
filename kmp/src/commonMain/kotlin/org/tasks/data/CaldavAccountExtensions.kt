@@ -7,11 +7,13 @@ import org.tasks.data.entity.CaldavAccount.Companion.openTaskProvider
 import org.tasks.data.entity.OpenTaskProvider
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.caldav
+import tasks.kmp.generated.resources.ciphwren
 import tasks.kmp.generated.resources.davsky
 import tasks.kmp.generated.resources.davx5
 import tasks.kmp.generated.resources.decsync
 import tasks.kmp.generated.resources.etesync
 import tasks.kmp.generated.resources.gtasks_GPr_header
+import tasks.kmp.generated.resources.ic_ciphwren
 import tasks.kmp.generated.resources.ic_davsky
 import tasks.kmp.generated.resources.ic_davx5_icon_blue_bg
 import tasks.kmp.generated.resources.ic_davx5_icon_green_bg
@@ -42,6 +44,7 @@ val OpenTaskProvider.titleRes: StringResource
         OpenTaskProvider.KSYNC -> Res.string.ksync
         OpenTaskProvider.DAVSKY -> Res.string.davsky
         OpenTaskProvider.SILENTSUITE -> Res.string.silentsuite
+        OpenTaskProvider.CIPHWREN -> Res.string.ciphwren
     }
 
 val OpenTaskProvider.iconRes: DrawableResource
@@ -53,6 +56,7 @@ val OpenTaskProvider.iconRes: DrawableResource
         OpenTaskProvider.KSYNC -> Res.drawable.ic_ksync
         OpenTaskProvider.DAVSKY -> Res.drawable.ic_davsky
         OpenTaskProvider.SILENTSUITE -> Res.drawable.ic_silentsuite
+        OpenTaskProvider.CIPHWREN -> Res.drawable.ic_ciphwren
     }
 
 val CaldavAccount.openTaskApp: OpenTaskApp?

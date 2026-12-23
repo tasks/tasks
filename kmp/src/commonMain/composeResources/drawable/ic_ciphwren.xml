@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ciphwren launcher icon (https://github.com/ciphwren/ciphwren-android). -->
+<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="36dp" android:height="36dp" android:viewportWidth="512" android:viewportHeight="512">
+  <path android:fillColor="#0B1F33" android:pathData="M95,0L417,0A95,95 0,0 1,512 95L512,417A95,95 0,0 1,417 512L95,512A95,95 0,0 1,0 417L0,95A95,95 0,0 1,95 0Z" />
+  <group android:scaleX="0.7071823204419889" android:scaleY="0.7071823204419889" android:translateX="77.79005524861878" android:translateY="91.93370165745858">
+    <path android:pathData="M120 106A194 194 0 0 1 345 85" android:fillColor="#00000000" android:strokeWidth="13" android:strokeLineCap="round">
+      <aapt:attr name="android:strokeColor">
+        <gradient android:type="linear" android:startX="80" android:startY="60" android:endX="425" android:endY="415">
+          <item android:offset="0" android:color="#0E7C86" />
+          <item android:offset=".55" android:color="#13C2C2" />
+          <item android:offset="1" android:color="#9AE8E8" />
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path android:pathData="M393 296A194 194 0 0 1 152 384" android:fillColor="#00000000" android:strokeWidth="13" android:strokeLineCap="round">
+      <aapt:attr name="android:strokeColor">
+        <gradient android:type="linear" android:startX="80" android:startY="60" android:endX="425" android:endY="415">
+          <item android:offset="0" android:color="#0E7C86" />
+          <item android:offset=".55" android:color="#13C2C2" />
+          <item android:offset="1" android:color="#9AE8E8" />
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path android:pathData="M248 163C300 110 368 138 401 183L433 190 386 216C371 251 352 301 308 341L223 412 243 333C217 299 190 274 166 249Z" android:strokeColor="#00000000">
+      <aapt:attr name="android:fillColor">
+        <gradient android:type="linear" android:startX="250" android:startY="100" android:endX="355" android:endY="380">
+          <item android:offset="0" android:color="#9AE8E8" />
+          <item android:offset="1" android:color="#E6F9FA" />
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path android:pathData="M335 185C317 206 296 248 275 281C263 300 253 319 243 333C287 329 332 295 355 254C364 238 372 218 386 216Z" android:fillColor="#13C2C2" android:strokeColor="#00000000" />
+    <path android:pathData="M71 174C141 178 225 203 296 253C266 308 210 344 137 353C107 304 86 243 71 174Z" android:strokeColor="#00000000">
+      <aapt:attr name="android:fillColor">
+        <gradient android:type="linear" android:startX="100" android:startY="190" android:endX="310" android:endY="325">
+          <item android:offset="0" android:color="#13C2C2" />
+          <item android:offset="1" android:color="#9AE8E8" />
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path android:pathData="M163 222C206 232 247 253 270 276" android:fillColor="#00000000" android:strokeColor="#F4FFFF" android:strokeWidth="10" android:strokeLineCap="round" />
+    <path android:pathData="M108 229H139M118 260H152M129 291H160" android:fillColor="#000000" android:strokeColor="#E6F9FA" android:strokeWidth="10" android:strokeLineCap="round" />
+    <path android:pathData="M182.0,268.0a16.0,16.0 0,1 0,32.0,0a16.0,16.0 0,1 0,-32.0,0Z" android:fillColor="#FFFFFF" android:strokeColor="#00000000" />
+    <path android:pathData="M188 281H208L214 313H182Z" android:fillColor="#FFFFFF" android:strokeColor="#00000000" />
+    <path android:pathData="M352.0,181.0a9.0,9.0 0,1 0,18.0,0a9.0,9.0 0,1 0,-18.0,0Z" android:fillColor="#FFFFFF" android:strokeColor="#00000000" />
+  </group>
+</vector>

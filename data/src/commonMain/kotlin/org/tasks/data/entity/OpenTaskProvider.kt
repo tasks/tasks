@@ -13,6 +13,7 @@ enum class OpenTaskProvider(
     KSYNC("infomaniak.com.sync", "com.infomaniak.sync", "kSync", "ksync"),
     DAVSKY("com.rypox.davsky", "com.rypox.davsky", "DAVsky", "davsky"),
     SILENTSUITE("io.silentsuite.android", "io.silentsuite.android", "SilentSuite", "silentsuite_ot"),
+    CIPHWREN("com.ciphwren.android", "com.ciphwren.android", "Ciphwren", "ciphwren_ot"),
     ;
 
     companion object {

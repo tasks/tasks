@@ -270,7 +270,9 @@ class OpenTasksSynchronizer(
     companion object {
         private val CaldavAccount.isEteSync: Boolean
             get() = uuid.openTaskProvider().let {
-                it == OpenTaskProvider.ETESYNC || it == OpenTaskProvider.SILENTSUITE
+                it == OpenTaskProvider.ETESYNC ||
+                    it == OpenTaskProvider.SILENTSUITE ||
+                    it == OpenTaskProvider.CIPHWREN
             }
 
         private val CaldavAccount.isDecSync: Boolean
