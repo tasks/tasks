@@ -1338,6 +1338,13 @@ fun App(
                                     { purchases.restore(requireCloud = destination.forCloud) }
                                 }
                             },
+                            googlePlay = remember(koin, configuration) {
+                                if (configuration.billingProvider == BillingProvider.GOOGLE_PLAY) {
+                                    koin.getOrNull<org.tasks.billing.PlayRestore>()?.let { it::restore }
+                                } else {
+                                    null
+                                }
+                            },
                             onGitHubSignIn = { gitHubSponsorClient.signIn(openUrl) },
                             analytics = reporting,
                             successButtonText = restoreSuccessButtonText(destination.source),

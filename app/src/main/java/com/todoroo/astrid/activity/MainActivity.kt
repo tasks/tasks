@@ -169,6 +169,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var subtaskTrees: SubtaskTreeRegistry
     @Inject lateinit var chipDataProvider: ChipDataProvider
     @JvmField @Inject var gitHubSponsorClient: GitHubSponsorClient? = null
+    @Inject lateinit var playRestore: org.tasks.billing.PlayRestore
     @JvmField @Inject var storeBillingProvider: StoreBillingProvider? = null
 
     private val viewModel: MainActivityViewModel by viewModels()
@@ -572,6 +573,7 @@ class MainActivity : AppCompatActivity() {
                                 stripePurchases = stripePurchases.get(),
                                 storeBillingProvider = storeBillingProvider,
                                 gitHubSponsorClient = gitHubSponsorClient,
+                                playRestore = playRestore,
                                 firebase = firebase,
                                 completion = paywallCompletion,
                                 tasksPreferences = tasksPreferences,

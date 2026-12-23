@@ -8,6 +8,10 @@ interface PlayPurchaseStore {
     suspend fun load(): List<PlayPurchase>
 
     suspend fun save(purchases: List<PlayPurchase>)
+
+    suspend fun loadEmptySince(): Long = 0L
+
+    suspend fun saveEmptySince(timestamp: Long) = Unit
 }
 
 class JsonPlayPurchaseStore(
@@ -31,4 +35,10 @@ class JsonPlayPurchaseStore(
 
     override suspend fun save(purchases: List<PlayPurchase>) =
         tasksPreferences.set(TasksPreferences.playPurchases, json.encodeToString(purchases))
+
+    override suspend fun loadEmptySince(): Long =
+        tasksPreferences.get(TasksPreferences.playPurchasesEmptySince, 0L)
+
+    override suspend fun saveEmptySince(timestamp: Long) =
+        tasksPreferences.set(TasksPreferences.playPurchasesEmptySince, timestamp)
 }

@@ -196,6 +196,167 @@ class PlayPurchasesTest {
         assertEquals(1, updates.size)
     }
 
+    @Test
+    fun emptyReplaceAllDuringGracePeriodKeepsCachedPurchases() = runTest {
+        var now = 1_000L
+        val purchases = PlayPurchases(store, acceptAll, now = { now })
+        purchases.replaceAll(listOf(purchase("monthly_03")))
+
+        now += 1_000L
+        purchases.replaceAll(emptyList())
+
+        assertTrue(purchases.hasPro)
+        assertTrue(purchases.isInGracePeriod)
+        assertEquals(now, store.emptySince)
+        assertEquals(listOf("monthly_03"), store.load().map { it.sku })
+    }
+
+    @Test
+    fun emptyReplaceAllAfterGracePeriodClearsCachedPurchases() = runTest {
+        var now = 1_000L
+        val purchases = PlayPurchases(store, acceptAll, now = { now })
+        purchases.replaceAll(listOf(purchase("monthly_03")))
+
+        now += 1_000L
+        purchases.replaceAll(emptyList())
+        assertTrue(purchases.isInGracePeriod)
+
+        now += PlayPurchases.GRACE_PERIOD_MILLIS
+        purchases.replaceAll(emptyList())
+
+        assertFalse(purchases.hasPro)
+        assertFalse(purchases.isInGracePeriod)
+        assertEquals(0L, store.emptySince)
+        assertTrue(store.load().isEmpty())
+    }
+
+    @Test
+    fun nonEmptyReplaceAllClearsGracePeriod() = runTest {
+        var now = 1_000L
+        val purchases = PlayPurchases(store, acceptAll, now = { now })
+        purchases.replaceAll(listOf(purchase("monthly_03")))
+
+        now += 1_000L
+        purchases.replaceAll(emptyList())
+        assertTrue(purchases.isInGracePeriod)
+
+        now += 1_000L
+        purchases.replaceAll(listOf(purchase("monthly_03")))
+
+        assertTrue(purchases.hasPro)
+        assertFalse(purchases.isInGracePeriod)
+        assertEquals(0L, store.emptySince)
+    }
+
+    @Test
+    fun forceClearImmediatelyClearsCachedPurchases() = runTest {
+        val purchases = PlayPurchases(store, acceptAll, now = { 1_000L })
+        purchases.replaceAll(listOf(purchase("monthly_03")))
+
+        purchases.replaceAll(emptyList(), forceClear = true)
+
+        assertFalse(purchases.hasPro)
+        assertFalse(purchases.isInGracePeriod)
+        assertEquals(0L, store.emptySince)
+        assertTrue(store.load().isEmpty())
+    }
+
+    @Test
+    fun gracePeriodSurvivesARestart() = runTest {
+        var now = 1_000L
+        val purchases = PlayPurchases(store, acceptAll, now = { now })
+        purchases.replaceAll(listOf(purchase("monthly_03")))
+
+        now += 1_000L
+        purchases.replaceAll(emptyList())
+
+        val restarted = PlayPurchases(store, acceptAll, now = { now })
+        restarted.load()
+
+        assertTrue(restarted.hasPro)
+        assertTrue(restarted.isInGracePeriod)
+
+        now += PlayPurchases.GRACE_PERIOD_MILLIS
+        restarted.replaceAll(emptyList())
+
+        assertFalse(restarted.hasPro)
+        assertFalse(restarted.isInGracePeriod)
+    }
+
+    @Test
+    fun clockMovingBackwardsResetsGracePeriodStart() = runTest {
+        var now = 10_000L
+        val purchases = PlayPurchases(store, acceptAll, now = { now })
+        purchases.replaceAll(listOf(purchase("monthly_03")))
+
+        purchases.replaceAll(emptyList())
+        assertEquals(10_000L, store.emptySince)
+
+        now = 5_000L
+        purchases.replaceAll(emptyList())
+
+        assertTrue(purchases.hasPro)
+        assertTrue(purchases.isInGracePeriod)
+        assertEquals(5_000L, store.emptySince)
+    }
+
+    @Test
+    fun nonEmptyReplaceAllBeforeLoadClearsPersistedGracePeriod() = runTest {
+        var now = 1_000L
+        val purchases = PlayPurchases(store, acceptAll, now = { now })
+        purchases.replaceAll(listOf(purchase("monthly_03")))
+        now += 1_000L
+        purchases.replaceAll(emptyList())
+        assertEquals(now, store.emptySince)
+
+        val restarted = PlayPurchases(store, acceptAll, now = { now })
+        restarted.replaceAll(listOf(purchase("monthly_03")))
+
+        assertFalse(restarted.isInGracePeriod)
+        assertEquals(0L, store.emptySince)
+    }
+
+    @Test
+    fun nonProIapAloneDuringGracePeriodKeepsCachedProSubscription() = runTest {
+        var now = 1_000L
+        val purchases = PlayPurchases(store, acceptAll, now = { now })
+        purchases.replaceAll(listOf(purchase("annual_30")))
+
+        now += 1_000L
+        purchases.replaceAll(listOf(purchase(PlayPurchase.SKU_THEMES)))
+
+        assertTrue(purchases.hasPro)
+        assertTrue(purchases.purchasedThemes)
+        assertTrue(purchases.isInGracePeriod)
+        assertEquals("annual_30", purchases.state.value.subscription?.sku)
+        assertEquals(setOf("annual_30", PlayPurchase.SKU_THEMES), store.load().map { it.sku }.toSet())
+
+        now += PlayPurchases.GRACE_PERIOD_MILLIS
+        purchases.replaceAll(listOf(purchase(PlayPurchase.SKU_THEMES)))
+
+        assertFalse(purchases.hasPro)
+        assertTrue(purchases.purchasedThemes)
+        assertFalse(purchases.isInGracePeriod)
+        assertEquals(0L, store.emptySince)
+        assertEquals(listOf(PlayPurchase.SKU_THEMES), store.load().map { it.sku })
+    }
+
+    @Test
+    fun emptyAddDoesNotClearGracePeriod() = runTest {
+        var now = 1_000L
+        val purchases = PlayPurchases(store, acceptAll, now = { now })
+        purchases.replaceAll(listOf(purchase("monthly_03")))
+
+        now += 1_000L
+        purchases.replaceAll(emptyList())
+        assertTrue(purchases.isInGracePeriod)
+
+        purchases.add(emptyList())
+
+        assertTrue(purchases.isInGracePeriod)
+        assertEquals(now, store.emptySince)
+    }
+
     private suspend fun withPurchases(vararg items: PlayPurchase) =
         PlayPurchases(store, acceptAll).also { it.replaceAll(items.toList()) }
 
@@ -216,11 +377,18 @@ class PlayPurchasesTest {
 
     private class FakePlayPurchaseStore : PlayPurchaseStore {
         private var saved = emptyList<PlayPurchase>()
+        var emptySince: Long = 0L
 
         override suspend fun load() = saved
 
         override suspend fun save(purchases: List<PlayPurchase>) {
             saved = purchases
+        }
+
+        override suspend fun loadEmptySince() = emptySince
+
+        override suspend fun saveEmptySince(timestamp: Long) {
+            emptySince = timestamp
         }
     }
 

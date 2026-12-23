@@ -96,6 +96,9 @@ val flavorModule = module {
             verifier = get(),
         )
     }
+    single<org.tasks.billing.PlayRestore> {
+        org.tasks.billing.PlayBillingRestore(billing = get(), purchases = get())
+    }
     single<PlayBilling> {
         PlayBillingClient(
             context = androidContext(),

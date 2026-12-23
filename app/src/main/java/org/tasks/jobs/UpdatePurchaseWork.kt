@@ -28,14 +28,20 @@ class UpdatePurchaseWork @AssistedInject constructor(
             return Result.failure()
         } catch (e: Exception) {
             Timber.e(e)
-            return Result.retry()
+            return if (runAttemptCount < MAX_RETRY_ATTEMPTS) Result.retry() else Result.failure()
         }
         return with(inventory.purchases.values) {
             when {
+                runAttemptCount >= MAX_RETRY_ATTEMPTS -> Result.success()
+                inventory.isInGracePeriod -> Result.retry()
                 any { it.needsAcknowledgement } -> Result.retry()
                 all { it.isPurchased } -> Result.success()
                 else -> Result.retry()
             }
         }
+    }
+
+    companion object {
+        const val MAX_RETRY_ATTEMPTS = 5
     }
 }

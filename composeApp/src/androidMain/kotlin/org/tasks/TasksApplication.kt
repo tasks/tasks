@@ -60,6 +60,16 @@ class TasksApplication : Application() {
             koin.getOrNull<org.tasks.fcm.PushTokenManager>()
                 ?.registerTokenForAllAccounts()
             koin.get<BackgroundWork>().updatePurchases()
+            koin.getOrNull<org.tasks.billing.PlayPurchases>()?.load()
+            koin.getOrNull<org.tasks.billing.PlayBilling>()?.let { billing ->
+                try {
+                    billing.queryPurchases()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    co.touchlab.kermit.Logger.w(e) { "Failed to refresh Play purchases on startup" }
+                }
+            }
             val observer = OpenTaskContentObserver(
                 context = this@TasksApplication,
                 syncAdapters = koin.get<SyncAdapters>(),

@@ -108,7 +108,7 @@ class PlayBillingClient(
         }
     }
 
-    private suspend fun refreshPurchases() = executeServiceRequest {
+    private suspend fun refreshPurchases(forceClear: Boolean = false) = executeServiceRequest {
         withContext(Dispatchers.IO + NonCancellable) {
             val subsQuery = async { queryPurchasesOfType(ProductType.SUBS) }
             val iapsQuery = async { queryPurchasesOfType(ProductType.INAPP) }
@@ -131,7 +131,10 @@ class PlayBillingClient(
             } else {
                 purchases.state.value.purchases.values.filterNot { it.isProSubscription }
             }
-            purchases.replaceAll(subs.purchases.map { it.toPlayPurchase() } + oneTime)
+            purchases.replaceAll(
+                subs.purchases.map { it.toPlayPurchase() } + oneTime,
+                forceClear = forceClear,
+            )
         }
     }
 
@@ -246,7 +249,7 @@ class PlayBillingClient(
                 ConsumeParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build(),
             )
             logger.d { "consume purchase: ${result.billingResult.responseCodeString}" }
-            queryPurchases()
+            refreshPurchases(forceClear = true)
         }
     }
 

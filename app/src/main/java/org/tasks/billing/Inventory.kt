@@ -47,6 +47,9 @@ class Inventory @Inject constructor(
     val purchases: Map<String, PlayPurchase>
         get() = playPurchases.state.value.purchases
 
+    val isInGracePeriod: Boolean
+        get() = playPurchases.isInGracePeriod
+
     override val hasTasksAccount: Boolean
         get() = _tasksAccount.value
 

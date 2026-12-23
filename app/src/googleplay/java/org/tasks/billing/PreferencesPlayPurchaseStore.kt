@@ -32,6 +32,12 @@ class PreferencesPlayPurchaseStore @Inject constructor(
         }
     }
 
+    override suspend fun loadEmptySince(): Long =
+        preferences.getLong(R.string.p_purchase_empty_since, 0L)
+
+    override suspend fun saveEmptySince(timestamp: Long) =
+        preferences.setLong(R.string.p_purchase_empty_since, timestamp)
+
     private fun String.toPlayPurchaseOrNull(): PlayPurchase? = try {
         Json.parseToJsonElement(this).jsonObject.let {
             Purchase(
