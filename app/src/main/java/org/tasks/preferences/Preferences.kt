@@ -63,6 +63,13 @@ class Preferences @JvmOverloads constructor(
         prefs.unregisterOnSharedPreferenceChangeListener(listener)
     }
 
+    override suspend fun getBoolean(key: Preferences.Key<Boolean>, defaultValue: Boolean): Boolean =
+        prefs.getBoolean(key.name, defaultValue)
+
+    override suspend fun setBoolean(key: Preferences.Key<Boolean>, value: Boolean) {
+        prefs.edit().putBoolean(key.name, value).apply()
+    }
+
     fun androidBackupServiceEnabled() = getBoolean(R.string.p_backups_android_backup_enabled, true)
 
     fun showBackupWarnings() = !getBoolean(R.string.p_backups_ignore_warnings, false)
@@ -698,7 +705,7 @@ class Preferences @JvmOverloads constructor(
 
     fun bundleNotifications(): Boolean = getBoolean(R.string.p_bundle_notifications, true)
 
-    internal fun persistentRemindersAvailable(): Boolean = persistentReminderSupport.isAvailable()
+    fun persistentRemindersAvailable(): Boolean = persistentReminderSupport.isAvailable()
 
     fun usePersistentReminders(): Boolean =
         getBoolean(R.string.p_rmd_persistent, true) && persistentRemindersAvailable()
