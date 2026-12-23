@@ -39,6 +39,11 @@ import tasks.kmp.generated.resources.migrate_to_cloud
 import tasks.kmp.generated.resources.ok
 import tasks.kmp.generated.resources.save
 import tasks.kmp.generated.resources.task_count
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 @Composable
 fun LocalAccountScreen(
@@ -69,6 +74,7 @@ fun LocalAccountScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 

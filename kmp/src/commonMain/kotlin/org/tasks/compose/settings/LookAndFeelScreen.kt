@@ -45,6 +45,9 @@ import tasks.kmp.generated.resources.theme_system_default
 import tasks.kmp.generated.resources.theme_wallpaper
 import tasks.kmp.generated.resources.translations
 import tasks.kmp.generated.resources.widget_open_list
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 @Composable
 fun LookAndFeelScreen(
@@ -75,6 +78,7 @@ fun LookAndFeelScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 

@@ -24,6 +24,10 @@ import org.tasks.viewmodel.HelpAndFeedbackViewModel
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.about
 import tasks.kmp.generated.resources.back
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.MaterialTheme
 
 @Composable
 fun HelpAndFeedbackDetail(
@@ -36,6 +40,9 @@ fun HelpAndFeedbackDetail(
     val scope = rememberCoroutineScope()
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.about)) },

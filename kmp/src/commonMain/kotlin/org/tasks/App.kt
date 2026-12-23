@@ -32,12 +32,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -72,6 +77,7 @@ import androidx.compose.material3.adaptive.currentWindowDpSize
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
+import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.material3.rememberDrawerState
@@ -239,6 +245,7 @@ import org.tasks.compose.settings.ProCardState
 import org.tasks.compose.settings.SettingsMenuButton
 import org.tasks.compose.settings.SettingsPane
 import org.tasks.compose.settings.TasksAccountSettingsDetail
+import org.tasks.compose.settings.settingsPaneDirective
 import org.tasks.compose.settings.TasksAccountSettingsPane
 import org.tasks.compose.settings.WorksWithDetail
 import org.tasks.compose.sort.SortSheetHost
@@ -3041,11 +3048,17 @@ private fun SettingsScreen(
     val settingsState by proCardViewModel.state.collectAsState()
     val environmentLabel by proCardViewModel.environmentLabel.collectAsState()
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-    val navigator = rememberListDetailPaneScaffoldNavigator<SettingsPane>()
+    val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
+    val navigator = rememberListDetailPaneScaffoldNavigator<SettingsPane>(
+        scaffoldDirective = remember(windowAdaptiveInfo) { settingsPaneDirective(windowAdaptiveInfo) },
+    )
     val scope = rememberCoroutineScope()
     val selectedContent = navigator.currentDestination
         ?.takeIf { it.pane == ListDetailPaneScaffoldRole.Detail }
         ?.contentKey
+    val bothPanesShown =
+        navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Expanded &&
+            navigator.scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Expanded
 
     PlatformBackHandler(enabled = selectedContent != null) {
         scope.launch {
@@ -3061,6 +3074,8 @@ private fun SettingsScreen(
         value = navigator.scaffoldValue,
         listPane = {
             Scaffold(
+                modifier = Modifier.settingsPane(bothPanesShown, WindowInsetsSides.End),
+                containerColor = MaterialTheme.colorScheme.surface,
                 contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exceptBottom(),
                 topBar = {
                     TopAppBar(
@@ -3191,7 +3206,7 @@ private fun SettingsScreen(
         },
         detailPane = {
             Surface(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.settingsPane(bothPanesShown, WindowInsetsSides.Start),
                 color = MaterialTheme.colorScheme.surface,
             ) {
                 val platformPane = remember(selectedContent) {
@@ -3368,6 +3383,16 @@ private fun <T> MutableList<T>.replaceAllWith(item: T) {
 }
 
 private data class SnoozeRequest(val taskId: Long, val picking: Boolean = false)
+
+@Composable
+private fun Modifier.settingsPane(bothPanesShown: Boolean, innerEdge: WindowInsetsSides): Modifier =
+    (if (bothPanesShown) consumeWindowInsets(WindowInsets.safeDrawing.only(innerEdge)) else this)
+        .background(MaterialTheme.colorScheme.surface)
+        .fillMaxSize()
+        .wrapContentWidth()
+        .widthIn(max = SettingsPaneMaxWidth)
+
+private val SettingsPaneMaxWidth = 600.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
