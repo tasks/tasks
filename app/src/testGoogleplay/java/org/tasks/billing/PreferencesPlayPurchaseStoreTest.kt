@@ -97,6 +97,17 @@ class PreferencesPlayPurchaseStoreTest {
         assertEquals(emptyList<PlayPurchase>(), store.load())
     }
 
+    @Test
+    fun emptySinceTimestampIsPersistedAndCleared() = runBlocking {
+        assertEquals(0L, store.loadEmptySince())
+
+        store.saveEmptySince(123_456L)
+        assertEquals(123_456L, store.loadEmptySince())
+
+        store.saveEmptySince(0L)
+        assertEquals(0L, store.loadEmptySince())
+    }
+
     private fun store(vararg purchases: String) =
         preferences.setStringSet(R.string.p_purchases, purchases.toHashSet())
 

@@ -354,6 +354,7 @@
     <string name="github_sponsorship">GitHub Sponsorship</string>
     <string name="card_subscription">Card subscription</string>
     <string name="app_store_subscription">App Store subscription</string>
+    <string name="error_no_google_play_subscription">We could not find a Google Play subscription for the account currently active in the Play Store. Google Play ties purchases to the Google account used to install or update Tasks. If you subscribed with a different account, switch to it in the Play Store app (or install Tasks from play.google.com while signed in with that account), then tap Retry. Please do not subscribe again with this account.</string>
     <string name="error_no_app_store_subscription">We couldn't find an App Store subscription for this Apple Account.</string>
     <string name="restore_email_heading">Enter the email address you paid with</string>
     <string name="restore_send_code">Send code</string>

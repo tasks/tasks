@@ -287,6 +287,12 @@ class ApplicationModule {
         verifier: PlayPurchaseVerifier,
     ) = PlayPurchases(store, verifier).also { runBlocking { it.load() } }
 
+    @Provides
+    fun providePlayRestore(
+        billing: org.tasks.billing.PlayBilling,
+        purchases: PlayPurchases,
+    ): org.tasks.billing.PlayRestore = org.tasks.billing.PlayBillingRestore(billing, purchases)
+
     @Singleton
     @ApplicationScope
     @Provides

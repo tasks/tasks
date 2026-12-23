@@ -26,6 +26,7 @@ class PurchaseActivity : AppCompatActivity() {
     @Inject lateinit var tasksPreferences: TasksPreferences
     @JvmField @Inject var storeBillingProvider: StoreBillingProvider? = null
     @JvmField @Inject var gitHubSponsorClient: GitHubSponsorClient? = null
+    @Inject lateinit var playRestore: PlayRestore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,6 +59,7 @@ class PurchaseActivity : AppCompatActivity() {
                     stripePurchases = stripePurchases,
                     storeBillingProvider = storeBillingProvider,
                     gitHubSponsorClient = gitHubSponsorClient,
+                    playRestore = playRestore,
                     firebase = firebase,
                     completion = completion,
                     tasksPreferences = tasksPreferences,

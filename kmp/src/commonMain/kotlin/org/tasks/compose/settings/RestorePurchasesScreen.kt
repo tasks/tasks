@@ -3,6 +3,7 @@ package org.tasks.compose.settings
 import tasks.kmp.generated.resources.ic_apple
 import tasks.kmp.generated.resources.app_store_subscription
 import org.tasks.billing.AppStoreRestoreOutcome
+import org.tasks.billing.PlayRestoreOutcome
 import org.tasks.billing.logAppStoreRestore
 import org.tasks.billing.logAppStoreRestoreAbandoned
 import org.tasks.themes.TasksIcons
@@ -204,6 +205,7 @@ fun RestorePurchasesScreen(
     stripe: StripeRestoreCallbacks,
     desktopLink: DesktopLinkCallbacks? = null,
     appStore: (suspend () -> AppStoreRestoreOutcome)? = null,
+    googlePlay: (suspend () -> PlayRestoreOutcome)? = null,
     onGitHubSignIn: suspend () -> GitHubSponsorClient.VerifyResult,
     analytics: Analytics? = null,
     successButtonText: String? = null,
@@ -216,10 +218,10 @@ fun RestorePurchasesScreen(
     var selection by rememberSaveable(stateSaver = UnlockSourceSaver) {
         mutableStateOf<UnlockSource?>(null)
     }
-    val available = remember(sources, desktopLink, appStore) {
+    val available = remember(sources, desktopLink, appStore, googlePlay) {
         sources.filter {
             when (it) {
-                UnlockSource.GOOGLE_PLAY -> desktopLink != null
+                UnlockSource.GOOGLE_PLAY -> desktopLink != null || googlePlay != null
                 UnlockSource.APP_STORE -> appStore != null
                 else -> true
             }
@@ -353,6 +355,7 @@ fun RestorePurchasesScreen(
             selection = null
             gitHubState = GitHubProState.Idle
             tabState.removeState(UnlockSource.APP_STORE.name)
+            tabState.removeState(UnlockSource.GOOGLE_PLAY.name)
         } else {
             onBack()
         }
@@ -401,7 +404,7 @@ fun RestorePurchasesScreen(
                             when (source) {
                                 UnlockSource.GOOGLE_PLAY -> {
                                     log(AnalyticsEvents.RESTORE_SELECTION, AnalyticsEvents.SELECTION_GOOGLE_PLAY)
-                                    createLink()
+                                    if (googlePlay == null) createLink()
                                 }
                                 UnlockSource.GITHUB -> {
                                     log(AnalyticsEvents.RESTORE_SELECTION, AnalyticsEvents.SELECTION_GITHUB)
@@ -417,7 +420,18 @@ fun RestorePurchasesScreen(
                 }
                 else -> tabState.SaveableStateProvider(current.name) {
                     when (current) {
-                        UnlockSource.GOOGLE_PLAY -> {
+                        UnlockSource.GOOGLE_PLAY -> if (googlePlay != null) {
+                            Column(
+                                modifier = Modifier.widthIn(max = 400.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                GooglePlayTab(
+                                    onRestore = googlePlay,
+                                    onBack = onBack,
+                                    successButtonText = successButtonText,
+                                )
+                            }
+                        } else {
                             QrTab(
                                 state = qrState,
                                 onBack = onBack,

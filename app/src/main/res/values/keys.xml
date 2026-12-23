@@ -372,4 +372,5 @@
   <string name="p_multiline_title">multiline_title</string>
   <string name="p_dynamic_color">dynamic_color</string>
   <string name="remote_config_tos_version">tos_version</string>
+  <string name="p_purchase_empty_since">purchase_empty_since</string>
 </resources>

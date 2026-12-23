@@ -44,6 +44,7 @@ fun Paywall(
     stripePurchases: StripePurchases,
     storeBillingProvider: StoreBillingProvider?,
     gitHubSponsorClient: GitHubSponsorClient?,
+    playRestore: PlayRestore? = null,
     firebase: Firebase,
     completion: PaywallCompletion,
     tasksPreferences: TasksPreferences,
@@ -113,6 +114,9 @@ fun Paywall(
                 gitHubSponsorClient?.signIn { context.openUri(it) }
                     ?: GitHubSponsorClient.VerifyResult.Failed
             },
+            googlePlay = playRestore
+                ?.takeIf { configuration.billingProvider == BillingProvider.GOOGLE_PLAY }
+                ?.let { it::restore },
             analytics = firebase,
             successButtonText = restoreSuccessButtonText(source),
         )

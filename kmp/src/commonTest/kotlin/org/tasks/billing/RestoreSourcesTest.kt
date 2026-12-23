@@ -20,9 +20,9 @@ class RestoreSourcesTest {
     }
 
     @Test
-    fun aPhoneThatCanUnlockADesktopIsNotOfferedTheLinkFlowItself() {
+    fun aPlayStorePhoneRestoresFromPlayBillingNotTheLinkFlow() {
         assertEquals(
-            listOf(UnlockSource.GITHUB, UnlockSource.STRIPE),
+            listOf(UnlockSource.GOOGLE_PLAY, UnlockSource.GITHUB, UnlockSource.STRIPE),
             restoreSources(
                 PlatformConfiguration(
                     billingProvider = BillingProvider.GOOGLE_PLAY,
