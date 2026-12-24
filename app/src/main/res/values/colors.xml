@@ -12,6 +12,8 @@
   <color name="black_12">#1F000000</color>
 
   <color name="white_100">#ffffffff</color>
+  <color name="raised_surface">#FFFFFFFF</color>
+  <color name="raised_surface_black">#FF121212</color>
   <color name="white_87">#deffffff</color>
   <color name="white_60">#99ffffff</color>
   <color name="white_38">#61ffffff</color>
