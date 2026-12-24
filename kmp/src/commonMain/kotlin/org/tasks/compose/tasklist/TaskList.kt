@@ -5,6 +5,7 @@ import org.tasks.compose.components.SymbolIcon
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import com.todoroo.astrid.core.SortHelper
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -65,13 +69,14 @@ fun TaskList(
         header()
         items(
             count = tasks.size,
-            key = { if (tasks.isHeader(it)) -it.toLong() else tasks.getItem(it).id },
+            key = { tasks.rowKey(it) },
         ) { index ->
             if (tasks.isHeader(index)) {
                 val section = tasks.getSection(index)
                 SectionHeader(
                     header = if (filter.supportsSorting()) section.header else null,
                     collapsed = section.collapsed,
+                    isTagHeader = SortHelper.isTagGroup(tasks.groupMode) && section.value != SectionedDataSource.HEADER_COMPLETED,
                     onToggle = { onToggleGroup(section.value) },
                 )
                 return@items
@@ -83,6 +88,7 @@ fun TaskList(
             }
             TaskRow(
                 task = task,
+                displayTitle = tasks.displayTitle(index),
                 doomed = state == RowState.Doomed,
                 filter = view,
                 highlight = highlight,
@@ -104,6 +110,7 @@ fun TaskList(
 private fun SectionHeader(
     header: String?,
     collapsed: Boolean,
+    isTagHeader: Boolean,
     onToggle: () -> Unit,
 ) {
     if (header == null) {
@@ -113,23 +120,25 @@ private fun SectionHeader(
         targetValue = if (collapsed) -180f else 0f,
         animationSpec = tween(durationMillis = 250),
     )
+    val contentColor = if (isTagHeader) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .background(if (isTagHeader) contentColor.copy(alpha = 0.08f) else Color.Transparent)
             .clickable(onClick = onToggle)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = header,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = if (isTagHeader) MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold) else MaterialTheme.typography.labelLarge,
+            color = contentColor,
             modifier = Modifier.weight(1f),
         )
         SymbolIcon(
             name = TasksIcons.KEYBOARD_ARROW_DOWN,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = contentColor,
             modifier = Modifier
                 .size(24.dp)
                 .graphicsLayer { rotationZ = rotation },

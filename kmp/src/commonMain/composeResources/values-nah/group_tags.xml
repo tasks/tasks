@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Ica machiyotl — tlahtōlli ītēquitl hueyi</string>
+    <string name="group_tags_independent">Ica machiyotl — tequitl cēcē</string>
+    <string name="group_tags_hybrid">Ica machiyotl — tequitl tlamantli ihuan itechpohualiztli</string>
+    <string name="group_tags_untagged">Ahmo machiyotl</string>
+</resources>

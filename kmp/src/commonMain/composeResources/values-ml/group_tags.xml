@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">ടാഗുകൾ പ്രകാരം — മാതൃ ടാസ്‌കിന്റെ ശ്രേണി</string>
+    <string name="group_tags_independent">ടാഗുകൾ പ്രകാരം — സ്വതന്ത്ര ടാസ്‌കുകൾ</string>
+    <string name="group_tags_hybrid">ടാഗുകൾ പ്രകാരം — ശ്രേണിയും പരസ്പര റഫറൻസുകളും</string>
+    <string name="group_tags_untagged">ടാഗ് ഇല്ല</string>
+</resources>

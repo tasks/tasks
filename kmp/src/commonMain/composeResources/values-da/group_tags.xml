@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Efter tags — overordnet opgaves hierarki</string>
+    <string name="group_tags_independent">Efter tags — uafhængige opgaver</string>
+    <string name="group_tags_hybrid">Efter tags — hierarki og krydshenvisninger</string>
+    <string name="group_tags_untagged">Uden tag</string>
+</resources>

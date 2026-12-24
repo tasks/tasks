@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">ট্যাগ অনুযায়ী — মূল কাজের স্তরবিন্যাস</string>
+    <string name="group_tags_independent">ট্যাগ অনুযায়ী — স্বতন্ত্র কাজ</string>
+    <string name="group_tags_hybrid">ট্যাগ অনুযায়ী — স্তরবিন্যাস ও পারস্পরিক উল্লেখ</string>
+    <string name="group_tags_untagged">ট্যাগ নেই</string>
+</resources>

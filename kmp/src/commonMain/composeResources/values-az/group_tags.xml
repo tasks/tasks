@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Teqlərə görə — üst tapşırıq iyerarxiyası</string>
+    <string name="group_tags_independent">Teqlərə görə — müstəqil tapşırıqlar</string>
+    <string name="group_tags_hybrid">Teqlərə görə — iyerarxiya və çarpaz istinadlar</string>
+    <string name="group_tags_untagged">Teqsiz</string>
+</resources>

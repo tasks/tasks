@@ -49,6 +49,9 @@ class WidgetPreferences(
         val groupMode: Int,
         val dueDatePosition: Int,
         val isDark: Boolean,
+        val tagGroupFontSize: Float = 14f,
+        val tagGroupPadding: Int = 3,
+        val tagGroupColor: Boolean = false,
     ) {
         val showDueDates get() = dueDatePosition != 2
         val endDueDate get() = dueDatePosition != 1
@@ -79,6 +82,9 @@ class WidgetPreferences(
         showTagChips = getBoolean(R.string.p_widget_show_tags, true),
         vPad = getSpacing(R.string.p_widget_spacing),
         textSize = getInt(R.string.p_widget_font_size, 16).toFloat(),
+        tagGroupFontSize = getInt(R.string.p_widget_tag_group_font_size, 14).coerceIn(10, 32).toFloat(),
+        tagGroupPadding = getInt(R.string.p_widget_tag_group_padding, 3).coerceIn(0, 16),
+        tagGroupColor = getBoolean(R.string.p_widget_tag_group_color, false),
         showFullDate = preferences.alwaysDisplayFullDate,
         compact = getBoolean(R.string.p_widget_compact, false),
         groupMode = groupMode,
@@ -318,6 +324,9 @@ class WidgetPreferences(
             R.string.p_widget_color_v2,
             R.string.p_widget_opacity,
             R.string.p_widget_font_size,
+            R.string.p_widget_tag_group_font_size,
+            R.string.p_widget_tag_group_padding,
+            R.string.p_widget_tag_group_color,
             R.string.p_widget_show_due_date,
             R.string.p_widget_show_full_task_title,
             R.string.p_widget_show_dividers,

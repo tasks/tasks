@@ -47,6 +47,9 @@ import tasks.kmp.generated.resources.sort_created
 import tasks.kmp.generated.resources.sort_descending
 import tasks.kmp.generated.resources.sort_grouping
 import tasks.kmp.generated.resources.sort_list
+import tasks.kmp.generated.resources.group_tags_parent
+import tasks.kmp.generated.resources.group_tags_independent
+import tasks.kmp.generated.resources.group_tags_hybrid
 import tasks.kmp.generated.resources.sort_not_available
 import tasks.kmp.generated.resources.show_completed_subtasks
 import tasks.kmp.generated.resources.sort_sorting
@@ -83,6 +86,9 @@ val groupOptions = linkedMapOf(
     Res.string.SSD_sort_modified to SortHelper.SORT_MODIFIED,
     Res.string.sort_created to SortHelper.SORT_CREATED,
     Res.string.sort_list to SortHelper.SORT_LIST,
+    Res.string.group_tags_parent to SortHelper.GROUP_TAG_PARENT,
+    Res.string.group_tags_independent to SortHelper.GROUP_TAG_INDEPENDENT,
+    Res.string.group_tags_hybrid to SortHelper.GROUP_TAG_HYBRID,
 )
 
 val completedOptions = linkedMapOf(
@@ -105,6 +111,9 @@ val Int.modeString: StringResource
         SortHelper.SORT_CREATED -> Res.string.sort_created
         SortHelper.SORT_START -> Res.string.SSD_sort_start
         SortHelper.SORT_LIST -> Res.string.sort_list
+        SortHelper.GROUP_TAG_PARENT -> Res.string.group_tags_parent
+        SortHelper.GROUP_TAG_INDEPENDENT -> Res.string.group_tags_independent
+        SortHelper.GROUP_TAG_HYBRID -> Res.string.group_tags_hybrid
         SortHelper.SORT_COMPLETED -> Res.string.sort_completed
         SortHelper.SORT_MANUAL -> Res.string.SSD_sort_my_order
         else -> Res.string.SSD_sort_auto

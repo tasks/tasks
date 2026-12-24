@@ -226,7 +226,7 @@ class BoardViewModel(
         val calendars = caldavDao.getCalendars()
         val colors = calendars.associate { it.uuid to it.color }
         val groupMode = preferences.groupMode
-            .takeIf { it != SortHelper.GROUP_NONE && filter.showsSortGroups(preferences) }
+            .takeIf { it != SortHelper.GROUP_NONE && !SortHelper.isTagGroup(it) && filter.showsSortGroups(preferences) }
         val hasPro = purchaseState.purchasedThemes()
         val byPriority = !hasPro || filter is CaldavFilter || groupMode == SortHelper.SORT_LIST
         class Group(val column: BoardColumn, val root: BoardCard, val rootIndent: Int) {

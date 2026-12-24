@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">หัวข้อกลุ่มแท็ก</string>
+    <string name="tag_group_use_color">ใช้สีแท็กเป็นพื้นหลัง</string>
+</resources>

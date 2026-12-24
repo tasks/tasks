@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Eftir merkjum — stigveldi yfirverkefnis</string>
+    <string name="group_tags_independent">Eftir merkjum — sjálfstæð verkefni</string>
+    <string name="group_tags_hybrid">Eftir merkjum — stigveldi og krosstilvísanir</string>
+    <string name="group_tags_untagged">Án merkis</string>
+</resources>

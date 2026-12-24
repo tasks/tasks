@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Menurut tag — hierarki tugas induk</string>
+    <string name="group_tags_independent">Menurut tag — tugas independen</string>
+    <string name="group_tags_hybrid">Menurut tag — hierarki dan referensi silang</string>
+    <string name="group_tags_untagged">Tanpa tag</string>
+</resources>

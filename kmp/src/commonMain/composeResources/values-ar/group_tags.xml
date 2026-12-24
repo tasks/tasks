@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">حسب العلامات — تسلسل المهام الأصلية</string>
+    <string name="group_tags_independent">حسب العلامات — مهام مستقلة</string>
+    <string name="group_tags_hybrid">حسب العلامات — تسلسل هرمي وإحالات متبادلة</string>
+    <string name="group_tags_untagged">بلا علامة</string>
+</resources>

@@ -34,7 +34,7 @@ class TaskListViewModelTest : TaskListTest() {
             taskSaver = mock(),
             taskCompleter = taskCompleter,
             tasksPreferences = TasksPreferences(InMemoryDataStore()),
-            headerFormatter = HeaderFormatter(mock()),
+            headerFormatter = HeaderFormatter(mock(), mock()),
         )
         viewModels.put("vm", viewModel)
         viewModel.onCompleteTask(TaskContainer(task = task), true)

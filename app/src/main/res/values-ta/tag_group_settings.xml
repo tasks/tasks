@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">குறிச்சொல் குழுக்களின் தலைப்புகள்</string>
+    <string name="tag_group_use_color">குறிச்சொல் நிறத்தைப் பின்னணியாகப் பயன்படுத்து</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Merkkilöin mugah — piätehtävän hierarkii</string>
+    <string name="group_tags_independent">Merkkilöin mugah — ičenäzet tehtävät</string>
+    <string name="group_tags_hybrid">Merkkilöin mugah — hierarkii da viittaukset</string>
+    <string name="group_tags_untagged">Merkittä</string>
+</resources>

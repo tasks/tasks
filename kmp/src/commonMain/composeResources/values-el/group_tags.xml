@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Κατά ετικέτα — ιεραρχία γονικής εργασίας</string>
+    <string name="group_tags_independent">Κατά ετικέτα — ανεξάρτητες εργασίες</string>
+    <string name="group_tags_hybrid">Κατά ετικέτα — ιεραρχία και διασταυρούμενες αναφορές</string>
+    <string name="group_tags_untagged">Χωρίς ετικέτα</string>
+</resources>

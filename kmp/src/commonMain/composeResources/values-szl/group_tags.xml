@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Wedle etyketōw — hierarchijo nadrzyndnego zadania</string>
+    <string name="group_tags_independent">Wedle etyketōw — niezależne zadania</string>
+    <string name="group_tags_hybrid">Wedle etyketōw — hierarchijo i krziżowe ôdsyłacze</string>
+    <string name="group_tags_untagged">Bez etykety</string>
+</resources>

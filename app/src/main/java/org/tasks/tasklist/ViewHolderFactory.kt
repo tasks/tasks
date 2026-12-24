@@ -44,6 +44,7 @@ class ViewHolderFactory @Inject constructor(
             HeaderViewHolder(
                     context,
                     LayoutInflater.from(context).inflate(R.layout.task_adapter_header, parent, false),
+                    preferences,
                     callback,
             )
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Według tagów — hierarchia zadania nadrzędnego</string>
+    <string name="group_tags_independent">Według tagów — niezależne zadania</string>
+    <string name="group_tags_hybrid">Według tagów — hierarchia i odsyłacze</string>
+    <string name="group_tags_untagged">Bez tagu</string>
+</resources>

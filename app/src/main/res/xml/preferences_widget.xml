@@ -142,6 +142,27 @@
 
   </PreferenceCategory>
 
+  <PreferenceCategory android:title="@string/tag_group_headers">
+    <SeekBarPreference
+      android:defaultValue="14"
+      android:key="@string/p_widget_tag_group_font_size"
+      android:max="32"
+      android:title="@string/font_size"
+      app:min="10"
+      app:showSeekBarValue="true" />
+    <SeekBarPreference
+      android:defaultValue="3"
+      android:key="@string/p_widget_tag_group_padding"
+      android:max="16"
+      android:title="@string/header_spacing"
+      app:min="0"
+      app:showSeekBarValue="true" />
+    <SwitchPreferenceCompat
+      android:defaultValue="false"
+      android:key="@string/p_widget_tag_group_color"
+      android:title="@string/tag_group_use_color" />
+  </PreferenceCategory>
+
   <PreferenceCategory
     android:key="@string/chips"
     android:title="@string/chips">

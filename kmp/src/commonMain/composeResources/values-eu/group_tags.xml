@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Etiketen arabera — zeregin nagusiaren hierarkia</string>
+    <string name="group_tags_independent">Etiketen arabera — zeregin independenteak</string>
+    <string name="group_tags_hybrid">Etiketen arabera — hierarkia eta erreferentzia gurutzatuak</string>
+    <string name="group_tags_untagged">Etiketarik gabe</string>
+</resources>

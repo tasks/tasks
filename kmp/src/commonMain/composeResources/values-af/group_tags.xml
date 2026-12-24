@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Volgens etikette — ouerhiërargie</string>
+    <string name="group_tags_independent">Volgens etikette — onafhanklike take</string>
+    <string name="group_tags_hybrid">Volgens etikette — hiërargie en kruisverwysings</string>
+    <string name="group_tags_untagged">Geen etiket</string>
+</resources>

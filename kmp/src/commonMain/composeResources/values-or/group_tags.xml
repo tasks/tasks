@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">ଟ୍ୟାଗ୍ ଅନୁସାରେ — ମୂଳ କାର୍ଯ୍ୟର ଶ୍ରେଣୀକ୍ରମ</string>
+    <string name="group_tags_independent">ଟ୍ୟାଗ୍ ଅନୁସାରେ — ସ୍ୱାଧୀନ କାର୍ଯ୍ୟ</string>
+    <string name="group_tags_hybrid">ଟ୍ୟାଗ୍ ଅନୁସାରେ — ଶ୍ରେଣୀକ୍ରମ ଓ ପାରସ୍ପରିକ ସନ୍ଦର୍ଭ</string>
+    <string name="group_tags_untagged">ଟ୍ୟାଗ୍ ନାହିଁ</string>
+</resources>

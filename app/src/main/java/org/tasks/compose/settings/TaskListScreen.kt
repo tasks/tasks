@@ -33,6 +33,9 @@ import tasks.kmp.generated.resources.lists
 fun TaskListScreen(
     fontSize: Int,
     rowSpacing: Int,
+    tagGroupFontSize: Int,
+    tagGroupPadding: Int,
+    tagGroupColor: Boolean,
     showFullTitle: Boolean,
     showDescription: Boolean,
     showFullDescription: Boolean,
@@ -46,6 +49,9 @@ fun TaskListScreen(
     tagChips: Boolean,
     onFontSize: (Int) -> Unit,
     onRowSpacing: (Int) -> Unit,
+    onTagGroupFontSize: (Int) -> Unit,
+    onTagGroupPadding: (Int) -> Unit,
+    onTagGroupColor: (Boolean) -> Unit,
     onShowFullTitle: (Boolean) -> Unit,
     onShowDescription: (Boolean) -> Unit,
     onShowFullDescription: (Boolean) -> Unit,
@@ -143,6 +149,41 @@ fun TaskListScreen(
                     summary = stringResource(R.string.per_list_sort_summary),
                     checked = perListSort,
                     onCheckedChange = onPerListSort,
+                )
+            }
+        }
+
+        SectionHeader(
+            R.string.tag_group_headers,
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+        )
+        Column(
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
+        ) {
+            SettingsItemCard(position = CardPosition.First) {
+                SliderPreferenceRow(
+                    title = stringResource(R.string.font_size),
+                    value = tagGroupFontSize,
+                    min = 10,
+                    max = 32,
+                    onValueChange = onTagGroupFontSize,
+                )
+            }
+            SettingsItemCard(position = CardPosition.Middle) {
+                SliderPreferenceRow(
+                    title = stringResource(R.string.header_spacing),
+                    value = tagGroupPadding,
+                    min = 0,
+                    max = 16,
+                    onValueChange = onTagGroupPadding,
+                )
+            }
+            SettingsItemCard(position = CardPosition.Last) {
+                SwitchPreferenceRow(
+                    title = stringResource(R.string.tag_group_use_color),
+                    checked = tagGroupColor,
+                    onCheckedChange = onTagGroupColor,
                 )
             }
         }

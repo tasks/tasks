@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">За мітками — ієрархія батьківського завдання</string>
+    <string name="group_tags_independent">За мітками — незалежні завдання</string>
+    <string name="group_tags_hybrid">За мітками — ієрархія та перехресні посилання</string>
+    <string name="group_tags_untagged">Без мітки</string>
+</resources>

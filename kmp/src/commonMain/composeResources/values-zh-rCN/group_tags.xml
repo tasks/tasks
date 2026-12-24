@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">按标签 — 父任务层级</string>
+    <string name="group_tags_independent">按标签 — 独立任务</string>
+    <string name="group_tags_hybrid">按标签 — 层级与交叉引用</string>
+    <string name="group_tags_untagged">无标签</string>
+</resources>

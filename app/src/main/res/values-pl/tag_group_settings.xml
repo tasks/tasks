@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">Nagłówki grup etykiet</string>
+    <string name="tag_group_use_color">Użyj koloru etykiety jako tła</string>
+</resources>

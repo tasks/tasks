@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">Encabezados de grupos de etiquetas</string>
+    <string name="tag_group_use_color">Usar el color de la etiqueta como fondo</string>
+</resources>

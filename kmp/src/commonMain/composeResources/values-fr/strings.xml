@@ -805,4 +805,8 @@
     <string name="search_this_place">Cet endroid</string>
     <string name="search_this_filter">Ce filtre</string>
     <string name="search_attachments">Pièces jointes</string>
+    <string name="group_tags_parent">Par étiquettes — hiérarchie du parent</string>
+    <string name="group_tags_independent">Par étiquettes — tâches indépendantes</string>
+    <string name="group_tags_hybrid">Par étiquettes — hiérarchie et références</string>
+    <string name="group_tags_untagged">Sans étiquette</string>
 </resources>

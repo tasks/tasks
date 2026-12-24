@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">टैग के अनुसार — मूल कार्य का पदानुक्रम</string>
+    <string name="group_tags_independent">टैग के अनुसार — स्वतंत्र कार्य</string>
+    <string name="group_tags_hybrid">टैग के अनुसार — पदानुक्रम और परस्पर संदर्भ</string>
+    <string name="group_tags_untagged">बिना टैग</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">Etiket grubu başlıkları</string>
+    <string name="tag_group_use_color">Etiket rengini arka plan olarak kullan</string>
+</resources>

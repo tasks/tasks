@@ -787,4 +787,8 @@
     <string name="collapse_group">Collapse group</string>
     <string name="lists">Lists</string>
     <string name="guest_create_list_message">You currently have guest access to shared lists. To create and sync your own private lists to the cloud, you'll need a Tasks.org subscription. Or, you can create a free local list that stays on this device.</string>
+    <string name="group_tags_parent">By tags — parent hierarchy</string>
+    <string name="group_tags_independent">By tags — independent tasks</string>
+    <string name="group_tags_hybrid">By tags — hierarchy and cross-references</string>
+    <string name="group_tags_untagged">No tag</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">タグ別 — 親タスクの階層</string>
+    <string name="group_tags_independent">タグ別 — 独立したタスク</string>
+    <string name="group_tags_hybrid">タグ別 — 階層と相互参照</string>
+    <string name="group_tags_untagged">タグなし</string>
+</resources>

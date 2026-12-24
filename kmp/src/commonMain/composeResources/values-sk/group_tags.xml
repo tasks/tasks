@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Podľa štítkov — hierarchia nadradenej úlohy</string>
+    <string name="group_tags_independent">Podľa štítkov — samostatné úlohy</string>
+    <string name="group_tags_hybrid">Podľa štítkov — hierarchia a krížové odkazy</string>
+    <string name="group_tags_untagged">Bez štítka</string>
+</resources>

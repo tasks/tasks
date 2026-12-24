@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Araka ny marika — ambaratongan\'ny asa fototra</string>
+    <string name="group_tags_independent">Araka ny marika — asa mahaleo tena</string>
+    <string name="group_tags_hybrid">Araka ny marika — ambaratonga sy rohy mifampitohy</string>
+    <string name="group_tags_untagged">Tsy misy marika</string>
+</resources>

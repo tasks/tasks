@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">태그별 — 상위 작업 계층</string>
+    <string name="group_tags_independent">태그별 — 독립 작업</string>
+    <string name="group_tags_hybrid">태그별 — 계층 및 상호 참조</string>
+    <string name="group_tags_untagged">태그 없음</string>
+</resources>

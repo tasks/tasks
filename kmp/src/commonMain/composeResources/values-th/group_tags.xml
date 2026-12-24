@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">ตามแท็ก — ลำดับชั้นของงานหลัก</string>
+    <string name="group_tags_independent">ตามแท็ก — งานอิสระ</string>
+    <string name="group_tags_hybrid">ตามแท็ก — ลำดับชั้นและการอ้างอิงข้าม</string>
+    <string name="group_tags_untagged">ไม่มีแท็ก</string>
+</resources>

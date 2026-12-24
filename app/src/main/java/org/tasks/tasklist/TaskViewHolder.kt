@@ -151,7 +151,7 @@ class TaskViewHolder internal constructor(
 
     private fun getIndentSize(indent: Int) = (indent * shiftSize).roundToInt()
 
-    fun bindView(task: TaskContainer, filter: Filter, sortMode: Int, isDirty: Boolean = false, dirtyColor: Int = 0) {
+    fun bindView(task: TaskContainer, filter: Filter, sortMode: Int, isDirty: Boolean = false, dirtyColor: Int = 0, displayTitle: String? = task.title) {
         this.task = task
         if (isDirty) {
             debugDirty.setBackgroundColor(dirtyColor)
@@ -160,7 +160,7 @@ class TaskViewHolder internal constructor(
             debugDirty.visibility = View.GONE
         }
         indent = task.indent
-        markdown.setMarkdown(nameView, task.title)
+        markdown.setMarkdown(nameView, displayTitle)
         setupTitleAndCheckbox()
         setupDueDate(sortMode == SORT_DUE)
         setupChips(

@@ -26,6 +26,11 @@ object SortHelper {
     const val SORT_LIST: Int = 9
     const val SORT_COMPLETED: Int = 10
     const val SORT_MANUAL: Int = 11
+    const val GROUP_TAG_PARENT: Int = 12
+    const val GROUP_TAG_INDEPENDENT: Int = 13
+    const val GROUP_TAG_HYBRID: Int = 14
+
+    fun isTagGroup(mode: Int): Boolean = mode in GROUP_TAG_PARENT..GROUP_TAG_HYBRID
 
     private const val ADJUSTED_DUE_DATE =
         "(CASE WHEN (dueDate / 1000) % 60 > 0 THEN dueDate ELSE (dueDate + 43140000) END)"
@@ -145,7 +150,7 @@ object SortHelper {
 
     fun orderSelectForSortTypeRecursive(sortType: Int, grouping: Boolean): String {
         return when (sortType) {
-            GROUP_NONE -> "1"
+            GROUP_NONE, GROUP_TAG_PARENT, GROUP_TAG_INDEPENDENT, GROUP_TAG_HYBRID -> "1"
             SORT_ALPHA -> "UPPER(tasks.title)"
             SORT_DUE -> if (grouping) sortGroup(GROUP_DUE_DATE) else SORT_DUE_DATE
             SORT_START -> if (grouping) sortGroup(GROUP_START_DATE) else SORT_START_DATE

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">بەپێی تاگەکان — پلەبەندی ئەرکی سەرەکی</string>
+    <string name="group_tags_independent">بەپێی تاگەکان — ئەرکە سەربەخۆکان</string>
+    <string name="group_tags_hybrid">بەپێی تاگەکان — پلەبەندی و ئاماژەی هاوبەش</string>
+    <string name="group_tags_untagged">بێ تاگ</string>
+</resources>

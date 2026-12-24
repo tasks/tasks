@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Por etiquetas — hierarquia da tarefa principal</string>
+    <string name="group_tags_independent">Por etiquetas — tarefas independentes</string>
+    <string name="group_tags_hybrid">Por etiquetas — hierarquia e referências cruzadas</string>
+    <string name="group_tags_untagged">Sem etiqueta</string>
+</resources>

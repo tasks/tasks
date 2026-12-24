@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">ටැග් අනුව — මව් කාර්යයේ ධූරාවලිය</string>
+    <string name="group_tags_independent">ටැග් අනුව — ස්වාධීන කාර්ය</string>
+    <string name="group_tags_hybrid">ටැග් අනුව — ධූරාවලිය හා හරස් යොමු</string>
+    <string name="group_tags_untagged">ටැග් නැත</string>
+</resources>

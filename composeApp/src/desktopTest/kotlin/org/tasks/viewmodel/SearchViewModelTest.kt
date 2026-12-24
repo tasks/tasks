@@ -76,7 +76,7 @@ class SearchViewModelTest : TaskListTest() {
         taskSaver = mock(),
         taskCompleter = taskCompleter,
         tasksPreferences = TasksPreferences(InMemoryDataStore()),
-        headerFormatter = HeaderFormatter(mock()),
+        headerFormatter = HeaderFormatter(mock(), mock()),
         refreshFlow = refreshFlow,
         searchDao = db.searchDao(),
         searchFilters = searchFilters,

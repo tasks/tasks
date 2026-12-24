@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">ট্যাগ গ্রুপের শিরোনাম</string>
+    <string name="tag_group_use_color">পটভূমি হিসেবে ট্যাগের রং ব্যবহার করুন</string>
+</resources>

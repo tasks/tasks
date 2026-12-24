@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Siltide järgi — ülemülesande hierarhia</string>
+    <string name="group_tags_independent">Siltide järgi — iseseisvad ülesanded</string>
+    <string name="group_tags_hybrid">Siltide järgi — hierarhia ja ristviited</string>
+    <string name="group_tags_untagged">Sildita</string>
+</resources>

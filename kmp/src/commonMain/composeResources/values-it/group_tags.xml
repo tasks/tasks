@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Per etichette — gerarchia dell\'attività principale</string>
+    <string name="group_tags_independent">Per etichette — attività indipendenti</string>
+    <string name="group_tags_hybrid">Per etichette — gerarchia e riferimenti incrociati</string>
+    <string name="group_tags_untagged">Senza etichetta</string>
+</resources>

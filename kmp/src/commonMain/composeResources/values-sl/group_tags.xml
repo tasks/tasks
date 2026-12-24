@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Po oznakah — hierarhija nadrejene naloge</string>
+    <string name="group_tags_independent">Po oznakah — neodvisne naloge</string>
+    <string name="group_tags_hybrid">Po oznakah — hierarhija in navzkrižne povezave</string>
+    <string name="group_tags_untagged">Brez oznake</string>
+</resources>

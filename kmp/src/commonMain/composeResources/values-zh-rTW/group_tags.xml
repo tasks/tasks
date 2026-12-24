@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">依標籤 — 父任務階層</string>
+    <string name="group_tags_independent">依標籤 — 獨立任務</string>
+    <string name="group_tags_hybrid">依標籤 — 階層與交叉參照</string>
+    <string name="group_tags_untagged">無標籤</string>
+</resources>

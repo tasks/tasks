@@ -372,4 +372,10 @@
   <string name="p_multiline_title">multiline_title</string>
   <string name="p_dynamic_color">dynamic_color</string>
   <string name="remote_config_tos_version">tos_version</string>
+  <string name="p_tag_group_font_size">tag_group_font_size</string>
+  <string name="p_tag_group_padding">tag_group_padding</string>
+  <string name="p_tag_group_color">tag_group_color</string>
+  <string name="p_widget_tag_group_font_size">widget_tag_group_font_size</string>
+  <string name="p_widget_tag_group_padding">widget_tag_group_padding</string>
+  <string name="p_widget_tag_group_color">widget_tag_group_color</string>
 </resources>

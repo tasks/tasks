@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Па цэтліках — іерархія бацькоўскіх задач</string>
+    <string name="group_tags_independent">Па цэтліках — незалежныя задачы</string>
+    <string name="group_tags_hybrid">Па цэтліках — іерархія і перакрыжаваныя спасылкі</string>
+    <string name="group_tags_untagged">Без цэтліка</string>
+</resources>
