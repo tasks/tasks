@@ -26,9 +26,15 @@ class MainIntents @Inject constructor(
     private val taskCreator: TaskCreator,
     private val firebase: Firebase,
 ) {
-    suspend fun filter(intent: Intent): Filter? =
+    suspend fun filter(intent: Intent, onFilterNotFound: () -> Unit): Filter? =
         intent.getFilter
-            ?: intent.getFilterString?.let { defaultFilterProvider.getFilterFromPreference(it) }
+            ?: intent.getFilterString?.let {
+                defaultFilterProvider.getFilterOrNull(it)
+                    ?: run {
+                        onFilterNotFound()
+                        null
+                    }
+            }
 
     suspend fun task(intent: Intent, filter: Filter?): Task? = when {
         intent.isFromHistory -> null

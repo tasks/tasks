@@ -809,7 +809,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleIntent(newIntent: Boolean = false) {
         lifecycleScope.launch {
-            val filter = mainIntents.filter(intent)
+            val filter = mainIntents.filter(
+                intent = intent,
+                onFilterNotFound = { toast(R.string.shortcut_target_not_found) },
+            )
             if (newIntent && filter != null) {
                 closeSearch()
             }

@@ -70,6 +70,9 @@ class DefaultFilterProvider @Inject constructor(
     suspend fun getFilterFromPreference(prefString: String?): Filter =
         getFilterFromPreference(prefString, MyTasksFilter.create())!!
 
+    suspend fun getFilterOrNull(prefString: String?): Filter? =
+        getFilterFromPreference(prefString, null)
+
     private suspend fun getAnyList(): CaldavFilter =
         caldavDao.getOrCreateDefaultListFilter(null).also { defaultList = it }
 
