@@ -282,7 +282,6 @@
 +|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-common-java8:2.11.0 (c)
 +|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-livedata:2.11.0 (c)
 +|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.11.0 (c)
-+|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0 (c)
 +|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-process:2.11.0 (c)
 +|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-runtime:2.11.0 (c)
 +|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-runtime-compose:2.11.0 (c)
@@ -291,6 +290,7 @@
 +|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.11.0 (c)
 +|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0 (c)
 +|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0 (c)
++|    |    |    |    |              |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0 (c)
 +|    |    |    |    |              |    |    \--- androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0 (c)
 +|    |    |    |    |              |    +--- androidx.savedstate:savedstate-ktx:1.2.1 -> 1.5.0
 +|    |    |    |    |              |    |    +--- androidx.savedstate:savedstate:1.5.0 (*)
@@ -541,10 +541,10 @@
 +|    |    +--- androidx.lifecycle:lifecycle-service:2.11.0 (c)
 +|    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.11.0 (c)
 +|    |    +--- androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0 (c)
++|    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0 (c)
 +|    |    +--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0 (c)
 +|    |    +--- androidx.lifecycle:lifecycle-livedata:2.11.0 (c)
 +|    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.11.0 (c)
-+|    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0 (c)
 +|    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0 (c)
 +|    |    \--- androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0 (c)
 +|    +--- androidx.lifecycle:lifecycle-common-java8:2.6.2 -> 2.11.0
@@ -2366,6 +2366,23 @@
 +|    +--- androidx.savedstate:savedstate:1.2.0 -> 1.5.0 (*)
 +|    +--- javax.inject:javax.inject:1
 +|    \--- org.jetbrains.kotlin:kotlin-stdlib:2.3.21 -> 2.4.21 (*)
+++--- io.insert-koin:koin-android:4.2.2
++|    +--- io.insert-koin:koin-core:4.2.2 (*)
++|    +--- io.insert-koin:koin-core-viewmodel:4.2.2
++|    |    \--- io.insert-koin:koin-core-viewmodel-android:4.2.2
++|    |         +--- io.insert-koin:koin-core:4.2.2 (*)
++|    |         +--- org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.6 -> 2.11.0 (*)
++|    |         +--- org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.6 -> 2.11.0 (*)
++|    |         \--- org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> 2.4.21 (*)
++|    +--- androidx.appcompat:appcompat:1.7.1 -> 1.8.0 (*)
++|    +--- androidx.activity:activity-ktx:1.12.4 -> 1.13.0 (*)
++|    +--- androidx.fragment:fragment-ktx:1.8.9 -> 1.9.1
++|    |    +--- androidx.fragment:fragment:1.9.1 (*)
++|    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
++|    |    +--- androidx.fragment:fragment:1.9.1 (c)
++|    |    \--- androidx.fragment:fragment-compose:1.9.1 (c)
++|    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0 -> 2.11.0 (*)
++|    \--- org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> 2.4.21 (*)
 ++--- androidx.hilt:hilt-navigation-compose:1.4.0
 +|    +--- androidx.compose.runtime:runtime:1.8.2 -> 1.13.1 (*)
 +|    +--- androidx.compose.ui:ui:1.8.2 -> 1.13.1 (*)
@@ -2439,11 +2456,7 @@
 +|    +--- androidx.compose.runtime:runtime-saveable:1.6.0 -> 1.13.1 (*)
 +|    +--- androidx.compose.ui:ui:1.6.0 -> 1.13.1 (*)
 +|    +--- androidx.core:core-ktx:1.12.0 -> 1.19.0 (*)
-+|    +--- androidx.fragment:fragment-ktx:1.9.1
-+|    |    +--- androidx.fragment:fragment:1.9.1 (*)
-+|    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
-+|    |    +--- androidx.fragment:fragment:1.9.1 (c)
-+|    |    \--- androidx.fragment:fragment-compose:1.9.1 (c)
++|    +--- androidx.fragment:fragment-ktx:1.9.1 (*)
 +|    +--- androidx.lifecycle:lifecycle-runtime-compose:2.11.0 (*)
 +|    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
 +|    +--- androidx.fragment:fragment:1.9.1 (c)
