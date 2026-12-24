@@ -1,5 +1,8 @@
 package org.tasks.viewmodel
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -15,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.tasks.TaskEditDestination
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Reporting
 import org.tasks.billing.SubscriptionProvider
@@ -71,6 +75,19 @@ class AppViewModel(
         viewModelScope.launch {
             preferences.set(TasksPreferences.sidebarWidth, width.value.roundToInt())
         }
+    }
+
+    private var readyEditors by mutableStateOf<Set<TaskEditDestination>>(emptySet())
+
+    fun isEditorReady(destination: Any?): Boolean =
+        destination is TaskEditDestination && destination in readyEditors
+
+    fun setEditorReady(destination: TaskEditDestination) {
+        readyEditors = readyEditors + destination
+    }
+
+    fun forgetEditor(destination: TaskEditDestination) {
+        readyEditors = readyEditors - destination
     }
 
     fun setSidebarExpanded(expanded: Boolean) {

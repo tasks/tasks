@@ -3,6 +3,7 @@ package org.tasks.compose
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshots.Snapshot
 import java.awt.KeyEventDispatcher
@@ -20,26 +21,22 @@ private object BackHandlerRegistry {
     )
 
     private val dispatcher = KeyEventDispatcher { event ->
-        if (event.id == KeyEvent.KEY_PRESSED && event.keyCode == KeyEvent.VK_ESCAPE) {
-            val snapshot = Snapshot.takeSnapshot()
-            try {
-                val callback = snapshot.enter {
-                    synchronized(handlers) {
-                        handlers.lastOrNull { it.enabled.value }?.onBack?.value
-                    }
+        event.id == KeyEvent.KEY_PRESSED && event.keyCode == KeyEvent.VK_ESCAPE && dispatch()
+    }
+
+    fun dispatch(): Boolean {
+        val snapshot = Snapshot.takeSnapshot()
+        val callback = try {
+            snapshot.enter {
+                synchronized(handlers) {
+                    handlers.lastOrNull { it.enabled.value }?.onBack?.value
                 }
-                if (callback != null) {
-                    callback()
-                    true
-                } else {
-                    false
-                }
-            } finally {
-                snapshot.dispose()
             }
-        } else {
-            false
+        } finally {
+            snapshot.dispose()
         }
+        callback?.invoke()
+        return callback != null
     }
 
     fun add(entry: BackHandlerEntry) {
@@ -81,3 +78,6 @@ actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit) {
         }
     }
 }
+
+@Composable
+actual fun rememberPlatformBackPress(): () -> Unit = remember { { BackHandlerRegistry.dispatch() } }

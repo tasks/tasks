@@ -117,7 +117,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -177,6 +179,7 @@ import org.tasks.compose.APP_STORE_SIGN_IN_PROVIDERS
 import org.tasks.compose.DEFAULT_SIGN_IN_PROVIDERS
 import org.tasks.compose.NavigationBarScrim
 import org.tasks.compose.PlatformBackHandler
+import org.tasks.compose.rememberPlatformBackPress
 import org.tasks.compose.SignInProvider
 import org.tasks.compose.SignInProviderDialog
 import org.tasks.compose.StatusBarScrim
@@ -540,6 +543,7 @@ fun App(
             val topDestination = backStack.lastOrNull()
             val showChrome = topDestination.isTaskListPane || topDestination is TaskEditDestination
             val hasDetailOpen = topDestination is TaskEditDestination
+            val sheetExpected = hasDetailOpen && backStack.any { it !is TaskEditDestination }
 
             val density = LocalDensity.current
             val layoutDirection = LocalLayoutDirection.current
@@ -555,11 +559,8 @@ fun App(
             // it didn't and let it pick a two-pane layout that squeezed the editor under its minimum.
             val sidebarCutout = platformSidebarInsets().calculateStartPadding(layoutDirection)
 
-            // With a task open the panes come first, and the sidebar gives way in steps rather than
-            // all at once: expanded sidebar, then rail, then nothing. Every step has to leave room
-            // for both panes - a sidebar of any width beside a lone editor is clutter, not
-            // navigation - so the only thing that changes between the steps is the footprint.
-            val sidebarNeeds = if (hasDetailOpen) TwoPaneMinWidth else TaskListPaneMinWidth
+            val mediumLayout = wideLayout && windowWidth < TwoPaneWindowMinWidth
+            val sidebarNeeds = if (hasDetailOpen && !(mediumLayout && sheetExpected)) TwoPaneMinWidth else TaskListPaneMinWidth
             // Widths are clamped for display only. The stored preference is never overwritten by a
             // window too narrow to honour it, so it comes back when there's room again.
             val maxSidebarWidth =
@@ -579,7 +580,7 @@ fun App(
             // rung applies never depends on sidebarExpanded, and - because maxSidebarWidth is
             // clamped against the same sidebarNeeds - never on the live drag width either.
             val showSidebar = wideLayout &&
-                (!hasDetailOpen || windowWidth >= TwoPaneWindowMinWidth) &&
+                (!hasDetailOpen || !mediumLayout || sheetExpected) &&
                 windowWidth - railSidebarSpace >= sidebarNeeds
             // maxSidebarWidth is clamped up to SidebarMinWidth, so there is a band of widths - with
             // a task open, roughly 840dp to 888dp - where the rail fits beside the panes but no
@@ -613,9 +614,25 @@ fun App(
             // The window size class decides whether two panes are wanted; the space actually left
             // over beside the sidebar decides whether they fit.
             val twoPaneLayout = isTwoPaneLayout(windowWidth, paneAreaWidth)
+            val sideSheetDetail = wideLayout && !twoPaneLayout
             val maxListPaneWidth = (paneAreaWidth - PanelGutterWidth - TaskEditPaneMinWidth)
                 .coerceAtLeast(TaskListPaneMinWidth)
             val listPaneWidth = storedPaneWidth.coerceIn(TaskListPaneMinWidth, maxListPaneWidth)
+            val sideSheetWidth = (windowWidth * 0.65f).coerceAtLeast(TaskEditPaneMinWidth).coerceAtMost(windowWidth)
+            val sideSheetHost = remember {
+                SideSheetHostState(revealed = sheetExpected && appViewModel.isEditorReady(topDestination))
+            }
+            val hostLifecycle = LocalLifecycleOwner.current.lifecycle
+            val sideSheetStrategy = remember(sideSheetDetail) {
+                SideSheetSceneStrategy(
+                    enabled = sideSheetDetail,
+                    host = sideSheetHost,
+                    expected = {
+                        backStack.lastOrNull() is TaskEditDestination &&
+                            backStack.any { it !is TaskEditDestination }
+                    },
+                )
+            }
 
             val paneExpansionState = rememberPaneExpansionState()
             LaunchedEffect(paneExpansionState, listPaneWidth, density) {
@@ -1055,7 +1072,7 @@ fun App(
             ) {
             NavDisplay(
                 backStack = backStack,
-                sceneStrategies = listOf(listDetailStrategy),
+                sceneStrategies = listOf(sideSheetStrategy, listDetailStrategy),
                 transitionSpec = sceneTransitionSpec(),
                 popTransitionSpec = scenePopTransitionSpec(),
                 predictivePopTransitionSpec = scenePredictivePopTransitionSpec(),
@@ -1288,8 +1305,20 @@ fun App(
                         }
                     }
                     entry<TaskEditDestination>(
-                        metadata = ListDetailSceneStrategy.detailPane(),
+                        metadata = ListDetailSceneStrategy.detailPane() + sideSheet(),
                     ) { destination ->
+                        val composed = remember(destination) { booleanArrayOf(true) }
+                        DisposableEffect(destination) {
+                            onDispose {
+                                composed[0] = false
+                                if (
+                                    hostLifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) ||
+                                    destination !in backStack
+                                ) {
+                                    appViewModel.forgetEditor(destination)
+                                }
+                            }
+                        }
                         val hostedEditor = remember(destination) { appPlatform.taskEditPane(destination) }
                         val filterPickerViewModel = listPickerViewModel
                         if (hostedEditor != null) {
@@ -1297,10 +1326,16 @@ fun App(
                                 filter = currentTaskListState?.filter,
                                 onClose = { closeEditor(destination) },
                                 onOpenTask = { applyOpen(replaceTask(backStack, it), it) },
+                                onReady = {
+                                    if (composed[0]) {
+                                        appViewModel.setEditorReady(destination)
+                                    }
+                                },
                                 modifier = Modifier.fillMaxSize().imePadding(),
-                                backHandlerEnabled = !materialDrawerState.isOpen,
+                                backHandlerEnabled = !materialDrawerState.isOpen && destination in backStack,
                             )
                         } else if (filterPickerViewModel != null) {
+                            LaunchedEffect(destination) { appViewModel.setEditorReady(destination) }
                             TaskEditEntry(
                                 destination = destination,
                                 celebrations = celebrations,
@@ -1320,7 +1355,7 @@ fun App(
                                 // and so takes precedence - see TaskListChrome. This stands the
                                 // editor down as well, so a back press while the drawer is open
                                 // cannot reach it even if that ordering ever changes.
-                                backHandlerEnabled = !materialDrawerState.isOpen,
+                                backHandlerEnabled = !materialDrawerState.isOpen && destination in backStack,
                                 onAddAccount = { backStack.push(AddAccountDestination) },
                                 onSubscribe = { source ->
                                     backStack.push(PricingDestination(source = source))
@@ -1705,6 +1740,15 @@ fun App(
                 },
             )
             }
+            val backPress = rememberPlatformBackPress()
+            SideSheetHost(
+                state = sideSheetHost,
+                width = sideSheetWidth,
+                enabled = sideSheetDetail && (topDestination.isTaskListPane || hasDetailOpen),
+                expected = sheetExpected,
+                ready = { appViewModel.isEditorReady(backStack.lastOrNull()) },
+                onDismiss = backPress,
+            )
 
             NewListDialogHost(
                 accountId = newListAccountId,

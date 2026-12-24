@@ -77,6 +77,7 @@ interface TaskEditPane {
         filter: Filter?,
         onClose: () -> Unit,
         onOpenTask: (TaskEditDestination) -> Unit,
+        onReady: () -> Unit,
         modifier: Modifier,
         backHandlerEnabled: Boolean,
     )
