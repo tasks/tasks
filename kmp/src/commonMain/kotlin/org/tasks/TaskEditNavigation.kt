@@ -25,6 +25,12 @@ fun openTaskFromList(
     else -> OpenTask.Replace
 }
 
+fun <T> MutableList<T>.closeEditor(destination: TaskEditDestination) {
+    if (lastOrNull() == destination) {
+        removeLastOrNull()
+    }
+}
+
 fun openSubtask(backStack: List<NavKey>, destination: TaskEditDestination): OpenTask {
     if (backStack.lastOrNull() !is TaskEditDestination) {
         return OpenTask.Ignore

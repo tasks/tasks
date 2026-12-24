@@ -10,6 +10,25 @@ class TaskEditNavigationTest {
     private fun editor(id: Long) = TaskEditDestination(taskId = id, remoteId = "uuid-$id")
 
     @Test
+    fun closingASubtaskEditorTwiceLeavesItsParentOpen() {
+        val backStack = mutableListOf(list, editor(1), editor(2))
+
+        backStack.closeEditor(editor(2))
+        backStack.closeEditor(editor(2))
+
+        assertEquals(listOf(list, editor(1)), backStack)
+    }
+
+    @Test
+    fun closingAnEditorThatIsNotOnTopLeavesTheStackAlone() {
+        val backStack = mutableListOf(list, editor(1), editor(2))
+
+        backStack.closeEditor(editor(1))
+
+        assertEquals(listOf(list, editor(1), editor(2)), backStack)
+    }
+
+    @Test
     fun openingFromTheListWithNoEditorOpenJustOpensIt() {
         assertEquals(
             OpenTask.Replace,

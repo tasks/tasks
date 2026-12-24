@@ -1137,7 +1137,7 @@ fun App(
                                     backStack.push(PricingDestination(source = source))
                                 },
                                 onListsChanged = { drawerViewModel?.updateFilters() },
-                                onClose = { closeDetail() },
+                                onClose = { backStack.closeEditor(destination) },
                             )
                         } else {
                             LoadingPane()

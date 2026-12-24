@@ -485,6 +485,51 @@ class TaskEditViewModelTest : TaskEditViewModelFixture() {
     }
 
     @Test
+    fun closingAnUnchangedTaskDoesNotWaitForASaveInFlight() = runTest(testDispatcher) {
+        val (untouched, release) = untouchedEditorBehindAParkedSave()
+        var closed = false
+        launch { untouched.closeEvents.first(); closed = true }
+
+        untouched.save()
+        advanceUntilIdle()
+
+        assertTrue(closed)
+        assertFalse(untouched.saving.value)
+        release()
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun closingAnEditedTaskStillWaitsForASaveInFlight() = runTest(testDispatcher) {
+        val (edited, release) = untouchedEditorBehindAParkedSave()
+        var closed = false
+        launch { edited.closeEvents.first(); closed = true }
+        edited.setTitle("Second edit")
+
+        edited.save()
+        advanceUntilIdle()
+
+        assertFalse(closed)
+        assertTrue(edited.saving.value)
+        release()
+        advanceUntilIdle()
+        assertTrue(closed)
+    }
+
+    private suspend fun TestScope.untouchedEditorBehindAParkedSave(): Pair<TaskEditViewModel, () -> Unit> {
+        initializeExisting(id = 42, title = "Original")
+        val untouched = viewModel
+        val other = buildViewModel(taskId = 42)
+        advanceUntilIdle()
+        other.setTitle("First edit")
+        val gate = CompletableDeferred<Unit>()
+        whenever(taskSaver.save(any(), anyOrNull(), any(), any())).doSuspendableAnswer { gate.await() }
+        other.persistCurrentTask()
+        advanceUntilIdle()
+        return untouched to { gate.complete(Unit) }
+    }
+
+    @Test
     fun saveNewTaskWithDescription() = runTest(testDispatcher) {
         initializeNew()
 

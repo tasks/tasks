@@ -1054,6 +1054,12 @@ class TaskEditViewModel(
     }
 
     fun save() {
+        if (_saving.value) return
+        val current = _state.value
+        if (!current.isLoading && !current.isDraft && !current.hasChanges && !current.pendingSideEffects) {
+            _closeEvents.tryEmit(Unit)
+            return
+        }
         if (!_saving.compareAndSet(expect = false, update = true)) return
         viewModelScope.launch {
             try {
