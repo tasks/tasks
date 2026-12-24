@@ -22,16 +22,6 @@ kotlin {
         }
     }
 
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64(),
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "ComposeApp"
-            isStatic = true
-        }
-    }
-
     sourceSets {
         val desktopMain by getting
         val desktopTest by getting
@@ -79,10 +69,6 @@ kotlin {
             implementation(libs.jetbrains.adaptive.layout)
             implementation(libs.jetbrains.adaptive.navigation)
             implementation(libs.jetbrains.adaptive.navigation3)
-        }
-        iosMain.dependencies {
-            implementation(libs.crashkios.crashlytics)
-            implementation(libs.kermit.crashlytics)
         }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)

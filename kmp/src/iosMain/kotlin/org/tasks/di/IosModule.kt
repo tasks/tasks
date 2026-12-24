@@ -103,7 +103,7 @@ internal val documentsPath: String by lazy {
     url.path ?: error("no Documents directory")
 }
 
-actual fun platformModule(): Module = module {
+fun platformModule(): Module = module {
     single<AppPlatform> { IosAppPlatform }
     single {
         PlatformConfiguration(

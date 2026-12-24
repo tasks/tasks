@@ -174,7 +174,7 @@ private fun resolveLogDir(): File {
     return dir.also { it.mkdirs() }
 }
 
-actual fun platformModule(): Module = module {
+fun platformModule(): Module = module {
     single<AppPlatform> { DesktopAppPlatform }
 
     single {

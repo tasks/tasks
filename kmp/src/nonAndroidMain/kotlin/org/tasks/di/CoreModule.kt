@@ -571,10 +571,8 @@ internal fun PreferencesSnapshot.notificationSettings() = NotificationSettings(
 
 internal fun String.orNull(): String? = takeIf { it.isNotBlank() }
 
-internal val PlatformSignInHandler = named("platformSignInHandler")
+val PlatformSignInHandler = named("platformSignInHandler")
 
-internal val SignInOAuthClient = named("signInOAuthClient")
+val SignInOAuthClient = named("signInOAuthClient")
 
-internal val NativeAuthorizers = named("nativeAuthorizers")
-
-expect fun platformModule(): Module
+val NativeAuthorizers = named("nativeAuthorizers")
