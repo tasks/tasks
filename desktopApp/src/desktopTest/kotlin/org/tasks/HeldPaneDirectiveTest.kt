@@ -65,6 +65,25 @@ class HeldPaneDirectiveTest {
         onNodeWithText(PLACEHOLDER).assertIsDisplayed()
     }
 
+    @Test
+    fun aResizeWhileTheListIsShowingTakesEffectInTheSameFrame() = runComposeUiTest {
+        var twoPaneLayout by mutableStateOf(false)
+        var heldPartitions = 0
+        setContent {
+            val directive = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
+                .copy(maxHorizontalPartitions = if (twoPaneLayout) 2 else 1)
+            heldPartitions = rememberHeldPaneDirective(directive = directive, showing = true)
+                .maxHorizontalPartitions
+        }
+        waitForIdle()
+
+        mainClock.autoAdvance = false
+        twoPaneLayout = true
+        mainClock.advanceTimeByFrame()
+
+        assertEquals(2, heldPartitions)
+    }
+
     private fun ComposeUiTest.paneCountChangeUnderSettings(hold: Boolean): ComposeUiTest {
         val backStack = mutableStateListOf<NavKey>(TaskListDestination)
         var twoPaneLayout by mutableStateOf(false)

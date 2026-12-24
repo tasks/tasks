@@ -17,11 +17,8 @@ import org.tasks.compose.AppPlatform
 import org.tasks.compose.TaskListPaneActions
 import org.tasks.compose.components.SymbolIcon
 import org.tasks.compose.components.TooltipIconButton
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -591,10 +588,12 @@ fun App(
                 windowWidth - expandedSidebarSpace >= sidebarNeeds
             val sidebarShownExpanded = canExpandSidebar && sidebarExpanded
             // Stepping down to the rail is animated, but only the sidebar itself animates.
-            val sidebarExpandProgress by animateFloatAsState(
-                targetValue = if (sidebarShownExpanded) 1f else 0f,
-                label = "sidebarExpand",
-            )
+            val sidebarExpandProgress by key(showSidebar) {
+                animateFloatAsState(
+                    targetValue = if (sidebarShownExpanded) 1f else 0f,
+                    label = "sidebarExpand",
+                )
+            }
             val currentSidebarWidth = lerp(SidebarRailWidth, sidebarWidth, sidebarExpandProgress)
             // Where the sidebar is going, never where it currently is. Everything below decides how
             // many panes there are, and the scene strategy tears the editor pane down and rebuilds
@@ -612,8 +611,7 @@ fun App(
             val paneAreaWidth = windowWidth - sidebarSpace
             // The window size class decides whether two panes are wanted; the space actually left
             // over beside the sidebar decides whether they fit.
-            val twoPaneLayout =
-                windowWidth >= TwoPaneWindowMinWidth && paneAreaWidth >= TwoPaneMinWidth
+            val twoPaneLayout = isTwoPaneLayout(windowWidth, paneAreaWidth)
             val maxListPaneWidth = (paneAreaWidth - PanelGutterWidth - TaskEditPaneMinWidth)
                 .coerceAtLeast(TaskListPaneMinWidth)
             val listPaneWidth = storedPaneWidth.coerceIn(TaskListPaneMinWidth, maxListPaneWidth)
@@ -626,7 +624,7 @@ fun App(
             val windowPaneDirective = remember(windowAdaptiveInfo, twoPaneLayout) {
                 val directive = calculatePaneScaffoldDirective(windowAdaptiveInfo)
                     .copy(horizontalPartitionSpacerSize = PanelGutterWidth)
-                if (twoPaneLayout) directive else directive.copy(maxHorizontalPartitions = 1)
+                directive.copy(maxHorizontalPartitions = if (twoPaneLayout) 2 else 1)
             }
             val paneDirective = rememberHeldPaneDirective(
                 directive = windowPaneDirective,
@@ -1056,6 +1054,9 @@ fun App(
             NavDisplay(
                 backStack = backStack,
                 sceneStrategies = listOf(listDetailStrategy),
+                transitionSpec = sceneTransitionSpec(),
+                popTransitionSpec = scenePopTransitionSpec(),
+                predictivePopTransitionSpec = scenePredictivePopTransitionSpec(),
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
@@ -1927,11 +1928,7 @@ private fun TaskListChrome(
     val cutoutPadding = platformSidebarInsets().calculateStartPadding(layoutDirection)
     val panes: @Composable () -> Unit = {
         Row(modifier = Modifier.fillMaxSize()) {
-            AnimatedVisibility(
-                visible = showSidebar,
-                enter = expandHorizontally(),
-                exit = shrinkHorizontally(),
-            ) {
+            if (showSidebar) {
                 Box(
                     modifier = Modifier
                         .width(sidebarWidth + cutoutPadding)
@@ -2392,6 +2389,9 @@ private val TwoPaneMinWidth = TaskListPaneMinWidth + PanelGutterWidth + TaskEdit
 
 /** Window width at which two panes become desirable, matching the Expanded window size class. */
 private val TwoPaneWindowMinWidth = 840.dp
+
+internal fun isTwoPaneLayout(windowWidth: Dp, paneAreaWidth: Dp): Boolean =
+    windowWidth >= TwoPaneWindowMinWidth && paneAreaWidth >= TwoPaneMinWidth
 
 /**
  * Minimum touch target for the resize handles. The handles only occupy [PanelGutterWidth] of
