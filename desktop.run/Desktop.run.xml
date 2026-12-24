@@ -1,7 +1,7 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Desktop" type="JetRunConfigurationType">
     <option name="MAIN_CLASS_NAME" value="MainKt" />
-    <module name="Tasks.composeApp.desktopMain" />
+    <module name="Tasks.desktopApp.desktopMain" />
     <shortenClasspath name="NONE" />
     <method v="2">
       <option name="Make" enabled="true" />

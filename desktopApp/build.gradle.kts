@@ -25,10 +25,6 @@ kotlin {
     sourceSets {
         val desktopMain by getting
         val desktopTest by getting
-        val jvmCommonMain by creating {
-            dependsOn(commonMain.get())
-        }
-        desktopMain.dependsOn(jvmCommonMain)
 
         desktopTest.dependencies {
             implementation(libs.junit)
