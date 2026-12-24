@@ -1050,7 +1050,6 @@ fun App(
                 },
                 materialDrawerState = materialDrawerState,
                 hasDetailOpen = hasDetailOpen,
-                isSearchOpen = topDestination is SearchDestination,
                 twoPaneLayout = twoPaneLayout,
                 wideLayout = wideLayout,
                 showSidebar = showSidebar,
@@ -1853,7 +1852,6 @@ private fun TaskListChrome(
     onSidebarResizeFinished: () -> Unit,
     materialDrawerState: DrawerState,
     hasDetailOpen: Boolean,
-    isSearchOpen: Boolean,
     twoPaneLayout: Boolean,
     wideLayout: Boolean,
     showSidebar: Boolean,
@@ -2023,15 +2021,6 @@ private fun TaskListChrome(
     // loses to it and pops the back stack instead. That is how back closed the task being edited
     // while the drawer sat fully open on top of it.
     val chromeBackHandlers: @Composable () -> Unit = {
-        // Only armed where a sidebar is actually on screen to collapse, and never while a task is
-        // open: TaskEditScreen keeps its own back handler armed for as long as it is composed, so
-        // back/escape closes the editor before it collapses the sidebar.
-        PlatformBackHandler(
-            enabled = visible && wideLayout && showSidebar && sidebarExpanded && !hasDetailOpen && !isSearchOpen,
-        ) {
-            onSetSidebarExpanded(false)
-        }
-        // Last, so the drawer wins over everything underneath it while it is open.
         PlatformBackHandler(enabled = materialDrawerState.isOpen) {
             scope.launch { materialDrawerState.close() }
         }
