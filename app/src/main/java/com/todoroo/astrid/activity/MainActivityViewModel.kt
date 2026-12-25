@@ -57,7 +57,7 @@ class MainActivityViewModel @Inject constructor(
         State(
             filter = savedStateHandle.get<Filter>(OPEN_FILTER)
                 ?: savedStateHandle.get<String>(LOAD_FILTER)?.let {
-                    runBlocking { defaultFilterProvider.getFilterFromPreference(it) }
+                    runBlocking { defaultFilterProvider.getFilterOrNull(it) }
                 }
                 ?: runBlocking { defaultFilterProvider.getStartupFilter() },
             task = savedStateHandle.get<Task>(EXTRA_TASK),
