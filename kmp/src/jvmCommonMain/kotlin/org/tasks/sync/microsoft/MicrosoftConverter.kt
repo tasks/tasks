@@ -3,6 +3,7 @@ package org.tasks.sync.microsoft
 import co.touchlab.kermit.Logger
 import org.tasks.data.createDueDate
 import org.tasks.data.createHideUntil
+import org.tasks.data.isStartPinnedToDueAtNoon
 import org.tasks.data.setDueDateAdjustingHideUntil
 import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.TagData
@@ -84,9 +85,19 @@ object MicrosoftConverter {
                 )
             } else {
                 val startDatePinnedToDueDate = dueDate > 0 && hideUntil == dueDate
+                // A "Due time" start on an all-day due date is stored as an unmarked local-noon
+                // dueDate with hideUntil == dueDate; keep that equality on the new due date
+                // Reverses the noon -> midnight cleanup from 44d78d2ba7 only for canonical-noon
+                // dues: a start at noon can be a "Due time" start the user chose; the legacy
+                // midnight case stays floored
+                val startDatePinnedToNoon = isStartPinnedToDueAtNoon(hideUntil, dueDate)
                 setDueDateAdjustingHideUntil(createDueDate(Task.URGENCY_SPECIFIC_DAY, it))
                 if (startDatePinnedToDueDate) {
-                    hideUntil = createHideUntil(Task.HIDE_UNTIL_DUE, 0)
+                    hideUntil = if (startDatePinnedToNoon) {
+                        dueDate
+                    } else {
+                        createHideUntil(Task.HIDE_UNTIL_DUE, 0)
+                    }
                 }
             }
         }
