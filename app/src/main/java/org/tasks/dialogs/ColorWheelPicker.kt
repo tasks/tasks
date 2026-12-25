@@ -19,6 +19,8 @@ import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.upgrade
 import org.tasks.billing.Inventory
 import org.tasks.billing.PurchaseActivity
+import org.tasks.billing.openPaywall
+import com.todoroo.astrid.activity.MainActivity
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -74,6 +76,8 @@ class ColorWheelPicker : DialogFragment() {
                 .setPositiveButton(button) { _, _, _ ->
                     if (inventory.purchasedThemes()) {
                         deliverSelection()
+                    } else if (activity is MainActivity) {
+                        openPaywall(source = "colors")
                     } else {
                         startActivityForResult(
                             Intent(context, PurchaseActivity::class.java)

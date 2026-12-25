@@ -3,7 +3,6 @@ package org.tasks.dialogs
 import android.app.Activity
 import android.app.Dialog
 import android.content.DialogInterface
-import android.content.Intent
 import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
@@ -17,7 +16,7 @@ import org.tasks.resources.getString
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.upgrade
 import org.tasks.billing.Inventory
-import org.tasks.billing.PurchaseActivity
+import org.tasks.billing.openPaywall
 import org.tasks.databinding.DialogIconPickerBinding
 import org.tasks.dialogs.ColorPickerAdapter.Palette
 import org.tasks.dialogs.ColorWheelPicker.Companion.newColorWheel
@@ -113,10 +112,7 @@ class ColorPalettePicker : DialogFragment() {
             builder.setNegativeButton(R.string.cancel, null)
         } else {
             builder.setPositiveButton(runBlocking { getString(Res.string.upgrade) }) { _: DialogInterface?, _: Int ->
-                startActivity(
-                    Intent(context, PurchaseActivity::class.java)
-                        .putExtra(PurchaseActivity.EXTRA_SOURCE, "colors")
-                )
+                openPaywall(source = "colors")
             }
         }
         return builder.show()

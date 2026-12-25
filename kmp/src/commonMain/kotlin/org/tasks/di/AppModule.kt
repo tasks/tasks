@@ -6,6 +6,7 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import org.tasks.PlatformConfiguration
 import org.tasks.TaskEditDestination
+import org.tasks.PaywallRequests
 import org.tasks.TaskRequests
 import org.tasks.filters.key
 import org.tasks.preferences.forFilter
@@ -57,6 +58,7 @@ import org.tasks.viewmodel.TasksAccountViewModel
 
 val appModule: Module = module {
     single { TaskRequests() }
+    single { PaywallRequests() }
     viewModel {
         TaskDefaultsViewModel(
             appPreferences = get(),

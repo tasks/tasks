@@ -13,7 +13,7 @@ import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastTiramisu
 import dagger.hilt.android.AndroidEntryPoint
-import org.tasks.billing.PurchaseActivity
+import org.tasks.billing.openPaywall
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
 import org.tasks.compose.FilterSelectionActivity.Companion.registerForFilterPickerResult
 import org.jetbrains.compose.resources.stringResource
@@ -59,10 +59,7 @@ class LookAndFeel : Fragment() {
                     applyBaseTheme(result.index)
                 }
                 is LookAndFeelHiltViewModel.ThemePickerResult.PurchaseRequired -> {
-                    startActivity(
-                        Intent(context, PurchaseActivity::class.java)
-                            .putExtra(PurchaseActivity.EXTRA_SOURCE, "themes"),
-                    )
+                    openPaywall(source = "themes")
                 }
             }
         }

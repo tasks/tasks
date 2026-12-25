@@ -342,6 +342,7 @@ fun App(
     onLaunchedTaskClosed: () -> Unit = {},
     onLaunchedTaskReplaced: () -> Unit = {},
     onReady: () -> Unit = {},
+    onPaywallShowing: (Boolean) -> Unit = {},
     initialLookAndFeel: LookAndFeelSettings = LookAndFeelSettings(),
     resolveTheme: @Composable (LookAndFeelSettings) -> AppTheme = { it.appTheme() },
 ) {
@@ -807,6 +808,16 @@ fun App(
                         }
                     )
                 }
+            }
+
+            val paywallRequests = koinInject<PaywallRequests>()
+            LaunchedEffect(paywallRequests) {
+                paywallRequests.openRequests.collect { backStack.push(it) }
+            }
+            val currentOnPaywallShowing by rememberUpdatedState(onPaywallShowing)
+            LaunchedEffect(Unit) {
+                snapshotFlow { backStack.any { it is PricingDestination } }
+                    .collect { currentOnPaywallShowing(it) }
             }
 
             var launchedTask by rememberSaveable { mutableStateOf<String?>(null) }
@@ -1697,6 +1708,7 @@ fun App(
                             }
                             paywallAnalytics.completed()
                             backStack.removeAt(index)
+                            paywallRequests.complete(destination)
                             return true
                         }
                         LaunchedEffect(Unit) {

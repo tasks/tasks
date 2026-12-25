@@ -27,6 +27,12 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.color.DynamicColors
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.withTimeoutOrNull
+import org.koin.android.ext.android.get
+import org.tasks.PaywallRequests
+import org.tasks.broadcast.RefreshEvents
 import kotlinx.coroutines.runBlocking
 import org.tasks.App
 import org.tasks.AppTheme
@@ -67,6 +73,7 @@ class MainActivity : AppCompatActivity() {
     private val launchViewModel: LaunchViewModel by viewModels()
     private var currentNightMode = 0
     private var currentPro = false
+    private var paywallShowing = false
     private var actionMode: ActionMode? = null
     private var upgrading = false
     private var appReady = false
@@ -120,12 +127,24 @@ class MainActivity : AppCompatActivity() {
                         intent.removeExtra(FINISH_AFFINITY)
                     },
                     onReady = { appReady = true },
+                    onPaywallShowing = { paywallShowing = it },
                     initialLookAndFeel = remember { runBlocking { preferences.lookAndFeelSettings() } },
                     resolveTheme = { settings -> resolveTheme(settings) },
                 )
             }
         }
         launchViewModel.start()
+        lifecycleScope.launch {
+            val refreshEvents = get<RefreshEvents>()
+            get<PaywallRequests>().completed.collect {
+                withTimeoutOrNull(PRO_CHANGE_TIMEOUT_MS) {
+                    refreshEvents.refreshes
+                        .onStart { emit(Unit) }
+                        .first { inventory.hasPro != currentPro }
+                }
+                recreateIfProChanged()
+            }
+        }
     }
 
     @Composable
@@ -210,7 +229,13 @@ class MainActivity : AppCompatActivity() {
         }
         if (currentNightMode != nightMode) {
             restartActivity()
-        } else if (currentPro != inventory.hasPro) {
+        } else if (!paywallShowing) {
+            recreateIfProChanged()
+        }
+    }
+
+    private fun recreateIfProChanged() {
+        if (currentPro != inventory.hasPro) {
             recreate()
         }
     }
@@ -257,3 +282,4 @@ class MainActivity : AppCompatActivity() {
 
 
 private const val STARTUP_SPLASH_MAX_MS = 2_000L
+private const val PRO_CHANGE_TIMEOUT_MS = 10_000L

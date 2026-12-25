@@ -42,6 +42,7 @@ data class PricingDestination(
     val source: String,
     val mode: PricingMode? = null,
     val resumeSignIn: Boolean = false,
+    val requestId: String? = null,
 ) : NavKey
 
 @Serializable
