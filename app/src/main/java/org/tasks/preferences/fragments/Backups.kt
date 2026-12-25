@@ -8,6 +8,18 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.core.content.ContextCompat
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -17,7 +29,6 @@ import org.tasks.R
 import org.tasks.compose.settings.BackupsScreen
 import org.tasks.dialogs.ExportTasksDialog
 import org.tasks.dialogs.ImportTasksDialog
-import org.tasks.drive.DriveLoginActivity
 import org.tasks.extensions.Context.openUri
 import org.tasks.extensions.Context.takePersistableUriPermission
 import org.tasks.extensions.Context.toast
@@ -61,16 +72,6 @@ class Backups : Fragment() {
         }
     }
 
-    private val driveLauncher = registerForActivityResult(StartActivityForResult()) { result ->
-        if (result.resultCode == RESULT_OK) {
-            preferencesViewModel.updateDriveBackup()
-        } else {
-            result.data?.getStringExtra(DriveLoginActivity.EXTRA_ERROR)
-                ?.let { context?.toast(it) }
-        }
-        viewModel.refreshDriveState(preferencesViewModel)
-    }
-
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         preferencesViewModel.lastBackup.observe(this) {
@@ -95,6 +96,13 @@ class Backups : Fragment() {
         savedInstanceState: android.os.Bundle?
     ) = content {
         SettingsTheme(theme) {
+            val context = LocalContext.current
+            LaunchedEffect(Unit) {
+                viewModel.driveErrors.collect { context.toast(it) }
+            }
+            if (viewModel.authenticatingDrive) {
+                AuthenticatingDialog()
+            }
             BackupsScreen(
                 backupDirSummary = viewModel.backupDirSummary,
                 showBackupDirWarning = viewModel.showBackupDirWarning,
@@ -176,8 +184,24 @@ class Backups : Fragment() {
     }
 
     private fun requestGoogleDriveLogin() {
-        driveLauncher.launch(
-            Intent(context, DriveLoginActivity::class.java),
-        )
+        viewModel.signInToDrive(preferencesViewModel)
     }
+}
+
+@Composable
+private fun AuthenticatingDialog() {
+    AlertDialog(
+        onDismissRequest = {},
+        confirmButton = {},
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        text = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator()
+                Text(stringResource(R.string.gtasks_GLA_authenticating))
+            }
+        },
+    )
 }

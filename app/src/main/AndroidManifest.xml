@@ -509,11 +509,6 @@
       android:theme="@style/TranslucentDialog"/>
 
     <activity
-      android:name=".drive.DriveLoginActivity"
-      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
-      android:theme="@style/TranslucentDialog" />
-
-    <activity
       android:name=".voice.VoiceCommandActivity"
       android:theme="@style/TranslucentDialog"
       android:taskAffinity=""
