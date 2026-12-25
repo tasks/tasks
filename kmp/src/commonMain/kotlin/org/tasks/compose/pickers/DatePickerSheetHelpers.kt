@@ -214,7 +214,12 @@ internal fun rememberSyncedDatePickerState(
     initialDisplayMode: DisplayMode,
     onDaySelected: (Long) -> Unit,
 ): DatePickerState {
-    val datePickerState = rememberDatePickerState(initialDisplayMode = initialDisplayMode)
+    // The sheet composes the calendar before effects run, so the selection must be there from the start
+    val initialDateMillis = selectedDay.takeIf { it > 0 }?.toUtcDateMillis()
+    val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = initialDateMillis,
+            initialDisplayedMonthMillis = initialDateMillis.takeIf { moveDisplayedMonth },
+    initialDisplayMode = initialDisplayMode)
     LaunchedEffect(selectedDay) {
         if (selectedDay > 0) {
             val utc = selectedDay.toUtcDateMillis()
