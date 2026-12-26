@@ -1153,7 +1153,7 @@ fun App(
                             signIn = { platform ->
                                 reporting.logEvent(
                                     AnalyticsEvents.ADD_ACCOUNT,
-                                    AnalyticsEvents.PARAM_SOURCE to "onboarding",
+                                    AnalyticsEvents.PARAM_SOURCE to backStack.addAccountSource,
                                     AnalyticsEvents.PARAM_SELECTION to platform.name,
                                 )
                                 if (platform.requiresPro(configuration) && !addAccountViewModel.hasPro) {
@@ -1184,7 +1184,7 @@ fun App(
                             openUrl = { platform ->
                                 reporting.logEvent(
                                     AnalyticsEvents.ADD_ACCOUNT,
-                                    AnalyticsEvents.PARAM_SOURCE to "onboarding",
+                                    AnalyticsEvents.PARAM_SOURCE to backStack.addAccountSource,
                                     AnalyticsEvents.PARAM_SELECTION to platform.name,
                                 )
                                 if (platform.requiresPro(configuration) && !addAccountViewModel.hasPro) {
