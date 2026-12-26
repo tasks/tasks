@@ -8,6 +8,7 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import org.tasks.PlatformConfiguration
 import org.tasks.TaskEditDestination
+import org.tasks.ListSettingsRequests
 import org.tasks.PaywallRequests
 import org.tasks.TaskRequests
 import org.tasks.filters.key
@@ -64,6 +65,7 @@ fun ParametersHolder.savedStateHandleOrNull(): SavedStateHandle? =
 val appModule: Module = module {
     single { TaskRequests() }
     single { PaywallRequests() }
+    single { ListSettingsRequests() }
     viewModel {
         TaskDefaultsViewModel(
             appPreferences = get(),

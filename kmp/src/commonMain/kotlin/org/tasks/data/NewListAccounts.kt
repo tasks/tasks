@@ -18,15 +18,17 @@ sealed interface NewListAction {
     data class OpenInTaskApp(val app: OpenTaskApp) : NewListAction
     data class GuestUpgrade(val account: CaldavAccount) : NewListAction
     data class ListSettings(val account: CaldavAccount) : NewListAction
+    data object Unavailable : NewListAction
 }
 
-suspend fun NewListAccounts.newListAction(account: CaldavAccount): NewListAction {
-    val app = account.takeIf { it.accountType == TYPE_OPENTASKS }?.openTaskApp
-    return when {
-        app != null -> NewListAction.OpenInTaskApp(app)
-        account.isTasksOrg && isTasksGuest() -> NewListAction.GuestUpgrade(account)
-        else -> NewListAction.ListSettings(account)
-    }
+suspend fun NewListAccounts.newListAction(
+    account: CaldavAccount,
+    checkGuest: Boolean = true,
+): NewListAction = when {
+    account.accountType == TYPE_OPENTASKS ->
+        account.openTaskApp?.let { NewListAction.OpenInTaskApp(it) } ?: NewListAction.Unavailable
+    checkGuest && account.isTasksOrg && isTasksGuest() -> NewListAction.GuestUpgrade(account)
+    else -> NewListAction.ListSettings(account)
 }
 
 class TasksNewListAccounts @Inject constructor(

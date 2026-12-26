@@ -16,20 +16,20 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.IntentCompat.getParcelableExtra
-import com.todoroo.astrid.activity.MainActivity.Companion.OPEN_FILTER
+import com.todoroo.astrid.activity.MainActivity
+import com.todoroo.astrid.activity.intent
 import kotlinx.coroutines.launch
 import org.tasks.billing.PurchaseActivity
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
-import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_ACCOUNT
+import org.tasks.ListSettingsHost
+import org.tasks.ListSettingsRequest
 import org.tasks.compose.GuestCreateListDialog
 import org.tasks.compose.TasksAlertDialog
 import org.tasks.data.NewListAccounts
 import org.tasks.data.NewListAction
 import org.tasks.data.OpenTaskApp
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.data.listSettingsClass
 import org.tasks.data.newListAction
 import org.tasks.filters.Filter
 
@@ -41,18 +41,33 @@ fun rememberNewListHandler(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val currentOnResult by rememberUpdatedState(onResult)
-    val newList =
-        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            currentOnResult(
-                result.data
-                    ?.takeIf { result.resultCode == RESULT_OK }
-                    ?.let { getParcelableExtra(it, OPEN_FILTER, Filter::class.java) }
-            )
-        }
+    var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
     fun launchListSettings(account: CaldavAccount) {
-        newList.launch(
-            Intent(context, account.listSettingsClass())
-                .putExtra(EXTRA_CALDAV_ACCOUNT, account)
+        newListAccountId = account.id
+    }
+    newListAccountId?.let { accountId ->
+        ListSettingsHost(
+            request = ListSettingsRequest.NewList(accountId),
+            onDismiss = { filter ->
+                newListAccountId = null
+                currentOnResult(filter)
+            },
+            onDeleted = {
+                newListAccountId = null
+                currentOnResult(null)
+            },
+            onSubscribe = { source ->
+                context.startActivity(
+                    Intent(context, PurchaseActivity::class.java).putExtra(EXTRA_SOURCE, source)
+                )
+            },
+            onAddAccount = {
+                newListAccountId = null
+                context.startActivity(
+                    MainActivity.intent(context).putExtra(MainActivity.OPEN_ADD_ACCOUNT, true)
+                )
+                currentOnResult(null)
+            },
         )
     }
     var openTaskApp by rememberSaveable(stateSaver = OpenTaskAppSaver) {
@@ -146,6 +161,7 @@ fun rememberNewListHandler(
                     showGuestDialog = true
                 }
                 is NewListAction.ListSettings -> launchListSettings(action.account)
+                NewListAction.Unavailable -> currentOnResult(null)
             }
         }
     }

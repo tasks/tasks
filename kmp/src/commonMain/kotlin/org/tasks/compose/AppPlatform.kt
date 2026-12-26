@@ -61,6 +61,26 @@ interface AppPlatform {
 
     @Composable
     fun drawerAddHandler(onFilterCreated: (Filter) -> Unit): ((requestCode: Int) -> Boolean)? = null
+
+    @Composable
+    fun homeScreenPins(): HomeScreenPins? = null
+
+    @Composable
+    fun ColorWheelDialog(
+        initialColor: Int,
+        onColorSelected: (Int) -> Unit,
+        onCancel: () -> Unit,
+        onDismiss: () -> Unit,
+    ) {}
+}
+
+interface HomeScreenPins {
+    val canPinShortcut: Boolean
+    val canPinWidget: Boolean
+
+    suspend fun pinShortcut(filter: Filter, title: String, icon: String?, color: Int)
+
+    fun pinWidget(filter: Filter, color: Int)
 }
 
 private val notImporting: StateFlow<Boolean> = MutableStateFlow(false)

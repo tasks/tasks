@@ -1,30 +1,23 @@
 package org.tasks.compose.settings
 
-import android.app.Activity
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.lifecycle.lifecycleScope
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastS
-import com.todoroo.astrid.activity.MainActivity
-import com.todoroo.astrid.activity.TaskListFragment
-import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.ShortcutManager
 import org.tasks.ShortcutManager.ShortcutResult
 import org.tasks.activities.BaseListSettingsActivity.Companion.createShortcutIcon
 import org.tasks.analytics.Firebase
+import org.tasks.compose.HomeScreenPins
 import org.tasks.data.UUIDHelper
-import org.tasks.data.entity.CaldavAccount
-import org.tasks.data.entity.CaldavCalendar
-import org.tasks.filters.CaldavFilter
 import org.tasks.filters.Filter
 import org.tasks.intents.TaskIntents
 import org.tasks.preferences.DefaultFilterProvider
@@ -34,85 +27,39 @@ import org.tasks.widget.RequestPinWidgetReceiver.Companion.EXTRA_COLOR
 import org.tasks.widget.RequestPinWidgetReceiver.Companion.EXTRA_FILTER
 import org.tasks.widget.TasksWidget
 
-fun AppCompatActivity.setReloadResult(filter: Filter) {
-    setResult(
-        Activity.RESULT_OK,
-        Intent(TaskListFragment.ACTION_RELOAD).putExtra(MainActivity.OPEN_FILTER, filter),
-    )
-}
+class AndroidHomeScreenPins(
+    private val context: Context,
+    private val defaultFilterProvider: DefaultFilterProvider,
+    private val firebase: Firebase,
+    private val shortcutManager: ShortcutManager,
+) : HomeScreenPins {
+    override val canPinShortcut: Boolean
+        get() = ShortcutManagerCompat.isRequestPinShortcutSupported(context)
 
-fun AppCompatActivity.setReloadResult(calendar: CaldavCalendar, account: CaldavAccount) =
-    setReloadResult(CaldavFilter(calendar = calendar, account = account))
+    override val canPinWidget: Boolean
+        get() = context.getSystemService(AppWidgetManager::class.java)?.isRequestPinAppWidgetSupported == true
 
-private fun AppCompatActivity.finishWithList(calendar: CaldavCalendar, account: CaldavAccount) {
-    setReloadResult(calendar, account)
-    finish()
-}
-
-private fun AppCompatActivity.addToHomeScreen(
-    stateProvider: () -> ListSettingsState,
-    save: (onSaved: (CaldavCalendar) -> Unit) -> Unit,
-    add: suspend (state: ListSettingsState, filter: CaldavFilter) -> Unit,
-): () -> Unit = click@{
-    val s = stateProvider()
-    val account = s.account ?: return@click
-    // Save (creating or updating as needed) then return to the list, matching the Save button.
-    save { calendar ->
-        lifecycleScope.launch {
-            add(s, CaldavFilter(calendar = calendar, account = account))
-            finishWithList(calendar, account)
-        }
-    }
-}
-
-fun AppCompatActivity.canPinShortcut(): Boolean =
-    ShortcutManagerCompat.isRequestPinShortcutSupported(this)
-
-fun AppCompatActivity.canPinWidget(): Boolean =
-    getSystemService(AppWidgetManager::class.java).isRequestPinAppWidgetSupported
-
-fun AppCompatActivity.addShortcutCallback(
-    stateProvider: () -> ListSettingsState,
-    primaryColor: Color,
-    defaultFilterProvider: DefaultFilterProvider,
-    firebase: Firebase,
-    shortcutManager: ShortcutManager,
-    save: (onSaved: (CaldavCalendar) -> Unit) -> Unit,
-): (() -> Unit)? {
-    if (!canPinShortcut()) return null
-    if (stateProvider().account == null) return null
-    return addToHomeScreen(stateProvider, save) { s, filter ->
-        createShortcut(
+    override suspend fun pinShortcut(filter: Filter, title: String, icon: String?, color: Int) =
+        context.createShortcut(
             filter = filter,
-            title = s.name,
-            icon = s.icon,
-            color = if (s.color != 0) Color(s.color) else primaryColor,
+            title = title,
+            icon = icon,
+            color = Color(color),
             defaultFilterProvider = defaultFilterProvider,
             firebase = firebase,
             shortcutManager = shortcutManager,
         )
-    }
-}
 
-fun AppCompatActivity.addWidgetCallback(
-    stateProvider: () -> ListSettingsState,
-    defaultFilterProvider: DefaultFilterProvider,
-    firebase: Firebase,
-    save: (onSaved: (CaldavCalendar) -> Unit) -> Unit,
-): (() -> Unit)? {
-    if (!canPinWidget()) return null
-    if (stateProvider().account == null) return null
-    return addToHomeScreen(stateProvider, save) { s, filter ->
-        createWidget(
+    override fun pinWidget(filter: Filter, color: Int) =
+        context.createWidget(
             filter = filter,
-            color = s.color,
+            color = color,
             defaultFilterProvider = defaultFilterProvider,
             firebase = firebase,
         )
-    }
 }
 
-suspend fun AppCompatActivity.createShortcut(
+suspend fun Context.createShortcut(
     filter: Filter,
     title: String,
     icon: String?,
@@ -148,13 +95,13 @@ suspend fun AppCompatActivity.createShortcut(
     }
 }
 
-fun AppCompatActivity.createWidget(
+fun Context.createWidget(
     filter: Filter,
     color: Int,
     defaultFilterProvider: DefaultFilterProvider,
     firebase: Firebase,
 ) {
-    val appWidgetManager = getSystemService(AppWidgetManager::class.java)
+    val appWidgetManager = getSystemService(AppWidgetManager::class.java) ?: return
     if (appWidgetManager.isRequestPinAppWidgetSupported) {
         val provider = ComponentName(this, TasksWidget::class.java)
         val configIntent = Intent(this, RequestPinWidgetReceiver::class.java).apply {

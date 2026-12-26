@@ -33,7 +33,22 @@ import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.FilterDao
 import org.tasks.data.dao.LocationDao
 import org.tasks.data.dao.TagDataDao
-import org.tasks.data.listSettingsClass
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import com.todoroo.astrid.activity.MainActivity
+import com.todoroo.astrid.activity.intent
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
+import org.tasks.ListSettingsHost
+import org.tasks.ListSettingsRequest
+import org.tasks.ListSettingsRequestSaver
+import org.tasks.billing.PurchaseActivity
+import org.tasks.opentasks.OpenTasksListSettingsActivity
+import org.tasks.themes.TasksTheme
 import org.tasks.databinding.ActivityTagOrganizerBinding
 import org.tasks.dialogs.NewFilterDialog
 import org.tasks.filters.CaldavFilter
@@ -68,6 +83,11 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
     private lateinit var binding: ActivityTagOrganizerBinding
     private lateinit var toolbar: Toolbar
     private val refreshReceiver = RefreshReceiver()
+    private val listSettingsRequests = Channel<ListSettingsRequest>(Channel.BUFFERED)
+
+    fun openListSettings(request: ListSettingsRequest) {
+        listSettingsRequests.trySend(request)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,6 +127,52 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
 
         val itemTouchHelper = ItemTouchHelper(ItemTouchHelperCallback())
         itemTouchHelper.attachToRecyclerView(binding.recyclerView)
+
+        addContentView(
+            ComposeView(this).apply {
+                id = R.id.list_settings_host
+                setContent {
+                    TasksTheme(
+                        theme = tasksTheme.themeBase.index,
+                        primary = tasksTheme.themeColor.primaryColor,
+                    ) {
+                        var request by rememberSaveable(stateSaver = ListSettingsRequestSaver) {
+                            mutableStateOf<ListSettingsRequest?>(null)
+                        }
+                        LaunchedEffect(Unit) {
+                            listSettingsRequests.receiveAsFlow().collect { request = it }
+                        }
+                        request?.let {
+                            ListSettingsHost(
+                                request = it,
+                                onDismiss = {
+                                    request = null
+                                    updateFilters()
+                                },
+                                onDeleted = {
+                                    request = null
+                                    updateFilters()
+                                },
+                                onSubscribe = { source ->
+                                    startActivity(
+                                        Intent(this@NavigationDrawerCustomization, PurchaseActivity::class.java)
+                                            .putExtra(PurchaseActivity.EXTRA_SOURCE, source)
+                                    )
+                                },
+                                onAddAccount = {
+                                    request = null
+                                    startActivity(
+                                        MainActivity.intent(this@NavigationDrawerCustomization)
+                                            .putExtra(MainActivity.OPEN_ADD_ACCOUNT, true)
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+            },
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+        )
     }
 
     override fun onPause() {
@@ -140,18 +206,19 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
     private fun onClick(item: FilterListItem?) {
         when (item) {
             is CaldavFilter ->
-                Intent(this@NavigationDrawerCustomization, item.account.listSettingsClass())
+                if (item.account.isOpenTasks) {
+                    Intent(this@NavigationDrawerCustomization, OpenTasksListSettingsActivity::class.java)
                         .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_CALENDAR, item.calendar)
                         .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, item.account)
                         .apply { startActivity(this) }
+                } else {
+                    openListSettings(ListSettingsRequest.EditList(item.calendar.id))
+                }
             is CustomFilter ->
                 Intent(this, FilterSettingsActivity::class.java)
                         .putExtra(FilterSettingsActivity.TOKEN_FILTER, item)
                         .apply(this::startActivity)
-            is TagFilter ->
-                Intent(this, TagSettingsActivity::class.java)
-                        .putExtra(TagSettingsActivity.EXTRA_TAG_DATA, item.tagData)
-                        .apply(this::startActivity)
+            is TagFilter -> openListSettings(ListSettingsRequest.EditTag(item.uuid))
             is PlaceFilter ->
                 Intent(this, PlaceSettingsActivity::class.java)
                         .putExtra(PlaceSettingsActivity.EXTRA_PLACE, item.place as Parcelable)

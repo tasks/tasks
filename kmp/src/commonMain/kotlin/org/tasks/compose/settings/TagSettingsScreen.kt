@@ -1,30 +1,20 @@
 package org.tasks.compose.settings
 
 import org.tasks.themes.TasksIcons
-import org.tasks.compose.components.SymbolIcon
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,7 +33,6 @@ import org.tasks.compose.pickers.IconPicker
 import org.tasks.compose.pickers.IconPickerViewModel
 import org.tasks.viewmodel.TagSettingsViewModel
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.cancel
 import tasks.kmp.generated.resources.color
 import tasks.kmp.generated.resources.delete
@@ -79,29 +68,10 @@ fun TagSettingsScreen(
 
     PlatformBackHandler(enabled = true, onBack = navigateBackOrPrompt)
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .union(WindowInsets.systemBars)
-            .union(WindowInsets.ime),
-        topBar = {
-            TopAppBar(
-                title = {},
-                navigationIcon = {
-                    IconButton(onClick = navigateBackOrPrompt) {
-                        SymbolIcon(
-                            name = TasksIcons.ARROW_BACK,
-                            contentDescription = stringResource(Res.string.back),
-                        )
-                    }
-                },
-            )
-        },
-    ) { paddingValues ->
+    SettingsDialogLayout(onNavigateBack = navigateBackOrPrompt) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
+                .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
         ) {
             if (state.isLoading) {

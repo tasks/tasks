@@ -91,7 +91,6 @@ import org.tasks.ShortcutManager
 import org.tasks.TasksUrls
 import org.tasks.activities.FilterSettingsActivity
 import org.tasks.activities.PlaceSettingsActivity
-import org.tasks.activities.TagSettingsActivity
 import org.tasks.analytics.Firebase
 import org.tasks.xr.isXrSupported
 import org.tasks.analytics.AnalyticsEvents
@@ -118,7 +117,10 @@ import org.tasks.data.db.SuspendDbUtils.chunkedMap
 import org.tasks.data.entity.Task
 import org.tasks.data.fetchTasks
 import org.tasks.data.getOrCreateAccountForNewList
-import org.tasks.data.listSettingsClass
+import org.koin.android.ext.android.inject
+import org.tasks.ListSettingsRequest
+import org.tasks.ListSettingsRequests
+import org.tasks.opentasks.OpenTasksListSettingsActivity
 import org.tasks.data.open
 import org.tasks.data.sql.QueryTemplate
 import org.tasks.databinding.FragmentTaskListBinding
@@ -202,6 +204,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     @Inject lateinit var taskMover: TaskMover
     @Inject lateinit var taskAdapterProvider: TaskAdapterProvider
     @Inject lateinit var taskDao: TaskDao
+    private val listSettingsRequests: ListSettingsRequests by inject()
     @Inject lateinit var taskSaver: TaskSaver
     @Inject lateinit var taskDuplicator: TaskDuplicator
     @Inject lateinit var tagDataDao: TagDataDao
@@ -882,11 +885,15 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             }
             R.id.menu_caldav_list_fragment -> {
                 val filter = filter as? CaldavFilter ?: return false
-                listSettingsRequest.launch(
-                    Intent(activity, filter.account.listSettingsClass())
-                        .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, filter.account)
-                        .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_CALENDAR, filter.calendar)
-                )
+                if (filter.account.isOpenTasks) {
+                    listSettingsRequest.launch(
+                        Intent(activity, OpenTasksListSettingsActivity::class.java)
+                            .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, filter.account)
+                            .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_CALENDAR, filter.calendar)
+                    )
+                } else {
+                    listSettingsRequests.open(ListSettingsRequest.EditList(filter.calendar.id))
+                }
                 true
             }
             R.id.menu_location_settings -> {
@@ -898,10 +905,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 true
             }
             R.id.menu_tag_settings -> {
-                listSettingsRequest.launch(
-                    Intent(activity, TagSettingsActivity::class.java)
-                            .putExtra(TagSettingsActivity.EXTRA_TAG_DATA, (filter as TagFilter).tagData)
-                )
+                listSettingsRequests.open(ListSettingsRequest.EditTag((filter as TagFilter).uuid))
                 true
             }
             R.id.menu_expand_subtasks -> {
@@ -945,10 +949,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         } else {
             Timber.e("createNewTask(): No writable list")
             val account = caldavDao.getOrCreateAccountForNewList(tasksAccountDataRepository)
-            listSettingsRequest.launch(
-                Intent(activity, account.listSettingsClass())
-                    .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, account)
-            )
+            listSettingsRequests.open(ListSettingsRequest.NewList(account.id))
         }
     }
 

@@ -80,6 +80,9 @@ import org.tasks.preferences.fragments.TaskEditPreferences
 import org.tasks.preferences.fragments.TaskListPreferences
 import org.tasks.preferences.fragments.Widgets
 import javax.inject.Inject
+import org.tasks.ShortcutManager
+import org.tasks.compose.settings.AndroidHomeScreenPins
+import org.tasks.preferences.DefaultFilterProvider
 import timber.log.Timber
 import kotlin.system.exitProcess
 import org.tasks.xr.isXrSupported as deviceSupportsXr
@@ -97,8 +100,30 @@ class AndroidAppPlatform @Inject constructor(
     private val localBroadcastManager: LocalBroadcastManager,
     private val completionMessages: CompletionMessages,
     private val taskScreens: TaskScreens,
+    defaultFilterProvider: DefaultFilterProvider,
+    shortcutManager: ShortcutManager,
 ) : AppPlatform {
     private val importingState = MutableStateFlow(false)
+
+    private val homeScreenPins = AndroidHomeScreenPins(context, defaultFilterProvider, firebase, shortcutManager)
+
+    @Composable
+    override fun homeScreenPins(): HomeScreenPins = homeScreenPins
+
+    @Composable
+    override fun ColorWheelDialog(
+        initialColor: Int,
+        onColorSelected: (Int) -> Unit,
+        onCancel: () -> Unit,
+        onDismiss: () -> Unit,
+    ) {
+        org.tasks.compose.ColorWheelDialog(
+            initialColor = initialColor,
+            onColorSelected = onColorSelected,
+            onCancel = onCancel,
+            onDismiss = onDismiss,
+        )
+    }
 
     override val importing: StateFlow<Boolean> = importingState.asStateFlow()
 

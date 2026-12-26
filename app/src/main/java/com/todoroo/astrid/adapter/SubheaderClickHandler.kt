@@ -7,10 +7,9 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.tasks.broadcast.RefreshBroadcaster
-import org.tasks.activities.TagSettingsActivity
-import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_ACCOUNT
+import org.tasks.ListSettingsRequest
+import org.tasks.activities.NavigationDrawerCustomization
 import org.tasks.data.dao.CaldavDao
-import org.tasks.data.listSettingsClass
 import org.tasks.dialogs.NewFilterDialog
 import org.tasks.filters.FilterProvider
 import org.tasks.filters.FilterProvider.Companion.REQUEST_NEW_LIST
@@ -56,21 +55,15 @@ class SubheaderClickHandler @Inject constructor(
                     REQUEST_NEW_PLACE
                 )
             REQUEST_NEW_TAGS ->
-                activity.startActivityForResult(
-                    Intent(activity, TagSettingsActivity::class.java),
-                    REQUEST_NEW_LIST
-                )
+                (activity as? NavigationDrawerCustomization)?.openListSettings(ListSettingsRequest.NewTag)
             REQUEST_NEW_LIST -> {
                 (activity as AppCompatActivity).lifecycleScope.launch {
                     val account = caldavDao.getAccount(subheader.id.toLong()) ?: return@launch
                     when (subheader.subheaderType) {
                         NavigationDrawerSubheader.SubheaderType.CALDAV,
                         NavigationDrawerSubheader.SubheaderType.TASKS ->
-                            activity.startActivityForResult(
-                                Intent(activity, account.listSettingsClass())
-                                    .putExtra(EXTRA_CALDAV_ACCOUNT, account),
-                                REQUEST_NEW_LIST
-                            )
+                            (activity as? NavigationDrawerCustomization)
+                                ?.openListSettings(ListSettingsRequest.NewList(account.id))
 
                         else -> {}
                     }

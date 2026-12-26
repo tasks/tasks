@@ -104,7 +104,7 @@ class FilterProvider @Inject constructor(
             getAllFilters(showCreate = false, forceExpand = true, hideUnused = true)
 
     suspend fun drawerCustomizationItems(forceExpand: Boolean = false): List<FilterListItem> =
-            getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand)
+            getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand, showCreateOpenTasks = false)
 
     private suspend fun getDebugFilters(): List<FilterListItem> =
             if (TasksBuildConfig.DEBUG && tasksPreferences.get(showDebugFilters, false)) {
@@ -234,6 +234,7 @@ class FilterProvider @Inject constructor(
         forceExpand: Boolean = false,
         showCreateList: Boolean = showCreate,
         showSignIn: Boolean = false,
+        showCreateOpenTasks: Boolean = true,
     ): List<FilterListItem> =
             if (showBuiltIn) {
                 arrayListOf(MyTasksFilter.create())
@@ -244,7 +245,7 @@ class FilterProvider @Inject constructor(
                     .plus(addFilters(showCreate, showBuiltIn, forceExpand))
                     .plus(addTags(showCreate, hideUnused, forceExpand))
                     .plus(addPlaces(showCreate, hideUnused, forceExpand))
-                    .plus(if (configuration.listsEnabled) caldavFilters(showCreateList, forceExpand, showSignIn) else emptyList())
+                    .plus(if (configuration.listsEnabled) caldavFilters(showCreateList, forceExpand, showSignIn, showCreateOpenTasks) else emptyList())
                     .toList()
                     .plusAllIf(TasksBuildConfig.DEBUG) { getDebugFilters() }
 
@@ -252,6 +253,7 @@ class FilterProvider @Inject constructor(
         showCreate: Boolean,
         forceExpand: Boolean,
         showSignIn: Boolean = false,
+        showCreateOpenTasks: Boolean = true,
     ): List<FilterListItem> {
         val accounts = caldavDao.getAccounts()
         val signIn = if (showSignIn) signInAccount(accounts) else emptyList()
@@ -262,6 +264,7 @@ class FilterProvider @Inject constructor(
                 showCreate = showCreate,
                 forceExpand = forceExpand,
                 subtitle = account.drawerSubtitle(multipleTypes),
+                showCreateOpenTasks = showCreateOpenTasks,
             )
         }
     }
@@ -284,6 +287,7 @@ class FilterProvider @Inject constructor(
         forceExpand: Boolean,
         hideCollapse: Boolean = false,
         subtitle: StringResource? = null,
+        showCreateOpenTasks: Boolean = true,
     ): List<FilterListItem> {
         val collapsed = !forceExpand && account.isCollapsed
         val children = caldavDao
@@ -318,6 +322,7 @@ class FilterProvider @Inject constructor(
                 account.id.toString(),
                 if (showCreate
                     && (account.isLocalList || (account.lastSync > 0 && account.error.isNullOrBlank()))
+                    && (account.accountType != TYPE_OPENTASKS || (showCreateOpenTasks && openTaskApp != null))
                 ) REQUEST_NEW_LIST else 0,
                 accountIcon = account.composeIcon,
                 childCount = children.size,

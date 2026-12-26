@@ -5,15 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,12 +17,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,7 +57,6 @@ import org.tasks.data.entity.Task
 import org.tasks.themes.TasksIcons
 import org.tasks.viewmodel.ListSettingsCallbacks
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.cancel
 import tasks.kmp.generated.resources.color
 import tasks.kmp.generated.resources.delete
@@ -224,34 +215,22 @@ fun ListSettingsScreen(
         }
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .union(WindowInsets.systemBars)
-            .union(WindowInsets.ime),
-        topBar = {
-            TopAppBar(
-                title = {},
-                navigationIcon = {
-                    IconButton(onClick = {
-                        if (state.hasChanges) {
-                            onDiscardDialogChange(true)
-                        } else {
-                            onNavigateBack()
-                        }
-                    }) {
-                        SymbolIcon(
-                            name = TasksIcons.ARROW_BACK,
-                            contentDescription = stringResource(Res.string.back),
-                        )
-                    }
-                },
-            )
+    SettingsDialogLayout(
+        onNavigateBack = {
+            if (state.hasChanges) {
+                onDiscardDialogChange(true)
+            } else {
+                onNavigateBack()
+            }
         },
-        snackbarHost = {
+        snackbar = {
             if (state.snackbar != null) {
                 Snackbar(
-                    modifier = Modifier.padding(horizontal = SettingsContentPadding),
+                    modifier = Modifier.padding(
+                        start = SettingsContentPadding,
+                        end = SettingsContentPadding,
+                        bottom = SettingsContentPadding,
+                    ),
                     action = {
                         TextButton(onClick = onDismissSnackbar) {
                             Text(text = stringResource(Res.string.ok))
@@ -262,11 +241,10 @@ fun ListSettingsScreen(
                 }
             }
         },
-    ) { paddingValues ->
+    ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
+                .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
         ) {
             if (state.isLoading) {

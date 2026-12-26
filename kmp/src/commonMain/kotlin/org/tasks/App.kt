@@ -1,5 +1,9 @@
 package org.tasks
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.savedstate.compose.LocalSavedStateRegistryOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import org.tasks.preferences.QueryPreferences
 import org.tasks.compose.showBoardButton
 import org.tasks.compose.edit.FloatingToolbarBottomMargin
@@ -86,6 +90,9 @@ import androidx.compose.runtime.produceState
 import org.tasks.compose.settings.SettingsListTap
 import org.tasks.compose.settings.settingsListTap
 import org.tasks.compose.edit.DiscardChangesDialog
+import androidx.compose.ui.graphics.toArgb
+import kotlinx.coroutines.flow.StateFlow
+import org.tasks.compose.settings.ListSettingsState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -678,14 +685,15 @@ fun App(
             var createTaskAfterList by rememberSaveable { mutableStateOf(false) }
             var taskAfterListSource by rememberSaveable { mutableStateOf("fab") }
             var taskAfterListTitle by rememberSaveable { mutableStateOf<String?>(null) }
-            var showNewTag by rememberSaveable { mutableStateOf(false) }
+            var listSettingsRequest by rememberSaveable(stateSaver = ListSettingsRequestSaver) {
+                mutableStateOf<ListSettingsRequest?>(null)
+            }
             var celebrations by rememberSaveable { mutableIntStateOf(0) }
             LaunchedEffect(celebrating) {
                 if (celebrating) {
                     celebrations++
                     newListAccountId = null
                     createTaskAfterList = false
-                    showNewTag = false
                 }
             }
             val writableListFlow = remember(chromeCaldavDao) { chromeCaldavDao.watchHasWritableList() }
@@ -818,6 +826,11 @@ fun App(
             LaunchedEffect(Unit) {
                 snapshotFlow { backStack.any { it is PricingDestination } }
                     .collect { currentOnPaywallShowing(it) }
+            }
+
+            val listSettingsRequests = koinInject<ListSettingsRequests>()
+            LaunchedEffect(listSettingsRequests) {
+                listSettingsRequests.openRequests.collect { listSettingsRequest = it }
             }
 
             var launchedTask by rememberSaveable { mutableStateOf<String?>(null) }
@@ -1029,7 +1042,7 @@ fun App(
             val onAddClick: (DrawerItem.Header) -> Unit = { header ->
                 val requestCode = header.header.addIntentRc
                 when {
-                    requestCode == REQUEST_NEW_TAGS -> showNewTag = true
+                    requestCode == REQUEST_NEW_TAGS -> listSettingsRequest = ListSettingsRequest.NewTag
                     platformDrawerAdd?.invoke(requestCode) == true -> Unit
                     else -> header.header.id.toLongOrNull()?.let { newListAccountId = it }
                 }
@@ -1293,11 +1306,6 @@ fun App(
                         } else if (viewModel != null && drawerViewModel != null) {
                             TaskListScreen(
                                 viewModel = viewModel,
-                                drawerViewModel = drawerViewModel,
-                                onSubscribe = { source ->
-                                    backStack.push(PricingDestination(source = source))
-                                },
-                                onAddAccount = { backStack.push(AddAccountDestination) },
                                 onTaskClick = { destination -> openTaskFromList(destination) },
                                 onCreateTask = onCreateTask,
                                 onMenuClick = onMenuClick,
@@ -1889,23 +1897,31 @@ fun App(
                 },
             )
 
-            if (showNewTag) {
-                val newTagUuid = rememberSaveable { UUIDHelper.newUUID() }
-                val newTag = remember(newTagUuid) { TagData(remoteId = newTagUuid) }
-                if (!coveredByPaywall) TagSettingsDialog(
-                    tagData = newTag,
+            listSettingsRequest?.let { request ->
+                ListSettingsHost(
+                    request = request,
                     isDark = isDarkChrome,
-                    onDismiss = { created ->
-                        showNewTag = false
+                    visible = !coveredByPaywall,
+                    discardNew = celebrating,
+                    onDismiss = { saved ->
+                        listSettingsRequest = null
                         drawerViewModel?.updateFilters()
-                        created?.let { tag ->
-                            taskListViewModel?.setFilter(TagFilter(tag))
+                        saved?.let { filter ->
+                            if (currentTaskListState?.filter?.let(filter::areItemsTheSame) != true) closeDetail()
+                            taskListViewModel?.setFilter(filter)
                             closeSearch()
                         }
+                    },
+                    onDeleted = {
+                        listSettingsRequest = null
+                        drawerViewModel?.updateFilters()
+                        closeDetail()
+                        chromeScope.launch { taskListViewModel?.setFilter(MyTasksFilter.create()) }
                     },
                     onSubscribe = { source ->
                         backStack.push(PricingDestination(source = source))
                     },
+                    onAddAccount = { backStack.push(AddAccountDestination) },
                 )
             }
 
@@ -2160,9 +2176,6 @@ internal fun sortSettingsKey(source: String?, filterKey: String, perListSort: Bo
 @Composable
 private fun TaskListScreen(
     viewModel: TaskListViewModel,
-    drawerViewModel: DrawerViewModel,
-    onSubscribe: (String) -> Unit,
-    onAddAccount: () -> Unit,
     onTaskClick: (TaskEditDestination) -> Unit,
     onCreateTask: () -> Unit,
     onMenuClick: () -> Unit,
@@ -2177,17 +2190,12 @@ private fun TaskListScreen(
     val sortViewModel = sortSettingsViewModel(source = null, filter = state.filter)
     val sortState by sortViewModel.state.collectAsState()
     var showSortSheet by remember { mutableStateOf(false) }
-    var editListCalendarId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var editTagUuid by rememberSaveable { mutableStateOf<String?>(null) }
-    val caldavDao = koinInject<CaldavDao>()
-    val tagDataDao = koinInject<TagDataDao>()
-    val scope = rememberCoroutineScope()
-    val isDark = isDarkTheme()
+    val listSettingsRequests = koinInject<ListSettingsRequests>()
 
     val filterTint = state.filter.tint
     val themeColor = rememberThemeColor(filterTint)
 
-    val editableCaldavFilter = state.filter as? CaldavFilter
+    val editableCaldavFilter = (state.filter as? CaldavFilter)?.takeUnless { it.account.isOpenTasks }
     val editableTagFilter = state.filter as? TagFilter
 
     TaskListPane(
@@ -2201,9 +2209,13 @@ private fun TaskListScreen(
         showMenuButton = showMenuButton,
         onMenuClick = onMenuClick,
         showListSettings = editableCaldavFilter != null,
-        onListSettingsClick = { editableCaldavFilter?.let { editListCalendarId = it.calendar.id } },
+        onListSettingsClick = {
+            editableCaldavFilter?.let { listSettingsRequests.open(ListSettingsRequest.EditList(it.calendar.id)) }
+        },
         showTagSettings = editableTagFilter != null,
-        onTagSettingsClick = { editableTagFilter?.let { editTagUuid = it.uuid } },
+        onTagSettingsClick = {
+            editableTagFilter?.let { listSettingsRequests.open(ListSettingsRequest.EditTag(it.uuid)) }
+        },
         onCreateTask = onCreateTask,
         onBoardClick = {
             reporting.boardOpened(state.filter, AnalyticsEvents.SOURCE_TOOLBAR, xr = spatial != null)
@@ -2220,61 +2232,6 @@ private fun TaskListScreen(
         sortViewModel = sortViewModel,
         completedAndHiddenEnabled = state.filter.supportsHiddenTasks(),
     )
-
-    editListCalendarId?.let { calendarId ->
-        val filter by produceState<CaldavFilter?>(null) {
-            val calendar = caldavDao.getCalendarById(calendarId)
-                ?: run { editListCalendarId = null; return@produceState }
-            val account = caldavDao.getAccountByUuid(calendar.account!!)
-                ?: run { editListCalendarId = null; return@produceState }
-            value = CaldavFilter(calendar = calendar, account = account)
-        }
-        filter?.let { f ->
-            ListSettingsDialog(
-                account = f.account,
-                calendar = f.calendar,
-                isDark = isDark,
-                onDismiss = { updated ->
-                    editListCalendarId = null
-                    drawerViewModel.updateFilters()
-                    viewModel.setFilter(
-                        CaldavFilter(calendar = updated ?: f.calendar, account = f.account)
-                    )
-                },
-                onDeleted = {
-                    editListCalendarId = null
-                    drawerViewModel.updateFilters()
-                    scope.launch { viewModel.setFilter(MyTasksFilter.create()) }
-                },
-                onSubscribe = onSubscribe,
-                onAddAccount = onAddAccount,
-            )
-        }
-    }
-
-    editTagUuid?.let { uuid ->
-        val tagData by produceState<TagData?>(null, uuid) {
-            value = tagDataDao.getByUuid(uuid)
-                ?: run { editTagUuid = null; return@produceState }
-        }
-        tagData?.let { tag ->
-            TagSettingsDialog(
-                tagData = tag,
-                isDark = isDark,
-                onDismiss = { updated ->
-                    editTagUuid = null
-                    drawerViewModel.updateFilters()
-                    viewModel.setFilter(TagFilter(updated ?: tag))
-                },
-                onDeleted = {
-                    editTagUuid = null
-                    drawerViewModel.updateFilters()
-                    scope.launch { viewModel.setFilter(MyTasksFilter.create()) }
-                },
-                onSubscribe = onSubscribe,
-            )
-        }
-    }
 }
 
 @Composable
@@ -2436,16 +2393,17 @@ internal fun NewListDialogHost(
             currentOnDismiss(null)
             return@LaunchedEffect
         }
-        action = if (checkGuest && localAccountId == null) {
-            newListAccounts.newListAction(account)
+        val next = newListAccounts.newListAction(account, checkGuest = checkGuest && localAccountId == null)
+        if (next == NewListAction.Unavailable) {
+            currentOnDismiss(null)
         } else {
-            NewListAction.ListSettings(account)
+            action = next
         }
     }
     val newCalendarUuid = rememberSaveable(accountId) { UUIDHelper.newUUID() }
     val newCalendar = remember(newCalendarUuid) { CaldavCalendar(uuid = newCalendarUuid) }
     when (val current = action) {
-        null -> Unit
+        null, NewListAction.Unavailable -> Unit
         is NewListAction.OpenInTaskApp -> if (visible) {
             val appPlatform = koinInject<AppPlatform>()
             TasksAlertDialog(
@@ -2502,6 +2460,213 @@ internal fun NewListDialogHost(
             )
         }
     }
+}
+
+@Composable
+fun ListSettingsHost(
+    request: ListSettingsRequest,
+    onDismiss: (Filter?) -> Unit,
+    onDeleted: () -> Unit,
+    onSubscribe: (String) -> Unit,
+    onAddAccount: () -> Unit,
+    isDark: Boolean = isDarkTheme(),
+    visible: Boolean = true,
+    discardNew: Boolean = false,
+) {
+    val instance = rememberSaveable(request) { UUIDHelper.newUUID() }
+    val parentOwner = checkNotNull(LocalViewModelStoreOwner.current)
+    val stores = remember(parentOwner) { ViewModelStoreProvider(parentOwner, parentKey = "list_settings") }
+    val savedStateOwner = LocalSavedStateRegistryOwner.current
+    val owner = remember(stores, instance) { stores.getOrCreateOwner(instance, savedStateOwner) }
+    val currentOnDismiss by rememberUpdatedState<(Filter?) -> Unit> { filter ->
+        stores.clearKey(instance)
+        onDismiss(filter)
+    }
+    val currentOnDeleted by rememberUpdatedState {
+        stores.clearKey(instance)
+        onDeleted()
+    }
+    LaunchedEffect(discardNew) {
+        if (discardNew && (request is ListSettingsRequest.NewList || request is ListSettingsRequest.NewTag)) {
+            currentOnDismiss(null)
+        }
+    }
+    CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+    when (request) {
+        is ListSettingsRequest.EditList -> {
+            val caldavDao = koinInject<CaldavDao>()
+            val filter by produceState<CaldavFilter?>(null, request) {
+                val calendar = caldavDao.getCalendarById(request.calendarId)
+                val account = calendar?.account?.let { caldavDao.getAccountByUuid(it) }
+                if (calendar == null || account == null) {
+                    currentOnDismiss(null)
+                } else {
+                    value = CaldavFilter(calendar = calendar, account = account)
+                }
+            }
+            when (val f = filter) {
+                null -> Unit
+                else -> if (visible) {
+                    ListSettingsDialog(
+                        account = f.account,
+                        calendar = f.calendar,
+                        isDark = isDark,
+                        onDismiss = { updated ->
+                            currentOnDismiss(updated?.let { CaldavFilter(calendar = it, account = f.account) })
+                        },
+                        onDeleted = currentOnDeleted,
+                        onSubscribe = onSubscribe,
+                        onAddAccount = onAddAccount,
+                    )
+                }
+            }
+        }
+        is ListSettingsRequest.EditTag -> {
+            val tagDataDao = koinInject<TagDataDao>()
+            val tagData by produceState<TagData?>(null, request) {
+                val tag = tagDataDao.getByUuid(request.uuid)
+                if (tag == null) currentOnDismiss(null) else value = tag
+            }
+            tagData?.takeIf { visible }?.let { tag ->
+                TagSettingsDialog(
+                    tagData = tag,
+                    isDark = isDark,
+                    onDismiss = { updated -> currentOnDismiss(updated?.let(::TagFilter)) },
+                    onDeleted = currentOnDeleted,
+                    onSubscribe = onSubscribe,
+                )
+            }
+        }
+        is ListSettingsRequest.NewList -> NewListDialogHost(
+            accountId = request.accountId,
+            isDark = isDark,
+            onDismiss = { created -> currentOnDismiss(created) },
+            onSubscribe = onSubscribe,
+            onAddAccount = onAddAccount,
+            visible = visible,
+            checkGuest = false,
+        )
+        ListSettingsRequest.NewTag -> {
+            val newTag = remember(instance) { TagData(remoteId = instance) }
+            if (visible) {
+                TagSettingsDialog(
+                    tagData = newTag,
+                    isDark = isDark,
+                    onDismiss = { created -> currentOnDismiss(created?.let(::TagFilter)) },
+                    onSubscribe = onSubscribe,
+                )
+            }
+        }
+    }
+    }
+}
+
+@Composable
+private fun rememberColorWheel(
+    color: Int,
+    onColorSelected: (Int) -> Unit,
+    onCancel: () -> Unit,
+    onSubscribe: (String) -> Unit,
+): () -> Unit {
+    val supportsColorWheel = koinInject<PlatformConfiguration>().supportsColorWheel
+    val appPlatform = koinInject<AppPlatform>()
+    var show by rememberSaveable { mutableStateOf(false) }
+    if (show) {
+        appPlatform.ColorWheelDialog(
+            initialColor = color,
+            onColorSelected = onColorSelected,
+            onCancel = {
+                show = false
+                onCancel()
+            },
+            onDismiss = { show = false },
+        )
+    }
+    return {
+        if (supportsColorWheel) {
+            show = true
+        } else {
+            onSubscribe(AnalyticsEvents.SOURCE_COLORS)
+        }
+    }
+}
+
+private class HomeScreenActions(
+    val addShortcut: (() -> Unit)?,
+    val addWidget: (() -> Unit)?,
+)
+
+@Composable
+private fun rememberListHomeScreenActions(
+    state: StateFlow<ListSettingsState>,
+    save: (onSaved: (CaldavCalendar) -> Unit) -> Unit,
+    onSaved: (CaldavCalendar) -> Unit,
+): HomeScreenActions {
+    val pins = koinInject<AppPlatform>().homeScreenPins()
+    val scope = rememberCoroutineScope()
+    val primary = MaterialTheme.colorScheme.primary.toArgb()
+    val currentOnSaved by rememberUpdatedState(onSaved)
+    fun pin(add: suspend (ListSettingsState, CaldavFilter) -> Unit): () -> Unit = click@{
+        val current = state.value
+        val account = current.account ?: return@click
+        save { calendar ->
+            scope.launch {
+                add(current, CaldavFilter(calendar = calendar, account = account))
+                currentOnSaved(calendar)
+            }
+        }
+    }
+    return HomeScreenActions(
+        addShortcut = pins?.takeIf { it.canPinShortcut }?.let { p ->
+            pin { current, filter ->
+                p.pinShortcut(
+                    filter = filter,
+                    title = current.name,
+                    icon = current.icon,
+                    color = current.color.takeIf { it != 0 } ?: primary,
+                )
+            }
+        },
+        addWidget = pins?.takeIf { it.canPinWidget }?.let { p ->
+            pin { current, filter -> p.pinWidget(filter, current.color) }
+        },
+    )
+}
+
+@Composable
+private fun rememberTagHomeScreenActions(
+    persist: (onComplete: (TagData) -> Unit) -> Unit,
+    onSaved: (TagData) -> Unit,
+): HomeScreenActions {
+    val pins = koinInject<AppPlatform>().homeScreenPins()
+    val scope = rememberCoroutineScope()
+    val primary = MaterialTheme.colorScheme.primary.toArgb()
+    val currentOnSaved by rememberUpdatedState(onSaved)
+    return HomeScreenActions(
+        addShortcut = pins?.takeIf { it.canPinShortcut }?.let { p ->
+            {
+                persist { tag ->
+                    scope.launch {
+                        p.pinShortcut(
+                            filter = TagFilter(tag),
+                            title = tag.name ?: "",
+                            icon = tag.icon,
+                            color = (tag.color ?: 0).takeIf { it != 0 } ?: primary,
+                        )
+                        currentOnSaved(tag)
+                    }
+                }
+            }
+        },
+        addWidget = pins?.takeIf { it.canPinWidget }?.let { p ->
+            {
+                persist { tag ->
+                    p.pinWidget(TagFilter(tag), tag.color ?: 0)
+                    currentOnSaved(tag)
+                }
+            }
+        },
+    )
 }
 
 /** Stands in for the drawer's state during onboarding, where there is no DrawerViewModel yet. */
@@ -2904,8 +3069,18 @@ private fun CaldavListSettingsDialog(
                 dismiss()
             }
         },
-        modifier = Modifier.fillMaxSize(),
     ) {
+        val openColorWheel = rememberColorWheel(
+            color = state.color,
+            onColorSelected = viewModel::setColor,
+            onCancel = viewModel::openColorPicker,
+            onSubscribe = onSubscribe,
+        )
+        val homeScreen = rememberListHomeScreenActions(
+            state = viewModel.state,
+            save = { onSaved -> viewModel.save(onComplete = onSaved) },
+            onSaved = { calendar -> onDismiss(calendar) },
+        )
         ListSettingsScreen(
             viewModel = viewModel,
             onSave = { viewModel.save { calendar -> onDismiss(calendar) } },
@@ -2916,9 +3091,11 @@ private fun CaldavListSettingsDialog(
             },
             onColorWheelSelected = {
                 viewModel.closeColorPicker()
-                onSubscribe(AnalyticsEvents.SOURCE_COLORS)
+                openColorWheel()
             },
             onSubscribe = onSubscribe,
+            onAddShortcut = homeScreen.addShortcut,
+            onAddWidget = homeScreen.addWidget,
         )
     }
 }
@@ -2952,8 +3129,23 @@ private fun LocalListSettingsDialog(
                 dismiss()
             }
         },
-        modifier = Modifier.fillMaxSize(),
     ) {
+        val openColorWheel = rememberColorWheel(
+            color = state.color,
+            onColorSelected = viewModel::setColor,
+            onCancel = viewModel::openColorPicker,
+            onSubscribe = onSubscribe,
+        )
+        val homeScreen = rememberListHomeScreenActions(
+            state = viewModel.state,
+            save = { onSaved ->
+                viewModel.save(
+                    onDismiss = { viewModel.state.value.calendar?.let(onSaved) },
+                    onComplete = { _, calendar -> onSaved(calendar) },
+                )
+            },
+            onSaved = { calendar -> onDismiss(calendar) },
+        )
         ListSettingsScreen(
             viewModel = viewModel,
             onSave = {
@@ -2969,9 +3161,11 @@ private fun LocalListSettingsDialog(
             },
             onColorWheelSelected = {
                 viewModel.closeColorPicker()
-                onSubscribe(AnalyticsEvents.SOURCE_COLORS)
+                openColorWheel()
             },
             onSubscribe = onSubscribe,
+            onAddShortcut = homeScreen.addShortcut,
+            onAddWidget = homeScreen.addWidget,
             headerContent = {
                 AnimatedBanner(
                     visible = showBanner,
@@ -3046,8 +3240,23 @@ private fun CaldavListSettingsDialog(
                 dismiss()
             }
         },
-        modifier = Modifier.fillMaxSize(),
     ) {
+        val openColorWheel = rememberColorWheel(
+            color = state.color,
+            onColorSelected = viewModel::setColor,
+            onCancel = viewModel::openColorPicker,
+            onSubscribe = onSubscribe,
+        )
+        val homeScreen = rememberListHomeScreenActions(
+            state = viewModel.state,
+            save = { onSaved ->
+                viewModel.save(
+                    onDismiss = { viewModel.state.value.calendar?.let(onSaved) },
+                    onComplete = onSaved,
+                )
+            },
+            onSaved = { calendar -> onDismiss(calendar) },
+        )
         ListSettingsScreen(
             viewModel = viewModel,
             onSave = {
@@ -3063,9 +3272,11 @@ private fun CaldavListSettingsDialog(
             },
             onColorWheelSelected = {
                 viewModel.closeColorPicker()
-                onSubscribe(AnalyticsEvents.SOURCE_COLORS)
+                openColorWheel()
             },
             onSubscribe = onSubscribe,
+            onAddShortcut = homeScreen.addShortcut,
+            onAddWidget = homeScreen.addWidget,
         )
     }
 }
@@ -3097,8 +3308,18 @@ private fun EtebaseListSettingsDialog(
                 dismiss()
             }
         },
-        modifier = Modifier.fillMaxSize(),
     ) {
+        val openColorWheel = rememberColorWheel(
+            color = state.color,
+            onColorSelected = viewModel::setColor,
+            onCancel = viewModel::openColorPicker,
+            onSubscribe = onSubscribe,
+        )
+        val homeScreen = rememberListHomeScreenActions(
+            state = viewModel.state,
+            save = { onSaved -> viewModel.save(onComplete = onSaved) },
+            onSaved = { calendar -> onDismiss(calendar) },
+        )
         ListSettingsScreen(
             viewModel = viewModel,
             onSave = { viewModel.save { calendar -> onDismiss(calendar) } },
@@ -3109,9 +3330,11 @@ private fun EtebaseListSettingsDialog(
             },
             onColorWheelSelected = {
                 viewModel.closeColorPicker()
-                onSubscribe(AnalyticsEvents.SOURCE_COLORS)
+                openColorWheel()
             },
             onSubscribe = onSubscribe,
+            onAddShortcut = homeScreen.addShortcut,
+            onAddWidget = homeScreen.addWidget,
         )
     }
 }
@@ -3142,8 +3365,17 @@ private fun TagSettingsDialog(
                 dismiss()
             }
         },
-        modifier = Modifier.fillMaxSize(),
     ) {
+        val openColorWheel = rememberColorWheel(
+            color = state.color,
+            onColorSelected = viewModel::setColor,
+            onCancel = viewModel::openColorPicker,
+            onSubscribe = onSubscribe,
+        )
+        val homeScreen = rememberTagHomeScreenActions(
+            persist = viewModel::persist,
+            onSaved = { tag -> onDismiss(tag) },
+        )
         TagSettingsScreen(
             viewModel = viewModel,
             onSave = {
@@ -3157,8 +3389,10 @@ private fun TagSettingsDialog(
             onSubscribe = onSubscribe,
             onColorWheelSelected = {
                 viewModel.closeColorPicker()
-                onSubscribe(AnalyticsEvents.SOURCE_COLORS)
+                openColorWheel()
             },
+            onAddShortcut = homeScreen.addShortcut,
+            onAddWidget = homeScreen.addWidget,
         )
     }
 }
