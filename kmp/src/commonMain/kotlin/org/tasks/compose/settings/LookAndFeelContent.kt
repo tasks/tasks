@@ -79,7 +79,6 @@ fun LookAndFeelContent(
         launcherColor = viewModel.launcherColor,
         showLauncherIcon = viewModel.showLauncherIcon,
         showLanguage = viewModel.showLanguage,
-        showMarkdown = viewModel.showMarkdown,
         markdownEnabled = viewModel.settings.markdown,
         openLastViewedList = viewModel.settings.openLastViewedList,
         defaultFilterName = viewModel.defaultFilterName,

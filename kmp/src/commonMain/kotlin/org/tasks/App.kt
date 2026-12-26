@@ -3,6 +3,7 @@ package org.tasks
 import org.tasks.compose.showBoardButton
 import org.tasks.compose.edit.FloatingToolbarBottomMargin
 import org.tasks.compose.FloatingToolbar
+import org.tasks.compose.LocalMarkdownEnabled
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.themes.TasksIcons
 import org.tasks.viewmodel.rememberAccountViewModelStoreOwner
@@ -368,6 +369,7 @@ fun App(
             androidx.compose.ui.platform.LocalUriHandler provides uriHandler,
             org.tasks.compose.edit.LocalTaskEditDependencies provides taskEditDependencies,
             LocalSignInSession provides signInSession,
+            LocalMarkdownEnabled provides lookAndFeel.markdown,
         ) {
         Surface(modifier = Modifier.fillMaxSize()) {
             val appViewModel = koinViewModel<AppViewModel>()

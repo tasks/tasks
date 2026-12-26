@@ -56,7 +56,6 @@ fun LookAndFeelScreen(
     launcherColor: Int,
     showLauncherIcon: Boolean = true,
     showLanguage: Boolean = true,
-    showMarkdown: Boolean = true,
     markdownEnabled: Boolean,
     openLastViewedList: Boolean,
     defaultFilterName: String,
@@ -129,17 +128,15 @@ fun LookAndFeelScreen(
             }
         }
 
-        if (showMarkdown) {
-            Spacer(modifier = Modifier.height(SettingsContentPadding))
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
 
-            SettingsItemCard(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
-                SwitchPreferenceRow(
-                    title = stringResource(Res.string.markdown),
-                    summary = stringResource(Res.string.markdown_description),
-                    checked = markdownEnabled,
-                    onCheckedChange = onMarkdown,
-                )
-            }
+        SettingsItemCard(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
+            SwitchPreferenceRow(
+                title = stringResource(Res.string.markdown),
+                summary = stringResource(Res.string.markdown_description),
+                checked = markdownEnabled,
+                onCheckedChange = onMarkdown,
+            )
         }
 
         SectionHeader(

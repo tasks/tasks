@@ -3,6 +3,7 @@ package org.tasks.compose.tasklist
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -18,6 +19,7 @@ import org.junit.Test
 import kotlinx.coroutines.flow.emptyFlow
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.tasks.compose.LocalMarkdownEnabled
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.data.TaskContainer
 import org.tasks.data.entity.Task
@@ -64,22 +66,51 @@ class TaskRowTest {
     }
 
     @Composable
-    private fun Row(task: TaskContainer, doomed: Boolean, clicks: Clicks) {
+    private fun Row(
+        task: TaskContainer,
+        doomed: Boolean,
+        clicks: Clicks,
+        markdown: Boolean = true,
+    ) {
         MaterialTheme {
-            TaskRow(
-                task = task,
-                doomed = doomed,
-                filter = EmptyFilter(),
-                groupMode = 0,
-                chipDataProvider = chips,
-                is24Hour = false,
-                dateFormatter = null,
-                onClick = { clicks.opened++ },
-                onToggleComplete = { clicks.completed++ },
-                onToggleSubtasks = { clicks.foldedAway++ },
-                onFilterClick = {},
+            CompositionLocalProvider(LocalMarkdownEnabled provides markdown) {
+                TaskRow(
+                    task = task,
+                    doomed = doomed,
+                    filter = EmptyFilter(),
+                    groupMode = 0,
+                    chipDataProvider = chips,
+                    is24Hour = false,
+                    dateFormatter = null,
+                    onClick = { clicks.opened++ },
+                    onToggleComplete = { clicks.completed++ },
+                    onToggleSubtasks = { clicks.foldedAway++ },
+                    onFilterClick = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun markdownIsRenderedWhenTurnedOn() = runComposeUiTest {
+        setContent { Row(task(title = "**Buy** milk"), doomed = false, clicks = Clicks()) }
+
+        waitUntil { onAllNodes(hasText("Buy milk")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun markdownIsShownAsWrittenWhenTurnedOff() = runComposeUiTest {
+        setContent {
+            Row(
+                task(title = "**Buy** milk", notes = "# Big heading"),
+                doomed = false,
+                clicks = Clicks(),
+                markdown = false,
             )
         }
+
+        onNodeWithText("**Buy** milk").assertExists()
+        onNodeWithText("# Big heading").assertExists()
     }
 
     @Test

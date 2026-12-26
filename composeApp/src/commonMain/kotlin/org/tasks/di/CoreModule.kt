@@ -497,7 +497,7 @@ internal val notificationDefaults = NotificationSettings()
 
 internal val drawerDefaults = DrawerSettings()
 
-internal val lookAndFeelDefaults = LookAndFeelSettings()
+internal val lookAndFeelDefaults = LookAndFeelSettings(markdown = true)
 
 internal fun PreferencesSnapshot.lookAndFeelSettings() = LookAndFeelSettings(
     theme = get(TasksPreferences.theme, lookAndFeelDefaults.theme),
