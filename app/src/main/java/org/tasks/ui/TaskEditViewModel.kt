@@ -549,6 +549,9 @@ class TaskEditViewModel @Inject constructor(
     }
 
     fun hideBeastModeHint(click: Boolean) {
+        _originalState.update {
+            it.copy(showBeastModeHint = false)
+        }
         _viewState.update {
             it.copy(showBeastModeHint = false)
         }
