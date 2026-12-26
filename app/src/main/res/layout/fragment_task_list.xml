@@ -57,8 +57,6 @@
 
       </FrameLayout>
 
-      <View style="@style/vertical_divider"/>
-
     </LinearLayout>
 
   </LinearLayout>

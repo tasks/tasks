@@ -82,24 +82,10 @@
     <item name="android:layout_height">wrap_content</item>
   </style>
 
-  <style name="TagSettingsEditText">
-    <item name="android:maxLines">1</item>
-    <item name="android:inputType">textNoSuggestions</item>
-    <item name="android:layout_width">match_parent</item>
-    <item name="android:layout_height">wrap_content</item>
-    <item name="android:imeOptions">flagNoExtractUi</item>
-  </style>
-
   <!--=============================================== MainActivity == -->
 
   <style name="BaseHorizontalDivider">
     <item name="android:background">?attr/dividerHorizontal</item>
-  </style>
-
-  <style name="vertical_divider">
-    <item name="android:layout_width">0dp</item>
-    <item name="android:layout_height">0dp</item>
-    <item name="android:visibility">gone</item>
   </style>
 
   <style name="horizontal_divider" parent="BaseHorizontalDivider">
