@@ -767,4 +767,23 @@
     <string name="hidden_task_count">+%1$s</string>
     <string name="board_full_space">Kasuta täismahulist tööruumi</string>
     <string name="board_home_space">Kasuta avalehe tööruumi</string>
+    <string name="delete_account_subscription_app_store">Järgnevaga sa ei katkesta oma App Store\'i rakendustepoest tehtud tellimuse. Pead seda tegema sealsamas, vastasel juhul arveldamine jätkub.</string>
+    <string name="delete_account_subscription_google_play">Järgnevaga sa ei katkesta oma Google Play rakendustepoest tehtud tellimuse. Pead seda tegema sealsamas, vastasel juhul arveldamine jätkub.</string>
+    <string name="delete_account_subscription_github">Järgnevaga sa ei lõpeta GitHubi sponsorlust. Palun halda seda GitHubis.</string>
+    <string name="delete_account_deleted">Sinu Tasks.org-i kasutajakonto on kustutatud.</string>
+    <string name="works_with_xr_description">Kinnita Kanbani stiilis tahvlid oma seinale</string>
+    <string name="error_no_app_store_subscription">Selle Apple\'i kasutajakonto jaoks me ei leidnud App Store\'i rakendustepoe tellimust.</string>
+    <string name="subscription_active_app_store">Sul juba on App Store\'i rakendustepoe aktiivne tellimus olemas.</string>
+    <string name="pricing_nyp_feature_all_platforms">Ava kõik Tasks.org-i võimalused Androidis, iOS-is ja töölauarakenduses</string>
+    <string name="pricing_nyp_feature_desktop_and_ios">Ava kõik Tasks.org-i võimalused iOS-is ja töölauarakenduses</string>
+    <string name="pricing_nyp_feature_third_party_sync">Sünkrooni sisu Google Tasksi ja EteSynci teenustega ning CalDAV-i protokolli abil</string>
+    <string name="change_plan_trial">Sinu tasuta prooviperiood lõppeb %1$s. Selle lõppedes esitame sulle arve summas %2$s.</string>
+    <string name="change_plan_card_declined">Me ei saanud sinu teenusepaketti uuendada. Ilmselt vajab esmalt sinu maksekaart uuendamist.</string>
+    <string name="subscription_free_until">Tasuta kuni %1$s, seejärel %2$s</string>
+    <string name="subscription_payment_failed">Maksmine ei õnnestunud, uuenda oma kaart</string>
+    <string name="cloud_onboarding_sign_in_body">Oma Tasks.org Cloudi konto loomiseks logi sisse</string>
+    <string name="persistent_notifications_setup_summary">Android 14 ja uuemate puhul vajab Tasks.org erandi lisamist, mis välistaks meeldetuletuste eemaldamist</string>
+    <string name="microsoft_tasks_permission_not_granted">Microsoft To Do õigused jäid lisamata. Palun logi uuesti sisse ja luba nõusolekuvaatest Microsoft To Do teenusele ligipääs.</string>
+    <string name="pricing_renewal_disclosure">Tellimused uuenevad automaatselt iga arveldusperioodi jooksul näidatud hinnaga, kuni sa selle tühistad. Tasuta prooviperioodid muutuvad nende lõppemisel tasuliseks tellimuseks. Tühista tellimus vähemalt 24 tundi enne uuendamiskuupäeva, et vältida järgmise perioodi eest tasu võtmist.</string>
+    <string name="change_plan_message">Alates tänasest on sinu tellimuse puhul kasutusel „%1$s“ teenusepakett. Sinu senisest tellimusest järelejäänud summa kantakse sinu kontole või arvestatakse maha käesolevast arvest.</string>
 </resources>
