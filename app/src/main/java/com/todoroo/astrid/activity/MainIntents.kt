@@ -105,7 +105,7 @@ private fun callerToken(context: Context): PendingIntent =
     )
 
 internal fun Intent.consume(extra: String): Boolean =
-    getBooleanExtra(extra, false).also {
+    (!isFromHistory && getBooleanExtra(extra, false)).also {
         if (it) {
             removeExtra(extra)
         }
