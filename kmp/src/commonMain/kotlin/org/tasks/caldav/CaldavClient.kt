@@ -158,7 +158,7 @@ open class CaldavClient(
         }
         try {
             val collections = DavResource(httpClient, url)
-                .propfind(1, *(if (discoverPush) pushProperties else calendarProperties))
+                .propfind(1, reqProp = if (discoverPush) pushProperties else calendarProperties)
                 .members()
             val (taskLists, skipped) = collections.partition { it.notATaskListBecause == null }
             Logger.d(tag = "CaldavClient") {

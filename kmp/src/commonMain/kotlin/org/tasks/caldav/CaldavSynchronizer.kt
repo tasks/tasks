@@ -129,16 +129,7 @@ class CaldavSynchronizer @Inject constructor(
         }
         try {
             val resources = synchronizeOrClaim(account, discoverPush)
-            if (account.lastSync == 0L) {
-                val taskCount = caldavDao.getTaskCountForAccount(account.uuid!!)
-                val syncType = if (account.isTasksOrg) Constants.SYNC_TYPE_TASKS_ORG else Constants.SYNC_TYPE_CALDAV
-                reporting.logEvent(
-                    INITIAL_SYNC_COMPLETE,
-                    PARAM_TYPE to syncType,
-                    PARAM_SERVER_TYPE to account.serverTypeName,
-                    PARAM_TASK_COUNT to taskCount
-                )
-            }
+            if (account.lastSync == 0L) logInitialSync(account)
             account.lastSync = currentTimeMillis()
             setError(account, "")
             return resources
@@ -176,6 +167,17 @@ class CaldavSynchronizer @Inject constructor(
         return null
     }
 
+    private suspend fun logInitialSync(account: CaldavAccount) {
+        val taskCount = caldavDao.getTaskCountForAccount(account.uuid!!)
+        val syncType = if (account.isTasksOrg) Constants.SYNC_TYPE_TASKS_ORG else Constants.SYNC_TYPE_CALDAV
+        reporting.logEvent(
+            INITIAL_SYNC_COMPLETE,
+            PARAM_TYPE to syncType,
+            PARAM_SERVER_TYPE to account.serverTypeName,
+            PARAM_TASK_COUNT to taskCount
+        )
+    }
+
     private suspend fun synchronizeOrClaim(account: CaldavAccount, discoverPush: Boolean): List<Response> {
         return try {
             synchronize(account, discoverPush)
@@ -195,8 +197,6 @@ class CaldavSynchronizer @Inject constructor(
     }
 
     private suspend fun synchronize(account: CaldavAccount, discoverPush: Boolean) = provider.forAccount(account).use { caldavClient ->
-        var serverType = account.serverType
-
         // Check guest status for Tasks.org accounts
         val isGuest = if (caldavClient is TasksClient) {
             isGuest(caldavClient) && when (val claim = claim()) {
@@ -212,6 +212,33 @@ class CaldavSynchronizer @Inject constructor(
             }
         } else false
 
+        val resources = listCalendars(account, caldavClient, discoverPush)
+        val urls = resources.map { it.href.canonical().toString() }.toHashSet()
+        for (calendar in caldavDao.findDeletedCalendars(account.uuid!!, ArrayList(urls))) {
+            if (isDeletedRemotely(caldavClient, calendar)) {
+                taskDeleter.delete(calendar)
+            }
+        }
+        val metadataPulled = if (tagMetadataSync.isPrimary(account)) {
+            tagMetadataSync.pullMetadata(account, caldavClient)
+        } else {
+            null
+        }
+        syncCalendars(account, resources, caldavClient, isGuest)
+        if (metadataPulled != null &&
+            tagMetadataSync.pushAndReap(account, caldavClient, metadataPulled)
+        ) {
+            refreshBroadcaster.broadcastRefresh()
+        }
+        resources
+    }
+
+    private suspend fun listCalendars(
+        account: CaldavAccount,
+        caldavClient: CaldavClient,
+        discoverPush: Boolean,
+    ): List<Response> {
+        var serverType = account.serverType
         val resources = try {
             caldavClient.calendars(discoverPush) { headers ->
                 if (serverType == SERVER_UNKNOWN) {
@@ -230,17 +257,15 @@ class CaldavSynchronizer @Inject constructor(
             account.serverType = serverType
             caldavDao.update(account)
         }
-        val urls = resources.map { it.href.canonical().toString() }.toHashSet()
-        for (calendar in caldavDao.findDeletedCalendars(account.uuid!!, ArrayList(urls))) {
-            if (isDeletedRemotely(caldavClient, calendar)) {
-                taskDeleter.delete(calendar)
-            }
-        }
-        val metadataPulled = if (tagMetadataSync.isPrimary(account)) {
-            tagMetadataSync.pullMetadata(account, caldavClient)
-        } else {
-            null
-        }
+        return resources
+    }
+
+    private suspend fun syncCalendars(
+        account: CaldavAccount,
+        resources: List<Response>,
+        caldavClient: CaldavClient,
+        isGuest: Boolean,
+    ) {
         for (resource in resources) {
             val url = resource.href.canonical().toString()
             var calendar = caldavDao.getCalendarByUrl(account.uuid!!, url)
@@ -297,12 +322,6 @@ class CaldavSynchronizer @Inject constructor(
                 )
             }
         }
-        if (metadataPulled != null &&
-            tagMetadataSync.pushAndReap(account, caldavClient, metadataPulled)
-        ) {
-            refreshBroadcaster.broadcastRefresh()
-        }
-        resources
     }
 
     private suspend fun isGuest(client: TasksClient): Boolean = try {

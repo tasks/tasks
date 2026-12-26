@@ -31,7 +31,9 @@ import java.util.Locale
 internal data class Target(val url: String, val topic: String, val vapid: String)
 
 @Serializable
-internal data class Endpoint(val url: String, val publicKey: String, val auth: String)
+internal data class Endpoint(val url: String, val publicKey: String, val auth: String) {
+    fun valid() = https(url) != null && validKey(publicKey) && auth.matches(Regex("[A-Za-z0-9_-]{22}"))
+}
 
 @Serializable
 internal data class Lease(val target: Target, val location: String, val expires: Long, val renewAt: Long)
@@ -51,9 +53,6 @@ private fun validKey(key: String): Boolean = key.length == 87 && runCatching {
     val bytes = Base64.getUrlDecoder().decode(key)
     bytes.size == 65 && bytes.first().toInt() == 4
 }.getOrDefault(false)
-
-internal fun Endpoint.valid() = https(url) != null && validKey(publicKey) &&
-    auth.matches(Regex("[A-Za-z0-9_-]{22}"))
 
 internal fun Response.pushTarget(home: String): Target? {
     val url = href.toString()
@@ -102,8 +101,8 @@ internal fun expiresAt(header: String?): Long? {
 internal fun subscriptionUrl(collection: String, location: String): String? {
     val resolved = runCatching { URI(collection).resolve(location).normalize() }.getOrNull() ?: return null
     // Never send authenticated DELETE to a DAV collection, an arbitrary origin or a redirect.
-    if (!sameOrigin(collection, resolved.toString()) || resolved.query != null ||
-        !resolved.rawPath.matches(Regex(".*/apps/dav_push/subscriptions/[0-9]+")) ||
+    if (!sameOrigin(collection, resolved.toString()) || resolved.query != null) return null
+    if (!resolved.rawPath.matches(Regex(".*/apps/dav_push/subscriptions/[0-9]+")) ||
         resolved.rawPath == URI(collection).rawPath) return null
     return resolved.toString()
 }

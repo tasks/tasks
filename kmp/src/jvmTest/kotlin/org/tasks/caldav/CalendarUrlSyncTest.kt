@@ -379,7 +379,7 @@ class CalendarUrlSyncTest : DatabaseTest() {
     fun `push discovery is opt in and needs no second request on an unsupported server`() = runBlocking {
         enqueueCalendars()
         synchronizer.sync(account, hasPro = true)
-        assertFalse(server.takeRequest().body.readUtf8().contains("webdav-push"))
+        assertFalse(server.takeRequest().body.readUtf8().contains(PUSH_NAMESPACE))
 
         enqueueCalendars()
         val result = synchronizer.sync(account, hasPro = true, discoverPush = true)
@@ -394,8 +394,8 @@ class CalendarUrlSyncTest : DatabaseTest() {
         server.enqueue(MockResponse().setResponseCode(400))
         enqueueCalendars()
         assertNotNull(synchronizer.sync(account, hasPro = true, discoverPush = true))
-        assertTrue(server.takeRequest().body.readUtf8().contains("webdav-push"))
-        assertFalse(server.takeRequest().body.readUtf8().contains("webdav-push"))
+        assertTrue(server.takeRequest().body.readUtf8().contains(PUSH_NAMESPACE))
+        assertFalse(server.takeRequest().body.readUtf8().contains(PUSH_NAMESPACE))
         assertFalse(caldavDao.getAccountByUuid(account.uuid!!)!!.hasError)
     }
 
@@ -536,6 +536,7 @@ class CalendarUrlSyncTest : DatabaseTest() {
     }
 
     companion object {
+        private const val PUSH_NAMESPACE = "https://bitfire.at/webdav-push"
         private const val HOME_SET = "/dav/calendars/user/foo%40example.com/"
         private const val LIST = "1be1b8c8-9c2b-4b3f-9a9a-000000000000"
         private const val CTAG = "ctag-1"

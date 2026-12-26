@@ -9,6 +9,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
@@ -63,6 +64,14 @@ class DavPushTest {
             assertFalse(next.accepts(state.instance, target.topic, 1))
         }
         assertEquals(state, state.discover(listOf(target.copy(vapid = "other"), target, target)))
+    }
+
+    @Test fun optionalPushPreservesRetryDetailsAndPropagatesCancellation() = runBlocking {
+        val throttled = RegistrationFailure(429, 300_000)
+        assertSame(throttled, optionalPush { throw throttled })
+        assertNull(optionalPush {})
+        val cancelled = CancellationException("cancelled")
+        assertSame(cancelled, runCatching { optionalPush { throw cancelled } }.exceptionOrNull())
     }
 
     @Test fun failuresBackOffAndRespectRetryAfter() {

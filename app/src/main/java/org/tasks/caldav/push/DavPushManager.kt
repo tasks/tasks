@@ -9,6 +9,7 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import at.bitfire.dav4jvm.ktor.Response
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,24 +41,14 @@ class DavPushManager @Inject internal constructor(
     private val dao: CaldavDao,
     private val clients: CaldavClientProvider,
 ) {
-    private val work get() = WorkManager.getInstance(context)
+    private val queue = PushQueue(context)
     private val lock = Mutex()
     private val recent = RecentHints()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     internal fun dispatch(action: suspend DavPushManager.() -> Unit) {
-        scope.launch { optional { action() } }
-    }
-
-    internal suspend fun optional(block: suspend () -> Unit) {
-        try {
-            block()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Timber.w("WebDAV Push unavailable (%s)", e.javaClass.simpleName)
-        }
+        scope.launch { optionalPush { action() } }
     }
 
     internal fun setting(account: CaldavAccount) = store.data.map { rows ->
@@ -74,7 +65,7 @@ class DavPushManager @Inject internal constructor(
         val state = Registration(id, home, account.username,
             retired = previous?.takeIf { it.matches(account) }?.retired.orEmpty())
         store.put(state)
-        enqueue(state.instance, sync = true)
+        queue.enqueue(state.instance, sync = true)
     }
 
     internal suspend fun disable(account: CaldavAccount, deleting: Boolean = false, expected: String? = null) {
@@ -84,9 +75,9 @@ class DavPushManager @Inject internal constructor(
             val off = state.replace(null).copy(enabled = false, targets = emptyList(), retryAt = 0)
             val retryCleanup = !deleting && state.matches(account) && off.retired.isNotEmpty()
             if (retryCleanup) store.put(off) else store.remove(state.instance)
-            if (state.targets.isNotEmpty()) optional { UnifiedPush.unregister(context, state.instance) }
-            work.cancelUniqueWork(syncName(state.instance))
-            if (retryCleanup) enqueue(state.instance, sync = false)
+            if (state.targets.isNotEmpty()) optionalPush { UnifiedPush.unregister(context, state.instance) }
+            queue.cancelSync(state.instance)
+            if (retryCleanup) queue.enqueue(state.instance, sync = false)
             off
         }
         // Account removal destroys credentials. Never keep a copy for later cleanup.
@@ -112,7 +103,7 @@ class DavPushManager @Inject internal constructor(
             }
         }
         if (next.retired.isNotEmpty() || next.due(System.currentTimeMillis()).isNotEmpty()) {
-            enqueue(next.instance, sync = false)
+            queue.enqueue(next.instance, sync = false)
         }
     }
 
@@ -120,7 +111,7 @@ class DavPushManager @Inject internal constructor(
         val state = store.get(instance)?.takeIf { it.enabled && it.targets.isNotEmpty() } ?: return
         if (!endpoint.valid()) return
         store.put(state.replace(endpoint))
-        enqueue(instance, sync = false)
+        queue.enqueue(instance, sync = false)
     }
 
     internal suspend fun unavailable(instance: String, removed: Boolean) {
@@ -132,7 +123,7 @@ class DavPushManager @Inject internal constructor(
             lock.withLock {
                 val current = store.get(instance)?.takeIf { it.enabled } ?: return
                 store.put(current.failed(System.currentTimeMillis(), RegistrationFailure(503)))
-                enqueue(instance, sync = false)
+                queue.enqueue(instance, sync = false)
             }
         }
     }
@@ -147,7 +138,7 @@ class DavPushManager @Inject internal constructor(
             // Tokens are opaque hints. Only the DAV response can advance the local sync token.
             val token = message.contentUpdate?.syncToken?.token
             if (recent.duplicate(instance, topic, token, now)) return
-            enqueue(instance, sync = true)
+            queue.enqueue(instance, sync = true)
             recent.record(instance, topic, token, now)
         }
     }
@@ -157,92 +148,115 @@ class DavPushManager @Inject internal constructor(
         return dao.getAccountByUuid(state.account)?.takeIf(state::matches)
     }
 
-    // Called under lock. Keep a fixed window for a burst and one follow-up behind a running pass.
-    private suspend fun enqueue(instance: String, sync: Boolean) = withContext(Dispatchers.IO) {
-        val name = if (sync) syncName(instance) else "dav-register-$instance"
-        val jobs = work.getWorkInfosForUniqueWork(name).get()
-        if (jobs.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }) {
-            return@withContext
-        }
-        val request = OneTimeWorkRequest.Builder(if (sync) SyncWork::class.java else SubscriptionWork::class.java)
-            .setConstraints(networkConstraints)
-            .setInputData(workDataOf(
-                EXTRA_INSTANCE to instance,
-                SyncWork.EXTRA_SOURCE to SyncSource.PUSH_NOTIFICATION.name,
-            ))
-            .setInitialDelay(if (sync) 2L else 0L, TimeUnit.SECONDS)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
-            .build()
-        work.enqueueUniqueWork(name, ExistingWorkPolicy.APPEND_OR_REPLACE, request).result.get()
-        Unit
-    }
-
     /** WorkManager retries failed operations. Callback state can change while HTTP is in flight. */
     suspend fun maintain(instance: String): Boolean {
         val state = store.get(instance) ?: return true
         val account = dao.getAccountByUuid(state.account)?.takeIf(state::matches) ?: return true
         val now = System.currentTimeMillis()
         if (state.retryAt > now) return false
-        try {
+        val failure = optionalPush {
             clients.forAccount(account).use { client ->
-                for (url in state.retired) {
-                    client.httpClient.unsubscribe(url)
-                    lock.withLock {
-                        val current = store.get(instance) ?: return true
-                        store.put(current.copy(retired = current.retired - url))
-                    }
+                Maintenance(state, now).run(client.httpClient)
+            }
+        } ?: return true
+        lock.withLock {
+            store.get(instance)?.let { store.put(it.failed(now, failure)) }
+        }
+        return false
+    }
+
+    private inner class Maintenance(private val state: Registration, private val now: Long) {
+        private val instance = state.instance
+
+        suspend fun run(client: HttpClient) {
+            for (url in state.retired) {
+                client.unsubscribe(url)
+                lock.withLock {
+                    val current = store.get(instance) ?: return
+                    store.put(current.copy(retired = current.retired - url))
                 }
-                if (!state.enabled) {
-                    lock.withLock { store.remove(instance) }
-                    return true
-                }
-                if (state.targets.isEmpty()) return true
-                val endpoint = state.endpoint
-                if (endpoint == null) {
-                    lock.withLock {
-                        val latest = store.get(instance) ?: return true
-                        if (!latest.enabled || latest.endpoint != null || latest.targets != state.targets) return true
-                        if (UnifiedPush.getSavedDistributor(context) == null) return true
-                        UnifiedPush.register(context, instance, vapid = state.targets.first().vapid)
-                    }
-                    return true
-                }
-                for (target in state.due(now)) {
-                    val latest = store.get(instance) ?: return true
-                    if (!latest.enabled || latest.endpoint != endpoint || target !in latest.targets) return true
-                    val lease = client.httpClient.subscribe(target, endpoint, now)
-                    val retained = lock.withLock {
-                        val current = store.get(instance)
-                        if (current == null || !current.enabled || current.endpoint != endpoint ||
-                            target !in current.targets) return@withLock false
-                        val previous = current.leases.find { it.target == target }
-                        store.put(current.copy(
-                            leases = current.leases.filterNot { it.target == target } + lease,
-                            retired = current.retired + listOfNotNull(previous?.location?.takeUnless { it == lease.location }),
-                        ))
-                        if (previous != null && previous.location != lease.location) enqueue(instance, sync = false)
-                        true
-                    }
-                    if (!retained) client.httpClient.unsubscribe(lease.location)
-                }
+            }
+            when {
+                !state.enabled -> lock.withLock { store.remove(instance) }
+                state.targets.isEmpty() -> return
+                state.endpoint == null -> register()
+                else -> renew(client, state.endpoint)
+            }
+        }
+
+        private suspend fun register(): Unit = lock.withLock {
+            val latest = store.get(instance) ?: return
+            if (!latest.enabled || latest.endpoint != null || latest.targets != state.targets) return
+            if (UnifiedPush.getSavedDistributor(context) == null) return
+            UnifiedPush.register(context, instance, vapid = state.targets.first().vapid)
+        }
+
+        private suspend fun renew(client: HttpClient, endpoint: Endpoint) {
+            for (target in state.due(now)) {
+                if (currentRegistration(target, endpoint) == null) return
+                val lease = client.subscribe(target, endpoint, now)
+                if (!retain(lease, endpoint)) client.unsubscribe(lease.location)
             }
             lock.withLock {
                 store.get(instance)?.let { store.put(it.copy(retryAt = 0, failures = 0)) }
             }
-            return true
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        }
+
+        private suspend fun currentRegistration(target: Target, endpoint: Endpoint) =
+            store.get(instance)?.takeIf { it.enabled && it.endpoint == endpoint && target in it.targets }
+
+        private suspend fun retain(lease: Lease, endpoint: Endpoint): Boolean {
             lock.withLock {
-                store.get(instance)?.let { store.put(it.failed(now, e)) }
+                val current = currentRegistration(lease.target, endpoint) ?: return false
+                val previous = current.leases.find { it.target == lease.target }
+                val retired = previous?.location?.takeUnless { it == lease.location }
+                store.put(current.copy(
+                    leases = current.leases.filterNot { it.target == lease.target } + lease,
+                    retired = current.retired + listOfNotNull(retired),
+                ))
+                if (retired != null) queue.enqueue(instance, sync = false)
+                return true
             }
-            Timber.w("WebDAV Push registration failed (%s)", e.javaClass.simpleName)
-            return false
         }
     }
 
     companion object {
         const val EXTRA_INSTANCE = "dav_push_instance"
-        private fun syncName(instance: String) = "dav-sync-$instance"
+    }
+}
+
+/** Optional push failures must not cancel task sync or account removal. */
+internal suspend fun optionalPush(block: suspend () -> Unit): Exception? {
+    val failure = runCatching { block() }.exceptionOrNull() ?: return null
+    if (failure !is Exception || failure is CancellationException) throw failure
+    Timber.w("WebDAV Push unavailable (%s)", failure.javaClass.simpleName)
+    return failure
+}
+
+private class PushQueue(private val context: Context) {
+    private val work get() = WorkManager.getInstance(context)
+
+    private fun syncName(instance: String) = "dav-sync-$instance"
+
+    fun cancelSync(instance: String) {
+        work.cancelUniqueWork(syncName(instance))
+    }
+
+    // Called under the manager lock. Keep a fixed burst window and one follow-up behind a running pass.
+    suspend fun enqueue(instance: String, sync: Boolean): Unit = withContext(Dispatchers.IO) {
+        val name = if (sync) syncName(instance) else "dav-register-$instance"
+        val jobs = work.getWorkInfosForUniqueWork(name).get()
+        if (jobs.none { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }) {
+            val request = OneTimeWorkRequest.Builder(if (sync) SyncWork::class.java else SubscriptionWork::class.java)
+                .setConstraints(networkConstraints)
+                .setInputData(workDataOf(
+                    DavPushManager.EXTRA_INSTANCE to instance,
+                    SyncWork.EXTRA_SOURCE to SyncSource.PUSH_NOTIFICATION.name,
+                ))
+                .setInitialDelay(if (sync) 2L else 0L, TimeUnit.SECONDS)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
+                .build()
+            work.enqueueUniqueWork(name, ExistingWorkPolicy.APPEND_OR_REPLACE, request).result.get()
+        }
     }
 }

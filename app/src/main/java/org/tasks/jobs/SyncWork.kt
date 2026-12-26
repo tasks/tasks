@@ -27,6 +27,7 @@ import org.tasks.analytics.Firebase
 import org.tasks.billing.Inventory
 import org.tasks.caldav.CaldavSynchronizer
 import org.tasks.caldav.push.DavPushManager
+import org.tasks.caldav.push.optionalPush
 import org.tasks.data.OpenTaskDao
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
@@ -199,7 +200,7 @@ class SyncWork @AssistedInject constructor(
         val state = manager.setting(account).first()
         if (instance != null && state?.instance != instance) return
         val resources = caldavSynchronizer.get().sync(account, hasPro, discoverPush = state != null)
-        if (state != null && resources != null) manager.optional { manager.discover(state, resources) }
+        if (state != null && resources != null) optionalPush { manager.discover(state, resources) }
     }
 
     private suspend fun getGoogleAccounts() =

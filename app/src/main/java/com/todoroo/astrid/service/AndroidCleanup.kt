@@ -7,6 +7,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tasks.caldav.push.DavPushManager
+import org.tasks.caldav.push.optionalPush
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.dao.DeletionDao
 import org.tasks.data.dao.LocationDao
@@ -32,7 +33,7 @@ class AndroidCleanup @Inject constructor(
     override suspend fun disconnect(account: CaldavAccount) {
         if (account.isCaldavAccount && !account.isTasksOrg) {
             withContext(Dispatchers.IO) {
-                push.get().apply { optional { disable(account, deleting = true) } }
+                optionalPush { push.get().disable(account, deleting = true) }
             }
         }
     }
