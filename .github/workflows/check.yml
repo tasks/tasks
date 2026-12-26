@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# Keep bundle builds and manual reruns independent of incoming PR revisions.
+concurrency:
+  group: checks-${{ github.event_name == 'pull_request' && github.run_attempt == '1' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     runs-on: ubuntu-latest
