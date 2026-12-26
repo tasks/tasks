@@ -37,9 +37,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.time.Instant
 import org.tasks.compose.pickers.NO_DAY
 import org.tasks.compose.pickers.NO_TIME
 import org.tasks.compose.pickers.resolveStartDate
@@ -83,6 +88,8 @@ import org.tasks.data.entity.SYNC_TAGS
 import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
 import org.tasks.filters.CaldavFilter
+import org.tasks.input.parseTitleDate
+import org.tasks.kmp.org.tasks.time.currentLocaleTag
 import org.tasks.preferences.AppPreferences
 import org.tasks.preferences.DatePickerPreferences
 import org.tasks.preferences.TaskDefaultSettings
@@ -168,7 +175,11 @@ class TaskEditViewModel(
 
     private fun nodeTree(): SubtaskTrees? = treeRegistry.holding(treeKey.value)
 
+    data class TitleDatePreview(val range: IntRange, val dueDate: Long)
+
     data class State(
+        val titleDate: TitleDatePreview? = null,
+        val titleDateDisabled: Boolean = false,
         val isLoading: Boolean = true,
         val task: Task = Task(),
         val originalTask: Task = Task(),
@@ -198,6 +209,10 @@ class TaskEditViewModel(
         val pendingSideEffects: Boolean = false,
     ) {
         val isNew: Boolean get() = originalTask.isNew
+        val isNewTopLevelTask: Boolean get() = isNew && !isDraft
+        internal val canPreviewTitleDate: Boolean
+            get() = isNewTopLevelTask && !titleDateDisabled && !task.hasDueDate() && !task.isRecurring
+
         val hasChanges: Boolean
             get() = list != originalList ||
                     tags.toHashSet() != originalTags.toHashSet() ||
@@ -784,8 +799,9 @@ class TaskEditViewModel(
             // row nothing had checked; failing closed reports it like any other save failure, which
             // keeps the editor open with the edit still in it.
             refreshFromDb(_state.value.task.id)
-            val snapshot = _state.value
-            val persisted = saveIfNeeded(snapshot)
+            val submitted = _state.value
+            val snapshot = submitted.withTitleDate()
+            val persisted = saveIfNeeded(snapshot, submitted)
             if (persisted != null) {
                 _state.update {
                     // The save works on its own copy, and the DAO stamps that copy: createNew
@@ -884,8 +900,58 @@ class TaskEditViewModel(
     private fun applyDbUpdate(dbTask: Task): Boolean =
         _state.updateAndGet { it.mergedWith(dbTask) }.deleted
 
-    fun setTitle(title: String) {
-        _state.update { it.copy(task = it.task.copy(title = title)) }
+    fun setTitle(title: String, language: String = currentLocaleTag().substringBefore('-')) {
+        _state.update { state ->
+            if (state.task.title == title) {
+                state
+            } else {
+                state.copy(
+                    task = state.task.copy(title = title),
+                    titleDate = if (state.canPreviewTitleDate) previewTitleDate(title, language) else null,
+                )
+            }
+        }
+    }
+
+    private fun previewTitleDate(title: String, language: String): TitleDatePreview? {
+        val zone = TimeZone.currentSystemDefault()
+        val now = Instant.fromEpochMilliseconds(currentTimeMillis()).toLocalDateTime(zone)
+        val match = parseTitleDate(title, language, now) ?: return null
+        val local = match.time?.let { match.date.atTime(it) } ?: match.date.atTime(12, 0)
+        val instant = local.toInstant(zone)
+        if (instant.toLocalDateTime(zone) != local) return null
+        val kind = if (match.time == null) Task.URGENCY_SPECIFIC_DAY else Task.URGENCY_SPECIFIC_DAY_TIME
+        return TitleDatePreview(match.range, createDueDate(kind, instant.toEpochMilliseconds()))
+    }
+
+    fun dismissTitleDate() {
+        _state.update { it.copy(titleDate = null, titleDateDisabled = true) }
+    }
+
+    private suspend fun State.withTitleDate(): State {
+        val preview = titleDate ?: return this
+        val dated = withStartSelection(startDay, startTime, preview.dueDate)
+        val defaults = dated.task.getDefaultAlarms(appPreferences.isDefaultDueTimeEnabled())
+            .filter { it.type == TYPE_REL_END || (it.type == TYPE_REL_START && !task.hasStartDate()) }
+            .filterNot { candidate -> alarms.any { it.same(candidate) } }
+        return dated.copy(
+            task = dated.task.copy(title = task.title.orEmpty().take(preview.range.first).trimEnd()),
+            alarms = (alarms + defaults).toPersistentSet(),
+            titleDate = null,
+        )
+    }
+
+    // Keep edits made during the insert. Only consume the title we actually saved.
+    private fun State.mergeSavedTitleDate(submitted: State, saved: State): State {
+        if (submitted.titleDate == null || titleDate != submitted.titleDate || task.title != submitted.task.title) {
+            return this
+        }
+        val dated = withStartSelection(startDay, startTime, saved.task.dueDate)
+        val addedAlarms = saved.alarms - submitted.alarms
+        return dated.copy(
+            task = dated.task.copy(title = saved.task.title),
+            alarms = (alarms + addedAlarms).toPersistentSet(),
+        )
     }
 
     fun setDescription(description: String) {
@@ -900,7 +966,10 @@ class TaskEditViewModel(
         val dueDate = value.withTimeMarkerOr { it.noon() }
         val previous = _state.value.task.dueDate
         val previousStart = _state.value.task.hideUntil
-        _state.update { it.withStartSelection(it.startDay, it.startTime, dueDate) }
+        _state.update {
+            it.withStartSelection(it.startDay, it.startTime, dueDate)
+                .copy(titleDate = null, titleDateDisabled = true)
+        }
         addDefaultAlarmsForDates(previous, previousStart)
         onDueDateChanged()
     }
@@ -921,7 +990,7 @@ class TaskEditViewModel(
             }
             state
                 .withStartSelection(state.startDay, state.startTime, dueDate)
-                .let { it.copy(task = it.task.copy(recurrence = recurrence)) }
+                .let { it.copy(task = it.task.copy(recurrence = recurrence), titleDate = null, titleDateDisabled = true) }
         }
     }
 
@@ -1159,6 +1228,7 @@ class TaskEditViewModel(
             if (state.isLoading) return@update state
             state.copy(
                 task = state.originalTask.copy(),
+                titleDate = null,
                 list = state.originalList,
                 tags = state.originalTags,
                 alarms = state.originalAlarms,
@@ -1184,7 +1254,7 @@ class TaskEditViewModel(
         }
     }
 
-    private suspend fun saveIfNeeded(snapshot: State): Task? {
+    private suspend fun saveIfNeeded(snapshot: State, submitted: State): Task? {
         val list = snapshot.list ?: return null
         if (snapshot.deleted) return null
         if (!snapshot.hasChanges && !snapshot.pendingSideEffects) return null
@@ -1214,8 +1284,10 @@ class TaskEditViewModel(
             }
             applyAlarmsIfNeeded(snapshot, task)
             _state.update {
-                it.copy(
-                    task = it.task.copy(
+                val current = it.mergeSavedTitleDate(submitted, snapshot)
+                current.copy(
+                    titleDate = null,
+                    task = current.task.copy(
                         id = task.id,
                         order = task.order,
                         modificationDate = task.modificationDate,
