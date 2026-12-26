@@ -90,7 +90,9 @@ fun AttachmentRow(
                     modifier = Modifier.padding(top = 24.dp, bottom = 24.dp, end = 16.dp)
                 ) {
                     attachments.forEach {
-                        val mimeType = FileHelper.getMimeType(LocalContext.current, it.uri.toUri())
+                        val context = LocalContext.current
+                        // no uri: an EteSync attachment not on this device (yet)
+                        val mimeType = it.uri.takeIf(String::isNotEmpty)?.let { uri -> FileHelper.getMimeType(context, uri.toUri()) }
                         when {
                             mimeType?.startsWith("image/") == true ||
                                     mimeType?.startsWith("video/") == true -> {
@@ -177,6 +179,28 @@ fun AttachmentRow(
             }
         },
     )
+}
+
+/** [AttachmentRow], with why EteSync does not synchronize attachments ([problems]: names and reasons) below it. */
+@Composable
+fun AttachmentRow(
+    attachments: ImmutableSet<TaskAttachment>,
+    problems: List<Pair<String, String>>,
+    openAttachment: (TaskAttachment) -> Unit,
+    deleteAttachment: (TaskAttachment) -> Unit,
+    addAttachment: () -> Unit,
+) {
+    Column {
+        AttachmentRow(attachments, openAttachment, deleteAttachment, addAttachment)
+        problems.forEach { (name, problem) ->
+            Text(
+                text = stringResource(R.string.attachment_not_synced, name, problem),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(start = 72.dp, end = 16.dp, bottom = 8.dp),
+            )
+        }
+    }
 }
 
 @Composable

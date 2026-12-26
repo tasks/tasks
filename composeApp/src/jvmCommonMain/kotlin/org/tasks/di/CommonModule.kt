@@ -46,10 +46,12 @@ import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
 import org.tasks.data.entity.Place
 import org.tasks.data.entity.Task
 import org.tasks.data.getOrCreateDefaultListFilter
+import org.tasks.etebase.EtebaseAttachments
 import org.tasks.etebase.EtebaseClientFactory
 import org.tasks.etebase.EtebaseClientProvider
 import org.tasks.etebase.EtebaseSynchronizer
 import org.tasks.extensions.guarded
+import org.tasks.files.AttachmentStore
 import org.tasks.filters.CaldavListCache
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.FilterProvider
@@ -181,6 +183,8 @@ val commonModule = module {
     factory<CaldavClientFactory> { get<CaldavClientProvider>() }
     factory<Encryption> { get<KeyStoreEncryption>() }
     factory<EtebaseClientFactory> { get<EtebaseClientProvider>() }
+    factory { EtebaseAttachments(get(), get()) } // not factoryOf: AttachmentLimits is a default argument
+    single<AttachmentStore> { AttachmentStore.None } // references stay on the server, untouched
     single { get<OkHttpClientFactory>().oauthClient(foreground = false) }
     factory(SignInOAuthClient) { get<OkHttpClientFactory>().oauthClient(foreground = true) }
     factory {
