@@ -193,6 +193,8 @@ dependencies {
     implementation(libs.kermit)
     implementation(libs.androidx.navigation)
     implementation(libs.androidx.browser)
+    implementation(libs.androidx.documentfile)
+    implementation(libs.androidx.localbroadcastmanager)
     implementation(libs.androidx.adaptive.navigation.android)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.bitfire.ical4android) {

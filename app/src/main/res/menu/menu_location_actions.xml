@@ -5,5 +5,5 @@
     android:id="@+id/menu_open_map"
     android:title="@string/open_map"
     android:icon="@drawable/ic_map_24px"
-    app:showAsAction="ifRoom" />
+    app:showAsAction="always" />
 </menu>

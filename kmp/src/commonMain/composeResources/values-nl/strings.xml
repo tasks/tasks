@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="search">Zoeken</string>
-    <string name="filter_snoozed">Gesluimerd</string>
+    <string name="filter_snoozed">Uitgesteld</string>
     <string name="filter_my_tasks">Mijn Taken</string>
     <string name="filter_notifications">Meldingen</string>
     <string name="filter_timer">Taken met tijdopname</string>
@@ -349,7 +349,7 @@
     <string name="alarm_after_start">%1$s na begin</string>
     <string name="alarm_before_due">%1$s voor vervallen</string>
     <string name="alarm_after_due">%1$s na vervallen</string>
-    <string name="snoozed_until">Gesluimerd tot: %1$s</string>
+    <string name="snoozed_until">Uitgesteld tot: %1$s</string>
     <string name="ring_once">Een keer bellen</string>
     <string name="ring_five_times">Vijf keer bellen</string>
     <string name="ring_nonstop">Doorlopend bellen</string>
@@ -381,7 +381,7 @@
     <string name="notification_disable_battery_optimizations_description">Optimalisatie kan meldingen vertragen</string>
     <string name="completion_sound">Geluid afspelen bij afronden</string>
     <string name="persistent_notifications">Permanente meldingen</string>
-    <string name="persistent_notifications_description">Herinneringen bewaren totdat je de taak voltooit of sluimert</string>
+    <string name="persistent_notifications_description">Herinneringen bewaren totdat je de taak voltooit of uitstelt</string>
     <string name="wearable_notifications">Meldingen op 'Wearables'</string>
     <string name="wearable_notifications_summary">Laat meldingen zien op 'Wearables'</string>
     <string name="bundle_notifications">Meldingen samenvoegen</string>
@@ -395,10 +395,10 @@
     <string name="rmd_time_enabled_on">Standaardherinneringen toevoegen aan taken zonder tijdsaanduiding</string>
     <string name="rmd_time_enabled_off">Geen standaardherinnering toevoegen aan taken zonder tijdsaanduiding</string>
     <string name="rmd_EPr_rmd_time_title">Herinneringstijd</string>
-    <string name="swipe_to_snooze_title">Vegen om te sluimeren</string>
+    <string name="swipe_to_snooze_title">Vegen om uit te stellen</string>
     <string name="enabled">Ingeschakeld</string>
-    <string name="swipe_to_snooze_description">Sluimertijd</string>
-    <string name="swipe_to_snooze_time_description">Een overgeslagen melding zal gesluimerd en opnieuw gecreëerd worden %1$s</string>
+    <string name="swipe_to_snooze_description">Uitsteltijd</string>
+    <string name="swipe_to_snooze_time_description">Een gewiste melding zal uitgesteld en opnieuw gecreëerd worden %1$s</string>
     <string name="quiet_hours">Rusttijd</string>
     <string name="quiet_hours_summary">Geen herinneringen tijdens rusttijd</string>
     <string name="rmd_EPr_quiet_hours_start_title">Begin rusttijd</string>
@@ -409,7 +409,7 @@
     <string name="swipe_to_snooze_time_1_hour">na 1 uur</string>
     <string name="swipe_to_snooze_time_24_hours">na 24 uur</string>
     <string name="rmd_NoA_done">Voltooid</string>
-    <string name="rmd_NoA_snooze">Sluimeren</string>
+    <string name="rmd_NoA_snooze">Uitstellen</string>
     <string name="action_open">Openen</string>
     <string name="date_shortcut_hour">Voor een uur</string>
     <string name="date_shortcut_morning">Ochtend</string>
@@ -622,7 +622,7 @@
     <string name="alarm_start">start</string>
     <string name="alarm_due">gepland</string>
     <string name="mark_completed">Voltooid markeren</string>
-    <string name="snoozed_reminder">Gesluimerde herinnering</string>
+    <string name="snoozed_reminder">Uitgestelde herinnering</string>
     <string name="location_update_interval_title">Locatie-updates in de achtergrond</string>
     <string name="location_update_interval_disabled">Uitgeschakeld</string>
     <string name="location_update_interval_15_minutes">Elke 15 minuten</string>

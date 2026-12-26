@@ -33,7 +33,7 @@ class ActivityModule {
         return if (preferences.dynamicColor && DynamicColors.isDynamicColorAvailable()) {
             val context = DynamicColors.wrapContextIfAvailable(activity)
             val typedValue = TypedValue()
-            context.theme.resolveAttribute(com.google.android.material.R.attr.colorPrimary, typedValue, true)
+            context.theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, typedValue, true)
             val dynamicColor = typedValue.data
             ThemeColor(context, dynamicColor)
         } else {

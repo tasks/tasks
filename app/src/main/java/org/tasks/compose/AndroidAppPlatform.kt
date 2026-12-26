@@ -54,10 +54,10 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.tasks.extensions.Context.is24HourFormat
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import androidx.fragment.compose.AndroidFragment
 import org.tasks.compose.settings.SettingsDestination
