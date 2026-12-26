@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.tasks.extensions.Context.is24HourFormat
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import androidx.fragment.compose.AndroidFragment
 import org.tasks.compose.settings.SettingsDestination
@@ -191,7 +192,7 @@ class AndroidAppPlatform @Inject constructor(
     override fun TaskCompletionUndo(hostState: SnackbarHostState) {
         val context = LocalContext.current
         val lifecycle = LocalLifecycleOwner.current.lifecycle
-        val undoLabel = context.getString(R.string.DLG_undo)
+        val undoLabel = stringResource(R.string.DLG_undo)
         LaunchedEffect(hostState, lifecycle) {
             localBroadcastManager.taskCompletions
                 .flowWithLifecycle(lifecycle, Lifecycle.State.RESUMED)
