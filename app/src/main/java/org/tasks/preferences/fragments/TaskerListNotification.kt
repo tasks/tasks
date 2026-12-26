@@ -6,6 +6,7 @@ import org.tasks.R
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
 import org.tasks.compose.FilterSelectionActivity.Companion.registerForFilterPickerResult
 import org.tasks.filters.Filter
+import org.tasks.filters.MyTasksFilter
 import org.tasks.injection.InjectingPreferenceFragment
 import org.tasks.locale.bundle.ListNotificationBundle
 import org.tasks.preferences.DefaultFilterProvider
@@ -28,7 +29,8 @@ class TaskerListNotification : InjectingPreferenceFragment() {
 
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
 
-    lateinit var filter: Filter
+    // null if the saved filter no longer exists
+    var filter: Filter? = null
     var cancelled: Boolean = false
     private val listPickerLauncher = registerForFilterPickerResult {
         filter = it
@@ -39,9 +41,9 @@ class TaskerListNotification : InjectingPreferenceFragment() {
 
     override suspend fun setupPreferences(savedInstanceState: Bundle?) {
         filter = if (savedInstanceState == null) {
-            defaultFilterProvider.getFilterFromPreferenceBlocking(arguments?.getString(EXTRA_FILTER))
+            getSavedFilter()
         } else {
-            savedInstanceState.getParcelable(EXTRA_FILTER)!!
+            savedInstanceState.getParcelable(EXTRA_FILTER)
         }
 
         refreshPreferences()
@@ -61,12 +63,19 @@ class TaskerListNotification : InjectingPreferenceFragment() {
         outState.putParcelable(EXTRA_FILTER, filter)
     }
 
+    private suspend fun getSavedFilter(): Filter? =
+        when (val preferenceValue = arguments?.getString(EXTRA_FILTER)) {
+            null -> MyTasksFilter.create()
+            else -> defaultFilterProvider.getFilterFromPreference(preferenceValue, null)
+        }
+
     private fun refreshPreferences() {
-        findPreference(R.string.filter).summary = filter.title
+        findPreference(R.string.filter).summary = filter?.title ?: getString(R.string.none)
     }
 
-    fun getResultBlurb(): String? = filter.title
+    fun getResultBlurb(): String? = filter?.title
 
-    fun getBundle(): Bundle =
-            ListNotificationBundle.generateBundle(defaultFilterProvider.getFilterPreferenceValue(filter))
+    fun getBundle(): Bundle? = filter?.let {
+        ListNotificationBundle.generateBundle(defaultFilterProvider.getFilterPreferenceValue(it))
+    }
 }
