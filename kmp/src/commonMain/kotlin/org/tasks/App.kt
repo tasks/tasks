@@ -1,5 +1,6 @@
 package org.tasks
 
+import org.tasks.preferences.QueryPreferences
 import org.tasks.compose.showBoardButton
 import org.tasks.compose.edit.FloatingToolbarBottomMargin
 import org.tasks.compose.FloatingToolbar
@@ -2038,8 +2039,15 @@ private fun TaskListChrome(
 @OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 @Composable
-private fun sortSettingsViewModel(source: String?, filter: Filter): SortSettingsViewModel =
-    koinViewModel(key = "$source-${filter.key()}") { parametersOf(source, filter.key()) }
+private fun sortSettingsViewModel(source: String?, filter: Filter): SortSettingsViewModel {
+    val perListSort = koinInject<QueryPreferences>().isPerListSortEnabled
+    return koinViewModel(key = sortSettingsKey(source, filter.key(), perListSort)) {
+        parametersOf(source, filter.key())
+    }
+}
+
+internal fun sortSettingsKey(source: String?, filterKey: String, perListSort: Boolean): String? =
+    if (perListSort) "$source-$filterKey" else source
 
 @Composable
 private fun TaskListScreen(
