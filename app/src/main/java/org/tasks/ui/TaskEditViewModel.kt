@@ -158,22 +158,7 @@ class TaskEditViewModel @Inject constructor(
             } else {
                 null
             },
-            displayOrder = TASK_EDIT_CONTROL_SET_FRAGMENTS
-                .associateBy(context::getString) { it }
-                .let { controlSetStrings ->
-                    BeastModePreferences
-                        .constructOrderedControlList(preferences, context)
-                        .let { items ->
-                            items
-                                .subList(
-                                    0,
-                                    items.indexOf(context.getString(R.string.TEA_ctrl_hide_section_pref))
-                                )
-                                .also { it.add(0, context.getString(R.string.TEA_ctrl_title)) }
-                        }
-                        .mapNotNull { controlSetStrings[it] }
-                        .toPersistentList()
-                },
+            displayOrder = loadDisplayOrder(),
             alarms = if (task.isNew) {
                 task.getDefaultAlarms(runBlocking { preferences.isDefaultDueTimeEnabled() })
             } else {
@@ -547,6 +532,29 @@ class TaskEditViewModel @Inject constructor(
         userActivity.created = currentTimeMillis()
         userActivityDao.createNew(userActivity)
     }
+
+    fun reloadDisplayOrder() {
+        val displayOrder = loadDisplayOrder()
+        _originalState.update { it.copy(displayOrder = displayOrder) }
+        _viewState.update { it.copy(displayOrder = displayOrder) }
+    }
+
+    private fun loadDisplayOrder() = TASK_EDIT_CONTROL_SET_FRAGMENTS
+        .associateBy(context::getString) { it }
+        .let { controlSetStrings ->
+            BeastModePreferences
+                .constructOrderedControlList(preferences, context)
+                .let { items ->
+                    items
+                        .subList(
+                            0,
+                            items.indexOf(context.getString(R.string.TEA_ctrl_hide_section_pref))
+                        )
+                        .also { it.add(0, context.getString(R.string.TEA_ctrl_title)) }
+                }
+                .mapNotNull { controlSetStrings[it] }
+                .toPersistentList()
+        }
 
     fun hideBeastModeHint(click: Boolean) {
         _originalState.update {

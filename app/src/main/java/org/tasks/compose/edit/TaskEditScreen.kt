@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,7 +45,6 @@ import androidx.fragment.compose.AndroidFragment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastOreoMR1
 import com.todoroo.astrid.activity.BeastModePreferences
-import com.todoroo.astrid.activity.MainActivity
 import com.todoroo.astrid.files.FilesControlSet
 import com.todoroo.astrid.repeats.RepeatControlSet
 import com.todoroo.astrid.tags.TagsControlSet
@@ -223,116 +223,118 @@ fun TaskEditScreen(
         ) {
             val scope = rememberCoroutineScope()
             viewState.displayOrder.forEach { tag ->
-                when (tag) {
-                    TAG_TITLE -> {
-                        TitleRow(
-                            text = viewState.task.title,
-                            onChanged = { text: CharSequence? ->
-                                editViewModel.setTitle(text.toString().trim { it <= ' ' })
-                            },
-                            linkify = linkify,
-                            markdownProvider = markdownProvider,
-                            isCompleted = viewState.isCompleted,
-                            isRecurring = viewState.task.isRecurring,
-                            priority = viewState.task.priority,
-                            onComplete = {
-                                if (viewState.isCompleted) {
-                                    editViewModel.setComplete(false)
-                                } else {
-                                    editViewModel.setComplete(true)
+                key(tag) {
+                    when (tag) {
+                        TAG_TITLE -> {
+                            TitleRow(
+                                text = viewState.task.title,
+                                onChanged = { text: CharSequence? ->
+                                    editViewModel.setTitle(text.toString().trim { it <= ' ' })
+                                },
+                                linkify = linkify,
+                                markdownProvider = markdownProvider,
+                                isCompleted = viewState.isCompleted,
+                                isRecurring = viewState.task.isRecurring,
+                                priority = viewState.task.priority,
+                                onComplete = {
+                                    if (viewState.isCompleted) {
+                                        editViewModel.setComplete(false)
+                                    } else {
+                                        editViewModel.setComplete(true)
+                                        scope.launch {
+                                            save()
+                                        }
+                                    }
+                                },
+                                requestFocus = viewState.showKeyboard,
+                                multiline = viewState.multilineTitle,
+                                save = {
                                     scope.launch {
                                         save()
                                     }
-                                }
-                            },
-                            requestFocus = viewState.showKeyboard,
-                            multiline = viewState.multilineTitle,
-                            save = {
-                                scope.launch {
-                                    save()
-                                }
-                            },
-                        )
-                    }
-
-                    TAG_DUE_DATE -> DueDateRow(
-                        dueDate = editViewModel.dueDate.collectAsStateWithLifecycle().value,
-                        hasDueDateAlarm = remember (viewState.alarms) {
-                            viewState.alarms.any { it.type == Alarm.TYPE_REL_END }
-                        },
-                        is24HourFormat = is24Hour,
-                        alwaysDisplayFullDate = viewState.alwaysDisplayFullDate,
-                        onClick = {
-                            val showPicker = { showDueDatePicker = true }
-                            context.findActivity()?.hideKeyboardThen(showPicker) ?: showPicker()
-                        },
-                    )
-                    TAG_PRIORITY ->
-                        PriorityRow(
-                            priority = viewState.task.priority,
-                            onChangePriority = { editViewModel.setPriority(it) },
-                        )
-
-                    TAG_DESCRIPTION ->
-                        DescriptionRow(
-                            text = viewState.task.notes,
-                            onChanged = { text -> editViewModel.setDescription(text.toString().trim { it <= ' ' }) },
-                            linkify = if (viewState.linkify) linkify else null,
-                            markdownProvider = markdownProvider,
-                        )
-
-                    TAG_LIST -> {
-                        val listPickerLauncher = rememberLauncherForActivityResult(
-                            contract = ActivityResultContracts.StartActivityForResult()
-                        ) { it ->
-                            it.data
-                                ?.let { getParcelableExtra(it, EXTRA_FILTER, CaldavFilter::class.java) }
-                                ?.let { editViewModel.setList(it) }
+                                },
+                            )
                         }
-                        ListRow(
-                            list = viewState.list,
-                            colorProvider = colorProvider,
+
+                        TAG_DUE_DATE -> DueDateRow(
+                            dueDate = editViewModel.dueDate.collectAsStateWithLifecycle().value,
+                            hasDueDateAlarm = remember (viewState.alarms) {
+                                viewState.alarms.any { it.type == Alarm.TYPE_REL_END }
+                            },
+                            is24HourFormat = is24Hour,
+                            alwaysDisplayFullDate = viewState.alwaysDisplayFullDate,
                             onClick = {
-                                listPickerLauncher.launch(
-                                    context = context,
-                                    selectedFilter = viewState.list,
-                                    listsOnly = true
-                                )
+                                val showPicker = { showDueDatePicker = true }
+                                context.findActivity()?.hideKeyboardThen(showPicker) ?: showPicker()
+                            },
+                        )
+                        TAG_PRIORITY ->
+                            PriorityRow(
+                                priority = viewState.task.priority,
+                                onChangePriority = { editViewModel.setPriority(it) },
+                            )
+
+                        TAG_DESCRIPTION ->
+                            DescriptionRow(
+                                text = viewState.task.notes,
+                                onChanged = { text -> editViewModel.setDescription(text.toString().trim { it <= ' ' }) },
+                                linkify = if (viewState.linkify) linkify else null,
+                                markdownProvider = markdownProvider,
+                            )
+
+                        TAG_LIST -> {
+                            val listPickerLauncher = rememberLauncherForActivityResult(
+                                contract = ActivityResultContracts.StartActivityForResult()
+                            ) { it ->
+                                it.data
+                                    ?.let { getParcelableExtra(it, EXTRA_FILTER, CaldavFilter::class.java) }
+                                    ?.let { editViewModel.setList(it) }
                             }
-                        )
-                    }
-
-                    TAG_CREATION ->
-                        InfoRow(
-                            creationDate = viewState.task.creationDate,
-                            modificationDate = viewState.task.modificationDate,
-                            completionDate = viewState.task.completionDate,
-                            locale = locale,
-                        )
-
-                    CalendarControlSet.TAG -> AndroidFragment<CalendarControlSet>()
-                    StartDateControlSet.TAG -> AndroidFragment<StartDateControlSet>()
-                    ReminderControlSet.TAG -> AndroidFragment<ReminderControlSet>()
-                    LocationControlSet.TAG -> AndroidFragment<LocationControlSet>()
-                    FilesControlSet.TAG -> AndroidFragment<FilesControlSet>()
-                    TimerControlSet.TAG -> AndroidFragment<TimerControlSet>()
-                    TagsControlSet.TAG -> AndroidFragment<TagsControlSet>()
-                    RepeatControlSet.TAG -> {
-                        val dueDate = editViewModel.dueDate.collectAsStateWithLifecycle().value
-                        LaunchedEffect(dueDate) {
-                            editViewModel.onDueDateChanged()
+                            ListRow(
+                                list = viewState.list,
+                                colorProvider = colorProvider,
+                                onClick = {
+                                    listPickerLauncher.launch(
+                                        context = context,
+                                        selectedFilter = viewState.list,
+                                        listsOnly = true
+                                    )
+                                }
+                            )
                         }
-                        RepeatRow(
-                            recurrence = repeatRuleToString(viewState.task.recurrence),
-                            repeatFrom = viewState.task.repeatFrom,
-                            onClick = onClickRepeat,
-                            onRepeatFromChanged = { editViewModel.setRepeatFrom(it) },
-                        )
+
+                        TAG_CREATION ->
+                            InfoRow(
+                                creationDate = viewState.task.creationDate,
+                                modificationDate = viewState.task.modificationDate,
+                                completionDate = viewState.task.completionDate,
+                                locale = locale,
+                            )
+
+                        CalendarControlSet.TAG -> AndroidFragment<CalendarControlSet>()
+                        StartDateControlSet.TAG -> AndroidFragment<StartDateControlSet>()
+                        ReminderControlSet.TAG -> AndroidFragment<ReminderControlSet>()
+                        LocationControlSet.TAG -> AndroidFragment<LocationControlSet>()
+                        FilesControlSet.TAG -> AndroidFragment<FilesControlSet>()
+                        TimerControlSet.TAG -> AndroidFragment<TimerControlSet>()
+                        TagsControlSet.TAG -> AndroidFragment<TagsControlSet>()
+                        RepeatControlSet.TAG -> {
+                            val dueDate = editViewModel.dueDate.collectAsStateWithLifecycle().value
+                            LaunchedEffect(dueDate) {
+                                editViewModel.onDueDateChanged()
+                            }
+                            RepeatRow(
+                                recurrence = repeatRuleToString(viewState.task.recurrence),
+                                repeatFrom = viewState.task.repeatFrom,
+                                onClick = onClickRepeat,
+                                onRepeatFromChanged = { editViewModel.setRepeatFrom(it) },
+                            )
+                        }
+                        SubtaskControlSet.TAG -> AndroidFragment<SubtaskControlSet>()
+                        else -> throw IllegalArgumentException("Unknown row: $tag")
                     }
-                    SubtaskControlSet.TAG -> AndroidFragment<SubtaskControlSet>()
-                    else -> throw IllegalArgumentException("Unknown row: $tag")
+                    HorizontalDivider()
                 }
-                HorizontalDivider()
             }
             if (viewState.showComments) {
                 CommentsRow(
@@ -345,7 +347,7 @@ fun TaskEditScreen(
             val beastMode = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.StartActivityForResult()
             ) {
-                (context.findActivity() as? MainActivity)?.restartActivity()
+                editViewModel.reloadDisplayOrder()
             }
             BeastModeBanner(
                 visible = viewState.showBeastModeHint,
