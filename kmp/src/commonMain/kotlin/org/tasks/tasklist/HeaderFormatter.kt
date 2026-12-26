@@ -6,6 +6,9 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import org.tasks.filters.CaldavListCache
+import org.tasks.data.dao.TagDataDao
+import org.tasks.data.entity.TagData
+import tasks.kmp.generated.resources.group_tags_untagged
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.kmp.org.tasks.time.DateStyle
 import org.tasks.resources.getString
@@ -27,7 +30,10 @@ import tasks.kmp.generated.resources.sort_start_group
 @Singleton
 class HeaderFormatter @Inject constructor(
     private val caldavLists: CaldavListCache,
+    private val tagDataDao: TagDataDao,
 ) {
+    suspend fun tagGroups(mode: Int): List<TagData> = if (SortHelper.isTagGroup(mode)) tagDataDao.getAll() else emptyList()
+
     suspend fun headerString(
         value: Long,
         groupMode: Int,
@@ -39,6 +45,9 @@ class HeaderFormatter @Inject constructor(
         when {
             value == SectionedDataSource.HEADER_COMPLETED ->
                 getString(Res.string.completed)
+            SortHelper.isTagGroup(groupMode) ->
+                if (value == TagGrouping.UNTAGGED) getString(Res.string.group_tags_untagged)
+                else tagDataDao.getAll().firstOrNull { it.id == value }?.name ?: getString(Res.string.group_tags_untagged)
             groupMode == SortHelper.SORT_IMPORTANCE ->
                 getString(priorityToString(value))
             groupMode == SortHelper.SORT_LIST ->

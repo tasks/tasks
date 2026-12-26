@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">По таговима — хијерархија надређеног задатка</string>
+    <string name="group_tags_independent">По таговима — независни задаци</string>
+    <string name="group_tags_hybrid">По таговима — хијерархија и унакрсне референце</string>
+    <string name="group_tags_untagged">Без тага</string>
+</resources>

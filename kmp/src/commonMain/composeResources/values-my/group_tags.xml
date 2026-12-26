@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">တဂ်များအလိုက် — မိခင်လုပ်ငန်း အဆင့်ဆင့်ဖွဲ့စည်းမှု</string>
+    <string name="group_tags_independent">တဂ်များအလိုက် — သီးခြားလုပ်ငန်းများ</string>
+    <string name="group_tags_hybrid">တဂ်များအလိုက် — အဆင့်ဆင့်ဖွဲ့စည်းမှုနှင့် အပြန်အလှန်ကိုးကားချက်များ</string>
+    <string name="group_tags_untagged">တဂ်မရှိ</string>
+</resources>

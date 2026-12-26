@@ -22,6 +22,12 @@ class TaskListPreferencesViewModel @Inject constructor(
         private set
     var rowSpacing by mutableIntStateOf(16)
         private set
+    var tagGroupFontSize by mutableIntStateOf(14)
+        private set
+    var tagGroupPadding by mutableIntStateOf(4)
+        private set
+    var tagGroupColor by mutableStateOf(false)
+        private set
     var showFullTitle by mutableStateOf(false)
         private set
     var showDescription by mutableStateOf(true)
@@ -57,6 +63,9 @@ class TaskListPreferencesViewModel @Inject constructor(
     fun refreshState() {
         fontSize = preferences.getInt(R.string.p_fontSize, 16)
         rowSpacing = preferences.getInt(R.string.p_rowPadding, 16)
+        tagGroupFontSize = preferences.getInt(R.string.p_tag_group_font_size, 14).coerceIn(10, 32)
+        tagGroupPadding = preferences.getInt(R.string.p_tag_group_padding, 4).coerceIn(0, 16)
+        tagGroupColor = preferences.getBoolean(R.string.p_tag_group_color, false)
         showFullTitle = preferences.getBoolean(R.string.p_fullTaskTitle, false)
         showDescription = preferences.getBoolean(R.string.p_show_description, true)
         showFullDescription = preferences.getBoolean(R.string.p_show_full_description, false)
@@ -78,6 +87,21 @@ class TaskListPreferencesViewModel @Inject constructor(
     fun updateRowSpacing(value: Int) {
         preferences.setInt(R.string.p_rowPadding, value)
         rowSpacing = value
+    }
+
+    fun updateTagGroupFontSize(value: Int) {
+        preferences.setInt(R.string.p_tag_group_font_size, value)
+        tagGroupFontSize = value
+    }
+
+    fun updateTagGroupPadding(value: Int) {
+        preferences.setInt(R.string.p_tag_group_padding, value)
+        tagGroupPadding = value
+    }
+
+    fun updateTagGroupColor(enabled: Boolean) {
+        preferences.setBoolean(R.string.p_tag_group_color, enabled)
+        tagGroupColor = enabled
     }
 
     fun updateShowFullTitle(enabled: Boolean) {

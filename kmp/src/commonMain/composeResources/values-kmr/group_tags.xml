@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Li gorî etîketan — hiyerarşiya erka sereke</string>
+    <string name="group_tags_independent">Li gorî etîketan — erkên serbixwe</string>
+    <string name="group_tags_hybrid">Li gorî etîketan — hiyerarşî û referansên xaçî</string>
+    <string name="group_tags_untagged">Bê etîket</string>
+</resources>

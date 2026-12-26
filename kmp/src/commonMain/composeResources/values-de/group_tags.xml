@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Nach Schlagwörtern — Hierarchie der übergeordneten Aufgabe</string>
+    <string name="group_tags_independent">Nach Schlagwörtern — unabhängige Aufgaben</string>
+    <string name="group_tags_hybrid">Nach Schlagwörtern — Hierarchie und Querverweise</string>
+    <string name="group_tags_untagged">Ohne Schlagwort</string>
+</resources>

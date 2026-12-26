@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">Judul grup tag</string>
+    <string name="tag_group_use_color">Gunakan warna tag sebagai latar belakang</string>
+</resources>

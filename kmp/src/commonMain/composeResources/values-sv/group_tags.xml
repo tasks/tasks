@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Efter etiketter — överordnad uppgifts hierarki</string>
+    <string name="group_tags_independent">Efter etiketter — oberoende uppgifter</string>
+    <string name="group_tags_hybrid">Efter etiketter — hierarki och korsreferenser</string>
+    <string name="group_tags_untagged">Utan etikett</string>
+</resources>

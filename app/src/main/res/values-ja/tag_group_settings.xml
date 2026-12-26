@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">タググループの見出し</string>
+    <string name="tag_group_use_color">タグの色を背景に使用</string>
+</resources>

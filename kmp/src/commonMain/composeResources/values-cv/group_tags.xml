@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Паллӑсем тӑрӑх — тӗп ӗҫӗн иерархийӗ</string>
+    <string name="group_tags_independent">Паллӑсем тӑрӑх — ирӗклӗ ӗҫсем</string>
+    <string name="group_tags_hybrid">Паллӑсем тӑрӑх — иерархи тата ҫыхӑнусем</string>
+    <string name="group_tags_untagged">Паллӑ ҫук</string>
+</resources>

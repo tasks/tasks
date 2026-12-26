@@ -1,6 +1,7 @@
 package org.tasks.data
 
 import co.touchlab.kermit.Logger
+import com.todoroo.astrid.core.SortHelper
 import kotlin.jvm.JvmStatic
 import org.tasks.data.TaskListQueryNonRecursive.getNonRecursiveQuery
 import org.tasks.data.TaskListQueryRecursive.getRecursiveQuery
@@ -53,7 +54,16 @@ object TaskListQuery {
                 getNonRecursiveQuery(filter, preferences, limit)
 
             filter.supportsSorting() ->
-                getRecursiveQuery(filter, preferences, limit, showCollapsed)
+                getRecursiveQuery(
+                    filter,
+                    preferences,
+                    limit,
+                    // The tag grouper handles collapsed hierarchies itself; it
+                    // needs completed children even under collapsed active roots.
+                    showCollapsed || (preferences.groupMode == SortHelper.GROUP_TAG_PARENT &&
+                        preferences.completedTasksAtBottom && preferences.showCompleted &&
+                        preferences.showCompletedSubtasks),
+                )
 
             else -> getNonRecursiveQuery(filter, preferences, limit)
         }.also { Logger.v("TaskListQuery") { "Building query took ${currentTimeMillis() - start}ms" } }

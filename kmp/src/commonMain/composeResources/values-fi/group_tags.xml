@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Tunnisteiden mukaan — päätehtävän hierarkia</string>
+    <string name="group_tags_independent">Tunnisteiden mukaan — itsenäiset tehtävät</string>
+    <string name="group_tags_hybrid">Tunnisteiden mukaan — hierarkia ja ristiviittaukset</string>
+    <string name="group_tags_untagged">Ei tunnistetta</string>
+</resources>

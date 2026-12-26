@@ -1,11 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:app="http://schemas.android.com/apk/res-auto"
   xmlns:tools="http://schemas.android.com/tools"
   android:id="@+id/row"
   android:layout_width="match_parent"
   android:layout_height="wrap_content"
   android:orientation="vertical">
+
+  <LinearLayout
+    android:id="@+id/tag_header_content"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
+
+    <TextView
+      android:id="@+id/header"
+      android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+      android:paddingTop="@dimen/half_keyline_first"
+      android:paddingBottom="@dimen/half_keyline_first"
+      android:layout_width="0dp"
+      android:layout_weight="1"
+      android:layout_height="wrap_content"
+      android:paddingStart="@dimen/keyline_first"
+      android:paddingEnd="0dp"
+      android:gravity="start|center_vertical"
+      android:textSize="@dimen/sku_details_row_text_size"
+      android:maxLines="2"
+      android:ellipsize="end"
+      tools:textColor="@color/black_60"
+      tools:text="Today"
+      app:fontFamily="sans-serif-medium" />
 
     <ImageView
       android:id="@+id/arrow"
@@ -15,34 +40,14 @@
       android:paddingStart="0dp"
       android:paddingEnd="@dimen/keyline_first"
       android:paddingBottom="@dimen/half_keyline_first"
-      tools:src="@drawable/ic_keyboard_arrow_down_black_18dp"
-      android:layout_alignParentEnd="true" />
+      tools:src="@drawable/ic_keyboard_arrow_down_black_18dp" />
+  </LinearLayout>
 
-    <TextView
-      android:id="@+id/header"
-      android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-      android:paddingTop="@dimen/half_keyline_first"
-      android:paddingBottom="@dimen/half_keyline_first"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_toStartOf="@id/arrow"
-      android:paddingStart="@dimen/keyline_first"
-      android:paddingEnd="0dp"
-      android:gravity="start|center_vertical"
-      android:textSize="@dimen/sku_details_row_text_size"
-      android:maxLines="1"
-      android:ellipsize="end"
-      tools:textColor="@color/black_60"
-      tools:text="Today"
-      app:fontFamily="sans-serif-medium" />
-
-    <ImageView
-      android:id="@+id/divider"
-      android:layout_alignParentBottom="true"
-      android:layout_width="match_parent"
-      android:layout_below="@id/header"
-      android:scaleType="fitXY"
-      android:layout_height=".5dp"
-      android:background="@color/black_12"
-      tools:ignore="ContentDescription" />
-</RelativeLayout>
+  <ImageView
+    android:id="@+id/divider"
+    android:layout_width="match_parent"
+    android:scaleType="fitXY"
+    android:layout_height=".5dp"
+    android:background="@color/black_12"
+    tools:ignore="ContentDescription" />
+</LinearLayout>

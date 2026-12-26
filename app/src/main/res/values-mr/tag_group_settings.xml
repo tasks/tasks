@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">टॅग गटांची शीर्षके</string>
+    <string name="tag_group_use_color">टॅगचा रंग पार्श्वभूमी म्हणून वापरा</string>
+</resources>

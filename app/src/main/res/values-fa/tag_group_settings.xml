@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">عنوان گروه‌های برچسب</string>
+    <string name="tag_group_use_color">استفاده از رنگ برچسب به‌عنوان پس‌زمینه</string>
+</resources>

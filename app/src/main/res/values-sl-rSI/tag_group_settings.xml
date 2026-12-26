@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">Glave skupin oznak</string>
+    <string name="tag_group_use_color">Uporabi barvo oznake za ozadje</string>
+</resources>

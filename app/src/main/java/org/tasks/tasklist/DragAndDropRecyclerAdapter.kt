@@ -84,7 +84,9 @@ class DragAndDropRecyclerAdapter(
         toggleCollapsed(group)
     }
 
-    override fun dragAndDropEnabled() = taskList.getFilter().supportsSubtasks()
+    override fun displayTitle(position: Int): String? = items.displayTitle(position)
+
+    override fun dragAndDropEnabled() = !SortHelper.isTagGroup(items.groupMode) && taskList.getFilter().supportsSubtasks()
 
     override fun isHeader(position: Int): Boolean = items.isHeader(position)
 

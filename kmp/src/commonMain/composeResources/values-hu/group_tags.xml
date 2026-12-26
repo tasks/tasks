@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Címkék szerint — szülőfeladat hierarchiája</string>
+    <string name="group_tags_independent">Címkék szerint — önálló feladatok</string>
+    <string name="group_tags_hybrid">Címkék szerint — hierarchia és kereszthivatkozások</string>
+    <string name="group_tags_untagged">Címke nélkül</string>
+</resources>

@@ -90,6 +90,7 @@ fun TaskRow(
     onToggleSubtasks: () -> Unit,
     onFilterClick: (Filter) -> Unit,
     highlight: SearchTerms? = null,
+    displayTitle: String? = task.title,
 ) {
     val isDark = isDarkTheme()
     val highlights = markdownHighlights(highlight)
@@ -150,7 +151,7 @@ fun TaskRow(
                     else -> MaterialTheme.colorScheme.onSurface
                 }
                 Markdown(
-                    state = remember(task.title) { parseMarkdown(task.title ?: "") },
+                    state = remember(displayTitle) { parseMarkdown(displayTitle ?: "") },
                     colors = markdownColor(text = titleColor),
                     typography = markdownTypography(
                         paragraph = MaterialTheme.typography.bodyLarge.copy(

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">ಟ್ಯಾಗ್‌ಗಳ ಪ್ರಕಾರ — ಮೂಲ ಕಾರ್ಯದ ಶ್ರೇಣಿ</string>
+    <string name="group_tags_independent">ಟ್ಯಾಗ್‌ಗಳ ಪ್ರಕಾರ — ಸ್ವತಂತ್ರ ಕಾರ್ಯಗಳು</string>
+    <string name="group_tags_hybrid">ಟ್ಯಾಗ್‌ಗಳ ಪ್ರಕಾರ — ಶ್ರೇಣಿ ಮತ್ತು ಅಡ್ಡ ಉಲ್ಲೇಖಗಳು</string>
+    <string name="group_tags_untagged">ಟ್ಯಾಗ್ ಇಲ್ಲ</string>
+</resources>

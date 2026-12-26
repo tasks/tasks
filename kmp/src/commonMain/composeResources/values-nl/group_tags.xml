@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Op labels — hiërarchie van bovenliggende taak</string>
+    <string name="group_tags_independent">Op labels — onafhankelijke taken</string>
+    <string name="group_tags_hybrid">Op labels — hiërarchie en kruisverwijzingen</string>
+    <string name="group_tags_untagged">Zonder label</string>
+</resources>

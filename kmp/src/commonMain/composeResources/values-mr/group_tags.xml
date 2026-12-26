@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">टॅगनुसार — मूळ कार्याची श्रेणी</string>
+    <string name="group_tags_independent">टॅगनुसार — स्वतंत्र कार्ये</string>
+    <string name="group_tags_hybrid">टॅगनुसार — श्रेणी आणि परस्पर संदर्भ</string>
+    <string name="group_tags_untagged">टॅग नाही</string>
+</resources>

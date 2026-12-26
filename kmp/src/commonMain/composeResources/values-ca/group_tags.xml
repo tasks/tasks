@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Per etiquetes — jerarquia de la tasca pare</string>
+    <string name="group_tags_independent">Per etiquetes — tasques independents</string>
+    <string name="group_tags_hybrid">Per etiquetes — jerarquia i referències creuades</string>
+    <string name="group_tags_untagged">Sense etiqueta</string>
+</resources>

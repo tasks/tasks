@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Pagal etiketes — pagrindinės užduoties hierarchija</string>
+    <string name="group_tags_independent">Pagal etiketes — savarankiškos užduotys</string>
+    <string name="group_tags_hybrid">Pagal etiketes — hierarchija ir kryžminės nuorodos</string>
+    <string name="group_tags_untagged">Be etiketės</string>
+</resources>

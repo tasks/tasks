@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">标签分组标题</string>
+    <string name="tag_group_use_color">使用标签颜色作为背景</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">Mga heading ng pangkat ng tag</string>
+    <string name="tag_group_use_color">Gamitin ang kulay ng tag bilang background</string>
+</resources>

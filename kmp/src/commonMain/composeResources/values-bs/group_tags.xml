@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Po oznakama — hijerarhija nadređenog zadatka</string>
+    <string name="group_tags_independent">Po oznakama — nezavisni zadaci</string>
+    <string name="group_tags_hybrid">Po oznakama — hijerarhija i unakrsne reference</string>
+    <string name="group_tags_untagged">Bez oznake</string>
+</resources>

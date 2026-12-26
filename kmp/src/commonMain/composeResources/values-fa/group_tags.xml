@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">براساس برچسب‌ها — سلسله‌مراتب کار والد</string>
+    <string name="group_tags_independent">براساس برچسب‌ها — کارهای مستقل</string>
+    <string name="group_tags_hybrid">براساس برچسب‌ها — سلسله‌مراتب و ارجاع‌های متقابل</string>
+    <string name="group_tags_untagged">بدون برچسب</string>
+</resources>

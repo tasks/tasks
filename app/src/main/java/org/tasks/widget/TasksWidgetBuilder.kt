@@ -1,11 +1,17 @@
 package org.tasks.widget
 
 import android.content.Context
-import androidx.core.content.ContextCompat
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.format.Formatter
+import android.text.style.StyleSpan
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.graphics.ColorUtils
 import androidx.core.widget.RemoteViewsCompat.RemoteCollectionItems
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastAndroid16
 import com.todoroo.astrid.core.SortHelper
@@ -41,6 +47,7 @@ import org.tasks.time.startOfDay
 import org.tasks.ui.CheckBoxProvider.Companion.getCheckboxRes
 import timber.log.Timber
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 internal class TasksWidgetBuilder(
     private val subtasksHelper: SubtasksHelper,
@@ -81,8 +88,34 @@ internal class TasksWidgetBuilder(
     private fun buildHeader(section: AdapterSection): RemoteViews {
         val sortGroup = section.value
         val header: String? = if (filter.supportsSorting()) section.header else null
+        val isTagHeader = SortHelper.isTagGroup(settings.groupMode) && section.value != SectionedDataSource.HEADER_COMPLETED
+        val background = section.tagColor?.takeIf { isTagHeader && settings.tagGroupColor }?.or(Color.BLACK)
+        val headerColor = if (background != null) {
+            if (ColorUtils.calculateLuminance(background) > 0.179) Color.BLACK else Color.WHITE
+        } else if (isTagHeader) onSurface else onSurfaceVariant
+        // Reuse the original header layout ID and the original three collection view types.
         return RemoteViews(BuildConfig.APPLICATION_ID, R.layout.widget_header).apply {
-            setTextViewText(R.id.header, header)
+            val title = if (isTagHeader && header != null) {
+                SpannableString(header).apply {
+                    setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            } else header
+            setTextViewText(R.id.header, title)
+            setMaxLines(R.id.header, if (isTagHeader) 2 else 1)
+            val density = context.resources.displayMetrics.density
+            val gap = if (isTagHeader) (3 * density).roundToInt() else 0
+            val pad = if (isTagHeader) (settings.tagGroupPadding * density).roundToInt() else context.resources.getDimensionPixelSize(R.dimen.half_keyline_first)
+            val horizontal = context.resources.getDimensionPixelSize(R.dimen.keyline_first)
+            val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            setViewPadding(R.id.row, 0, gap, 0, gap)
+            setViewPadding(R.id.header, if (rtl) 0 else horizontal, pad, if (rtl) horizontal else 0, pad)
+            setViewPadding(R.id.arrow, if (rtl) horizontal else 0, pad, if (rtl) 0 else horizontal, pad)
+            setInt(R.id.tag_header_content, "setBackgroundColor", background ?: if (isTagHeader) ColorUtils.setAlphaComponent(onSurface, 20) else Color.TRANSPARENT)
+            if (isTagHeader) {
+                setTextSize(R.id.header, settings.tagGroupFontSize)
+            } else {
+                setTextViewTextSize(R.id.header, TypedValue.COMPLEX_UNIT_PX, context.resources.getDimension(R.dimen.sku_details_row_text_size))
+            }
             setImageViewResource(
                 R.id.arrow, if (section.collapsed) {
                     R.drawable.ic_keyboard_arrow_down_black_18dp
@@ -90,13 +123,13 @@ internal class TasksWidgetBuilder(
                     R.drawable.ic_keyboard_arrow_up_black_18dp
                 }
             )
-            setColorFilter(R.id.arrow, onSurfaceVariant)
+            setColorFilter(R.id.arrow, headerColor)
             setTextColor(
                 R.id.header,
-                section.headerColor(
+                if (isTagHeader) headerColor else section.headerColor(
                     context,
                     settings.groupMode,
-                    ContextCompat.getColor(context, if (settings.isDark) R.color.white_60 else R.color.black_60)
+                    headerColor
                 )
             )
             if (!settings.showDividers) {
@@ -115,6 +148,7 @@ internal class TasksWidgetBuilder(
     private fun buildUpdate(
         taskContainer: TaskContainer,
         dateFormatter: DateFormatter,
+        displayTitle: String?,
     ): RemoteViews? {
         return try {
             val task = taskContainer.task
@@ -138,7 +172,7 @@ internal class TasksWidgetBuilder(
                 }
                 setTextViewText(
                     R.id.widget_text,
-                    markdown.toMarkdown(task.title)
+                    markdown.toMarkdown(displayTitle)
                 )
                 setTextColor(R.id.widget_text, textColorTitle)
                 if (settings.showDescription && task.hasNotes()) {
@@ -235,7 +269,7 @@ internal class TasksWidgetBuilder(
 
     private suspend fun getQuery(filter: Filter): String {
         subtasksHelper.applySubtasksToWidgetFilter(filter, widgetPreferences)
-        return getQuery(widgetPreferences, filter, MAX_ITEMS)
+        return getQuery(widgetPreferences, filter, MAX_ITEMS, showCollapsed = !disableGroups && (settings.groupMode == SortHelper.GROUP_TAG_INDEPENDENT || settings.groupMode == SortHelper.GROUP_TAG_HYBRID))
     }
 
     private fun formatDueDate(
@@ -298,6 +332,8 @@ internal class TasksWidgetBuilder(
             widgetPreferences.subtaskMode,
             collapsed,
             widgetPreferences.completedTasksAtBottom,
+            tags = headerFormatter.tagGroups(settings.groupMode),
+            groupAscending = widgetPreferences.groupAscending,
         )
         if (filter.supportsSorting()) {
             tasks.formatHeaders {
@@ -322,7 +358,9 @@ internal class TasksWidgetBuilder(
         data class WidgetItem(val id: Long, val view: RemoteViews, val isHeader: Boolean)
         val items = mutableListOf<WidgetItem>()
         var truncated = false
-        val maxToDisplay = if (hasMoreItems) tasks.size - 1 else tasks.size
+        val maxToDisplay = if (SortHelper.isTagGroup(settings.groupMode)) {
+            minOf(MAX_ITEMS, if (hasMoreItems) tasks.size - 1 else tasks.size)
+        } else if (hasMoreItems) tasks.size - 1 else tasks.size
 
         for (position in 0 until tasks.size) {
             if (items.size >= maxToDisplay) {
@@ -330,7 +368,9 @@ internal class TasksWidgetBuilder(
                 break
             }
             val isHeader = tasks.isHeader(position)
-            val id = if (isHeader) {
+            val id = if (SortHelper.isTagGroup(settings.groupMode)) {
+                position.toLong() + 1L // UI occurrence ID, not the underlying task ID
+            } else if (isHeader) {
                 tasks.getSection(position).value
             } else {
                 tasks.getItem(position).id
@@ -338,7 +378,7 @@ internal class TasksWidgetBuilder(
             val view = if (isHeader) {
                 buildHeader(tasks.getSection(position))
             } else {
-                buildUpdate(tasks.getItem(position), dateFormatter)
+                buildUpdate(tasks.getItem(position), dateFormatter, tasks.displayTitle(position))
             } ?: continue
 
             val viewSize = view.estimateParcelSize()
@@ -353,7 +393,7 @@ internal class TasksWidgetBuilder(
         }
 
         val builder = RemoteCollectionItems.Builder()
-            .setHasStableIds(true)
+            .setHasStableIds(!SortHelper.isTagGroup(settings.groupMode))
             .setViewTypeCount(VIEW_TYPE_COUNT)
 
         items.forEach { builder.addItem(it.id, it.view) }

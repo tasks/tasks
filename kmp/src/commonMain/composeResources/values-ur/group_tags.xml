@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">ٹیگز کے مطابق — اصل کام کی درجہ بندی</string>
+    <string name="group_tags_independent">ٹیگز کے مطابق — آزاد کام</string>
+    <string name="group_tags_hybrid">ٹیگز کے مطابق — درجہ بندی اور باہمی حوالہ جات</string>
+    <string name="group_tags_untagged">بغیر ٹیگ</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">د ټګونو له مخې — د اصلي دندې سلسله</string>
+    <string name="group_tags_independent">د ټګونو له مخې — خپلواکې دندې</string>
+    <string name="group_tags_hybrid">د ټګونو له مخې — سلسله او متقابلې حوالې</string>
+    <string name="group_tags_untagged">بې ټګه</string>
+</resources>

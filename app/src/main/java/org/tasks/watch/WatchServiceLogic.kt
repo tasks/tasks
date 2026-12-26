@@ -82,7 +82,7 @@ class WatchServiceLogic(
             disableHeaders = filter.disableHeaders()
                     || (filter.supportsManualSort() && preferences.isManualSort)
                     || (filter is AstridOrderingFilter && preferences.isAstridSort),
-            groupMode = preferences.groupMode,
+            groupMode = preferences.groupMode.takeUnless { com.todoroo.astrid.core.SortHelper.isTagGroup(it) } ?: com.todoroo.astrid.core.SortHelper.GROUP_NONE,
             subtaskMode = preferences.subtaskMode,
             completedAtBottom = preferences.completedTasksAtBottom,
             collapsed = collapsed,

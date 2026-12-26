@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_group_headers">태그 그룹 머리글</string>
+    <string name="tag_group_use_color">태그 색상을 배경으로 사용</string>
+</resources>

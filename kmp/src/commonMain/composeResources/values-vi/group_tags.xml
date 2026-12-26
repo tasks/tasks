@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Theo thẻ — phân cấp tác vụ cha</string>
+    <string name="group_tags_independent">Theo thẻ — tác vụ độc lập</string>
+    <string name="group_tags_hybrid">Theo thẻ — phân cấp và tham chiếu chéo</string>
+    <string name="group_tags_untagged">Không có thẻ</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Per etiquettas — hierarchia del carga parente</string>
+    <string name="group_tags_independent">Per etiquettas — cargas independente</string>
+    <string name="group_tags_hybrid">Per etiquettas — hierarchia e referentias cruciate</string>
+    <string name="group_tags_untagged">Sin etiquetta</string>
+</resources>

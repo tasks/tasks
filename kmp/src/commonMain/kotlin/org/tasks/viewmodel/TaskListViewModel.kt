@@ -187,7 +187,7 @@ open class TaskListViewModel(
             .map { queriedState ->
                 val filter = queriedState.filter
                 val prefs = queryPreferences(filter)
-                Triple(taskDao.fetchTasks(getQuery(prefs, filter)), prefs, queriedState)
+                Triple(taskDao.fetchTasks(getQuery(prefs, filter, showCollapsed = filter.showsSortGroups(prefs) && (prefs.groupMode == SortHelper.GROUP_TAG_INDEPENDENT || prefs.groupMode == SortHelper.GROUP_TAG_HYBRID))), prefs, queriedState)
             }
             .onEach { (tasks, prefs, queriedState) ->
                 val dataSource = SectionedDataSource(
@@ -197,6 +197,8 @@ open class TaskListViewModel(
                     subtaskMode = prefs.subtaskMode,
                     collapsed = queriedState.collapsed,
                     completedAtBottom = prefs.completedTasksAtBottom,
+                    tags = headerFormatter.tagGroups(prefs.groupMode),
+                    groupAscending = prefs.groupAscending,
                 )
                 if (queriedState.filter.supportsSorting()) {
                     val dateFormatter = DateFormatter.create(is24HourFormat = false)

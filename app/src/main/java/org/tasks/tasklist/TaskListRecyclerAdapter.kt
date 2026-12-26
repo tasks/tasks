@@ -33,7 +33,7 @@ abstract class TaskListRecyclerAdapter internal constructor(
         val task = getItem(position)
         if (task != null) {
             (holder as TaskViewHolder)
-                    .bindView(task, filter, groupMode, dirtyTaskIds.contains(task.id), dirtyColor)
+                    .bindView(task, filter, groupMode, dirtyTaskIds.contains(task.id), dirtyColor, displayTitle(position))
             holder.moving = false
             val indent = adapter.getIndent(task)
             task.indent = indent
@@ -45,13 +45,16 @@ abstract class TaskListRecyclerAdapter internal constructor(
 
     fun toggle(taskViewHolder: TaskViewHolder) {
         adapter.toggleSelection(taskViewHolder.task)
-        notifyItemChanged(taskViewHolder.bindingAdapterPosition)
+        if (com.todoroo.astrid.core.SortHelper.isTagGroup(groupMode)) notifyItemRangeChanged(0, itemCount)
+        else notifyItemChanged(taskViewHolder.bindingAdapterPosition)
         if (adapter.getSelected().isEmpty()) {
             taskList.finishActionMode()
         } else {
             taskList.updateModeTitle()
         }
     }
+
+    protected open fun displayTitle(position: Int): String? = getItem(position)?.title
 
     abstract fun dragAndDropEnabled(): Boolean
 

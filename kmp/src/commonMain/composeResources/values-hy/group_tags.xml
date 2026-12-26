@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Ըստ թեգերի — վերադաս առաջադրանքի հիերարխիա</string>
+    <string name="group_tags_independent">Ըստ թեգերի — անկախ առաջադրանքներ</string>
+    <string name="group_tags_hybrid">Ըստ թեգերի — հիերարխիա և խաչաձև հղումներ</string>
+    <string name="group_tags_untagged">Առանց թեգի</string>
+</resources>

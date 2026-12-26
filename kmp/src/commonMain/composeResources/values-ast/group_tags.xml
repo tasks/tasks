@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Por etiquetes — xerarquía de la xera madre</string>
+    <string name="group_tags_independent">Por etiquetes — xeres independientes</string>
+    <string name="group_tags_hybrid">Por etiquetes — xerarquía y referencies cruzaes</string>
+    <string name="group_tags_untagged">Ensin etiqueta</string>
+</resources>

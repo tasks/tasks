@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Laŭ etikedoj — hierarkio de la gepatra tasko</string>
+    <string name="group_tags_independent">Laŭ etikedoj — sendependaj taskoj</string>
+    <string name="group_tags_hybrid">Laŭ etikedoj — hierarkio kaj krucreferencoj</string>
+    <string name="group_tags_untagged">Sen etikedo</string>
+</resources>

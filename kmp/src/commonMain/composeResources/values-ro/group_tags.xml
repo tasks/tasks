@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">După etichete — ierarhia sarcinii părinte</string>
+    <string name="group_tags_independent">După etichete — sarcini independente</string>
+    <string name="group_tags_hybrid">După etichete — ierarhie și referințe încrucișate</string>
+    <string name="group_tags_untagged">Fără etichetă</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">Ayon sa mga tag — herarkiya ng pangunahing gawain</string>
+    <string name="group_tags_independent">Ayon sa mga tag — magkakahiwalay na gawain</string>
+    <string name="group_tags_hybrid">Ayon sa mga tag — herarkiya at mga sangguniang magkakaugnay</string>
+    <string name="group_tags_untagged">Walang tag</string>
+</resources>

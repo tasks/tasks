@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_tags_parent">குறிச்சொற்களின் படி — முதன்மைப் பணியின் படிநிலை</string>
+    <string name="group_tags_independent">குறிச்சொற்களின் படி — தனித்த பணிகள்</string>
+    <string name="group_tags_hybrid">குறிச்சொற்களின் படி — படிநிலை மற்றும் குறுக்கு மேற்கோள்கள்</string>
+    <string name="group_tags_untagged">குறிச்சொல் இல்லை</string>
+</resources>
