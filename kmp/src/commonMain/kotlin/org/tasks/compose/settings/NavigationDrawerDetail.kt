@@ -56,6 +56,7 @@ fun NavigationDrawerDetail(
         ) {
             NavigationDrawerContent(
                 viewModel = viewModel,
+                preferences = org.koin.compose.koinInject<org.tasks.preferences.TasksPreferences>(),
             )
         }
     }

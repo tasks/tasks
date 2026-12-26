@@ -12,8 +12,8 @@ import org.tasks.data.UUIDHelper
 import org.tasks.preferences.TasksPreferences
 
 /**
- * Named groups of lists inside one account in the drawer. Kept on this device only, in the app
- * preferences, one entry per account: never in the database, on the server or in sync.
+ * Named groups of lists inside one account in the drawer. Kept in the app preferences, one entry
+ * per account, never in the database. EteSync accounts also sync them ([DrawerLayoutSync]).
  */
 @Serializable
 data class ListGroup(

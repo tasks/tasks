@@ -40,8 +40,8 @@ import tasks.kmp.generated.resources.none
 import tasks.kmp.generated.resources.ok
 
 /**
- * The drawer group of one list. Takes effect at once, without Save: groups are kept on this
- * device only and never go to the server.
+ * The drawer group of one list. Takes effect at once, without Save: groups are kept in the app
+ * preferences (for EteSync accounts also synced, see [org.tasks.filters.DrawerLayoutSync]).
  */
 @Composable
 fun ListGroupCard(

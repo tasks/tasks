@@ -45,6 +45,8 @@ data class ListGroupImportResult(
     var lists: Int = 0,
     var pending: Int = 0,
     var dropped: Int = 0,
+    /** Local uuids of the accounts that got groups. */
+    val imported: MutableSet<String> = LinkedHashSet(),
 )
 
 /** Every account's groups, with each list's url from [calendars]; lists that are gone are left out. */
@@ -183,6 +185,7 @@ private suspend fun ListGroupStore.importAccount(
         result.pending += pending.size
     }
     result.accounts++
+    result.imported.add(account)
 }
 
 private val backupJson = kotlinx.serialization.json.Json {

@@ -24,6 +24,9 @@ class EtebaseClient(
 
     override fun getSession(): String = etebase.save(null)
 
+    /** Where this account's drawer layout is kept on the server. */
+    fun layoutRemote(): org.tasks.filters.LayoutRemote = EtebaseLayoutRemote(etebase.collectionManager)
+
     suspend fun getCollections(): List<Collection> {
         val collectionManager = etebase.collectionManager
         var stoken: String? = cache.loadStoken()

@@ -129,6 +129,8 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
 
     companion object {
         val collapseFilters = booleanPreferencesKey("drawer_collapse_filters")
+        /** Sync list groups and the drawer order with EteSync accounts. */
+        val syncListGroups = booleanPreferencesKey("sync_list_groups")
         val collapseTags = booleanPreferencesKey("drawer_collapse_tags")
         val showDebugFilters = booleanPreferencesKey("show_debug_filters")
         val debugPro = booleanPreferencesKey("debug_pro")

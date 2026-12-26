@@ -627,6 +627,8 @@ class TasksJsonImporter @Inject constructor(
                 },
             )
             Timber.d("Imported list groups: $result")
+            // a restore is a change made here: it syncs like one
+            result.imported.forEach { org.tasks.filters.DrawerLayoutSync.markRestored(tasksPreferences, it) }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
