@@ -19,9 +19,6 @@ import org.tasks.compose.components.SymbolIcon
 import org.tasks.compose.components.TooltipIconButton
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,7 +38,6 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -65,6 +61,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDragHandle
+import androidx.compose.material3.VerticalDragHandleDefaults
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.PaneExpansionState
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
@@ -200,6 +197,8 @@ import org.tasks.compose.drawer.TaskListDrawer
 import org.tasks.compose.search.SearchScreen
 import org.tasks.viewmodel.SearchViewModel
 import org.tasks.compose.horizontalResizeCursor
+import org.tasks.compose.ResizeHandleTargetWidth
+import org.tasks.compose.sharedHorizontalDrag
 import org.tasks.compose.platformNavigationBarsPadding
 import org.tasks.compose.platformSidebarInsets
 import org.tasks.compose.platformStatusBarInsets
@@ -1362,6 +1361,11 @@ fun App(
                                 },
                                 onListsChanged = { drawerViewModel?.updateFilters() },
                                 onClose = { closeEditor(destination) },
+                                startInset = if (currentPaneDirective.maxHorizontalPartitions > 1) {
+                                    0.dp
+                                } else {
+                                    TaskEditIslandInset
+                                },
                             )
                         } else {
                             LoadingPane()
@@ -1997,6 +2001,7 @@ private fun TaskListChrome(
                         onSettingsClick = onSettingsClick,
                         onMenuClick = onToggleSidebar,
                         expanded = sidebarExpanded,
+                        endInset = if (sidebarExpanded) 0.dp else DrawerItemInset,
                         onExpandDrawer = {
                             if (canExpandSidebar) {
                                 onSetSidebarExpanded(true)
@@ -2035,9 +2040,6 @@ private fun TaskListChrome(
                     },
                     onDragStopped = onSidebarResizeFinished,
                     modifier = Modifier.align(Alignment.CenterVertically),
-                    // Drawer items are inset, task rows are full bleed
-                    startInset = DrawerItemInset,
-                    endInset = 0.dp,
                 )
             }
             Box(modifier = Modifier.weight(1f)) { movableContent() }
@@ -2298,6 +2300,7 @@ private fun TaskEditEntry(
     onOpenSubtask: (taskId: Long, remoteId: String, isDraft: Boolean) -> Unit,
     onClose: () -> Unit,
     viewModelStoreOwner: ViewModelStoreOwner? = null,
+    startInset: Dp = TaskEditIslandInset,
 ) {
     val taskEditViewModel = if (viewModelStoreOwner != null) {
         koinViewModel<TaskEditViewModel>(viewModelStoreOwner = viewModelStoreOwner) {
@@ -2329,6 +2332,7 @@ private fun TaskEditEntry(
         backHandlerEnabled = backHandlerEnabled,
         filterTint = filterTint,
         celebrations = celebrations,
+        startInset = startInset,
     )
 }
 
@@ -2418,7 +2422,7 @@ private val TaskEditPaneMinWidth = 360.dp
 private val SidebarMinWidth = 200.dp
 private val SidebarRailWidth = 72.dp
 
-private val PanelGutterWidth = 24.dp
+private val PanelGutterWidth = 16.dp
 
 private val FloatingToolbarHeight = 64.dp
 
@@ -2435,49 +2439,38 @@ private val TwoPaneWindowMinWidth = 840.dp
 internal fun isTwoPaneLayout(windowWidth: Dp, paneAreaWidth: Dp): Boolean =
     windowWidth >= TwoPaneWindowMinWidth && paneAreaWidth >= TwoPaneMinWidth
 
-/**
- * Minimum touch target for the resize handles. The handles only occupy [PanelGutterWidth] of
- * layout, so the extra width is taken as overhang into the neighbouring panes rather than as space.
- */
-private val ResizeHandleTouchTargetWidth = 48.dp
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HorizontalResizeHandle(
     onDelta: (Float) -> Unit,
     onDragStopped: () -> Unit,
     modifier: Modifier = Modifier,
-    startInset: Dp = 0.dp,
-    endInset: Dp = 0.dp,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val label = stringResource(Res.string.resize_panes)
     Box(
-        modifier = modifier.width(PanelGutterWidth),
+        modifier = modifier
+            .width(PanelGutterWidth)
+            .requiredWidth(maxOf(PanelGutterWidth, ResizeHandleTargetWidth))
+            .fillMaxHeight()
+            .horizontalResizeCursor()
+            .sharedHorizontalDrag(
+                interactionSource = interactionSource,
+                onDelta = onDelta,
+                onDragStopped = onDragStopped,
+            )
+            .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            // requiredWidth rather than width: the gutter is narrower than the minimum touch
-            // target, so the draggable overhangs the panes on either side instead of widening the
-            // gap between them.
-            modifier = Modifier
-                .requiredWidth(ResizeHandleTouchTargetWidth)
-                .fillMaxHeight()
-                .horizontalResizeCursor()
-                .draggable(
-                    state = rememberDraggableState(onDelta),
-                    orientation = Orientation.Horizontal,
-                    interactionSource = interactionSource,
-                    onDragStopped = { onDragStopped() },
-                )
-                .semantics { contentDescription = label },
-            contentAlignment = Alignment.Center,
-        ) {
-            VerticalDragHandle(
-                interactionSource = interactionSource,
-                modifier = Modifier.offset(x = (endInset - startInset) / 2),
-            )
-        }
+        val restingSize = VerticalDragHandleDefaults.sizes().size
+        VerticalDragHandle(
+            sizes = VerticalDragHandleDefaults.sizes(
+                size = restingSize,
+                pressedSize = restingSize,
+                draggedSize = restingSize,
+            ),
+            interactionSource = interactionSource,
+        )
     }
 }
 
@@ -2526,8 +2519,6 @@ private fun TaskListPaneDragHandle(
             paneExpansionState.setFirstPaneWidth(widthPx.roundToInt())
         },
         onDragStopped = { commitWidth() },
-        startInset = 0.dp,
-        endInset = TaskEditIslandInset,
     )
 }
 

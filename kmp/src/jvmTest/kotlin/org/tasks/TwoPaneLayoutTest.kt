@@ -25,4 +25,10 @@ class TwoPaneLayoutTest {
     fun aWideWindowShowsTwoPanes() {
         assertTrue(isTwoPaneLayout(windowWidth = 1280.dp, paneAreaWidth = 1000.dp))
     }
+
+    @Test
+    fun twoPanesFitOnceTheListTheGutterAndTheEditorDo() {
+        assertFalse(isTwoPaneLayout(windowWidth = 900.dp, paneAreaWidth = 655.dp))
+        assertTrue(isTwoPaneLayout(windowWidth = 900.dp, paneAreaWidth = 656.dp))
+    }
 }
