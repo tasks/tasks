@@ -263,6 +263,11 @@ dependencies {
     implementation(libs.google.api.drive)
     implementation(libs.google.oauth2)
     implementation(libs.androidx.work)
+    implementation(libs.unifiedpush) {
+        // Full Tink brings protobuf-java, which conflicts with the Wear data layer's protobuf-javalite.
+        exclude(group = "com.google.crypto.tink", module = "tink")
+    }
+    implementation(libs.tink.android)
     implementation(libs.etebase.android)
     implementation(libs.colorpicker)
     implementation(libs.osmdroid)
@@ -319,6 +324,7 @@ dependencies {
     androidTestImplementation(libs.okhttp.mockwebserver)
 
     testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.koin.test)
     testImplementation(libs.kotlin.reflect)
     testImplementation(libs.kotlinx.coroutines.test)

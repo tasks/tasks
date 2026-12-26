@@ -376,6 +376,37 @@ class CalendarUrlSyncTest : DatabaseTest() {
         }
 
     @Test
+    fun `push discovery is opt in and needs no second request on an unsupported server`() = runBlocking {
+        enqueueCalendars()
+        synchronizer.sync(account, hasPro = true)
+        assertFalse(server.takeRequest().body.readUtf8().contains("webdav-push"))
+
+        enqueueCalendars()
+        val result = synchronizer.sync(account, hasPro = true, discoverPush = true)
+        assertTrue(result != null && result.isEmpty())
+        val request = server.takeRequest().body.readUtf8()
+        assertTrue(request.contains("transports") && request.contains("topic"))
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun `rejected optional push properties do not break normal sync`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(400))
+        enqueueCalendars()
+        assertNotNull(synchronizer.sync(account, hasPro = true, discoverPush = true))
+        assertTrue(server.takeRequest().body.readUtf8().contains("webdav-push"))
+        assertFalse(server.takeRequest().body.readUtf8().contains("webdav-push"))
+        assertFalse(caldavDao.getAccountByUuid(account.uuid!!)!!.hasError)
+    }
+
+    @Test
+    fun `failed discovery does not look like removal of every subscription`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(503))
+        assertNull(synchronizer.sync(account, hasPro = true, discoverPush = true))
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
     fun `list without a supported-calendar-component-set is not synced`() = runBlocking {
         enqueueCalendars("$HOME_SET$LIST/", componentSet = null)
 

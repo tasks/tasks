@@ -123,6 +123,8 @@ androidx-test-runner = { module = "androidx.test:runner", version.ref = "android
 androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "androidx-uiautomator" }
 androidx-work = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 dav4kmp = { module = "org.tasks:dav4kmp", version = "1.0.0-beta03" }
+unifiedpush = { module = "org.unifiedpush.android:connector", version = "3.3.6" }
+tink-android = { module = "com.google.crypto.tink:tink-android", version = "1.24.0" }
 bitfire-ical4android = { module = "com.github.tasks:ical4android", version.ref = "ical4android"}
 ical4j = { module = "org.mnode.ical4j:ical4j", version.ref = "ical4j" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }

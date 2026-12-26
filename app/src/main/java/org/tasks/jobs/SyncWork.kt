@@ -17,6 +17,7 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import org.tasks.broadcast.RefreshBroadcaster
@@ -25,6 +26,7 @@ import org.tasks.TasksApplication
 import org.tasks.analytics.Firebase
 import org.tasks.billing.Inventory
 import org.tasks.caldav.CaldavSynchronizer
+import org.tasks.caldav.push.DavPushManager
 import org.tasks.data.OpenTaskDao
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
@@ -54,6 +56,7 @@ class SyncWork @AssistedInject constructor(
     private val preferences: Preferences,
     private val caldavDao: CaldavDao,
     private val caldavSynchronizer: Lazy<CaldavSynchronizer>,
+    private val davPush: Lazy<DavPushManager>,
     private val etebaseSynchronizer: Lazy<EtebaseSynchronizer>,
     private val googleTaskSynchronizer: Lazy<AndroidGoogleTaskSynchronizer>,
     private val openTasksSynchronizer: Lazy<OpenTasksSynchronizer>,
@@ -66,7 +69,8 @@ class SyncWork @AssistedInject constructor(
     override suspend fun run(): Result {
         Timber.d("Starting...")
 
-        if (source == SyncSource.BACKGROUND) {
+        val instance = inputData.getString(DavPushManager.EXTRA_INSTANCE)
+        if (source == SyncSource.BACKGROUND || instance != null) {
             ContextCompat.getSystemService(context, ConnectivityManager::class.java)?.apply {
                 if (restrictBackgroundStatus == ConnectivityManagerCompat.RESTRICT_BACKGROUND_STATUS_ENABLED) {
                     Timber.w("Background restrictions enabled, skipping sync")
@@ -86,8 +90,8 @@ class SyncWork @AssistedInject constructor(
         Timber.d("Sync started, source=$source")
         refreshBroadcaster.broadcastRefresh()
         try {
-            doSync()
-            preferences.lastSync = currentTimeMillis()
+            doSync(instance)
+            if (instance == null) preferences.lastSync = currentTimeMillis()
         } catch (e: Exception) {
             firebase.reportException(e)
         } finally {
@@ -127,11 +131,19 @@ class SyncWork @AssistedInject constructor(
         return acceptedTosVersion >= currentTosVersion
     }
 
-    private suspend fun doSync() {
+    private suspend fun doSync(instance: String?) {
         if (!inventory.queryTasksAccount() && !inventory.awaitVerification()) {
             Timber.e("Could not confirm subscription, syncing without pro")
         }
         val hasNetworkConnectivity = context.hasNetworkConnectivity()
+        if (instance != null) {
+            if (hasNetworkConnectivity && hasTosAcceptance()) {
+                val account = davPush.get().account(instance) ?: return
+                Thread.currentThread().contextClassLoader = context.classLoader
+                syncCaldav(account, inventory.queryHasPro(), instance)
+            }
+            return
+        }
         if (hasNetworkConnectivity && hasTosAcceptance()) {
             val hasPro = inventory.queryHasPro()
             googleTaskJobs().plus(caldavJobs(hasPro)).awaitAll()
@@ -174,12 +186,20 @@ class SyncWork @AssistedInject constructor(
                 Thread.currentThread().contextClassLoader = context.classLoader
                 when (it.accountType) {
                     TYPE_ETEBASE -> etebaseSynchronizer.get().sync(it, hasPro)
-                    TYPE_TASKS,
-                    TYPE_CALDAV -> caldavSynchronizer.get().sync(it, hasPro)
+                    TYPE_TASKS -> caldavSynchronizer.get().sync(it, hasPro)
+                    TYPE_CALDAV -> syncCaldav(it, hasPro)
                     TYPE_MICROSOFT -> microsoftSynchronizer.get().sync(it)
                 }
             }
         }
+    }
+
+    private suspend fun syncCaldav(account: CaldavAccount, hasPro: Boolean, instance: String? = null) {
+        val manager = davPush.get()
+        val state = manager.setting(account).first()
+        if (instance != null && state?.instance != instance) return
+        val resources = caldavSynchronizer.get().sync(account, hasPro, discoverPush = state != null)
+        if (state != null && resources != null) manager.optional { manager.discover(state, resources) }
     }
 
     private suspend fun getGoogleAccounts() =

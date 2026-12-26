@@ -20,6 +20,8 @@ import at.bitfire.dav4jvm.property.caldav.CalendarColor
 import at.bitfire.dav4jvm.property.caldav.CalendarHomeSet
 import at.bitfire.dav4jvm.property.caldav.GetCTag
 import at.bitfire.dav4jvm.property.caldav.SupportedCalendarComponentSet
+import at.bitfire.dav4jvm.property.push.SupportedTriggers
+import at.bitfire.dav4jvm.property.push.WebDAVPush
 import at.bitfire.dav4jvm.property.webdav.CurrentUserPrincipal
 import at.bitfire.dav4jvm.property.webdav.CurrentUserPrivilegeSet
 import at.bitfire.dav4jvm.property.webdav.DisplayName
@@ -144,7 +146,10 @@ open class CaldavClient(
         Unit
     }
 
-    suspend fun calendars(onResponse: (Headers) -> Unit = {}): List<Response> {
+    suspend fun calendars(
+        discoverPush: Boolean = false,
+        onResponse: (Headers) -> Unit = {},
+    ): List<Response> {
         val url = httpUrl!!
         val subscription = httpClient.monitor.subscribe(HttpResponseReceived) { response ->
             if (response.call.request.method == PROPFIND) {
@@ -153,7 +158,7 @@ open class CaldavClient(
         }
         try {
             val collections = DavResource(httpClient, url)
-                .propfind(1, *calendarProperties)
+                .propfind(1, *(if (discoverPush) pushProperties else calendarProperties))
                 .members()
             val (taskLists, skipped) = collections.partition { it.notATaskListBecause == null }
             Logger.d(tag = "CaldavClient") {
@@ -423,6 +428,7 @@ open class CaldavClient(
         fun registerFactories() {
             PropertyRegistry.register(
                 listOf(
+                    SupportedTriggers.Factory,
                     ShareAccess.Factory(),
                     Invite.Factory(),
                     OCOwnerPrincipal.Factory(),
@@ -457,6 +463,12 @@ open class CaldavClient(
             WebDAV.CurrentUserPrivilegeSet,
             WebDAV.CurrentUserPrincipal,
             CalendarIcon.NAME,
+        )
+
+        private val pushProperties = calendarProperties + arrayOf(
+            WebDAVPush.Transports,
+            WebDAVPush.Topic,
+            WebDAVPush.SupportedTriggers,
         )
 
         suspend fun DavResource.proppatch(

@@ -77,8 +77,11 @@ class TaskDeleter @Inject constructor(
         currentCoroutineContext().ensureActive()
     }
 
+    suspend fun disconnect(account: CaldavAccount) = taskCleanup.disconnect(account)
+
     suspend fun delete(account: CaldavAccount) {
         withContext(NonCancellable) {
+            disconnect(account)
             vtodoCache.delete(account)
             val calendars = deletionDao.delete(
                 caldavAccount = account,

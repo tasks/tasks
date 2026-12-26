@@ -5,6 +5,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.tasks.caldav.push.DavPushManager
+import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.dao.DeletionDao
 import org.tasks.data.dao.LocationDao
 import org.tasks.data.dao.UserActivityDao
@@ -18,12 +21,21 @@ import javax.inject.Inject
 
 class AndroidCleanup @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val push: dagger.Lazy<DavPushManager>,
     private val deletionDao: DeletionDao,
     private val notificationManager: NotificationManager,
     private val locationService: LocationService,
     private val userActivityDao: UserActivityDao,
     private val locationDao: LocationDao,
 ) : TaskCleanup {
+
+    override suspend fun disconnect(account: CaldavAccount) {
+        if (account.isCaldavAccount && !account.isTasksOrg) {
+            withContext(Dispatchers.IO) {
+                push.get().apply { optional { disable(account, deleting = true) } }
+            }
+        }
+    }
 
     override suspend fun cleanup(tasks: List<Long>) {
         if (tasks.isEmpty()) {

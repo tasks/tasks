@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.PlatformBackHandler
 import org.tasks.compose.TasksAlertDialog
+import org.koin.compose.koinInject
+import org.tasks.compose.AppPlatform
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_MAILBOX_ORG
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_NEXTCLOUD
@@ -241,6 +243,10 @@ fun CaldavAccountScreen(
                     selected = state.serverType,
                     onSelected = onServerTypeChange,
                 )
+            }
+
+            state.account?.takeIf { it.isCaldavAccount && !it.isTasksOrg }?.let {
+                koinInject<AppPlatform>().DavPushPreference(it)
             }
 
             if (state.metadataVisible) {
