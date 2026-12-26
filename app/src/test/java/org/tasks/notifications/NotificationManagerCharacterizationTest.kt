@@ -35,6 +35,7 @@ import org.tasks.markdown.MarkdownProvider
 import org.tasks.preferences.PermissionChecker
 import org.tasks.preferences.Preferences
 import org.tasks.resources.getString
+import org.tasks.themes.ColorProvider
 import org.tasks.time.DateTime
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.rmd_NoA_done
@@ -68,6 +69,12 @@ class NotificationManagerCharacterizationTest {
                 val id = it.arguments[0] as Int
                 shade.add("notify:$id")
                 built[id] = it.arguments[1] as android.app.Notification
+                Unit
+            }
+            on { update(any(), any()) } doAnswer {
+                val id = it.arguments[0] as Int
+                shade.add("update:$id")
+                built[id] = (it.arguments[1] as NotificationCompat.Builder).build()
                 Unit
             }
             on { cancel(any()) } doAnswer {
@@ -198,6 +205,64 @@ class NotificationManagerCharacterizationTest {
 
         verifyBlocking(notificationDao, never()) { deleteAll(any()) }
         verify(refreshBroadcaster).broadcastRefresh()
+    }
+
+    @Test
+    fun refreshUsesTheNewTitleAndPriorityWithoutRecordingAnotherReminder() = runTest {
+        tasks[1L] = Task(id = 1L, title = "renamed", priority = Task.Priority.HIGH)
+        whenever(notificationDao.get(1L)) doReturn notification(1L)
+
+        notificationManager.refreshNotification(1L)
+
+        assertEquals(listOf("update:1"), shade)
+        val updated = built.getValue(1)
+        assertEquals("renamed", updated.extras.getCharSequence(android.app.Notification.EXTRA_TITLE))
+        assertEquals(ColorProvider(context).getPriorityColor(Task.Priority.HIGH), updated.color)
+        assertEquals(TIMESTAMP, updated.`when`)
+        assertEquals(NotificationCompat.GROUP_ALERT_SUMMARY, alertBehaviour(1))
+        verify(taskDao, never()).setLastNotified(any(), any())
+        verify(notificationDao, never()).insertAll(any())
+    }
+
+    @Test
+    fun refreshUpdatesTheSummaryAndLeavesOtherRemindersAlone() = runTest {
+        whenever(preferences.bundleNotifications()) doReturn true
+        whenever(notificationDao.get(1L)) doReturn notification(1L)
+        whenever(notificationDao.latestTimestamp()) doReturn TIMESTAMP
+        tasks[1L] = Task(id = 1L, title = "renamed", priority = Task.Priority.HIGH)
+        givenTask(2L, "two")
+
+        notificationManager.refreshNotification(1L)
+
+        assertEquals(listOf("update:1", "update:0"), shade)
+        val summary = built.getValue(0)
+        val text = summary.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)
+        assertTrue(text.toString().contains("renamed"))
+        assertEquals(built.getValue(1).color, summary.color)
+        assertEquals(NotificationCompat.GROUP_ALERT_CHILDREN, alertBehaviour(0))
+    }
+
+    @Test
+    fun refreshSkipsMissingAndCompletedReminders() = runTest {
+        givenTask(1L, "no reminder")
+        givenTask(2L, "done", completionDate = TIMESTAMP)
+        whenever(notificationDao.get(2L)) doReturn notification(2L)
+
+        notificationManager.refreshNotification(1L)
+        notificationManager.refreshNotification(2L)
+
+        assertTrue(shade.isEmpty())
+    }
+
+    @Test
+    fun refreshSkipsRemindersWhenPermissionIsRevoked() = runTest {
+        givenTask(1L, "one")
+        whenever(notificationDao.get(1L)) doReturn notification(1L)
+        whenever(permissionChecker.canNotify()) doReturn false
+
+        notificationManager.refreshNotification(1L)
+
+        assertTrue(shade.isEmpty())
     }
 
     @Test
