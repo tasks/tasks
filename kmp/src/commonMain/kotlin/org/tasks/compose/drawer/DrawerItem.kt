@@ -13,6 +13,7 @@ sealed class DrawerItem {
         val count: Int = 0,
         val shareCount: Int = 0,
         val selected: Boolean = false,
+        val indented: Boolean = false,
         val filter: org.tasks.filters.Filter,
     ) : DrawerItem() {
         override fun key() = filter.key()
@@ -28,6 +29,21 @@ sealed class DrawerItem {
         val header: NavigationDrawerSubheader,
     ) : DrawerItem() {
         override fun key() = "header_${header.subheaderType}_${header.id}"
+    }
+
+    /** A folder of lists inside an account; on this device only. */
+    data class Group(
+        val title: String,
+        val collapsed: Boolean,
+        val count: Int = 0,
+        val accountUuid: String,
+        val groupId: String,
+        val canMoveUp: Boolean = false,
+        val canMoveDown: Boolean = false,
+        /** Calendar uuids of its lists, in drawer order. */
+        val lists: List<String> = emptyList(),
+    ) : DrawerItem() {
+        override fun key() = "group_${accountUuid}_$groupId"
     }
 
     data object SignIn : DrawerItem() {
