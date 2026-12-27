@@ -209,10 +209,19 @@ object TitleParser {
                 }
                 val today = Calendar.getInstance()
                 if (m.group(6) != null) {
-                    dateCal[Calendar.YEAR] = m.group(6).trim { it <= ' ' }.toInt()
-                } else if (today[Calendar.MONTH] - dateCal[Calendar.MONTH]
-                        > 1) { // if more than a month in the past
-                    dateCal[Calendar.YEAR] = dateCal[Calendar.YEAR] + 1
+                    var year = m.group(6).trim { it <= ' ' }.toInt()
+                    if (year < 100) {
+                        year += 2000
+                    }
+                    dateCal[Calendar.YEAR] = year
+                } else {
+                    // Chronic already picks the next occurrence of the month, so only move
+                    // a date that is still more than a month in the past
+                    val monthAgo = today.clone() as Calendar
+                    monthAgo.add(Calendar.MONTH, -1)
+                    if (dateCal.before(monthAgo)) {
+                        dateCal[Calendar.YEAR] = dateCal[Calendar.YEAR] + 1
+                    }
                 }
                 if (cal == null) {
                     cal = dateCal
@@ -405,7 +414,7 @@ object TitleParser {
         var interval = 1
         val m = pattern.matcher(inputText)
         if (m.find() && m.group(1) != null) {
-            val intervalStr = m.group(1)
+            val intervalStr = m.group(1).lowercase(Locale.ROOT)
             if (wordsToNum.containsKey(intervalStr)) {
                 interval = wordsToNum[intervalStr]!!
             } else {
