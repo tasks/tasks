@@ -62,4 +62,19 @@ class LegacyLookAndFeelTest {
 
         assertEquals(listOf(1, 3), themes)
     }
+
+    @Test
+    fun lookAndFeelFollowsMarkdownChanges() = runTest(UnconfinedTestDispatcher()) {
+        preferences.setMarkdown(true)
+        val markdown = mutableListOf<Boolean>()
+        val collecting = launch {
+            preferences.lookAndFeelChanges().take(2).toList().mapTo(markdown) { it.markdown }
+        }
+
+        preferences.setMarkdown(false)
+        shadowOf(Looper.getMainLooper()).idle()
+        collecting.join()
+
+        assertEquals(listOf(true, false), markdown)
+    }
 }
