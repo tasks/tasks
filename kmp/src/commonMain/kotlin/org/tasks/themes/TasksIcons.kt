@@ -80,6 +80,7 @@ object TasksIcons {
     const val LOGIN = "login"
     const val LOGOUT = "logout"
     const val MENU = "menu"
+    const val MENU_OPEN = "menu_open"
     const val MORE_VERT = "more_vert"
     const val MOVIE = "movie"
     const val MUSIC_NOTE = "music_note"

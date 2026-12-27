@@ -26,6 +26,8 @@
     <string name="default_list">Default list</string>
     <string name="help_and_feedback">Help &amp; feedback</string>
     <string name="settings">Settings</string>
+    <string name="sidebar_expand">Expand menu</string>
+    <string name="sidebar_collapse">Collapse menu</string>
     <string name="drawer_filters">Filters</string>
     <string name="drawer_tags">Tags</string>
     <string name="drawer_places">Places</string>

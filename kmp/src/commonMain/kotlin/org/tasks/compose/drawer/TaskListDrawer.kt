@@ -340,37 +340,10 @@ fun FilterItem(
     highlight: SearchTerms? = null,
     onClick: () -> Unit,
 ) {
-    val tooltipState = rememberTooltipState()
-    val scope = rememberCoroutineScope()
-    var hoverJob by remember { mutableStateOf<Job?>(null) }
-    TooltipBox(
-        positionProvider = endTooltipPositionProvider(LocalLayoutDirection.current),
-        tooltip = { if (!expanded) PlainTooltip { Text(item.title) } },
-        state = tooltipState,
-        enableUserInput = false,
-    ) {
+    RailTooltip(title = item.title, expanded = expanded) { hover ->
     MenuRow(
         modifier = modifier
-            .pointerInput(expanded) {
-                if (expanded) return@pointerInput
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        when (event.type) {
-                            PointerEventType.Enter -> {
-                                hoverJob = scope.launch {
-                                    delay(1000)
-                                    tooltipState.show()
-                                }
-                            }
-                            PointerEventType.Exit -> {
-                                hoverJob?.cancel()
-                                tooltipState.dismiss()
-                            }
-                        }
-                    }
-                }
-            }
+            .then(hover)
             .background(
                 if (item.selected)
                     MaterialTheme.colorScheme.surfaceContainerHigh
@@ -538,8 +511,9 @@ private fun DrawerRow(
     onClick: (() -> Unit)?,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
+    RailTooltip(title = title, expanded = expanded) { hover ->
     MenuRow(
-        modifier = modifier,
+        modifier = modifier.then(hover),
         padding = PaddingValues(start = 16.dp),
         onClick = onClick,
     ) {
@@ -592,6 +566,60 @@ private fun DrawerRow(
                 trailing()
             }
         }
+    }
+    }
+}
+
+/**
+ * The name of a row on hover while the sidebar is a rail, where the row shows only its icon. The
+ * hover modifier handed to [content] has to go on the row itself.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RailTooltip(
+    title: String,
+    expanded: Boolean,
+    content: @Composable (hover: Modifier) -> Unit,
+) {
+    val tooltipState = rememberTooltipState()
+    val scope = rememberCoroutineScope()
+    var hoverJob by remember { mutableStateOf<Job?>(null) }
+    // A tooltip still up when the rail expands would otherwise stay over the names.
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            hoverJob?.cancel()
+            tooltipState.dismiss()
+        }
+    }
+    TooltipBox(
+        positionProvider = endTooltipPositionProvider(LocalLayoutDirection.current),
+        tooltip = { if (!expanded && title.isNotBlank()) PlainTooltip { Text(title) } },
+        state = tooltipState,
+        enableUserInput = false,
+    ) {
+        content(
+            Modifier.pointerInput(expanded) {
+                if (expanded) return@pointerInput
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        when (event.type) {
+                            PointerEventType.Enter -> {
+                                hoverJob?.cancel()
+                                hoverJob = scope.launch {
+                                    delay(1000)
+                                    tooltipState.show()
+                                }
+                            }
+                            PointerEventType.Exit -> {
+                                hoverJob?.cancel()
+                                tooltipState.dismiss()
+                            }
+                        }
+                    }
+                }
+            }
+        )
     }
 }
 
