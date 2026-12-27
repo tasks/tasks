@@ -1,3 +1,20 @@
+### 15.16-beta02 (2026-12-26)
+
+Android:
+  * New task list toolbar
+
+Desktop:
+  * Add markdown toggle to Look & Feel settings
+
+Update translations:
+  * Chinese (Simplified) - Sketch6580
+  * Danish - @bargib
+  * Dutch - AlfredSpijker
+  * Estonian - Priit Jõerüüt
+  * French - @FlorianLeChat
+  * Korean - justcontributor
+  * Swedish - @bittin
+
 ### 15.16-beta01 (2026-12-21)
 
 * New search experience on Android and desktop
