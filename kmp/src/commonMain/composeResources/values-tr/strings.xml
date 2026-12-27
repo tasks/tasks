@@ -774,4 +774,16 @@
     <string name="board_settings_preview">Çiçekleri sula</string>
     <string name="expand_group">Kümeyi genişlet</string>
     <string name="collapse_group">Kümeyi daralt</string>
+    <string name="search_no_results_in">%1$s içinde sonuç yok</string>
+    <string name="search_comments">Yorumlar</string>
+    <string name="search_everywhere">Her yer</string>
+    <string name="search_this_list">Bu liste</string>
+    <string name="search_this_tag">Bu etiket</string>
+    <string name="search_this_place">Bu yer</string>
+    <string name="search_this_filter">Bu süzgeç</string>
+    <string name="search_attachments">Ekler</string>
+    <string name="mark_incomplete">Tamamlanmamış imle</string>
+    <string name="persistent_notifications_setup">Kalıcı bildirimleri kur</string>
+    <string name="persistent_notifications_setup_summary">Android 14 ve sonrasında anımsatıcıların kaydırılamaması için Tasks\'a ayrıcalık gerekmektedir</string>
+    <string name="hidden_task_count">%1$s+</string>
 </resources>
