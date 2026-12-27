@@ -633,6 +633,15 @@ fun App(
                 },
             )
             val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
+                // One pane layouts are handled here too, so the task list is in the same kind of
+                // scene whether one pane fits or two. Left to the default, one pane fell back to a
+                // SinglePaneScene and two panes to a ThreePaneScaffoldScene, and NavDisplay
+                // (navigation3 1.2.0) did not always forget the old scene after that switch: the
+                // first frames of a window that opens narrow and is then widened are enough. On the
+                // next pop back to the list (closing Settings, the board) it handed the task list
+                // entry to that stale, invisible scene, and the list pane stayed empty: no title,
+                // no tasks, no toolbar with the menu button.
+                shouldHandleSinglePaneLayout = true,
                 directive = paneDirective,
                 paneExpansionState = paneExpansionState,
                 paneExpansionDragHandle = { state ->
@@ -895,7 +904,6 @@ fun App(
             val currentCelebrations by rememberUpdatedState(celebrations)
             val currentCoveredByPaywall by rememberUpdatedState(coveredByPaywall)
             val currentListPickerViewModel by rememberUpdatedState(listPickerViewModel)
-            val currentPaneDirective by rememberUpdatedState(paneDirective)
 
             fun closeEditorsUnderBoard() {
                 Snapshot.withMutableSnapshot {
@@ -1259,8 +1267,11 @@ fun App(
                             width = listPaneWidth,
                         ),
                     ) {
+                        // In every layout: with one pane the list detail scene handles the search
+                        // too, and its own back (pop until the scaffold changes) does not pop a
+                        // search that only replaced the list in the same pane.
                         PlatformBackHandler(
-                            enabled = !hasDetailOpen && currentPaneDirective.maxHorizontalPartitions > 1,
+                            enabled = !hasDetailOpen,
                             onBack = { closeSearch() },
                         )
                         FilterTheme(tint = currentTaskListState?.filter?.tint ?: 0) {
