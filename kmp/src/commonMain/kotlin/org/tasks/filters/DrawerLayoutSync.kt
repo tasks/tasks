@@ -86,11 +86,14 @@ class DrawerLayoutSync(
             val state = state(accountUuid)
             val local = readLocal(accountUuid)
             val known = if (state.base == null || state.restored) null else state.known?.toSet()
-            val mine = local.toDocument(state.base, known)
+            val lost = lostGroups(accountUuid, state, local)
+            // Groups that read as none without having been deleted are not "all deleted here":
+            // this device takes the server's layout again (fetched in full) and uploads nothing.
+            val mine = if (lost) state.base!! else local.toDocument(state.base, known)
             val present = local.calendars.map { it.uid }.filter { it.isNotBlank() }.toSet()
-            val changed = state.restored ||
-                if (state.base == null) !mine.isEmpty else !mine.sameLayout(state.base)
-            val fetch = remote.fetch(if (changed || attempt > 0) null else state.stoken)
+            val changed = !lost && (state.restored ||
+                if (state.base == null) !mine.isEmpty else !mine.sameLayout(state.base))
+            val fetch = remote.fetch(if (changed || lost || attempt > 0) null else state.stoken)
             val theirs: DrawerLayoutDocument? = when (fetch) {
                 is LayoutRemote.Fetch.Unchanged -> {
                     if (!changed) {
@@ -124,7 +127,7 @@ class DrawerLayoutSync(
             // Another place than last time (two devices created one at once): no common base.
             val samePlace = fetch !is LayoutRemote.Fetch.Found || state.collection == null || state.collection == fetch.collection
             val base = if (samePlace) state.base else null
-            val merged = mergeLayouts(base, if (samePlace) mine else local.toDocument(null, null), theirs)
+            val merged = mergeLayouts(base, if (samePlace || lost) mine else local.toDocument(null, null), theirs)
             val document = merged.document
             // also when only lists arrived or left: they follow the document (writes only what differs)
             changedHere = applyHere(accountUuid, local, document, merged.idMap) || changedHere
@@ -165,7 +168,7 @@ class DrawerLayoutSync(
     ): Boolean {
         val applied = local.apply(document, idMap)
         var changed = false
-        if (ListGroupStore.encode(applied.groups) != ListGroupStore.encode(local.groups)) {
+        if (ListGroupStore.encode(applied.groups.copy(cleared = false)) != ListGroupStore.encode(local.groups.copy(cleared = false))) {
             store.update(accountUuid) { applied.groups }
             changed = true
         }
@@ -175,6 +178,21 @@ class DrawerLayoutSync(
             changed = true
         }
         return changed
+    }
+
+    /**
+     * The last sync had groups, and here there are none, without them having been deleted
+     * ([AccountListGroups.cleared]): a store that could not be read, or was emptied by something
+     * other than the user. Also after a restore from a backup that had no groups for the account.
+     */
+    private fun lostGroups(accountUuid: String, state: LayoutSyncState, local: LocalLayout): Boolean {
+        val had = state.base?.normalized()?.groups?.size ?: 0
+        if (had == 0 || local.groups.groups.isNotEmpty() || local.groups.cleared) return false
+        Logger.w(tag = TAG) {
+            "List groups of $accountUuid are gone here, but the last sync had $had and they were not deleted: " +
+                "not uploading that, taking the server's layout"
+        }
+        return true
     }
 
     private suspend fun readLocal(accountUuid: String): LocalLayout =
@@ -194,7 +212,10 @@ class DrawerLayoutSync(
         return caldavDao.getAccounts(TYPE_ETEBASE).mapNotNull { it.uuid }.mapNotNull { account ->
             val state = state(account)
             val known = if (state.base == null || state.restored) null else state.known?.toSet()
-            val mine = readLocal(account).toDocument(state.base, known)
+            val local = readLocal(account)
+            // Lost groups: a sync soon brings them back (and uploads nothing).
+            if (lostGroups(account, state, local)) return@mapNotNull account to state.base!!
+            val mine = local.toDocument(state.base, known)
             val changed = state.restored || if (state.base == null) !mine.isEmpty else !mine.sameLayout(state.base)
             if (changed) account to mine else null
         }.toMap()

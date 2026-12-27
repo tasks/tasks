@@ -17,9 +17,14 @@ import org.tasks.sync.SyncSource
 
 class PreferencesSnapshot(private val preferences: Preferences) {
     fun <T> get(key: Preferences.Key<T>, defaultValue: T): T = preferences[key] ?: defaultValue
+
+    fun keyCount(): Int = preferences.asMap().size
 }
 
 class TasksPreferences(private val dataStore: DataStore<Preferences>) {
+
+    /** In-memory notes of the list group stores on these preferences. */
+    internal val listGroupSession = org.tasks.filters.ListGroupSession()
 
     suspend fun <T> get(key: Preferences.Key<T>, defaultValue: T): T =
         dataStore.data.map { it[key] }.firstOrNull() ?: defaultValue

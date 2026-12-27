@@ -132,11 +132,18 @@ class ListGroupsTest {
     @Test
     fun pruneForgetsGoneAccountsAndLists() = runTest {
         val preferences = TasksPreferences(InMemoryDataStore())
-        val store = ListGroupStore(preferences)
+        var time = 1_000L
+        val store = ListGroupStore(preferences) { time }
         val home = store.createGroup("acc", "Home", "a")
         store.setGroup("acc", "gone", home.id)
         store.createGroup("old-account", "Old", "x")
 
+        store.prune(mapOf("acc" to listOf("a", "b")))
+        // missing for a moment is not gone
+        assertEquals(mapOf("a" to home.id, "gone" to home.id), store.get("acc").lists)
+        assertEquals(2, preferences.stringsByPrefixNow(ListGroupStore.PREFIX).size)
+
+        time += ListGroupStore.MISSING_GRACE_MS
         store.prune(mapOf("acc" to listOf("a", "b")))
 
         assertEquals(mapOf("a" to home.id), store.get("acc").lists)

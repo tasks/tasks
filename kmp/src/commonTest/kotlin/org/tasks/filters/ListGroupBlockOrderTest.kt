@@ -21,7 +21,8 @@ class ListGroupBlockOrderTest {
         CaldavFilter(calendar = CaldavCalendar(uuid = uuid, name = uuid, account = "acc"), account = account)
 
     private val preferences = TasksPreferences(InMemoryDataStore())
-    private val store = ListGroupStore(preferences)
+    private var time = 0L
+    private val store = ListGroupStore(preferences) { time }
 
     /** The account's lists in their usual drawer order (e.g. the Customize drawer order). */
     private var calendars = listOf("a", "b", "c", "d", "e")
@@ -174,8 +175,11 @@ class ListGroupBlockOrderTest {
         // "0" sorts first in the usual order, but it is new to the shared order
         calendars = listOf("0") + calendars
         assertEquals(listOf("[G]", "  c", "e", "a", "b", "d", "0"), drawer())
-        // a list that is gone leaves the order
+        // a list that is gone leaves the order, once it was gone for a while
         calendars = calendars - "b"
+        assertEquals(listOf("[G]", "  c", "e", "a", "d", "0"), drawer())
+        assertEquals(listOf("g:${store.get("acc").groups[0].id}", "l:e", "l:a", "l:b", "l:d", "l:0"), store.get("acc").order)
+        time += ListGroupStore.MISSING_GRACE_MS
         assertEquals(listOf("[G]", "  c", "e", "a", "d", "0"), drawer())
         assertEquals(listOf("g:${store.get("acc").groups[0].id}", "l:e", "l:a", "l:d", "l:0"), store.get("acc").order)
     }

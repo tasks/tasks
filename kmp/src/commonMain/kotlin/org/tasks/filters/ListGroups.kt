@@ -2,8 +2,12 @@ package org.tasks.filters
 
 import androidx.datastore.preferences.core.stringPreferencesKey
 import co.touchlab.kermit.Logger
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -40,6 +44,11 @@ data class AccountListGroups(
      * Groups and ungrouped lists missing from it come after it, in that same way.
      */
     val order: List<String>? = null,
+    /**
+     * The groups were deleted on purpose (by hand on this device, or by the server's layout): no
+     * groups here then means "none", not "not read". See [DrawerLayoutSync].
+     */
+    val cleared: Boolean = false,
 ) {
     fun groupOf(calendarUuid: String?): ListGroup? =
         lists[calendarUuid]?.let { id -> groups.find { it.id == id } }
@@ -226,10 +235,58 @@ internal fun AccountListGroups.withoutGroup(groupId: String, listOrder: List<Str
 private val GROUP_ORDER: Comparator<ListGroup> =
     AlphanumComparator<ListGroup> { it.name }.thenBy { it.id }
 
-class ListGroupStore(private val preferences: TasksPreferences) {
+/**
+ * What the [ListGroupStore]s of one [TasksPreferences] noted in this app session (not stored):
+ * shared by all of them, as the drawer, the layout sync and the settings each have their own.
+ */
+class ListGroupSession {
+    /** Accounts whose groups were read or written: true if there were groups. */
+    internal val seen = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    /** account, or account/calendar uuid -> when [ListGroupStore.prune] first found it missing. */
+    internal val missingSince = MutableStateFlow<Map<String, Long>>(emptyMap())
+}
 
-    suspend fun get(accountUuid: String): AccountListGroups =
-        decode(preferences.get(key(accountUuid), ""))
+class ListGroupStore(
+    private val preferences: TasksPreferences,
+    private val now: () -> Long = { org.tasks.time.DateTimeUtils2.currentTimeMillis() },
+) {
+    private val seen get() = preferences.listGroupSession.seen
+    private val missingSince get() = preferences.listGroupSession.missingSince
+
+    private fun hadGroups(accountUuid: String) = seen.value[accountUuid] == true
+
+    private fun remember(accountUuid: String, value: AccountListGroups) {
+        val has = value.groups.isNotEmpty()
+        if (seen.value[accountUuid] != has) seen.update { it + (accountUuid to has) }
+    }
+
+    /**
+     * The account's groups. If they read as none while this app saw some before (and they were
+     * not deleted meanwhile), that is logged with the reason and read again (a read of the preferences
+     * file during a write could give no preferences at all).
+     */
+    suspend fun get(accountUuid: String): AccountListGroups {
+        repeat(REREADS) { attempt ->
+            val raw = preferences.get(key(accountUuid), "")
+            val value = decode(raw)
+            if (value.groups.isNotEmpty() || value.cleared || !hadGroups(accountUuid)) {
+                remember(accountUuid, value)
+                return value
+            }
+            val reason = when {
+                raw.isNotBlank() -> "the stored value is unreadable"
+                else -> preferences.snapshot().keyCount().let { keys ->
+                    if (keys == 0) "the preferences read as empty (no keys at all)" else "the key is missing ($keys other keys)"
+                }
+            }
+            Logger.w(tag = TAG) {
+                "List groups of $accountUuid read as none, but there were groups before: $reason" +
+                    if (attempt < REREADS - 1) "; reading again" else "; showing none"
+            }
+            if (attempt < REREADS - 1) delay(REREAD_DELAY_MS)
+        }
+        return AccountListGroups()
+    }
 
     fun flow(accountUuid: String): Flow<AccountListGroups> =
         preferences.flow(key(accountUuid), "").map { decode(it) }
@@ -300,21 +357,43 @@ class ListGroupStore(private val preferences: TasksPreferences) {
      * calendar uuids in their usual drawer order.
      */
     suspend fun prune(calendarsByAccount: Map<String, List<String>>) {
+        val time = now()
+        // An account or list that is missing for a moment keeps its entries: they are
+        // only dropped once it has been missing for [MISSING_GRACE_MS] in this app session.
         val stale = preferences.stringsByPrefixNow(PREFIX).keys
             .map { it.removePrefix(PREFIX) }
             .filter { it !in calendarsByAccount }
-        stale.forEach { account -> preferences.updateString(key(account)) { "" } }
+            .filter { goneFor(it, time) }
+        stale.forEach { account ->
+            Logger.i(tag = TAG) { "Forgetting the list groups of account $account, missing since ${missingSince.value[account]}" }
+            preferences.updateString(key(account)) { "" }
+        }
         preferences.stringsByPrefixNow(PENDING_PREFIX).keys
             .map { it.removePrefix(PENDING_PREFIX) }
             .filter { it !in calendarsByAccount }
+            .filter { goneFor(it, time) }
             .forEach { account -> preferences.updateString(pendingKey(account)) { "" } }
+        calendarsByAccount.keys.forEach { present(it) }
         calendarsByAccount.forEach { (account, calendars) ->
             val current = get(account)
             val set = calendars.toSet()
-            if (current.pruned(set).withCompleteOrder(calendars) != current) {
-                update(account) { it.pruned(set).withCompleteOrder(calendars) }
+            val referenced = current.lists.keys + current.order.orEmpty().mapNotNull { AccountListGroups.listOfKey(it) }
+            set.forEach { present("$account/$it") }
+            val keep = set + referenced.filter { it !in set && !goneFor("$account/$it", time) }
+            if (current.pruned(keep).withCompleteOrder(calendars) != current) {
+                update(account) { it.pruned(keep).withCompleteOrder(calendars) }
             }
         }
+    }
+
+    /** Whether [key] (an account, or account/list) has been missing for long enough; notes it as missing. */
+    private fun goneFor(key: String, time: Long): Boolean {
+        val since = missingSince.updateAndGet { if (key in it) it else it + (key to time) }.getValue(key)
+        return time - since >= MISSING_GRACE_MS
+    }
+
+    private fun present(key: String) {
+        if (key in missingSince.value) missingSince.update { it - key }
     }
 
     /** Every account's stored value, by account uuid. */
@@ -360,11 +439,38 @@ class ListGroupStore(private val preferences: TasksPreferences) {
         }
     }
 
+    /**
+     * Read-modify-write of the stored value. An unreadable stored value is left as it is, never
+     * replaced by a change made to "no groups". Groups that go to none here are marked
+     * [AccountListGroups.cleared] (on purpose, e.g. the last group deleted by hand).
+     */
     internal suspend fun update(accountUuid: String, block: (AccountListGroups) -> AccountListGroups) {
-        preferences.updateString(key(accountUuid)) { encode(block(decode(it ?: ""))) }
+        var written: AccountListGroups? = null
+        preferences.updateString(key(accountUuid)) { raw ->
+            val before = decodeOrNull(raw.orEmpty())
+            if (before == null) {
+                Logger.e(tag = TAG) { "List groups of $accountUuid are unreadable, not changing them" }
+                return@updateString raw.orEmpty()
+            }
+            val changed = block(before)
+            val after = when {
+                changed.groups.isNotEmpty() -> changed.copy(cleared = false)
+                before.groups.isNotEmpty() || before.cleared -> changed.copy(cleared = true)
+                else -> changed
+            }
+            written = after
+            encode(after)
+        }
+        written?.let { remember(accountUuid, it) }
     }
 
     companion object {
+        private const val TAG = "ListGroupStore"
+        private const val REREADS = 3
+        private const val REREAD_DELAY_MS = 25L
+        /** How long an account or list must be missing before [prune] forgets its entries. */
+        const val MISSING_GRACE_MS = 10 * 60 * 1000L
+
         const val PREFIX = "drawer_list_groups_"
         /** Must not start with [PREFIX]. */
         const val PENDING_PREFIX = "pending_list_groups_"
@@ -392,7 +498,10 @@ class ListGroupStore(private val preferences: TasksPreferences) {
 
         private fun key(accountUuid: String) = stringPreferencesKey(PREFIX + accountUuid)
 
-        internal fun decode(value: String): AccountListGroups =
+        internal fun decode(value: String): AccountListGroups = decodeOrNull(value) ?: AccountListGroups()
+
+        /** Null: [value] is not readable (logged). */
+        private fun decodeOrNull(value: String): AccountListGroups? =
             if (value.isBlank()) {
                 AccountListGroups()
             } else {
@@ -400,11 +509,11 @@ class ListGroupStore(private val preferences: TasksPreferences) {
                     json.decodeFromString(AccountListGroups.serializer(), value).inManualOrder()
                 } catch (e: Exception) {
                     Logger.e(e) { "Unreadable list groups, ignoring them" }
-                    AccountListGroups()
+                    null
                 }
             }
 
         internal fun encode(groups: AccountListGroups): String =
-            if (groups.isEmpty) "" else json.encodeToString(AccountListGroups.serializer(), groups.copy(ordered = true))
+            if (groups.isEmpty && !groups.cleared) "" else json.encodeToString(AccountListGroups.serializer(), groups.copy(ordered = true))
     }
 }

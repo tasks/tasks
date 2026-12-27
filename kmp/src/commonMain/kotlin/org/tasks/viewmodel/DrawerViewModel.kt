@@ -17,7 +17,10 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.tasks.billing.PurchaseState
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.throttleLatest
@@ -57,6 +60,9 @@ open class DrawerViewModel(
 
     private val listGroups = ListGroupStore(tasksPreferences)
 
+    /** Drawer refreshes run one at a time, so an older result never replaces a newer one. */
+    private val refreshes = SerialRefresh()
+
     init {
         updateFilters()
 
@@ -79,22 +85,13 @@ open class DrawerViewModel(
     }
 
     fun updateFilters() {
+        val request = refreshes.request()
         viewModelScope.launch(Dispatchers.IO) {
             // Nothing above catches this: viewModelScope's SupervisorJob routes a child failure to
             // the default handler, which on Android takes the process down - over a drawer that
             // could not be listed.
             try {
-                val selectedFilter = _state.value.selectedFilter
-                filterProvider
-                    .drawerItems()
-                    .toDrawerItems(selectedFilter)
-                    .let { filters ->
-                        _state.update { it.copy(drawerItems = filters.toPersistentList()) }
-                    }
-                val query = _state.value.menuQuery
-                if (query.isNotBlank()) {
-                    updateSearch(query, selectedFilter)
-                }
+                refreshes.run(request) { refresh() }
             } catch (e: CancellationException) {
                 // A RuntimeException on the JVM, so the catch below would log a cancelled scope -
                 // signing out, or the activity going away - as a failure.
@@ -102,6 +99,20 @@ open class DrawerViewModel(
             } catch (e: Exception) {
                 Logger.e(e, tag = TAG) { "Failed to update filters" }
             }
+        }
+    }
+
+    private suspend fun refresh() {
+        val selectedFilter = _state.value.selectedFilter
+        filterProvider
+            .drawerItems()
+            .toDrawerItems(selectedFilter)
+            .let { filters ->
+                _state.update { it.copy(drawerItems = filters.toPersistentList()) }
+            }
+        val query = _state.value.menuQuery
+        if (query.isNotBlank()) {
+            updateSearch(query, selectedFilter)
         }
     }
 
@@ -237,4 +248,25 @@ internal suspend fun List<FilterListItem>.withGroupRows(
             }
         }
     }
+}
+
+/**
+ * Runs refreshes one at a time, in the order they were requested; one that has a newer request
+ * waiting behind it is skipped (the newer one shows the result). Before, refreshes on
+ * Dispatchers.IO ran at the same time and the last to finish won, older or not.
+ */
+internal class SerialRefresh {
+    private val lock = Mutex()
+    private val requested = MutableStateFlow(0L)
+
+    /** Call where the refresh is asked for, before launching it. */
+    fun request(): Long = requested.updateAndGet { it + 1 }
+
+    /** Returns whether [block] ran. */
+    suspend fun run(request: Long, block: suspend () -> Unit): Boolean =
+        lock.withLock {
+            if (request != requested.value) return@withLock false
+            block()
+            true
+        }
 }

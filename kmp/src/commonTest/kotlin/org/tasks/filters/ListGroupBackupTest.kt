@@ -12,7 +12,8 @@ import kotlin.test.assertTrue
 
 class ListGroupBackupTest {
 
-    private fun newStore() = ListGroupStore(TasksPreferences(InMemoryDataStore()))
+    private var time = 0L
+    private fun newStore() = ListGroupStore(TasksPreferences(InMemoryDataStore())) { time }
 
     private val oldCalendars = listOf(
         CaldavCalendar(uuid = "old-c1", account = "old-acc", url = "col-1"),
@@ -111,6 +112,10 @@ class ListGroupBackupTest {
 
         store.importInto(exported())
         assertEquals(1, store.pending("new-acc").size)
+        store.prune(mapOf("local-acc" to listOf("local-1")))
+        // missing for a moment is not gone
+        assertEquals(1, store.pending("new-acc").size)
+        time += ListGroupStore.MISSING_GRACE_MS
         store.prune(mapOf("local-acc" to listOf("local-1")))
         assertTrue(store.pending("new-acc").isEmpty())
     }

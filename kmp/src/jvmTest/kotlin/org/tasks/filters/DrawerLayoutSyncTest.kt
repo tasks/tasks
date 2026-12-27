@@ -1,5 +1,6 @@
 package org.tasks.filters
 
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.test.runTest
@@ -402,5 +403,81 @@ class DrawerLayoutSyncTest {
         a.syncWith(server)
         assertEquals(listOf("Old"), server.doc()!!.groups.map { it.name })
         assertTrue(a.sync.changedAccounts().isEmpty())
+    }
+
+    // Groups that suddenly read as none are not "the user deleted them all".
+
+    @Test
+    fun groupsThatAreGoneWithoutADeleteAreNotUploaded() = runTest {
+        val server = FakeServer()
+        val a = device("c1", "c2")
+        a.store.createGroup(a.account, "Work", a.uuid("c1"))
+        a.syncWith(server)
+        val b = device("c1", "c2")
+        b.syncWith(server)
+        val content = server.content
+
+        // the stored value is gone, not deleted by hand (a bad read written back, a wiped file)
+        a.preferences.updateString(stringPreferencesKey(ListGroupStore.PREFIX + a.account)) { "" }
+        assertTrue(a.groups().groups.isEmpty())
+        assertEquals(setOf(a.account), a.sync.changedAccounts().keys) // a sync soon brings them back
+        assertTrue(a.syncWith(server))
+        assertEquals(content, server.content)
+        assertEquals(0, server.updates)
+        assertEquals("Work", a.groupOf("c1"))
+        assertTrue(a.sync.changedAccounts().isEmpty())
+        b.syncWith(server)
+        assertEquals("Work", b.groupOf("c1"))
+    }
+
+    @Test
+    fun groupsThatAreGoneComeBackAlsoWhenTheServerDidNotChange() = runTest {
+        val server = FakeServer()
+        val a = device("c1", "c2")
+        a.store.createGroup(a.account, "Work", a.uuid("c1"))
+        a.syncWith(server)
+        a.syncWith(server) // stoken: Unchanged from here on
+        a.preferences.updateString(stringPreferencesKey(ListGroupStore.PREFIX + a.account)) { "" }
+        a.syncWith(server)
+        assertEquals("Work", a.groupOf("c1"))
+        assertEquals(null, server.fetches.last()) // fetched in full, not with the stoken
+        assertEquals(0, server.updates)
+    }
+
+    @Test
+    fun deletingAllGroupsByHandStillSyncs() = runTest {
+        val server = FakeServer()
+        val a = device("c1", "c2")
+        val work = a.store.createGroup(a.account, "Work", a.uuid("c1"))
+        val home = a.store.createGroup(a.account, "Home", a.uuid("c2"))
+        a.syncWith(server)
+        val b = device("c1", "c2")
+        b.syncWith(server)
+        assertEquals("Home", b.groupOf("c2"))
+
+        a.store.deleteGroup(a.account, work.id)
+        a.store.deleteGroup(a.account, home.id)
+        assertEquals(setOf(a.account), a.sync.changedAccounts().keys)
+        a.syncWith(server)
+        assertTrue(server.doc()!!.groups.isEmpty())
+        assertTrue(b.syncWith(server))
+        assertTrue(b.groups().groups.isEmpty())
+        // b took the deletion: a later sync of b does not bring the groups back either
+        b.syncWith(server)
+        assertTrue(server.doc()!!.groups.isEmpty())
+        assertTrue(b.groups().groups.isEmpty())
+    }
+
+    @Test
+    fun aRestoreWithoutGroupsDoesNotDeleteTheServersGroups() = runTest {
+        val server = FakeServer()
+        val a = device("c1", "c2")
+        a.store.createGroup(a.account, "Work", a.uuid("c1"))
+        a.syncWith(server)
+        a.preferences.updateString(stringPreferencesKey(ListGroupStore.PREFIX + a.account)) { "" }
+        DrawerLayoutSync.markRestored(a.preferences, a.account)
+        a.syncWith(server)
+        assertEquals(1, server.doc()!!.groups.size)
+        assertEquals("Work", a.groupOf("c1"))
     }
 }
