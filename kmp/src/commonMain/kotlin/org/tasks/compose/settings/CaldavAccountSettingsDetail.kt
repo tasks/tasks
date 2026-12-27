@@ -35,10 +35,12 @@ import androidx.compose.material3.MaterialTheme
 fun CaldavAccountSettingsDetail(
     pane: CaldavAccountSettingsPane,
     onNavigateBack: () -> Unit,
+    onUnsavedChanges: (Boolean) -> Unit = {},
 ) {
     val viewModel = koinViewModel<CaldavAccountSettingsViewModel>()
     LaunchedEffect(pane.accountId) { viewModel.setAccountId(pane.accountId) }
     val state by viewModel.state.collectAsState()
+    ReportUnsavedChanges(state.hasChanges, onUnsavedChanges)
     if (!state.loaded) return
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     val caldavFallback = stringResource(Res.string.caldav)

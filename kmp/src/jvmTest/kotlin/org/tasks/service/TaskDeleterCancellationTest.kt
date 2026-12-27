@@ -4,6 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -55,12 +56,33 @@ class TaskDeleterCancellationTest : DatabaseTest() {
         assertEquals(emptyList<CaldavCalendar>(), caldavDao.getCalendarsByAccount(account.uuid!!))
     }
 
+    @Test
+    fun aCancelledCallerStopsAfterAnAccountDelete() = runBlocking {
+        val account = insertAccount()
+
+        assertFalse(cancelPartway { taskDeleter.delete(account) })
+    }
+
+    @Test
+    fun aCancelledCallerStopsAfterAListDelete() = runBlocking {
+        val account = insertAccount()
+        caldavDao.insert(CaldavCalendar(account = account.uuid, uuid = "calendar-uuid", name = "List"))
+        val calendar = caldavDao.getCalendarsByAccount(account.uuid!!).single()
+
+        assertFalse(cancelPartway { taskDeleter.delete(calendar) })
+    }
+
     private suspend fun cancelPartway(delete: suspend () -> Unit) = kotlinx.coroutines.coroutineScope {
-        val job = launch { delete() }
+        var continued = false
+        val job = launch {
+            delete()
+            continued = true
+        }
         started.await()
         job.cancel()
         gate.complete(Unit)
         job.join()
+        continued
     }
 
     private suspend fun pause() {

@@ -2,6 +2,8 @@ package org.tasks.service
 
 import jakarta.inject.Inject
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.VtodoCache
@@ -62,24 +64,30 @@ class TaskDeleter @Inject constructor(
         refreshBroadcaster.broadcastRefresh()
     }
 
-    suspend fun delete(list: CaldavCalendar) = withContext(NonCancellable) {
-        vtodoCache.delete(list)
-        deletionDao.delete(
-            caldavCalendar = list,
-            cleanup = { taskCleanup.cleanup(it) }
-        )
-        tasksPreferences.delete(list.filterPreferencesKey())
-        refreshBroadcaster.broadcastRefresh()
+    suspend fun delete(list: CaldavCalendar) {
+        withContext(NonCancellable) {
+            vtodoCache.delete(list)
+            deletionDao.delete(
+                caldavCalendar = list,
+                cleanup = { taskCleanup.cleanup(it) }
+            )
+            tasksPreferences.delete(list.filterPreferencesKey())
+            refreshBroadcaster.broadcastRefresh()
+        }
+        currentCoroutineContext().ensureActive()
     }
 
-    suspend fun delete(account: CaldavAccount) = withContext(NonCancellable) {
-        vtodoCache.delete(account)
-        val calendars = deletionDao.delete(
-            caldavAccount = account,
-            cleanup = { taskCleanup.cleanup(it) }
-        )
-        calendars.forEach { tasksPreferences.delete(it.filterPreferencesKey()) }
-        refreshBroadcaster.broadcastRefresh()
+    suspend fun delete(account: CaldavAccount) {
+        withContext(NonCancellable) {
+            vtodoCache.delete(account)
+            val calendars = deletionDao.delete(
+                caldavAccount = account,
+                cleanup = { taskCleanup.cleanup(it) }
+            )
+            calendars.forEach { tasksPreferences.delete(it.filterPreferencesKey()) }
+            refreshBroadcaster.broadcastRefresh()
+        }
+        currentCoroutineContext().ensureActive()
     }
 
     suspend fun isDeleted(task: Long): Boolean = deletionDao.isDeleted(task)

@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 fun OpenTaskAccountSettingsDetail(
     pane: OpenTaskAccountSettingsPane,
     onNavigateBack: () -> Unit,
+    onUnsavedChanges: (Boolean) -> Unit = {},
 ) {
     val viewModel = koinViewModel<OpenTaskAccountViewModel>()
     LaunchedEffect(pane.accountId) { viewModel.setAccountId(pane.accountId) }
@@ -46,6 +47,7 @@ fun OpenTaskAccountSettingsDetail(
     val showServerType by viewModel.showServerType.collectAsState()
     val account by viewModel.account.collectAsState()
     val hasChanges by viewModel.hasChanges.collectAsState()
+    ReportUnsavedChanges(hasChanges, onUnsavedChanges)
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     val accountName = account?.name?.takeIf { it.isNotBlank() }
         ?: stringResource(Res.string.settings)

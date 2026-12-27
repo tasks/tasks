@@ -3,7 +3,7 @@ package org.tasks
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,8 +16,11 @@ fun rememberHeldPaneDirective(
     showing: Boolean,
 ): PaneScaffoldDirective {
     var held by remember { mutableStateOf(directive) }
-    LaunchedEffect(directive, showing) {
+    val wasShowing = remember { BooleanArray(1) { showing } }
+    val current = if (showing && wasShowing[0]) directive else held
+    SideEffect {
         if (showing) held = directive
+        wasShowing[0] = showing
     }
-    return held
+    return current
 }
