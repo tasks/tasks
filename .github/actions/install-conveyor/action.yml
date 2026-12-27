@@ -2,6 +2,9 @@ name: Install Conveyor
 description: Set up JDK, Gradle and Conveyor
 
 inputs:
+  cache-only:
+    description: Populate the distribution cache without installing Conveyor
+    default: 'false'
   version:
     description: Conveyor version
     default: "22.0"
@@ -13,14 +16,18 @@ runs:
   using: composite
   steps:
     - uses: ./.github/actions/setup-gradle
+      if: inputs.cache-only != 'true'
 
     - name: Cache Conveyor distribution
+      id: distribution
       uses: actions/cache@v6
       with:
+        lookup-only: ${{ inputs.cache-only }}
         path: ${{ runner.temp }}/conveyor.tar.gz
         key: conveyor-dist-${{ inputs.version }}-${{ inputs.sha256 }}
 
     - name: Download Conveyor
+      if: inputs.cache-only != 'true' || steps.distribution.outputs.cache-hit != 'true'
       shell: bash
       env:
         VERSION: ${{ inputs.version }}
@@ -36,10 +43,12 @@ runs:
         ls -l "$RUNNER_TEMP/conveyor.tar.gz"
 
     - name: Extract Conveyor
+      if: inputs.cache-only != 'true'
       shell: bash
       run: sudo tar xf "$RUNNER_TEMP/conveyor.tar.gz" -C /usr/local --strip-components=1
 
     - name: Linker JDK cache key
+      if: inputs.cache-only != 'true'
       id: linker-jdk
       shell: bash
       env:
@@ -51,6 +60,7 @@ runs:
         echo "key=conveyor-linker-jdk-$VERSION-jdk$jdk-$RUNNER_OS-$RUNNER_ARCH" >> "$GITHUB_OUTPUT"
 
     - name: Restore Conveyor linker JDK
+      if: inputs.cache-only != 'true'
       id: restore-linker-jdk
       uses: actions/cache/restore@v6
       with:
@@ -58,6 +68,7 @@ runs:
         key: ${{ steps.linker-jdk.outputs.key }}
 
     - name: Install Conveyor linker JDK
+      if: inputs.cache-only != 'true'
       shell: bash
       env:
         KEY: ${{ steps.linker-jdk.outputs.key }}
@@ -73,7 +84,7 @@ runs:
         fi
 
     - name: Foojay outage workaround
-      if: steps.restore-linker-jdk.outputs.cache-hit != 'true'
+      if: inputs.cache-only != 'true' && steps.restore-linker-jdk.outputs.cache-hit != 'true'
       shell: bash
       env:
         VERSION: ${{ inputs.version }}

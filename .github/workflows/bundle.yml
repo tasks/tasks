@@ -13,6 +13,25 @@ jobs:
   check:
     uses: ./.github/workflows/check.yml
 
+  # Warm the shared archive alongside desktop-jar. Desktop jobs still fetch on a miss.
+  cache-conveyor:
+    needs: [ check ]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions
+            scripts
+
+      - uses: ./.github/actions/install-conveyor
+        with:
+          cache-only: 'true'
+
   android:
     needs: [ check ]
     uses: ./.github/workflows/android.yml
