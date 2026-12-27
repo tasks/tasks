@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 fun LocalAccountSettingsDetail(
     pane: LocalAccountSettingsPane,
     onNavigateBack: () -> Unit,
+    onUnsavedChanges: (Boolean) -> Unit = {},
     onPurchase: () -> Unit,
     onSignIn: () -> Unit,
 ) {
@@ -47,6 +48,7 @@ fun LocalAccountSettingsDetail(
     val taskCount by viewModel.taskCount.collectAsState()
     val account by viewModel.account.collectAsState()
     val hasChanges by viewModel.hasChanges.collectAsState()
+    ReportUnsavedChanges(hasChanges, onUnsavedChanges)
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(

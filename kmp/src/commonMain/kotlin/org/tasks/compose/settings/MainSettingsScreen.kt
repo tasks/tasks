@@ -43,6 +43,9 @@ import tasks.kmp.generated.resources.works_with_tasks_description
 
 sealed interface SettingsPane : CommonParcelable
 
+@CommonParcelize
+data object SettingsHome : SettingsPane
+
 sealed class SettingsDestination(val titleRes: StringResource) : SettingsPane {
     @CommonParcelize
     data object LookAndFeel : SettingsDestination(Res.string.preferences_look_and_feel)
