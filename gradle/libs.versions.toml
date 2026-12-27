@@ -96,7 +96,7 @@ androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscree
 androidx-browser = { module = "androidx.browser:browser", version = "1.10.0" }
 androidx-xr-compose = { module = "androidx.xr.compose:compose", version = "1.0.0-rc01" }
 androidx-datastore = { module = "androidx.datastore:datastore-preferences", version = "1.2.1" }
-androidx-fragment-compose = { module = "androidx.fragment:fragment-compose", version = "1.9.1" }
+androidx-fragment-compose = { module = "androidx.fragment:fragment-compose", version = "1.9.2" }
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hilt" }
 androidx-hilt-navigation = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hilt" }
 androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hilt" }
