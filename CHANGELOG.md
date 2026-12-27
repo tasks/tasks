@@ -1,21 +1,4 @@
-### 15.16-beta02 (2026-12-26)
-
-Android:
-  * New task list toolbar
-
-Desktop:
-  * Add markdown toggle to Look & Feel settings
-
-Update translations:
-  * Chinese (Simplified) - Sketch6580
-  * Danish - @bargib
-  * Dutch - AlfredSpijker
-  * Estonian - Priit Jõerüüt
-  * French - @FlorianLeChat
-  * Korean - justcontributor
-  * Swedish - @bittin
-
-### 15.16-beta01 (2026-12-21)
+### 15.16 (2026-12-27)
 
 * New search experience on Android and desktop
   * Search finds tasks, lists, tags, filters, places, comments, and attachment
@@ -29,16 +12,23 @@ Update translations:
   * Case-insensitive search for more languages [#3619](https://github.com/tasks/tasks/issues/3619)
 
 Android:
+  * New task list toolbar
   * Fix crash on Vivo devices running Android 12 or 13
 
 Desktop:
   * Ctrl-K and Ctrl-F to open search - @repparw [#4904](https://github.com/tasks/tasks/pull/4904)
+  * Add markdown toggle to Look & Feel settings
 
 Update translations:
   * Brazilian Portuguese - @restlessSangoLeelo
+  * Chinese (Simplified) - Sketch6580
+  * Danish - @bargib
   * Dutch - AlfredSpijker
+  * Estonian - Priit Jõerüüt
   * French - @FlorianLeChat
-  * Swedish - Daniel Nylander
+  * Korean - justcontributor
+  * Swedish - Daniel Nylander, @bittin
+  * Turkish - @emintufan
 
 ### 15.15 (2026-12-20)
 
