@@ -4,11 +4,13 @@ import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -43,6 +45,8 @@ class SyncAdapters(
     private val refreshBroadcaster: RefreshBroadcaster,
     coroutineContext: CoroutineContext,
     private val debounceMs: Long = SYNC_DEBOUNCE_MS,
+    /** Emits when the drawer layout here changed and should sync (see DrawerLayoutSync). */
+    private val layoutChanges: Flow<*> = emptyFlow<Unit>(),
 ) {
     private val scope = CoroutineScope(coroutineContext + SupervisorJob())
 
@@ -79,6 +83,7 @@ class SyncAdapters(
             merge(
                 dirtyDao.hasDirtyTasks().filter { it }.map { SyncSource.TASK_CHANGE },
                 syncRequests.receiveAsFlow(),
+                layoutChanges.map { SyncSource.METADATA_CHANGE },
             )
                 .onEach { source -> pending.update { it.upgrade(source) } }
                 .debounce(debounceMs)

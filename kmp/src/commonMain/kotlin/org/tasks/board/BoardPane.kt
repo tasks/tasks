@@ -16,6 +16,7 @@ import org.tasks.compose.board.BoardScreen
 import org.tasks.compose.board.rememberBoardSettings
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.drawer.TaskListDrawer
+import org.tasks.filters.DrawerLayout
 import org.tasks.filters.Filter
 import org.tasks.filters.NavigationDrawerSubheader
 import org.tasks.filters.key
@@ -31,6 +32,7 @@ fun BoardPane(
     drawerState: DrawerViewModel.State,
     onQueryChange: (String) -> Unit,
     onToggleCollapsed: (NavigationDrawerSubheader) -> Unit,
+    onToggleGroup: (DrawerItem.Group) -> Unit,
     onFilterChange: (Filter) -> Unit,
     onBack: () -> Unit,
     editor: (@Composable (TaskEditDestination) -> Unit)?,
@@ -40,6 +42,10 @@ fun BoardPane(
     onErrorClick: () -> Unit = {},
     onNewTask: (() -> Unit)? = null,
     onSort: (() -> Unit)? = null,
+    onRenameGroup: (DrawerItem.Group, String) -> Unit = { _, _ -> },
+    onDeleteGroup: (DrawerItem.Group) -> Unit = {},
+    onMoveGroup: (DrawerItem.Group, Int) -> Unit = { _, _ -> },
+    onMoveLists: (String, DrawerLayout) -> Unit = { _, _ -> },
 ) {
     val boardStores = viewModel { BoardViewModelStores() }
     val boardOwner = remember(filter) { boardStores.owner(filter) }
@@ -83,6 +89,7 @@ fun BoardPane(
                             closePanel()
                         }
                         is DrawerItem.Header -> onToggleCollapsed(item.header)
+                        is DrawerItem.Group -> onToggleGroup(item)
                         is DrawerItem.SignIn -> {}
                     }
                 },
@@ -93,6 +100,10 @@ fun BoardPane(
                 },
                 onErrorClick = onErrorClick,
                 onSignIn = onSignIn,
+                onRenameGroup = onRenameGroup,
+                onDeleteGroup = onDeleteGroup,
+                onMoveGroup = onMoveGroup,
+                onMoveLists = onMoveLists,
                 listState = drawerListState,
             )
         },

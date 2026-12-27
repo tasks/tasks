@@ -20,12 +20,15 @@ import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.customize_drawer
 import tasks.kmp.generated.resources.customize_drawer_summary
 import tasks.kmp.generated.resources.drawer_filters
+import tasks.kmp.generated.resources.drawer_list_groups
 import tasks.kmp.generated.resources.drawer_places
 import tasks.kmp.generated.resources.drawer_tags
 import tasks.kmp.generated.resources.enabled
 import tasks.kmp.generated.resources.filter_recently_modified
 import tasks.kmp.generated.resources.hide_unused_places
 import tasks.kmp.generated.resources.hide_unused_tags
+import tasks.kmp.generated.resources.sync_list_groups
+import tasks.kmp.generated.resources.sync_list_groups_summary
 import tasks.kmp.generated.resources.today
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -48,6 +51,9 @@ fun NavigationDrawerScreen(
     onHideUnusedTags: (Boolean) -> Unit,
     onPlacesEnabled: (Boolean) -> Unit,
     onHideUnusedPlaces: (Boolean) -> Unit,
+    /** Null: not shown. */
+    syncListGroups: Boolean? = null,
+    onSyncListGroups: (Boolean) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -152,6 +158,21 @@ fun NavigationDrawerScreen(
                     checked = hideUnusedPlaces,
                     enabled = placesEnabled,
                     onCheckedChange = onHideUnusedPlaces,
+                )
+            }
+        }
+
+        if (syncListGroups != null) {
+            SectionHeader(
+                stringResource(Res.string.drawer_list_groups),
+                modifier = Modifier.padding(horizontal = SettingsContentPadding),
+            )
+            SettingsItemCard(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
+                SwitchPreferenceRow(
+                    title = stringResource(Res.string.sync_list_groups),
+                    summary = stringResource(Res.string.sync_list_groups_summary),
+                    checked = syncListGroups,
+                    onCheckedChange = onSyncListGroups,
                 )
             }
         }

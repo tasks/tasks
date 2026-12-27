@@ -26,6 +26,7 @@ import org.tasks.data.dao.DirtyDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavTask
+import org.tasks.filters.DrawerLayoutSync
 import org.tasks.resources.getString
 import org.tasks.service.TaskDeleter
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
@@ -42,6 +43,7 @@ class EtebaseSynchronizer @Inject constructor(
     private val iCal: iCalendar,
     private val vtodoCache: VtodoCache,
     private val reporting: Reporting,
+    private val layoutSync: DrawerLayoutSync? = null,
 ) {
     suspend fun sync(account: CaldavAccount, hasPro: Boolean) {
         Logger.d("EtebaseSynchronizer") { "Synchronizing $account" }
@@ -118,6 +120,10 @@ class EtebaseSynchronizer @Inject constructor(
             }
             fetchChanges(account, client, calendar, collection)
             pushLocalChanges(account, client, calendar, collection)
+        }
+        // the drawer layout (list groups, order) after the lists arrived; it never fails the account's sync
+        if (layoutSync?.sync(account.uuid!!, client.layoutRemote()) == true) {
+            refreshBroadcaster.broadcastRefresh()
         }
     }
 

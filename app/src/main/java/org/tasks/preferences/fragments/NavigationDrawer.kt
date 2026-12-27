@@ -20,6 +20,7 @@ import javax.inject.Inject
 class NavigationDrawer : Fragment() {
 
     @Inject lateinit var theme: Theme
+    @Inject lateinit var tasksPreferences: org.tasks.preferences.TasksPreferences
 
     private val viewModel: NavigationDrawerHiltViewModel by viewModels()
 
@@ -36,6 +37,7 @@ class NavigationDrawer : Fragment() {
                         Intent(requireContext(), NavigationDrawerCustomization::class.java)
                     )
                 },
+                preferences = tasksPreferences,
             )
         }
     }

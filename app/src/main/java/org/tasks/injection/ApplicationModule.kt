@@ -343,6 +343,13 @@ class ApplicationModule {
     )
 
     @Provides
+    @Singleton
+    fun providesDrawerLayoutSync(
+        tasksPreferences: TasksPreferences,
+        caldavDao: CaldavDao,
+    ) = org.tasks.filters.DrawerLayoutSync(tasksPreferences, caldavDao)
+
+    @Provides
     fun providesEtebaseClientProvider(
         @ApplicationContext context: Context,
         encryption: KeyStoreEncryption,
@@ -578,6 +585,7 @@ class ApplicationModule {
         openTaskDao: OpenTaskDao,
         tasksPreferences: TasksPreferences,
         refreshBroadcaster: RefreshBroadcaster,
+        layoutSync: org.tasks.filters.DrawerLayoutSync,
     ) = SyncAdapters(
         backgroundWork = backgroundWork,
         caldavDao = caldavDao,
@@ -586,6 +594,7 @@ class ApplicationModule {
         tasksPreferences = tasksPreferences,
         refreshBroadcaster = refreshBroadcaster,
         coroutineContext = Executors.newSingleThreadExecutor().asCoroutineDispatcher(),
+        layoutChanges = layoutSync.localChanges(),
     )
 
     @Provides

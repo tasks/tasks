@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
@@ -16,9 +17,14 @@ import org.tasks.sync.SyncSource
 
 class PreferencesSnapshot(private val preferences: Preferences) {
     fun <T> get(key: Preferences.Key<T>, defaultValue: T): T = preferences[key] ?: defaultValue
+
+    fun keyCount(): Int = preferences.asMap().size
 }
 
 class TasksPreferences(private val dataStore: DataStore<Preferences>) {
+
+    /** In-memory notes of the list group stores on these preferences. */
+    internal val listGroupSession = org.tasks.filters.ListGroupSession()
 
     suspend fun <T> get(key: Preferences.Key<T>, defaultValue: T): T =
         dataStore.data.map { it[key] }.firstOrNull() ?: defaultValue
@@ -53,6 +59,27 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
                 .forEach { prefs.remove(it) }
         }
     }
+
+    /** Read-modify-write in one edit; an empty result removes the key. */
+    suspend fun updateString(key: Preferences.Key<String>, transform: (String?) -> String) {
+        dataStore.edit { prefs ->
+            val value = transform(prefs[key])
+            if (value.isEmpty()) prefs.remove(key) else prefs[key] = value
+        }
+    }
+
+    fun stringsByPrefix(prefix: String): Flow<Map<String, String>> =
+        dataStore.data.map { it.stringsByPrefix(prefix) }.distinctUntilChanged()
+
+    suspend fun stringsByPrefixNow(prefix: String): Map<String, String> =
+        dataStore.data.first().stringsByPrefix(prefix)
+
+    private fun Preferences.stringsByPrefix(prefix: String): Map<String, String> =
+        asMap()
+            .filterKeys { it.name.startsWith(prefix) }
+            .entries
+            .mapNotNull { (key, value) -> (value as? String)?.let { key.name to it } }
+            .toMap()
 
     suspend fun setLongIf(
         key: Preferences.Key<Long>,
@@ -107,6 +134,8 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
 
     companion object {
         val collapseFilters = booleanPreferencesKey("drawer_collapse_filters")
+        /** Sync list groups and the drawer order with EteSync accounts. */
+        val syncListGroups = booleanPreferencesKey("sync_list_groups")
         val collapseTags = booleanPreferencesKey("drawer_collapse_tags")
         val showDebugFilters = booleanPreferencesKey("show_debug_filters")
         val debugPro = booleanPreferencesKey("debug_pro")
