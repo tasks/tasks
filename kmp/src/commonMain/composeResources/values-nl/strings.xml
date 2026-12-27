@@ -165,7 +165,6 @@
     <string name="url_required">URL vereist</string>
     <string name="username_required">Gebruikersnaam vereist</string>
     <string name="show_advanced_settings">Geavanceerde instellingen weergeven</string>
-    <string name="app_settings">App-instellingen</string>
     <string name="whats_new">Wat is nieuw</string>
     <string name="version_string">Versie %1$s</string>
     <string name="rate_tasks">Tasks waarderen</string>

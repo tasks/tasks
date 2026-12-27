@@ -41,6 +41,7 @@ import org.tasks.di.resetDirectories
 import org.tasks.extensions.closeQuietly
 import org.tasks.service.UpgradeState
 import org.tasks.sync.SyncAdapters
+import org.tasks.themes.TestTags
 
 /**
  * The button at the top of the sidebar collapses it to the rail and expands it again. In the
@@ -82,7 +83,7 @@ class SidebarToggleTest {
 
     @Test
     fun theSidebarButtonCollapsesAndExpandsTheSidebar() = runApp(DpSize(1280.dp, 800.dp)) {
-        onNodeWithTag(SIDEBAR_TOGGLE_TAG).assertIsDisplayed()
+        onNodeWithTag(TestTags.SIDEBAR_TOGGLE).assertIsDisplayed()
         onNodeWithContentDescription(COLLAPSE).performClick()
         waitUntil(timeoutMillis = TIMEOUT) { exists(hasContentDescription(EXPAND)) }
         // Still there in the rail.

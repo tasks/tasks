@@ -36,7 +36,7 @@ import org.tasks.kmp.org.tasks.compose.rememberImeState
 
 class ClassicTaskListPane : TaskListPane {
     @Composable
-    override fun Content(filter: Filter, actions: TaskListPaneActions, modifier: Modifier) {
+    override fun Content(filter: Filter, actions: TaskListPaneActions, showMenuButton: Boolean, modifier: Modifier) {
         val activity = LocalActivity.current as ComponentActivity
         val mainViewModel = hiltViewModel<MainActivityViewModel>(viewModelStoreOwner = activity)
         val taskRequests = koinInject<TaskRequests>()
@@ -69,7 +69,6 @@ class ClassicTaskListPane : TaskListPane {
                     currentActions.onSearchClick()
                 }
             }
-            launch { mainViewModel.openSettings.collect { currentActions.onSettingsClick() } }
         }
 
         val systemBars = WindowInsets.systemBars.asPaddingValues()
@@ -96,6 +95,9 @@ class ClassicTaskListPane : TaskListPane {
             }
             LaunchedEffect(fragment.value, insets) {
                 fragment.value?.applyInsets(insets)
+            }
+            LaunchedEffect(fragment.value, showMenuButton) {
+                fragment.value?.setMenuButtonVisible(showMenuButton)
             }
         }
     }

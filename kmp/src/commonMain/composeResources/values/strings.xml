@@ -340,7 +340,6 @@
     <string name="unlock_pro_step_1">Open Tasks.org on your phone</string>
     <string name="unlock_pro_step_2">Tap into '%1$s', then tap '%2$s'</string>
     <string name="unlock_pro_step_3">Tap '%1$s'</string>
-    <string name="app_settings">App settings</string>
     <string name="done">Done</string>
     <string name="retry">Retry</string>
     <string name="qr_code">QR Code</string>

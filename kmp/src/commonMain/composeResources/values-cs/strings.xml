@@ -201,7 +201,6 @@
     <string name="username_required">Zadejte uživatelské jméno</string>
     <string name="sign_in_subtitle">Již máte předplatné nebo jste pozvaným hostem?</string>
     <string name="show_advanced_settings">Zobrazit pokročilé možnosti</string>
-    <string name="app_settings">Nastavení aplikace</string>
     <string name="logout_confirmation">Odhlásit se z %1$s?</string>
     <string name="caldav_server_owncloud">ownCloud</string>
     <string name="caldav_server_sabredav">sabre/dav</string>

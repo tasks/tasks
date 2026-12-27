@@ -186,7 +186,6 @@
     <string name="username_required">Felhasználónév szükséges</string>
     <string name="sign_in_subtitle">Már előfizettél vagy meghívtak, mint vendéget?</string>
     <string name="show_advanced_settings">Haladó beállítások mutatása</string>
-    <string name="app_settings">Alkalmazás beállításai</string>
     <string name="whats_new">Újdonságok</string>
     <string name="version_string">Verzió %1$s</string>
     <string name="blog_notifications">Blog értesítések</string>

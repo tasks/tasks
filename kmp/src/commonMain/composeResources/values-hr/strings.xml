@@ -185,7 +185,6 @@
     <string name="username_required">Korisničko ime je obavezno</string>
     <string name="sign_in_subtitle">Već jesi pretplatnik ili pozvani gost?</string>
     <string name="show_advanced_settings">Pokaži napredne postavke</string>
-    <string name="app_settings">Postavke aplikacije</string>
     <string name="whats_new">Nedavne promjene</string>
     <string name="version_string">Verzija %1$s</string>
     <string name="rate_tasks">Ocijeni Tasks</string>

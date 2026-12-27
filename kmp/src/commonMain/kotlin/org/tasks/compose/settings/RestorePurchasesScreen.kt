@@ -82,7 +82,7 @@ import org.tasks.billing.StatusResult
 import org.tasks.kmp.formatNumber
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.app_settings
+import tasks.kmp.generated.resources.settings
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.done
 import tasks.kmp.generated.resources.error_contact_support
@@ -695,7 +695,7 @@ private fun QrInstructions() {
             2,
             stringResource(
                 Res.string.unlock_pro_step_2,
-                stringResource(Res.string.app_settings),
+                stringResource(Res.string.settings),
                 stringResource(Res.string.link_desktop),
             )
         )

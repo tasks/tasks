@@ -188,7 +188,6 @@
     <string name="username_required">Nome utente obbligatorio</string>
     <string name="sign_in_subtitle">Sei già abbonato o sei stato invitato?</string>
     <string name="show_advanced_settings">Mostra impostazioni avanzate</string>
-    <string name="app_settings">Impostazioni app</string>
     <string name="whats_new">Novità</string>
     <string name="version_string">Versione %1$s</string>
     <string name="blog_notifications">Notifiche del blog</string>

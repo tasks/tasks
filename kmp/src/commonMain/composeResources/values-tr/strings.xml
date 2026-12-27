@@ -199,7 +199,6 @@
     <string name="username_required">Kullanıcı adı gerekli</string>
     <string name="sign_in_subtitle">Halihazırda abone ya da davetli konuk musunuz?</string>
     <string name="show_advanced_settings">Gelişmiş ayarları göster</string>
-    <string name="app_settings">Uygulama ayarları</string>
     <string name="logout_confirmation">%1$s oturumu kapatılsın mı?</string>
     <string name="caldav_server_owncloud">ownCloud</string>
     <string name="caldav_server_sabredav">sabre/dav</string>

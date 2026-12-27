@@ -154,7 +154,6 @@
     <string name="url_required">الرابط مطلوب</string>
     <string name="username_required">اسم المستعمل مطلوب</string>
     <string name="show_advanced_settings">عرض الإعدادات المتقدمة</string>
-    <string name="app_settings">إعدادات التطبيق</string>
     <string name="whats_new">ما الجديد</string>
     <string name="version_string">نسخة %1$s</string>
     <string name="rate_tasks">قيّم تاسكس</string>

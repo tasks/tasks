@@ -179,7 +179,6 @@
     <string name="username_required">Потребителското име е задължително</string>
     <string name="sign_in_subtitle">Имате абонамент или покана?</string>
     <string name="show_advanced_settings">Разширени настройки</string>
-    <string name="app_settings">Настройки на приложението</string>
     <string name="whats_new">Какво е новото</string>
     <string name="version_string">Издание %1$s</string>
     <string name="blog_notifications">Известия от блога</string>

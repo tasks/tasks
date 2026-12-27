@@ -141,7 +141,6 @@
     <string name="url_required">Yêu cầu URL</string>
     <string name="username_required">Yêu cầu tên người dùng</string>
     <string name="show_advanced_settings">Hiện cài đặt nâng cao</string>
-    <string name="app_settings">Cài đặt ứng dụng</string>
     <string name="whats_new">Có gì mới</string>
     <string name="version_string">Phiên bản %1$s</string>
     <string name="rate_tasks">Đánh giá Tasks</string>

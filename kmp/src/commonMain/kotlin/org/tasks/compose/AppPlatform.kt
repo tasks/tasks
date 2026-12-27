@@ -60,7 +60,7 @@ private val notImporting: StateFlow<Boolean> = MutableStateFlow(false)
 
 interface TaskListPane {
     @Composable
-    fun Content(filter: Filter, actions: TaskListPaneActions, modifier: Modifier)
+    fun Content(filter: Filter, actions: TaskListPaneActions, showMenuButton: Boolean, modifier: Modifier)
 }
 
 class TaskListPaneActions(
@@ -69,7 +69,6 @@ class TaskListPaneActions(
     val onOpenTask: (TaskEditDestination) -> Unit,
     val onBoardClick: () -> Unit,
     val onSearchClick: () -> Unit,
-    val onSettingsClick: () -> Unit,
 )
 
 interface TaskEditPane {

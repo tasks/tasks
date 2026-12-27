@@ -198,7 +198,6 @@
     <string name="username_required">ユーザー名が必要です</string>
     <string name="sign_in_subtitle">すでに購読しているか、招待されたゲストですか？</string>
     <string name="show_advanced_settings">詳細な設定を表示</string>
-    <string name="app_settings">アプリ設定</string>
     <string name="whats_new">更新情報</string>
     <string name="version_string">バージョン %1$s</string>
     <string name="blog_notifications">ブログ通知</string>

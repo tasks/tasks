@@ -5,6 +5,7 @@
  */
 package com.todoroo.astrid.activity
 
+import android.graphics.drawable.Drawable
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity.RESULT_OK
@@ -25,7 +26,6 @@ import android.view.ViewGroup.LAYOUT_DIRECTION_LTR
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.content.res.AppCompatResources.getDrawable
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
@@ -145,7 +145,6 @@ import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.TasksBuildConfig
 import org.tasks.preferences.Device
-import org.tasks.preferences.MainPreferences
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.ResourceResolver.getData
 import org.tasks.resources.getString
@@ -229,6 +228,8 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private var mode: ActionMode? = null
     lateinit var themeColor: ThemeColor
     private var onClickMenu: () -> Unit = {}
+    private var showMenuButton = true
+    private var menuIcon: Drawable? = null
     private var toolbarContentColor = 0
     private var floatingToolbarSlots = 0
     private var floatingToolbarSlotWidth = 0
@@ -243,10 +244,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
         finishActionMode()
     }
-    private val settingsLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        (activity as? MainActivity)?.restartActivity()
-    }
-
     private val sortRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
@@ -338,6 +335,17 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
 
     fun setNavigationClickListener(onClick: () -> Unit) {
         onClickMenu = onClick
+    }
+
+    fun setMenuButtonVisible(visible: Boolean) {
+        showMenuButton = visible
+        if (this::binding.isInitialized) {
+            applyMenuButton()
+        }
+    }
+
+    private fun applyMenuButton() {
+        binding.floatingToolbarMenu.navigationIcon = menuIcon.takeIf { showMenuButton }
     }
 
     @SuppressLint("PrivateResource")
@@ -489,7 +497,8 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         toolbarContentColor = contentColor(toolbarContainer)
         binding.floatingToolbar.backgroundTintList = ColorStateList.valueOf(toolbarContainer)
         with (binding.floatingToolbarMenu) {
-            navigationIcon = navigationIcon?.mutate()?.apply { setTint(toolbarContentColor) }
+            menuIcon = (menuIcon ?: navigationIcon)?.mutate()?.apply { setTint(toolbarContentColor) }
+            applyMenuButton()
             setOnMenuItemClickListener(this@TaskListFragment)
             setNavigationOnClickListener {
                 activity?.hideKeyboard()
@@ -710,7 +719,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private fun setupToolbarMenu() {
         val toolbar = binding.toolbar
         toolbar.setOnMenuItemClickListener(this)
-        toolbar.overflowIcon = getDrawable(requireContext(), R.drawable.ic_outline_settings_24px)
         val menu = toolbar.menu
         menu.clear()
         toolbar.inflateMenu(R.menu.menu_task_list_fragment_top)
@@ -727,6 +735,18 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             val board = menu.findItem(R.id.menu_board).setVisible(true)
             lifecycleScope.launch { board.title = getString(Res.string.board) }
         }
+        val collapse = menu.findItem(R.id.menu_collapse_subtasks)
+        val expand = menu.findItem(R.id.menu_expand_subtasks)
+        if (!filter.supportsSubtasks() || taskAdapter.supportsAstridSorting()) {
+            collapse.isVisible = false
+            expand.isVisible = false
+        } else {
+            lifecycleScope.launch {
+                collapse.title = getString(Res.string.collapse_subtasks)
+                expand.title = getString(Res.string.expand_subtasks)
+            }
+        }
+        menu.findItem(R.id.menu_clear_completed).isVisible = filter.isWritable
     }
 
     private fun setupBottomAppBarMenu() {
@@ -742,19 +762,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             sortMenu.isEnabled = false
             sortMenu.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         }
-        val collapse = menu.findItem(R.id.menu_collapse_subtasks)
-        val expand = menu.findItem(R.id.menu_expand_subtasks)
-        if (!filter.supportsSubtasks() || taskAdapter.supportsAstridSorting()) {
-            collapse.isVisible = false
-            expand.isVisible = false
-        } else {
-            lifecycleScope.launch {
-                collapse.title = getString(Res.string.collapse_subtasks)
-                expand.title = getString(Res.string.expand_subtasks)
-            }
-        }
         menu.findItem(R.id.menu_voice_add).isVisible = device.voiceInputAvailable() && filter.isWritable
-        menu.findItem(R.id.menu_clear_completed).isVisible = filter.isWritable
         menu.forEach { it.icon = it.icon?.mutate()?.apply { setTint(toolbarContentColor) } }
         appBar.overflowIcon = appBar.overflowIcon?.mutate()?.apply { setTint(toolbarContentColor) }
         floatingToolbarSlots = floatingToolbarActions().size
@@ -813,10 +821,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                     mainViewModel.setTask(null)
                     mainViewModel.openBoard()
                 }
-                true
-            }
-            R.id.menu_settings -> {
-                settingsLauncher.launch(Intent(context, MainPreferences::class.java))
                 true
             }
             R.id.menu_search -> {

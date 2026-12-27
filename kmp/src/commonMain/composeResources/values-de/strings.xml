@@ -189,7 +189,6 @@
     <string name="username_required">Benutzername benötigt</string>
     <string name="sign_in_subtitle">Schon abonniert oder als Gast eingeladen worden?</string>
     <string name="show_advanced_settings">Erweiterte Einstellungen anzeigen</string>
-    <string name="app_settings">App-Einstellungen</string>
     <string name="whats_new">Was gibt's Neues</string>
     <string name="version_string">Version %1$s</string>
     <string name="blog_notifications">Blog-Benachrichtigungen</string>

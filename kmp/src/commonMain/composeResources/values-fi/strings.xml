@@ -162,7 +162,6 @@
     <string name="url_required">URL vaaditaan</string>
     <string name="username_required">Käyttäjänimi vaaditaan</string>
     <string name="show_advanced_settings">Näytä lisäasetukset</string>
-    <string name="app_settings">Sovellusasetukset</string>
     <string name="whats_new">Mitä uutta</string>
     <string name="version_string">Versio %1$s</string>
     <string name="rate_tasks">Arvostele Tasks</string>
