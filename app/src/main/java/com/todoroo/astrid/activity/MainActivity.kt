@@ -184,6 +184,7 @@ class MainActivity : AppCompatActivity() {
     private var upgrading = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        intent?.removeUntrustedExtras(this)
         upgrading = applicationContext.upgradeState.isUpgrading
         super.onCreate(if (upgrading) null else savedInstanceState)
         theme.themeBase.set(this)
@@ -728,6 +729,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
+        intent.removeUntrustedExtras(this)
         super.onNewIntent(intent)
         setIntent(intent)
         logIntent("onNewIntent")

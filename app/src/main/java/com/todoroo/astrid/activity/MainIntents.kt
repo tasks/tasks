@@ -1,7 +1,10 @@
 package com.todoroo.astrid.activity
 
 import android.app.Activity
+import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import androidx.core.content.IntentCompat.getParcelableExtra
 import com.todoroo.astrid.activity.MainActivity.Companion.CREATE_SOURCE
 import com.todoroo.astrid.activity.MainActivity.Companion.CREATE_TASK
@@ -65,6 +68,38 @@ fun Activity.finishIfOpenedForTask() {
         }
     }
 }
+
+private const val EXTRA_CALLER_TOKEN = "caller_token"
+private const val ACTION_CALLER_TOKEN = "org.tasks.CALLER_TOKEN"
+
+fun Intent.markInternal(context: Context): Intent =
+    putExtra(EXTRA_CALLER_TOKEN, callerToken(context))
+
+fun Intent.removeUntrustedExtras(context: Context) {
+    val token = runCatching {
+        getParcelableExtra(this, EXTRA_CALLER_TOKEN, PendingIntent::class.java)
+    }.getOrNull()
+    if (token != null && token == callerToken(context)) {
+        return
+    }
+    if (extras == null) {
+        return
+    }
+    val loadFilter = runCatching { getStringExtra(LOAD_FILTER) }.getOrNull()
+    val createTask = runCatching { hasExtra(CREATE_TASK) }.getOrDefault(false)
+    replaceExtras(Bundle().apply {
+        loadFilter?.let { putString(LOAD_FILTER, it) }
+        if (createTask) putLong(CREATE_TASK, 0L)
+    })
+}
+
+private fun callerToken(context: Context): PendingIntent =
+    PendingIntent.getBroadcast(
+        context,
+        0,
+        Intent(ACTION_CALLER_TOKEN).setPackage(context.packageName),
+        PendingIntent.FLAG_IMMUTABLE,
+    )
 
 internal fun Intent.consume(extra: String): Boolean =
     getBooleanExtra(extra, false).also {

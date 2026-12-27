@@ -1,6 +1,8 @@
 package com.todoroo.astrid.activity
 
+import android.app.PendingIntent
 import android.content.Intent
+import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,6 +14,7 @@ import org.mockito.kotlin.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.tasks.data.entity.Task
+import org.tasks.filters.FilterImpl
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -42,5 +45,106 @@ class MainIntentsTest {
 
         assertTrue(intents.addAccount(intent))
         assertFalse(intents.addAccount(intent))
+    }
+
+    @Test
+    fun untrustedTaskAndFilterAreDropped() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val intent = Intent()
+            .putExtra(MainActivity.OPEN_TASK, Task(id = 42L))
+            .putExtra(MainActivity.OPEN_FILTER, FilterImpl(sql = "SELECT 1"))
+
+        intent.removeUntrustedExtras(context)
+
+        assertFalse(intent.hasExtra(MainActivity.OPEN_TASK))
+        assertFalse(intent.hasExtra(MainActivity.OPEN_FILTER))
+    }
+
+    @Test
+    fun markedTaskAndFilterAreKept() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val intent = Intent()
+            .putExtra(MainActivity.OPEN_TASK, Task(id = 42L))
+            .putExtra(MainActivity.OPEN_FILTER, FilterImpl(sql = "SELECT 1"))
+            .markInternal(context)
+
+        intent.removeUntrustedExtras(context)
+
+        assertTrue(intent.hasExtra(MainActivity.OPEN_TASK))
+        assertTrue(intent.hasExtra(MainActivity.OPEN_FILTER))
+    }
+
+    @Test
+    fun untrustedEditorTaskIsDropped() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val intent = Intent().putExtra("extra_task", Task(id = 42L))
+
+        intent.removeUntrustedExtras(context)
+
+        assertFalse(intent.hasExtra("extra_task"))
+    }
+
+    @Test
+    fun otherTasksPendingIntentIsNotATrustedToken() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val other = PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_MUTABLE,
+        )
+        val intent = Intent()
+            .putExtra("caller_token", other)
+            .putExtra(MainActivity.OPEN_TASK, Task(id = 42L))
+
+        intent.removeUntrustedExtras(context)
+
+        assertFalse(intent.hasExtra(MainActivity.OPEN_TASK))
+    }
+
+    @Test
+    fun untrustedImportIsDropped() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val intent = Intent().putExtra("import_uri", "content://evil/backup.json")
+
+        intent.removeUntrustedExtras(context)
+
+        assertFalse(intent.hasExtra("import_uri"))
+    }
+
+    @Test
+    fun untrustedShortcutExtrasAreKept() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val intent = Intent()
+            .putExtra(MainActivity.LOAD_FILTER, "1:2")
+            .putExtra(MainActivity.CREATE_TASK, "0")
+
+        intent.removeUntrustedExtras(context)
+
+        assertTrue(intent.hasExtra(MainActivity.LOAD_FILTER))
+        assertTrue(intent.hasExtra(MainActivity.CREATE_TASK))
+    }
+
+    @Test
+    fun untrustedCreateSourceIsDropped() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val intent = Intent()
+            .putExtra(MainActivity.CREATE_TASK, "0")
+            .putExtra(MainActivity.CREATE_SOURCE, "anything")
+
+        intent.removeUntrustedExtras(context)
+
+        assertTrue(intent.hasExtra(MainActivity.CREATE_TASK))
+        assertFalse(intent.hasExtra(MainActivity.CREATE_SOURCE))
+    }
+
+    @Test
+    fun untrustedLoadFilterMustBeAString() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val intent = Intent().putExtra(MainActivity.LOAD_FILTER, 1)
+
+        intent.removeUntrustedExtras(context)
+
+        assertFalse(intent.hasExtra(MainActivity.LOAD_FILTER))
     }
 }
