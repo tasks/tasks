@@ -31,6 +31,7 @@ fun BoardPane(
     drawerState: DrawerViewModel.State,
     onQueryChange: (String) -> Unit,
     onToggleCollapsed: (NavigationDrawerSubheader) -> Unit,
+    onToggleGroup: (DrawerItem.Group) -> Unit,
     onFilterChange: (Filter) -> Unit,
     onBack: () -> Unit,
     editor: (@Composable (TaskEditDestination) -> Unit)?,
@@ -40,6 +41,9 @@ fun BoardPane(
     onErrorClick: () -> Unit = {},
     onNewTask: (() -> Unit)? = null,
     onSort: (() -> Unit)? = null,
+    onRenameGroup: (DrawerItem.Group, String) -> Unit = { _, _ -> },
+    onDeleteGroup: (DrawerItem.Group) -> Unit = {},
+    onMoveGroup: (DrawerItem.Group, Int) -> Unit = { _, _ -> },
 ) {
     val boardStores = viewModel { BoardViewModelStores() }
     val boardOwner = remember(filter) { boardStores.owner(filter) }
@@ -83,6 +87,7 @@ fun BoardPane(
                             closePanel()
                         }
                         is DrawerItem.Header -> onToggleCollapsed(item.header)
+                        is DrawerItem.Group -> onToggleGroup(item)
                         is DrawerItem.SignIn -> {}
                     }
                 },
@@ -93,6 +98,9 @@ fun BoardPane(
                 },
                 onErrorClick = onErrorClick,
                 onSignIn = onSignIn,
+                onRenameGroup = onRenameGroup,
+                onDeleteGroup = onDeleteGroup,
+                onMoveGroup = onMoveGroup,
                 listState = drawerListState,
             )
         },

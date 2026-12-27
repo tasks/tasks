@@ -69,7 +69,11 @@ import org.tasks.db.Migrations.withoutFrom
 import org.tasks.extensions.forEach
 import org.tasks.extensions.jsonString
 import org.tasks.filters.FilterCriteriaProvider
+import org.tasks.filters.ListGroupStore
+import org.tasks.filters.decodeListGroupsBackup
+import org.tasks.filters.importBackup
 import org.tasks.preferences.Preferences
+import org.tasks.preferences.TasksPreferences
 import timber.log.Timber
 import java.io.IOException
 import java.io.InputStream
@@ -96,6 +100,7 @@ class TasksJsonImporter @Inject constructor(
     private val filterCriteriaProvider: FilterCriteriaProvider,
     private val firebase: Firebase,
     private val upgrade_15_10: Upgrade_15_10,
+    private val tasksPreferences: TasksPreferences,
 ) {
     suspend fun importTasks(
         context: Context,
@@ -118,8 +123,10 @@ class TasksJsonImporter @Inject constructor(
         val result = ImportResult()
         val accountUuidMap = mutableMapOf<String, String>()
         val calendarUuidMap = mutableMapOf<String, String>()
+        val listGroups = StringBuilder()
         try {
-            val version = importMetadata(context, inputStreamProvider, accountUuidMap, calendarUuidMap)
+            val version = importMetadata(context, inputStreamProvider, accountUuidMap, calendarUuidMap, listGroups)
+            importListGroups(listGroups.toString(), accountUuidMap, calendarUuidMap)
             importTasks(context, inputStreamProvider, onProgress, version, result, calendarUuidMap)
             if (version < Upgrader.V8_2) {
                 val themeIndex = preferences.getInt(R.string.p_theme_color, 7)
@@ -169,6 +176,7 @@ class TasksJsonImporter @Inject constructor(
         inputStreamProvider: () -> InputStream,
         accountUuidMap: MutableMap<String, String>,
         calendarUuidMap: MutableMap<String, String>,
+        listGroups: StringBuilder,
     ): Int {
         val `is` = inputStreamProvider()
         val bufferedReader = `is`.bufferedReader(Charsets.UTF_8)
@@ -267,6 +275,7 @@ class TasksJsonImporter @Inject constructor(
                                     )
                                 }
                             }
+                            "listGroups" -> listGroups.append(reader.jsonString())
                             "taskListMetadata" -> reader.forEach<TaskListMetadata> { tlm ->
                                 val id = tlm.filter.takeIf { it?.isNotBlank() == true } ?: tlm.tagUuid!!
                                 if (taskListMetadataDao.fetchByTagOrFilter(id) == null) {
@@ -587,6 +596,41 @@ class TasksJsonImporter @Inject constructor(
         } catch (e: Exception) {
             Timber.e(e, "Failed to read status from backup vtodo")
             null
+        }
+    }
+
+    /**
+     * Drawer list groups. Accounts and lists are found the same way the backup's calendars were
+     * just imported (account uuid through [accountUuidMap], calendar uuid through [calendarUuidMap],
+     * else the list's url in that account). Never fails the import.
+     */
+    private suspend fun importListGroups(
+        value: String,
+        accountUuidMap: Map<String, String>,
+        calendarUuidMap: Map<String, String>,
+    ) {
+        if (value.isBlank()) return
+        try {
+            val result = ListGroupStore(tasksPreferences).importBackup(
+                backup = decodeListGroupsBackup(value),
+                resolveAccount = { uuid ->
+                    caldavDao.getAccountByUuid(accountUuidMap[uuid] ?: uuid)?.uuid
+                },
+                resolveCalendar = { account, calendar, url ->
+                    caldavDao.getCalendarByUuid(calendarUuidMap[calendar] ?: calendar)
+                        ?.takeIf { it.account == account }
+                        ?.uuid
+                        ?: url
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { caldavDao.getCalendarByUrl(account, it) }
+                            ?.uuid
+                },
+            )
+            Timber.d("Imported list groups: $result")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.e(e, "Skipping list groups")
         }
     }
 

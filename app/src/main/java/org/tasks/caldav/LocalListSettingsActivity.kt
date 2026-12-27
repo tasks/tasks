@@ -27,7 +27,9 @@ import org.tasks.compose.settings.ListSettingsScreen
 import org.tasks.compose.settings.addShortcutCallback
 import org.tasks.compose.settings.addWidgetCallback
 import org.tasks.compose.settings.setReloadResult
+import org.tasks.filters.ListGroupStore
 import org.tasks.preferences.DefaultFilterProvider
+import org.tasks.preferences.TasksPreferences
 import org.tasks.themes.TasksTheme
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.add_account
@@ -42,6 +44,7 @@ class LocalListSettingsActivity : AppCompatActivity() {
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var shortcutManager: ShortcutManager
+    @Inject lateinit var tasksPreferences: TasksPreferences
 
     private val viewModel: LocalListSettingsHiltViewModel by viewModels()
 
@@ -92,6 +95,7 @@ class LocalListSettingsActivity : AppCompatActivity() {
                     },
                     onAddShortcut = remember { addShortcutCallback(viewModel.state::value, primaryColor, defaultFilterProvider, firebase, shortcutManager) { onSaved -> viewModel.save(onDismiss = { viewModel.state.value.calendar?.let(onSaved) }, onComplete = { _, calendar -> onSaved(calendar) }) } },
                     onAddWidget = remember { addWidgetCallback(viewModel.state::value, defaultFilterProvider, firebase) { onSaved -> viewModel.save(onDismiss = { viewModel.state.value.calendar?.let(onSaved) }, onComplete = { _, calendar -> onSaved(calendar) }) } },
+                    listGroups = remember { ListGroupStore(tasksPreferences) },
                     headerContent = {
                         AnimatedBanner(
                             visible = bannerVisible,

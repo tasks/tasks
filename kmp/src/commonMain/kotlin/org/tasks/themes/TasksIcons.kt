@@ -15,6 +15,7 @@ object TasksIcons {
     const val CLEAR = "clear"
     const val ADD = "add"
     const val EDIT = "edit"
+    const val FOLDER = "folder"
     const val WARNING = "warning"
     const val FORMAT_QUOTE = "format_quote"
     const val DELETE = "delete"

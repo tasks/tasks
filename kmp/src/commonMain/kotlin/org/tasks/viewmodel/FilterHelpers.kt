@@ -49,15 +49,18 @@ internal suspend fun Filter.toDrawerItem(
     icon = resolveIcon(purchaseState),
     color = if (purchaseState.purchasedThemes() || ColorProvider.isFreeColor(tint)) tint else 0,
     adjustColor = tint != 0,
-    count = count.takeIf { it != NO_COUNT } ?: try {
+    count = drawerCount(taskDao),
+    selected = selectedFilter?.let { areItemsTheSame(it) } ?: false,
+    shareCount = if (this is CaldavFilter) principals else 0,
+    filter = this,
+)
+
+internal suspend fun Filter.drawerCount(taskDao: TaskDao): Int =
+    count.takeIf { it != NO_COUNT } ?: try {
         taskDao.count(this)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         Logger.e(e, tag = "FilterHelpers") { "Failed to count tasks" }
         0
-    },
-    selected = selectedFilter?.let { areItemsTheSame(it) } ?: false,
-    shareCount = if (this is CaldavFilter) principals else 0,
-    filter = this,
-)
+    }
