@@ -6,6 +6,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doSuspendableAnswer
@@ -26,14 +27,16 @@ class TaskDeleterCancellationTest : DatabaseTest() {
         onBlocking { delete(any<CaldavAccount>()) } doSuspendableAnswer { pause() }
         onBlocking { delete(any<CaldavCalendar>()) } doSuspendableAnswer { pause() }
     }
-    private val taskDeleter = TaskDeleter(
+    private val taskDeleter = newDeleter(object : TaskCleanup {})
+
+    private fun newDeleter(cleanup: TaskCleanup) = TaskDeleter(
         deletionDao = db.deletionDao(),
         taskDao = db.taskDao(),
         caldavDao = caldavDao,
         refreshBroadcaster = mock(),
         vtodoCache = vtodoCache,
         tasksPreferences = TasksPreferences(InMemoryDataStore()),
-        taskCleanup = object : TaskCleanup {},
+        taskCleanup = cleanup,
     )
 
     @Test
@@ -42,6 +45,22 @@ class TaskDeleterCancellationTest : DatabaseTest() {
 
         cancelPartway { taskDeleter.delete(account) }
 
+        assertNull(caldavDao.getAccount(account.id))
+    }
+
+    @Test
+    fun cancellingDuringDisconnectStillFinishesAccountDeletion() = runBlocking {
+        val account = insertAccount()
+        var disconnected = false
+        val deleter = newDeleter(object : TaskCleanup {
+            override suspend fun disconnect(account: CaldavAccount) {
+                pause()
+                disconnected = true
+            }
+        })
+
+        assertFalse(cancelPartway { deleter.delete(account) })
+        assertTrue(disconnected)
         assertNull(caldavDao.getAccount(account.id))
     }
 
