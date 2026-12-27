@@ -62,7 +62,7 @@ class TaskDeleter @Inject constructor(
         refreshBroadcaster.broadcastRefresh()
     }
 
-    suspend fun delete(list: CaldavCalendar) {
+    suspend fun delete(list: CaldavCalendar) = withContext(NonCancellable) {
         vtodoCache.delete(list)
         deletionDao.delete(
             caldavCalendar = list,
@@ -72,7 +72,7 @@ class TaskDeleter @Inject constructor(
         refreshBroadcaster.broadcastRefresh()
     }
 
-    suspend fun delete(account: CaldavAccount) {
+    suspend fun delete(account: CaldavAccount) = withContext(NonCancellable) {
         vtodoCache.delete(account)
         val calendars = deletionDao.delete(
             caldavAccount = account,
