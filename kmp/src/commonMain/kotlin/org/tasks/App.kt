@@ -27,6 +27,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -114,6 +115,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -320,6 +322,8 @@ import tasks.kmp.generated.resources.local_list_title
 import tasks.kmp.generated.resources.not_available_desktop
 import tasks.kmp.generated.resources.resize_panes
 import tasks.kmp.generated.resources.settings
+import tasks.kmp.generated.resources.sidebar_collapse
+import tasks.kmp.generated.resources.sidebar_expand
 import tasks.kmp.generated.resources.url_sponsor
 import kotlin.math.roundToInt
 
@@ -1048,6 +1052,7 @@ fun App(
                 showSidebar = showSidebar,
                 canExpandSidebar = canExpandSidebar,
                 visible = showChrome,
+                onToggleSidebar = onMenuClick,
                 onDrawerItemClick = onDrawerItemClick,
                 onAddClick = onAddClick,
             ) {
@@ -1848,6 +1853,8 @@ private fun TaskListChrome(
     /** False where the window is too narrow to hold an expanded sidebar beside the panes. */
     canExpandSidebar: Boolean,
     visible: Boolean,
+    /** The sidebar's own expand/collapse button; the same action as the toolbar's menu button. */
+    onToggleSidebar: () -> Unit,
     onDrawerItemClick: (DrawerItem) -> Unit,
     onAddClick: (DrawerItem.Header) -> Unit,
     onCloudSignIn: () -> Unit,
@@ -1930,42 +1937,51 @@ private fun TaskListChrome(
                 enter = expandHorizontally(),
                 exit = shrinkHorizontally(),
             ) {
-                Box(
+                Column(
                     modifier = Modifier
                         .width(sidebarWidth + cutoutPadding)
                         .padding(start = cutoutPadding),
                 ) {
-                    TaskListDrawer(
-                        drawerOpen = true,
-                        drawerState = drawerState,
-                        onQueryChange = { drawerViewModel?.setMenuQuery(it) },
-                        onClick = onDrawerItemClick,
-                        onAddClick = onAddClick,
-                        onErrorClick = onSyncErrorClick,
-                        onSignIn = onCloudSignIn,
+                    // Always on screen, in the rail too: the toolbar's menu button is the only
+                    // other way to expand the sidebar again, and it lives inside the task list
+                    // pane, so it is gone whenever that pane is.
+                    SidebarToggle(
                         expanded = sidebarExpanded,
-                        onExpandDrawer = {
-                            // Expanding is impossible in this window, so the rail's own
-                            // affordances fall back to the modal drawer too.
-                            if (canExpandSidebar) {
-                                onSetSidebarExpanded(true)
-                            } else {
-                                scope.launch { materialDrawerState.open() }
-                            }
-                        },
-                        listState = sidebarListState,
-                        searchButtonInset = SearchButtonInset,
-                        showSearchButton = false,
+                        onClick = onToggleSidebar,
                     )
-                    val sidebarScrimColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
-                    StatusBarScrim(
-                        color = sidebarScrimColor,
-                        modifier = Modifier.align(Alignment.TopCenter),
-                    )
-                    NavigationBarScrim(
-                        color = sidebarScrimColor,
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                    )
+                    Box(modifier = Modifier.weight(1f)) {
+                        TaskListDrawer(
+                            drawerOpen = true,
+                            drawerState = drawerState,
+                            onQueryChange = { drawerViewModel?.setMenuQuery(it) },
+                            onClick = onDrawerItemClick,
+                            onAddClick = onAddClick,
+                            onErrorClick = onSyncErrorClick,
+                            onSignIn = onCloudSignIn,
+                            expanded = sidebarExpanded,
+                            onExpandDrawer = {
+                                // Expanding is impossible in this window, so the rail's own
+                                // affordances fall back to the modal drawer too.
+                                if (canExpandSidebar) {
+                                    onSetSidebarExpanded(true)
+                                } else {
+                                    scope.launch { materialDrawerState.open() }
+                                }
+                            },
+                            listState = sidebarListState,
+                            searchButtonInset = SearchButtonInset,
+                            showSearchButton = false,
+                        )
+                        val sidebarScrimColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
+                        StatusBarScrim(
+                            color = sidebarScrimColor,
+                            modifier = Modifier.align(Alignment.TopCenter),
+                        )
+                        NavigationBarScrim(
+                            color = sidebarScrimColor,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
                 }
             }
             if (showSidebar && sidebarExpanded) {
@@ -2375,6 +2391,29 @@ private fun List<NavKey>.isAddingAccount(): Boolean = any {
 private val TaskListPaneMinWidth = 280.dp
 private val TaskEditPaneMinWidth = 360.dp
 private val SidebarMinWidth = 200.dp
+
+/** Expand/collapse button at the top of the sidebar, lined up with the rail's icons. */
+@Composable
+private fun SidebarToggle(
+    expanded: Boolean,
+    onClick: () -> Unit,
+) {
+    val label = stringResource(if (expanded) Res.string.sidebar_collapse else Res.string.sidebar_expand)
+    Box(
+        modifier = Modifier
+            .padding(start = DrawerItemInset + 4.dp, top = 8.dp)
+            .testTag(SIDEBAR_TOGGLE_TAG),
+    ) {
+        TooltipIconButton(tooltip = label, onClick = onClick) {
+            SymbolIcon(
+                name = if (expanded) TasksIcons.MENU_OPEN else TasksIcons.MENU,
+                contentDescription = label,
+            )
+        }
+    }
+}
+
+const val SIDEBAR_TOGGLE_TAG = "sidebar_toggle"
 private val SidebarRailWidth = 72.dp
 
 private val PanelGutterWidth = 24.dp
