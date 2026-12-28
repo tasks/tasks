@@ -72,7 +72,10 @@ fun Activity.finishIfOpenedForTask() {
 private const val EXTRA_CALLER_TOKEN = "caller_token"
 private const val ACTION_CALLER_TOKEN = "org.tasks.CALLER_TOKEN"
 
-fun Intent.markInternal(context: Context): Intent =
+fun MainActivity.Companion.intent(context: Context): Intent =
+    Intent(context, MainActivity::class.java).markInternal(context)
+
+private fun Intent.markInternal(context: Context): Intent =
     putExtra(EXTRA_CALLER_TOKEN, callerToken(context))
 
 fun Intent.removeUntrustedExtras(context: Context) {

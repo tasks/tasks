@@ -63,10 +63,9 @@ class MainIntentsTest {
     @Test
     fun markedTaskAndFilterAreKept() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val intent = Intent()
+        val intent = MainActivity.intent(context)
             .putExtra(MainActivity.OPEN_TASK, Task(id = 42L))
             .putExtra(MainActivity.OPEN_FILTER, FilterImpl(sql = "SELECT 1"))
-            .markInternal(context)
 
         intent.removeUntrustedExtras(context)
 
