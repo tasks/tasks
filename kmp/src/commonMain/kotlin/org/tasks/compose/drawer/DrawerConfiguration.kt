@@ -5,6 +5,9 @@ interface DrawerConfiguration {
     val filtersEnabled: Boolean
         get() = true
 
+    val listsEnabled: Boolean
+        get() = true
+
     val placesEnabled: Boolean
         get() = true
 

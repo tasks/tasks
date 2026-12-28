@@ -22,7 +22,7 @@ class FilterSearch @Inject constructor(
         }
         val matches = terms.associateWith { searchDao.matches(it) }
         return filterProvider
-            .searchableFilters()
+            .searchableFilters(matches.values)
             .map { filter -> filter to matches.count { (term, ids) -> filter.matches(term, ids) } }
             .filter { (_, count) -> count > 0 }
             .sortedByDescending { (_, count) -> count }

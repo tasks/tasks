@@ -4,21 +4,30 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.mock
+import org.mockito.stubbing.Answer
 import org.tasks.InMemoryDataStore
 import org.tasks.TaskListTest
 import org.tasks.compose.drawer.DrawerConfiguration
+import org.tasks.data.dao.CaldavDao
+import org.tasks.data.dao.LocationDao
+import org.tasks.data.dao.TagDataDao
 import org.tasks.data.entity.Place
 import org.tasks.data.entity.TagData
 import org.tasks.preferences.TasksPreferences
 
 class FilterSearchTest : TaskListTest() {
-    private fun filterSearch(configuration: DrawerConfiguration = object : DrawerConfiguration {}) = FilterSearch(
+    private fun filterSearch(
+        configuration: DrawerConfiguration = object : DrawerConfiguration {},
+        tags: TagDataDao = db.tagDataDao(),
+        places: LocationDao = db.locationDao(),
+        lists: CaldavDao = caldavDao,
+    ) = FilterSearch(
         filterProvider = FilterProvider(
             filterDao = db.filterDao(),
-            tagDataDao = db.tagDataDao(),
-            caldavDao = caldavDao,
+            tagDataDao = tags,
+            caldavDao = lists,
             configuration = configuration,
-            locationDao = db.locationDao(),
+            locationDao = places,
             taskDao = taskDao,
             tasksPreferences = TasksPreferences(InMemoryDataStore()),
             purchaseState = mock(),
@@ -32,6 +41,37 @@ class FilterSearchTest : TaskListTest() {
         query: String,
         configuration: DrawerConfiguration = object : DrawerConfiguration {},
     ) = filterSearch(configuration).search(query).map { it.filter }
+
+    private inline fun <reified T : Any> unusedDao(): T =
+        mock(defaultAnswer = Answer { throw AssertionError("Unexpected query ${it.method.name}") })
+
+    @Test
+    fun skipsCountsForCategoriesWithoutMatches() = runBlocking {
+        val search = filterSearch(tags = unusedDao(), places = unusedDao(), lists = unusedDao())
+
+        assertEquals(listOf(TodayFilter::class), search.search("today").map { it.filter::class })
+    }
+
+    @Test
+    fun tagMatchDoesNotLoadPlacesOrLists() = runBlocking {
+        db.tagDataDao().insert(TagData(name = "Travel"))
+        val search = filterSearch(places = unusedDao(), lists = unusedDao())
+
+        assertEquals(listOf("Travel"), search.search("travel").map { it.title })
+    }
+
+    @Test
+    fun keepsCategoriesMatchedByDifferentWords() = runBlocking {
+        db.tagDataDao().insert(TagData(name = "Travel"))
+        db.locationDao().insert(Place(name = "Office"))
+        caldavDao.update(caldavDao.getCalendar(CALENDAR)!!.copy(name = "Family"))
+        newTask("Call")
+
+        val results = filterSearch().search("travel office family")
+
+        assertEquals(listOf("Travel", "Office", "Family"), results.map { it.title })
+        assertEquals(listOf(0, 0, 1), results.map { it.count })
+    }
 
     @Test
     fun findsEachKindByName() = runBlocking {

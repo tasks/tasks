@@ -10,6 +10,7 @@ import org.tasks.data.TagFilters
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.FilterDao
 import org.tasks.data.dao.LocationDao
+import org.tasks.data.dao.SearchDao
 import org.tasks.data.dao.TagDataDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.composeIcon
@@ -80,12 +81,16 @@ class FilterProvider @Inject constructor(
         getAllFilters(showCreate = false, hideUnused = false, forceExpand = true)
             .filterIsInstance<Filter>()
 
-    suspend fun searchableFilters(): List<Filter> =
+    suspend fun searchableFilters(matches: Collection<SearchDao.Matches>): List<Filter> =
         FilterProvider(
             filterDao = filterDao,
             tagDataDao = tagDataDao,
             caldavDao = caldavDao,
-            configuration = object : DrawerConfiguration {},
+            configuration = object : DrawerConfiguration {
+                override val listsEnabled = matches.any { it.lists.isNotEmpty() }
+                override val tagsEnabled = matches.any { it.tags.isNotEmpty() }
+                override val placesEnabled = matches.any { it.places.isNotEmpty() }
+            },
             locationDao = locationDao,
             taskDao = taskDao,
             tasksPreferences = tasksPreferences,
@@ -239,7 +244,7 @@ class FilterProvider @Inject constructor(
                     .plus(addFilters(showCreate, showBuiltIn, forceExpand))
                     .plus(addTags(showCreate, hideUnused, forceExpand))
                     .plus(addPlaces(showCreate, hideUnused, forceExpand))
-                    .plus(caldavFilters(showCreateList, forceExpand, showSignIn))
+                    .plus(if (configuration.listsEnabled) caldavFilters(showCreateList, forceExpand, showSignIn) else emptyList())
                     .toList()
                     .plusAllIf(TasksBuildConfig.DEBUG) { getDebugFilters() }
 
