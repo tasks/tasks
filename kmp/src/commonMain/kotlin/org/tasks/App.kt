@@ -622,17 +622,11 @@ fun App(
                 paneExpansionState.setFirstPaneWidth(with(density) { listPaneWidth.roundToPx() })
             }
             val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
-            val windowPaneDirective = remember(windowAdaptiveInfo, twoPaneLayout) {
+            val paneDirective = remember(windowAdaptiveInfo, twoPaneLayout) {
                 val directive = calculatePaneScaffoldDirective(windowAdaptiveInfo)
                     .copy(horizontalPartitionSpacerSize = PanelGutterWidth)
                 directive.copy(maxHorizontalPartitions = if (twoPaneLayout) 2 else 1)
             }
-            val paneDirective = rememberHeldPaneDirective(
-                directive = windowPaneDirective,
-                showing = backStack.lastOrNull().let {
-                    it.isTaskListPane || it is TaskEditDestination
-                },
-            )
             val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
                 directive = paneDirective,
                 paneExpansionState = paneExpansionState,
