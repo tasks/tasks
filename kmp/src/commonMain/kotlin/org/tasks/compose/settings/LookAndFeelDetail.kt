@@ -40,6 +40,9 @@ import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.preferences_look_and_feel
 import tasks.kmp.generated.resources.url_translations
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.material3.ScaffoldDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,6 +62,9 @@ fun LookAndFeelDetail(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.preferences_look_and_feel)) },

@@ -325,7 +325,7 @@ class TaskEditViewModel(
                 // row yet: the nav host builds this editor before it disposes the one it replaces.
                 // Asked for first, so it runs while this reads preferences.
                 pendingSaves.flushPending(saveKey)
-                // Read before waiting. This has nothing to do with the row, and on composeApp it is
+                // Read before waiting. This has nothing to do with the row, and on desktop and iOS it is
                 // an unbounded DataStore read - holding a task's save lock across it blocks the
                 // departing editor's teardown save, on desktop past the shutdown timeout, which
                 // loses the edit outright.

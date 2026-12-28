@@ -28,6 +28,8 @@ import org.tasks.analytics.Firebase
 import org.tasks.analytics.Reporting
 import org.tasks.audio.SoundPlayer
 import org.tasks.auth.DeviceGoogleTasksSignIn
+import org.tasks.ForegroundActivity
+import org.tasks.sync.microsoft.MicrosoftSignIn
 import org.tasks.auth.OAuthSignInHandler
 import org.tasks.auth.PurchaseClaim
 import org.tasks.auth.SchemeRedirect
@@ -434,6 +436,8 @@ class ApplicationModule {
         googleAccountPicker: GoogleAccountPicker,
         caldavDao: CaldavDao,
         firebase: Firebase,
+        microsoftSignIn: MicrosoftSignIn,
+        foregroundActivity: ForegroundActivity,
     ): SignInHandler = OAuthSignInHandler(
         signIn = signIn,
         oauthPlatforms = setOf(Platform.TASKS_ORG),
@@ -444,6 +448,7 @@ class ApplicationModule {
                 analytics = firebase,
                 authorizedOnAccountChosen = true,
             ),
+            Platform.MICROSOFT to microsoftSignIn.from(foregroundActivity::awaitResumed),
         ),
     )
 

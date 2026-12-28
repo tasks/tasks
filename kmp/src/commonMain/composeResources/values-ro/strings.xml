@@ -151,7 +151,6 @@
     <string name="url_required">URL necesar</string>
     <string name="username_required">Nume de utilizator necesar</string>
     <string name="show_advanced_settings">Afișează setările avansate</string>
-    <string name="app_settings">Setările aplicației</string>
     <string name="whats_new">Ce este nou</string>
     <string name="version_string">Versiunea %1$s</string>
     <string name="rate_tasks">Evaluează Tasks (sarcini)</string>

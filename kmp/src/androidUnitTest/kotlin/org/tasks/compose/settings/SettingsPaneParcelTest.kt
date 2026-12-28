@@ -34,6 +34,7 @@ class SettingsPaneParcelTest {
         private const val KEY = "pane"
 
         private val panes = listOf<SettingsPane>(
+            SettingsHome,
             SettingsDestination.LookAndFeel,
             SettingsDestination.Notifications,
             SettingsDestination.TaskDefaults,

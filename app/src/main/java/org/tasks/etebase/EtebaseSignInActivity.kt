@@ -9,11 +9,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.collectAsState
@@ -54,6 +57,8 @@ class EtebaseSignInActivity : ComponentActivity() {
                 var showDiscardDialog by remember { mutableStateOf(false) }
 
                 Scaffold(
+                    contentWindowInsets = ScaffoldDefaults.contentWindowInsets
+                        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
                     topBar = {
                         TopAppBar(
                             title = { Text(stringResource(Res.string.add_account)) },

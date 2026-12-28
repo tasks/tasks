@@ -25,12 +25,17 @@ import org.tasks.viewmodel.LocalAccountViewModel
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.local_lists
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.MaterialTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocalAccountSettingsDetail(
     pane: LocalAccountSettingsPane,
     onNavigateBack: () -> Unit,
+    onUnsavedChanges: (Boolean) -> Unit = {},
     onPurchase: () -> Unit,
     onSignIn: () -> Unit,
 ) {
@@ -43,9 +48,13 @@ fun LocalAccountSettingsDetail(
     val taskCount by viewModel.taskCount.collectAsState()
     val account by viewModel.account.collectAsState()
     val hasChanges by viewModel.hasChanges.collectAsState()
+    ReportUnsavedChanges(hasChanges, onUnsavedChanges)
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         topBar = {
             TopAppBar(
                 title = {

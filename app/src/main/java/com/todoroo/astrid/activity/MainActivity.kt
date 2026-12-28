@@ -6,10 +6,12 @@
 package com.todoroo.astrid.activity
 
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.board.BoardEditViewModelFactory
 import org.tasks.board.BoardRoute
 import org.tasks.board.BoardViewModelFactory
+import org.tasks.compose.LocalMarkdownEnabled
 import org.tasks.compose.BoardDestination
 import org.tasks.compose.SearchDestination
 import org.tasks.compose.chips.ChipDataProvider
@@ -39,6 +41,8 @@ import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -180,6 +184,7 @@ class MainActivity : AppCompatActivity() {
     private var upgrading = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        intent?.removeUntrustedExtras(this)
         upgrading = applicationContext.upgradeState.isUpgrading
         super.onCreate(if (upgrading) null else savedInstanceState)
         theme.themeBase.set(this)
@@ -209,489 +214,491 @@ class MainActivity : AppCompatActivity() {
         )
 
         setContent {
-            XrContent {
-                TasksTheme(
-                    theme = theme.themeBase.index,
-                    primary = theme.themeColor.primaryColor,
-                ) {
-                    val navController = rememberNavController()
-                        .also { this@MainActivity.navController = it }
-                    LaunchedEffect(navController) {
-                        viewModel.openBoard.collect {
-                            navController.navigate(BoardDestination) { launchSingleTop = true }
-                        }
-                    }
-                    LaunchedEffect(navController) {
-                        viewModel.openSearch.collect {
-                            firebase.logEvent(AnalyticsEvents.SEARCH)
-                            actionMode?.finish()
-                            actionMode = null
-                            navController.navigate(SearchDestination) { launchSingleTop = true }
-                        }
-                    }
-                    val hasAccount = viewModel
-                        .accountExists
-                        .collectAsStateWithLifecycle(null)
-                        .value
-                    val currentTosVersion = firebase.getTosVersion()
-                    val acceptedTosVersion by tasksPreferences
-                        .flow(TasksPreferences.acceptedTosVersion, 0)
-                        .collectAsStateWithLifecycle(0)
-                    val needsTosAcceptance = acceptedTosVersion < currentTosVersion &&
-                            (IS_GOOGLE_PLAY || inventory.hasTasksAccount)
-                    suspend fun setAcceptedTosVersion(version: Int) {
-                        tasksPreferences.set(TasksPreferences.acceptedTosVersion, version)
-                    }
-                    val tosUpdateDialog: @Composable () -> Unit = {
-                        if (needsTosAcceptance) {
-                            TosUpdateDialog(
-                                isUpdate = acceptedTosVersion > 0,
-                                onAccept = {
-                                    lifecycleScope.launch {
-                                        firebase.logEvent(R.string.event_accept_tos_update)
-                                        setAcceptedTosVersion(currentTosVersion)
-                                        workManager.sync(SyncSource.ACCOUNT_ADDED)
-                                    }
-                                },
-                                onExit = { finish() },
-                                openUrl = { openUri(it) }
-                            )
-                        }
-                    }
-
-                    val currentEnv by tasksPreferences
-                        .flow(TasksPreferences.serverEnvironment, TasksServerEnvironment.ENV_PRODUCTION)
-                        .collectAsStateWithLifecycle(TasksServerEnvironment.ENV_PRODUCTION)
-
-                    val needsCloudOnboarding by viewModel.needsCloudOnboarding
-                        .collectAsStateWithLifecycle(null)
-                    val importViewModel: ImportTasksViewModel = hiltViewModel()
-                    val importState by importViewModel.state.collectAsStateWithLifecycle()
-                    val isImporting = importState !is ImportTasksViewModel.ImportState.Idle
-                    LaunchedEffect(needsCloudOnboarding, hasAccount, isImporting) {
-                        Timber.d("hasAccount=$hasAccount isImporting=$isImporting needsCloudOnboarding=$needsCloudOnboarding")
-                        val routing =
-                            viewModel.routeOnboarding(hasAccount, needsCloudOnboarding, isImporting)
-                        when (val navigation = routing.navigation) {
-                            is OnboardingNavigation.Push ->
-                                navController.navigate(navigation.screen.destination)
-                            is OnboardingNavigation.ClearBackStack ->
-                                navController.navigateClearingBackStack(navigation.screen.destination)
-                            null -> Unit
-                        }
-                        if (routing.logOnboardingComplete) {
-                            viewModel.logOnboardingComplete()
-                        }
-                        routing.ready?.let {
-                            if (it && !isReady) {
-                                Timber.d("Releasing splash screen")
-                            }
-                            isReady = it
-                        }
-                    }
-
-                    LifecycleResumeEffect(Unit) {
-                        if (mainIntents.addAccount(intent)) {
-                            navController.navigate(AddAccountDestination)
-                        }
-                        onPauseOrDispose {}
-                    }
-
-                    NavHost(
-                        navController = navController,
-                        startDestination = HomeDestination,
+            val markdownEnabled by remember { preferences.lookAndFeelChanges().map { it.markdown } }
+                .collectAsStateWithLifecycle(preferences.markdown)
+            CompositionLocalProvider(LocalMarkdownEnabled provides markdownEnabled) {
+                XrContent {
+                    TasksTheme(
+                        theme = theme.themeBase.index,
+                        primary = theme.themeColor.primaryColor,
                     ) {
-                        composable<BoardDestination> { backStackEntry ->
-                            if (hasAccount != true) {
-                                return@composable
+                        val navController = rememberNavController()
+                            .also { this@MainActivity.navController = it }
+                        LaunchedEffect(navController) {
+                            viewModel.openBoard.collect {
+                                navController.navigate(BoardDestination) { launchSingleTop = true }
                             }
-                            tosUpdateDialog()
-                            val state = viewModel.state.collectAsStateWithLifecycle().value
-                            val addToDrawer = rememberDrawerAddHandler(
-                                viewModel = viewModel,
-                                showNewFilterDialog = ::showNewFilterDialog,
-                            )
-                            BoardRoute(
-                                filter = state.filter,
-                                drawerViewModel = viewModel.drawerViewModel,
-                                openTask = state.task,
-                                onFilterChange = { viewModel.setFilter(it) },
-                                onTaskOpened = {
-                                    intent.removeExtra(REMOVE_TASK)
-                                    intent.removeExtra(FINISH_AFFINITY)
-                                    viewModel.setTask(null)
-                                },
-                                onBack = { navController.popBackStackIfCurrent(backStackEntry) },
-                                onAddClick = addToDrawer,
-                                onSignIn = {
-                                    startActivity(
-                                        Intent(this@MainActivity, SignInActivity::class.java)
-                                            .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_DRAWER)
-                                    )
-                                },
-                                onErrorClick = {
-                                    startActivity(Intent(this@MainActivity, MainPreferences::class.java))
-                                },
-                                onNewTask = { firebase.addTask("board") },
-                                accountForNewList = viewModel::accountForNewList,
-                                boardViewModelFactory = boardViewModelFactory,
-                                editViewModelFactory = boardEditViewModelFactory,
-                                editDependencies = taskEditDependencies,
-                                tasksPreferences = tasksPreferences,
-                                pendingSaves = pendingSaves,
-                                treeRegistry = subtaskTrees,
-                                caldavDao = caldavDao,
-                                newListAccounts = viewModel,
-                            )
                         }
-                        composable<SearchDestination> { backStackEntry ->
-                            if (hasAccount != true) {
-                                return@composable
+                        LaunchedEffect(navController) {
+                            viewModel.openSearch.collect {
+                                firebase.logEvent(AnalyticsEvents.SEARCH)
+                                finishActionMode()
+                                navController.navigate(SearchDestination) { launchSingleTop = true }
                             }
-                            val state = viewModel.state.collectAsStateWithLifecycle().value
-                            SearchRoute(
-                                scope = state.filter,
-                                task = state.task,
-                                chipDataProvider = chipDataProvider,
-                                subtaskTrees = subtaskTrees,
-                                onTaskClick = {
-                                    intent.removeExtra(REMOVE_TASK)
-                                    intent.removeExtra(FINISH_AFFINITY)
-                                    viewModel.setTask(it)
-                                },
-                                onCompleteTask = { firebase.completeTask("search") },
-                                onFilterClick = { filter ->
-                                    lifecycleScope.launch {
-                                        closeTask()
-                                        viewModel.setFilter(filter)
-                                        navController.popBackStackIfCurrent(backStackEntry)
-                                    }
-                                },
-                                onBack = {
-                                    lifecycleScope.launch {
-                                        closeTask()
-                                        navController.popBackStackIfCurrent(backStackEntry)
-                                    }
-                                },
-                                onCreateTask = ::createTaskFromSearch,
-                            )
                         }
-                        composable<WelcomeDestination> {
-                            LaunchedEffect(Unit) {
-                                firebase.logEvent(R.string.event_screen_welcome)
-                            }
-                            WelcomeScreen(
-                                importViewModel = importViewModel,
-                                filePickerIntent = FileHelper.newFilePickerIntent(
-                                    this@MainActivity,
-                                    preferences.backupDirectory
-                                ),
-                                onBack = { finish() },
-                                onSignIn = {
-                                    lifecycleScope.launch {
-                                        if (IS_GOOGLE_PLAY) {
-                                            firebase.logEvent(R.string.event_accept_tos)
-                                            setAcceptedTosVersion(currentTosVersion)
-                                        }
-                                        navController.navigate(AddAccountDestination)
-                                    }
-                                },
-                                onContinueWithoutSync = {
-                                    lifecycleScope.launch {
-                                        if (IS_GOOGLE_PLAY) {
-                                            firebase.logEvent(R.string.event_accept_tos)
-                                            setAcceptedTosVersion(currentTosVersion)
-                                        }
-                                        firebase.logEvent(R.string.event_add_account, R.string.param_source to "onboarding", R.string.param_selection to "local")
-                                        firebase.logEvent(R.string.event_sync_add_account, R.string.param_type to Constants.SYNC_TYPE_LOCAL)
-                                        caldavDao.newLocalAccount()
-                                    }
-                                },
-                                onImportBackup = {
-                                    lifecycleScope.launch {
-                                        if (IS_GOOGLE_PLAY) {
-                                            firebase.logEvent(R.string.event_accept_tos)
-                                            setAcceptedTosVersion(currentTosVersion)
-                                        }
-                                        firebase.logEvent(
-                                            R.string.event_add_account,
-                                            R.string.param_source to "onboarding",
-                                            R.string.param_selection to "import_backup"
-                                        )
-                                    }
-                                },
-                                openLegalUrl = { url -> openUri(url) },
-                                environments = serverEnvironment.environments,
-                                currentEnvironment = currentEnv,
-                                onSelectEnvironment = { env ->
-                                    lifecycleScope.launch {
-                                        serverEnvironment.setEnvironment(env)
-                                    }
-                                },
-                            )
+                        val hasAccount = viewModel
+                            .accountExists
+                            .collectAsStateWithLifecycle(null)
+                            .value
+                        val currentTosVersion = firebase.getTosVersion()
+                        val acceptedTosVersion by tasksPreferences
+                            .flow(TasksPreferences.acceptedTosVersion, 0)
+                            .collectAsStateWithLifecycle(0)
+                        val needsTosAcceptance = acceptedTosVersion < currentTosVersion &&
+                                (IS_GOOGLE_PLAY || inventory.hasTasksAccount)
+                        suspend fun setAcceptedTosVersion(version: Int) {
+                            tasksPreferences.set(TasksPreferences.acceptedTosVersion, version)
                         }
-                        composable<AddAccountDestination> { backStackEntry ->
-                            LaunchedEffect(Unit) {
-                                firebase.logEvent(R.string.event_screen_add_account)
-                            }
-                            val addAccountViewModel: AddAccountViewModel = hiltViewModel()
-                            val microsoftVM: MicrosoftSignInViewModel = hiltViewModel()
-                            LaunchedEffect(Unit) {
-                                addAccountViewModel.accountAdded.collect {
-                                    navController.popBackStackIfCurrent(backStackEntry)
-                                }
-                            }
-                            val syncLauncher =
-                                rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-                                    if (result.resultCode != RESULT_OK) {
-                                        result.data
-                                            ?.getStringExtra(GtasksLoginActivity.EXTRA_ERROR)
-                                            ?.let { toast(it) }
-                                    }
-                                }
-                            var pendingPlatform by rememberSaveable { mutableStateOf<String?>(null) }
-                            val purchased by backStackEntry.savedStateHandle
-                                .getStateFlow("purchased", false)
-                                .collectAsStateWithLifecycle()
-                            fun doSignIn(platform: Platform) {
-                                when (platform) {
-                                    Platform.TASKS_ORG ->
-                                        syncLauncher.launch(
-                                            Intent(this@MainActivity, SignInActivity::class.java)
-                                                .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ADD_ACCOUNT)
-                                        )
-
-                                    Platform.GOOGLE_TASKS ->
-                                        syncLauncher.launch(
-                                            Intent(this@MainActivity, GtasksLoginActivity::class.java)
-                                        )
-
-                                    Platform.MICROSOFT ->
-                                        microsoftVM.signIn(this@MainActivity)
-
-                                    Platform.CALDAV ->
-                                        syncLauncher.launch(
-                                            Intent(this@MainActivity, CaldavSignInActivity::class.java)
-                                        )
-
-                                    Platform.ETEBASE ->
-                                        syncLauncher.launch(
-                                            Intent(this@MainActivity, EtebaseSignInActivity::class.java)
-                                        )
-
-                                    else -> throw IllegalArgumentException()
-                                }
-                            }
-                            fun doOpenUrl(platform: Platform) = openUrl(platform)
-                            fun requirePurchase(platform: Platform, nameYourPrice: Boolean = true) {
-                                pendingPlatform = platform.name
-                                navController.navigate(
-                                    PurchaseDestination(
-                                        nameYourPrice = nameYourPrice,
-                                        source = platform.name,
-                                    )
+                        val tosUpdateDialog: @Composable () -> Unit = {
+                            if (needsTosAcceptance) {
+                                TosUpdateDialog(
+                                    isUpdate = acceptedTosVersion > 0,
+                                    onAccept = {
+                                        lifecycleScope.launch {
+                                            firebase.logEvent(R.string.event_accept_tos_update)
+                                            setAcceptedTosVersion(currentTosVersion)
+                                            workManager.sync(SyncSource.ACCOUNT_ADDED)
+                                        }
+                                    },
+                                    onExit = { finish() },
+                                    openUrl = { openUri(it) }
                                 )
                             }
-                            LaunchedEffect(purchased) {
-                                if (purchased) {
-                                    backStackEntry.savedStateHandle["purchased"] = false
-                                    pendingPlatform?.let { name ->
-                                        pendingPlatform = null
-                                        val platform = Platform.valueOf(name)
-                                        when (platform) {
-                                            Platform.CALDAV,
-                                            Platform.ETEBASE -> doSignIn(platform)
-                                            Platform.DAVX5 -> doOpenUrl(platform)
-                                            Platform.TASKS_ORG,
-                                            Platform.GOOGLE_TASKS,
-                                            Platform.MICROSOFT -> {}
-                                        }
-                                    }
-                                }
-                            }
-                            MicrosoftSignInDialogs(microsoftVM)
-                            AddAccountScreenWrapper(
-                                configuration = configuration,
-                                hasTasksAccount = addAccountViewModel.hasTasksAccount,
-                                hasPro = addAccountViewModel.hasPro,
-                                needsConsent = acceptedTosVersion < currentTosVersion,
-                                onBack = { navController.popBackStack() },
-                                signIn = { platform ->
-                                    firebase.logEvent(R.string.event_add_account, R.string.param_source to "onboarding", R.string.param_selection to platform)
-                                    when (platform) {
-                                        Platform.TASKS_ORG -> {
-                                            if (inventory.hasTasksSubscription) {
-                                                doSignIn(platform)
-                                            } else {
-                                                syncLauncher.launch(
-                                                    Intent(this@MainActivity, PurchaseActivity::class.java)
-                                                        .putExtra(PurchaseActivity.EXTRA_NAME_YOUR_PRICE, false)
-                                                        .putExtra(PurchaseActivity.EXTRA_SOURCE, Platform.TASKS_ORG.name)
-                                                )
-                                            }
-                                        }
-                                        Platform.CALDAV, Platform.ETEBASE -> {
-                                            if (inventory.hasPro) {
-                                                doSignIn(platform)
-                                            } else {
-                                                requirePurchase(platform)
-                                            }
-                                        }
-                                        else -> doSignIn(platform)
-                                    }
-                                },
-                                openUrl = { platform ->
-                                    firebase.logEvent(R.string.event_add_account, R.string.param_source to "onboarding", R.string.param_selection to platform.name)
-                                    when (platform) {
-                                        Platform.DAVX5 -> {
-                                            if (inventory.hasPro) {
-                                                doOpenUrl(platform)
-                                            } else {
-                                                requirePurchase(platform)
-                                            }
-                                        }
-                                        else -> doOpenUrl(platform)
-                                    }
-                                },
-                                openLegalUrl = { openUri(it) },
-                                onConsent = { setAcceptedTosVersion(currentTosVersion) },
-                                onNameYourPriceInfo = {
-                                    firebase.logEvent(R.string.event_onboarding_name_your_price)
-                                },
-                            )
                         }
-                        composable<PurchaseDestination> { entry ->
-                            val destination = entry.toRoute<PurchaseDestination>()
-                            Paywall(
-                                nameYourPrice = destination.nameYourPrice,
-                                source = destination.source,
-                                configuration = configuration,
-                                inventory = inventory,
-                                subscriptionProvider = subscriptionProvider,
-                                stripePurchases = stripePurchases.get(),
-                                storeBillingProvider = storeBillingProvider,
-                                gitHubSponsorClient = gitHubSponsorClient,
-                                firebase = firebase,
-                                completion = paywallCompletion,
-                                tasksPreferences = tasksPreferences,
-                                onBack = { navController.popBackStack() },
-                                onPurchased = {
-                                    navController.previousBackStackEntry
-                                        ?.savedStateHandle
-                                        ?.set("purchased", true)
-                                    navController.popBackStack()
-                                },
-                            )
-                        }
-                        composable<SubscriptionOnboardingDestination> {
-                            LaunchedEffect(Unit) {
-                                Timber.d("CloudOnboarding: SubscriptionOnboardingDestination entered")
-                            }
-                            val onboardingViewModel: SubscriptionOnboardingHiltViewModel = hiltViewModel()
-                            val step by onboardingViewModel.step.collectAsStateWithLifecycle()
-                            LaunchedEffect(step) {
-                                Timber.d("CloudOnboarding: step=$step")
-                            }
-                            val currentStep = step ?: return@composable
-                            val createListLauncher = rememberLauncherForActivityResult(
-                                ActivityResultContracts.StartActivityForResult()
-                            ) { result ->
-                                Timber.d("CloudOnboarding: create-list resultCode=${result.resultCode}")
-                                if (result.resultCode == RESULT_OK) {
-                                    onboardingViewModel.onListCreated()
-                                    result.data
-                                        ?.let { getParcelableExtra(it, OPEN_FILTER, Filter::class.java) }
-                                        ?.let { filter ->
-                                            Timber.d("CloudOnboarding: list created, opening $filter")
-                                            viewModel.setFilter(filter)
-                                        }
-                                } else {
-                                    onboardingViewModel.dismiss()
-                                }
-                            }
-                            SubscriptionOnboardingScreen(
-                                step = currentStep,
-                                showConfetti = true,
-                                providers = DEFAULT_SIGN_IN_PROVIDERS,
-                                onSignIn = { provider ->
-                                    Timber.d("CloudOnboarding: launching SignInActivity with $provider")
-                                    onboardingViewModel.onSignInClicked()
-                                    startActivity(
-                                        Intent(this@MainActivity, SignInActivity::class.java)
-                                            .putExtra(SignInActivity.EXTRA_PROVIDER, provider.name)
-                                            .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ONBOARDING)
-                                    )
-                                },
-                                onCreateList = {
-                                    Timber.d("CloudOnboarding: onCreateList -> new Tasks.org list")
-                                    lifecycleScope.launch {
-                                        val tasksAccount = caldavDao.tasksOrgAccount()
-                                        if (tasksAccount == null) {
-                                            Timber.w("CloudOnboarding: onCreateList but no tasks.org account found")
-                                            return@launch
-                                        }
-                                        createListLauncher.launch(
-                                            Intent(
-                                                this@MainActivity,
-                                                tasksAccount.listSettingsClass(),
-                                            ).putExtra(
-                                                BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT,
-                                                tasksAccount,
-                                            )
-                                        )
-                                    }
-                                },
-                                onBack = {
-                                    Timber.d("CloudOnboarding: onBack -> dismissing")
-                                    onboardingViewModel.dismiss()
-                                },
-                            )
-                        }
-                        composable<HomeDestination> {
-                            if (hasAccount != true) {
-                                return@composable
-                            }
-                            // Show ToS update dialog for existing users that need re-acceptance
-                            tosUpdateDialog()
-                            val scope = rememberCoroutineScope()
-                            val state = viewModel.state.collectAsStateWithLifecycle().value
-                            val drawerState = rememberDrawerState(
-                                initialValue = DrawerValue.Closed,
-                            )
-                            val navigator = rememberTaskPaneNavigator(state.task)
-                            val keyboard = LocalSoftwareKeyboardController.current
 
-                            val isDetailVisible =
-                                navigator.scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Expanded
-                            BackHandler(enabled = state.task == null) {
-                                Timber.d("onBackPressed")
-                                if (isDetailVisible && navigator.canNavigateBack()) {
-                                    scope.launch {
-                                        navigator.navigateBack()
+                        val currentEnv by tasksPreferences
+                            .flow(TasksPreferences.serverEnvironment, TasksServerEnvironment.ENV_PRODUCTION)
+                            .collectAsStateWithLifecycle(TasksServerEnvironment.ENV_PRODUCTION)
+
+                        val needsCloudOnboarding by viewModel.needsCloudOnboarding
+                            .collectAsStateWithLifecycle(null)
+                        val importViewModel: ImportTasksViewModel = hiltViewModel()
+                        val importState by importViewModel.state.collectAsStateWithLifecycle()
+                        val isImporting = importState !is ImportTasksViewModel.ImportState.Idle
+                        LaunchedEffect(needsCloudOnboarding, hasAccount, isImporting) {
+                            Timber.d("hasAccount=$hasAccount isImporting=$isImporting needsCloudOnboarding=$needsCloudOnboarding")
+                            val routing =
+                                viewModel.routeOnboarding(hasAccount, needsCloudOnboarding, isImporting)
+                            when (val navigation = routing.navigation) {
+                                is OnboardingNavigation.Push ->
+                                    navController.navigate(navigation.screen.destination)
+                                is OnboardingNavigation.ClearBackStack ->
+                                    navController.navigateClearingBackStack(navigation.screen.destination)
+                                null -> Unit
+                            }
+                            if (routing.logOnboardingComplete) {
+                                viewModel.logOnboardingComplete()
+                            }
+                            routing.ready?.let {
+                                if (it && !isReady) {
+                                    Timber.d("Releasing splash screen")
+                                }
+                                isReady = it
+                            }
+                        }
+
+                        LifecycleResumeEffect(Unit) {
+                            if (mainIntents.addAccount(intent)) {
+                                navController.navigate(AddAccountDestination)
+                            }
+                            onPauseOrDispose {}
+                        }
+
+                        NavHost(
+                            navController = navController,
+                            startDestination = HomeDestination,
+                        ) {
+                            composable<BoardDestination> { backStackEntry ->
+                                if (hasAccount != true) {
+                                    return@composable
+                                }
+                                tosUpdateDialog()
+                                val state = viewModel.state.collectAsStateWithLifecycle().value
+                                val addToDrawer = rememberDrawerAddHandler(
+                                    viewModel = viewModel,
+                                    showNewFilterDialog = ::showNewFilterDialog,
+                                )
+                                BoardRoute(
+                                    filter = state.filter,
+                                    drawerViewModel = viewModel.drawerViewModel,
+                                    openTask = state.task,
+                                    onFilterChange = { viewModel.setFilter(it) },
+                                    onTaskOpened = {
+                                        intent.removeExtra(REMOVE_TASK)
+                                        intent.removeExtra(FINISH_AFFINITY)
+                                        viewModel.setTask(null)
+                                    },
+                                    onBack = { navController.popBackStackIfCurrent(backStackEntry) },
+                                    onAddClick = addToDrawer,
+                                    onSignIn = {
+                                        startActivity(
+                                            Intent(this@MainActivity, SignInActivity::class.java)
+                                                .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_DRAWER)
+                                        )
+                                    },
+                                    onErrorClick = {
+                                        startActivity(Intent(this@MainActivity, MainPreferences::class.java))
+                                    },
+                                    onNewTask = { firebase.addTask("board") },
+                                    accountForNewList = viewModel::accountForNewList,
+                                    boardViewModelFactory = boardViewModelFactory,
+                                    editViewModelFactory = boardEditViewModelFactory,
+                                    editDependencies = taskEditDependencies,
+                                    tasksPreferences = tasksPreferences,
+                                    pendingSaves = pendingSaves,
+                                    treeRegistry = subtaskTrees,
+                                    caldavDao = caldavDao,
+                                    newListAccounts = viewModel,
+                                )
+                            }
+                            composable<SearchDestination> { backStackEntry ->
+                                if (hasAccount != true) {
+                                    return@composable
+                                }
+                                val state = viewModel.state.collectAsStateWithLifecycle().value
+                                SearchRoute(
+                                    scope = state.filter,
+                                    task = state.task,
+                                    chipDataProvider = chipDataProvider,
+                                    subtaskTrees = subtaskTrees,
+                                    onTaskClick = {
+                                        intent.removeExtra(REMOVE_TASK)
+                                        intent.removeExtra(FINISH_AFFINITY)
+                                        viewModel.setTask(it)
+                                    },
+                                    onCompleteTask = { firebase.completeTask("search") },
+                                    onFilterClick = { filter ->
+                                        lifecycleScope.launch {
+                                            closeTask()
+                                            viewModel.setFilter(filter)
+                                            navController.popBackStackIfCurrent(backStackEntry)
+                                        }
+                                    },
+                                    onBack = {
+                                        lifecycleScope.launch {
+                                            closeTask()
+                                            navController.popBackStackIfCurrent(backStackEntry)
+                                        }
+                                    },
+                                    onCreateTask = ::createTaskFromSearch,
+                                )
+                            }
+                            composable<WelcomeDestination> {
+                                LaunchedEffect(Unit) {
+                                    firebase.logEvent(R.string.event_screen_welcome)
+                                }
+                                WelcomeScreen(
+                                    importViewModel = importViewModel,
+                                    filePickerIntent = FileHelper.newFilePickerIntent(
+                                        this@MainActivity,
+                                        preferences.backupDirectory
+                                    ),
+                                    onBack = { finish() },
+                                    onSignIn = {
+                                        lifecycleScope.launch {
+                                            if (IS_GOOGLE_PLAY) {
+                                                firebase.logEvent(R.string.event_accept_tos)
+                                                setAcceptedTosVersion(currentTosVersion)
+                                            }
+                                            navController.navigate(AddAccountDestination)
+                                        }
+                                    },
+                                    onContinueWithoutSync = {
+                                        lifecycleScope.launch {
+                                            if (IS_GOOGLE_PLAY) {
+                                                firebase.logEvent(R.string.event_accept_tos)
+                                                setAcceptedTosVersion(currentTosVersion)
+                                            }
+                                            firebase.logEvent(R.string.event_add_account, R.string.param_source to "onboarding", R.string.param_selection to "local")
+                                            firebase.logEvent(R.string.event_sync_add_account, R.string.param_type to Constants.SYNC_TYPE_LOCAL)
+                                            caldavDao.newLocalAccount()
+                                        }
+                                    },
+                                    onImportBackup = {
+                                        lifecycleScope.launch {
+                                            if (IS_GOOGLE_PLAY) {
+                                                firebase.logEvent(R.string.event_accept_tos)
+                                                setAcceptedTosVersion(currentTosVersion)
+                                            }
+                                            firebase.logEvent(
+                                                R.string.event_add_account,
+                                                R.string.param_source to "onboarding",
+                                                R.string.param_selection to "import_backup"
+                                            )
+                                        }
+                                    },
+                                    openLegalUrl = { url -> openUri(url) },
+                                    environments = serverEnvironment.environments,
+                                    currentEnvironment = currentEnv,
+                                    onSelectEnvironment = { env ->
+                                        lifecycleScope.launch {
+                                            serverEnvironment.setEnvironment(env)
+                                        }
+                                    },
+                                )
+                            }
+                            composable<AddAccountDestination> { backStackEntry ->
+                                LaunchedEffect(Unit) {
+                                    firebase.logEvent(R.string.event_screen_add_account)
+                                }
+                                val addAccountViewModel: AddAccountViewModel = hiltViewModel()
+                                val microsoftVM: MicrosoftSignInViewModel = hiltViewModel()
+                                LaunchedEffect(Unit) {
+                                    addAccountViewModel.accountAdded.collect {
+                                        navController.popBackStackIfCurrent(backStackEntry)
                                     }
-                                } else {
-                                    finish()
-                                    if (!preferences.getBoolean(R.string.p_open_last_viewed_list, true)) {
-                                        runBlocking {
-                                            viewModel.resetFilter()
+                                }
+                                val syncLauncher =
+                                    rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                                        if (result.resultCode != RESULT_OK) {
+                                            result.data
+                                                ?.getStringExtra(GtasksLoginActivity.EXTRA_ERROR)
+                                                ?.let { toast(it) }
+                                        }
+                                    }
+                                var pendingPlatform by rememberSaveable { mutableStateOf<String?>(null) }
+                                val purchased by backStackEntry.savedStateHandle
+                                    .getStateFlow("purchased", false)
+                                    .collectAsStateWithLifecycle()
+                                fun doSignIn(platform: Platform) {
+                                    when (platform) {
+                                        Platform.TASKS_ORG ->
+                                            syncLauncher.launch(
+                                                Intent(this@MainActivity, SignInActivity::class.java)
+                                                    .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ADD_ACCOUNT)
+                                            )
+
+                                        Platform.GOOGLE_TASKS ->
+                                            syncLauncher.launch(
+                                                Intent(this@MainActivity, GtasksLoginActivity::class.java)
+                                            )
+
+                                        Platform.MICROSOFT ->
+                                            microsoftVM.signIn(this@MainActivity)
+
+                                        Platform.CALDAV ->
+                                            syncLauncher.launch(
+                                                Intent(this@MainActivity, CaldavSignInActivity::class.java)
+                                            )
+
+                                        Platform.ETEBASE ->
+                                            syncLauncher.launch(
+                                                Intent(this@MainActivity, EtebaseSignInActivity::class.java)
+                                            )
+
+                                        else -> throw IllegalArgumentException()
+                                    }
+                                }
+                                fun doOpenUrl(platform: Platform) = openUrl(platform)
+                                fun requirePurchase(platform: Platform, nameYourPrice: Boolean = true) {
+                                    pendingPlatform = platform.name
+                                    navController.navigate(
+                                        PurchaseDestination(
+                                            nameYourPrice = nameYourPrice,
+                                            source = platform.name,
+                                        )
+                                    )
+                                }
+                                LaunchedEffect(purchased) {
+                                    if (purchased) {
+                                        backStackEntry.savedStateHandle["purchased"] = false
+                                        pendingPlatform?.let { name ->
+                                            pendingPlatform = null
+                                            val platform = Platform.valueOf(name)
+                                            when (platform) {
+                                                Platform.CALDAV,
+                                                Platform.ETEBASE -> doSignIn(platform)
+                                                Platform.DAVX5 -> doOpenUrl(platform)
+                                                Platform.TASKS_ORG,
+                                                Platform.GOOGLE_TASKS,
+                                                Platform.MICROSOFT -> {}
+                                            }
                                         }
                                     }
                                 }
+                                MicrosoftSignInDialogs(microsoftVM)
+                                AddAccountScreenWrapper(
+                                    configuration = configuration,
+                                    hasTasksAccount = addAccountViewModel.hasTasksAccount,
+                                    hasPro = addAccountViewModel.hasPro,
+                                    needsConsent = acceptedTosVersion < currentTosVersion,
+                                    onBack = { navController.popBackStack() },
+                                    signIn = { platform ->
+                                        firebase.logEvent(R.string.event_add_account, R.string.param_source to "onboarding", R.string.param_selection to platform)
+                                        when (platform) {
+                                            Platform.TASKS_ORG -> {
+                                                if (inventory.hasTasksSubscription) {
+                                                    doSignIn(platform)
+                                                } else {
+                                                    syncLauncher.launch(
+                                                        Intent(this@MainActivity, PurchaseActivity::class.java)
+                                                            .putExtra(PurchaseActivity.EXTRA_NAME_YOUR_PRICE, false)
+                                                            .putExtra(PurchaseActivity.EXTRA_SOURCE, Platform.TASKS_ORG.name)
+                                                    )
+                                                }
+                                            }
+                                            Platform.CALDAV, Platform.ETEBASE -> {
+                                                if (inventory.hasPro) {
+                                                    doSignIn(platform)
+                                                } else {
+                                                    requirePurchase(platform)
+                                                }
+                                            }
+                                            else -> doSignIn(platform)
+                                        }
+                                    },
+                                    openUrl = { platform ->
+                                        firebase.logEvent(R.string.event_add_account, R.string.param_source to "onboarding", R.string.param_selection to platform.name)
+                                        when (platform) {
+                                            Platform.DAVX5 -> {
+                                                if (inventory.hasPro) {
+                                                    doOpenUrl(platform)
+                                                } else {
+                                                    requirePurchase(platform)
+                                                }
+                                            }
+                                            else -> doOpenUrl(platform)
+                                        }
+                                    },
+                                    openLegalUrl = { openUri(it) },
+                                    onConsent = { setAcceptedTosVersion(currentTosVersion) },
+                                    onNameYourPriceInfo = {
+                                        firebase.logEvent(R.string.event_onboarding_name_your_price)
+                                    },
+                                )
                             }
-                            LaunchedEffect(state.filter, state.task) {
-                                actionMode?.finish()
-                                actionMode = null
-                                if (state.task == null) {
-                                    keyboard?.hide()
+                            composable<PurchaseDestination> { entry ->
+                                val destination = entry.toRoute<PurchaseDestination>()
+                                Paywall(
+                                    nameYourPrice = destination.nameYourPrice,
+                                    source = destination.source,
+                                    configuration = configuration,
+                                    inventory = inventory,
+                                    subscriptionProvider = subscriptionProvider,
+                                    stripePurchases = stripePurchases.get(),
+                                    storeBillingProvider = storeBillingProvider,
+                                    gitHubSponsorClient = gitHubSponsorClient,
+                                    firebase = firebase,
+                                    completion = paywallCompletion,
+                                    tasksPreferences = tasksPreferences,
+                                    onBack = { navController.popBackStack() },
+                                    onPurchased = {
+                                        navController.previousBackStackEntry
+                                            ?.savedStateHandle
+                                            ?.set("purchased", true)
+                                        navController.popBackStack()
+                                    },
+                                )
+                            }
+                            composable<SubscriptionOnboardingDestination> {
+                                LaunchedEffect(Unit) {
+                                    Timber.d("CloudOnboarding: SubscriptionOnboardingDestination entered")
                                 }
-                                drawerState.close()
+                                val onboardingViewModel: SubscriptionOnboardingHiltViewModel = hiltViewModel()
+                                val step by onboardingViewModel.step.collectAsStateWithLifecycle()
+                                LaunchedEffect(step) {
+                                    Timber.d("CloudOnboarding: step=$step")
+                                }
+                                val currentStep = step ?: return@composable
+                                val createListLauncher = rememberLauncherForActivityResult(
+                                    ActivityResultContracts.StartActivityForResult()
+                                ) { result ->
+                                    Timber.d("CloudOnboarding: create-list resultCode=${result.resultCode}")
+                                    if (result.resultCode == RESULT_OK) {
+                                        onboardingViewModel.onListCreated()
+                                        result.data
+                                            ?.let { getParcelableExtra(it, OPEN_FILTER, Filter::class.java) }
+                                            ?.let { filter ->
+                                                Timber.d("CloudOnboarding: list created, opening $filter")
+                                                viewModel.setFilter(filter)
+                                            }
+                                    } else {
+                                        onboardingViewModel.dismiss()
+                                    }
+                                }
+                                SubscriptionOnboardingScreen(
+                                    step = currentStep,
+                                    showConfetti = true,
+                                    providers = DEFAULT_SIGN_IN_PROVIDERS,
+                                    onSignIn = { provider ->
+                                        Timber.d("CloudOnboarding: launching SignInActivity with $provider")
+                                        onboardingViewModel.onSignInClicked()
+                                        startActivity(
+                                            Intent(this@MainActivity, SignInActivity::class.java)
+                                                .putExtra(SignInActivity.EXTRA_PROVIDER, provider.name)
+                                                .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ONBOARDING)
+                                        )
+                                    },
+                                    onCreateList = {
+                                        Timber.d("CloudOnboarding: onCreateList -> new Tasks.org list")
+                                        lifecycleScope.launch {
+                                            val tasksAccount = caldavDao.tasksOrgAccount()
+                                            if (tasksAccount == null) {
+                                                Timber.w("CloudOnboarding: onCreateList but no tasks.org account found")
+                                                return@launch
+                                            }
+                                            createListLauncher.launch(
+                                                Intent(
+                                                    this@MainActivity,
+                                                    tasksAccount.listSettingsClass(),
+                                                ).putExtra(
+                                                    BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT,
+                                                    tasksAccount,
+                                                )
+                                            )
+                                        }
+                                    },
+                                    onBack = {
+                                        Timber.d("CloudOnboarding: onBack -> dismissing")
+                                        onboardingViewModel.dismiss()
+                                    },
+                                )
                             }
-                            HomeScreen(
-                                state = state,
-                                drawerState = drawerState,
-                                navigator = navigator,
-                                showNewFilterDialog = ::showNewFilterDialog,
-                            )
+                            composable<HomeDestination> {
+                                if (hasAccount != true) {
+                                    return@composable
+                                }
+                                // Show ToS update dialog for existing users that need re-acceptance
+                                tosUpdateDialog()
+                                val scope = rememberCoroutineScope()
+                                val state = viewModel.state.collectAsStateWithLifecycle().value
+                                val drawerState = rememberDrawerState(
+                                    initialValue = DrawerValue.Closed,
+                                )
+                                val navigator = rememberTaskPaneNavigator(state.task)
+                                val keyboard = LocalSoftwareKeyboardController.current
+
+                                val isDetailVisible =
+                                    navigator.scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Expanded
+                                BackHandler(enabled = state.task == null) {
+                                    Timber.d("onBackPressed")
+                                    if (isDetailVisible && navigator.canNavigateBack()) {
+                                        scope.launch {
+                                            navigator.navigateBack()
+                                        }
+                                    } else {
+                                        finish()
+                                        if (!preferences.getBoolean(R.string.p_open_last_viewed_list, true)) {
+                                            runBlocking {
+                                                viewModel.resetFilter()
+                                            }
+                                        }
+                                    }
+                                }
+                                LaunchedEffect(state.filter, state.task) {
+                                    finishActionMode()
+                                    if (state.task == null) {
+                                        keyboard?.hide()
+                                    }
+                                    drawerState.close()
+                                }
+                                HomeScreen(
+                                    state = state,
+                                    drawerState = drawerState,
+                                    navigator = navigator,
+                                    showNewFilterDialog = ::showNewFilterDialog,
+                                )
+                            }
                         }
                     }
                 }
@@ -722,6 +729,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
+        intent.removeUntrustedExtras(this)
         super.onNewIntent(intent)
         setIntent(intent)
         logIntent("onNewIntent")
@@ -844,6 +852,11 @@ class MainActivity : AppCompatActivity() {
     override fun onSupportActionModeStarted(mode: ActionMode) {
         super.onSupportActionModeStarted(mode)
         actionMode = mode
+    }
+
+    fun finishActionMode() {
+        actionMode?.finish()
+        actionMode = null
     }
 
     fun restartActivity() {

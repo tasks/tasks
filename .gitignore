@@ -3,7 +3,7 @@
 *.iml
 .gradle
 build/
-/composeApp/output
+/desktopApp/output
 *.apk
 *.apks
 *.aab

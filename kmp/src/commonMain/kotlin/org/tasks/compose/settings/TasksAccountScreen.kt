@@ -124,6 +124,9 @@ import org.tasks.kmp.org.tasks.time.DateStyle
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.themes.TasksIcons
 import org.tasks.compose.components.iconOr
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 data class CalendarItem(
     val name: String,
@@ -184,6 +187,7 @@ fun TasksAccountScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 

@@ -58,7 +58,6 @@ open class LookAndFeelViewModel(
 
     val showLauncherIcon: Boolean get() = platformConfiguration.supportsLauncherIcon
 
-    val showMarkdown: Boolean get() = platformConfiguration.supportsMarkdownToggle
     val showLanguage: Boolean get() = platformConfiguration.supportsLanguageSelection
 
     open val themeIndex: Int get() = settings.theme

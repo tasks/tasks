@@ -125,6 +125,8 @@ class TaskEditFragment : Fragment() {
                 repeatRuleToString = { repeatRuleToString.toStringBlocking(it) },
                 colorProvider = { chipProvider.getColor(it) },
                 locale = remember { locale },
+                backHandlerEnabled = mainViewModel.editorBackEnabled
+                    .collectAsStateWithLifecycle().value,
             )
         }
     }

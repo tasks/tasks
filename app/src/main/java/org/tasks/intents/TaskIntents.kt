@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import com.todoroo.astrid.activity.MainActivity
+import com.todoroo.astrid.activity.markInternal
 import org.tasks.data.entity.Task
 import org.tasks.filters.Filter
 
@@ -15,7 +16,7 @@ object TaskIntents {
         filter: Filter?,
         createSource: String
     ): Intent {
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, MainActivity::class.java).markInternal(context)
         if (filter != null) {
             intent.putExtra(MainActivity.OPEN_FILTER, filter)
         }
@@ -26,7 +27,7 @@ object TaskIntents {
     }
 
     fun getEditTaskIntent(context: Context, filter: Filter?, task: Task?): Intent {
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, MainActivity::class.java).markInternal(context)
         if (filter != null) {
             intent.putExtra(MainActivity.OPEN_FILTER, filter)
         }
@@ -36,7 +37,7 @@ object TaskIntents {
     }
 
     fun getTaskListIntent(context: Context, filter: Filter?): Intent {
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, MainActivity::class.java).markInternal(context)
         intent.setFlags(FLAGS)
         if (filter != null) {
             intent.putExtra(MainActivity.OPEN_FILTER, filter)

@@ -78,7 +78,6 @@ class FlavorModule {
         supportsRingMode = true,
         supportsDynamicColor = DynamicColors.isDynamicColorAvailable(),
         supportsLauncherIcon = true,
-        supportsMarkdownToggle = true,
         supportsWallpaperTheme = true,
         supportsAutoNightTheme = true,
         supportsLanguageSelection = true,

@@ -39,6 +39,7 @@ object AnalyticsEvents {
     const val RESTORE_SELECTION = "restore_selection"
     const val RESTORE_SUCCESS = "restore_success"
     const val SCREEN_ADD_ACCOUNT = "screen_add_account"
+    const val ONBOARDING_NAME_YOUR_PRICE = "onboarding_name_your_price"
     const val SCREEN_RESTORE_PURCHASES = "screen_restore_purchases"
     const val SCREEN_WELCOME = "screen_welcome"
     const val SHOWED_PURCHASE_DIALOG = "showed_purchase_dialog"

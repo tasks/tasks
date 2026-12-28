@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="search">Zoeken</string>
-    <string name="filter_snoozed">Gepauzeerd</string>
+    <string name="filter_snoozed">Uitgesteld</string>
     <string name="filter_my_tasks">Mijn Taken</string>
     <string name="filter_notifications">Meldingen</string>
     <string name="filter_timer">Taken met tijdopname</string>
@@ -165,7 +165,6 @@
     <string name="url_required">URL vereist</string>
     <string name="username_required">Gebruikersnaam vereist</string>
     <string name="show_advanced_settings">Geavanceerde instellingen weergeven</string>
-    <string name="app_settings">App-instellingen</string>
     <string name="whats_new">Wat is nieuw</string>
     <string name="version_string">Versie %1$s</string>
     <string name="rate_tasks">Tasks waarderen</string>
@@ -349,7 +348,7 @@
     <string name="alarm_after_start">%1$s na begin</string>
     <string name="alarm_before_due">%1$s voor vervallen</string>
     <string name="alarm_after_due">%1$s na vervallen</string>
-    <string name="snoozed_until">Gepauzeerd tot: %1$s</string>
+    <string name="snoozed_until">Uitgesteld tot: %1$s</string>
     <string name="ring_once">Een keer bellen</string>
     <string name="ring_five_times">Vijf keer bellen</string>
     <string name="ring_nonstop">Doorlopend bellen</string>
@@ -395,10 +394,10 @@
     <string name="rmd_time_enabled_on">Standaardherinneringen toevoegen aan taken zonder tijdsaanduiding</string>
     <string name="rmd_time_enabled_off">Geen standaardherinnering toevoegen aan taken zonder tijdsaanduiding</string>
     <string name="rmd_EPr_rmd_time_title">Herinneringstijd</string>
-    <string name="swipe_to_snooze_title">Veeg om te snoozen</string>
+    <string name="swipe_to_snooze_title">Vegen om uit te stellen</string>
     <string name="enabled">Ingeschakeld</string>
-    <string name="swipe_to_snooze_description">Pauzeertijd</string>
-    <string name="swipe_to_snooze_time_description">Een overgeslagen melding zal gedempt en opnieuw gecreëerd worden %1$s</string>
+    <string name="swipe_to_snooze_description">Uitsteltijd</string>
+    <string name="swipe_to_snooze_time_description">Een gewiste melding zal uitgesteld en opnieuw gecreëerd worden %1$s</string>
     <string name="quiet_hours">Rusttijd</string>
     <string name="quiet_hours_summary">Geen herinneringen tijdens rusttijd</string>
     <string name="rmd_EPr_quiet_hours_start_title">Begin rusttijd</string>
@@ -409,7 +408,7 @@
     <string name="swipe_to_snooze_time_1_hour">na 1 uur</string>
     <string name="swipe_to_snooze_time_24_hours">na 24 uur</string>
     <string name="rmd_NoA_done">Voltooid</string>
-    <string name="rmd_NoA_snooze">Pauzeren</string>
+    <string name="rmd_NoA_snooze">Uitstellen</string>
     <string name="action_open">Openen</string>
     <string name="date_shortcut_hour">Voor een uur</string>
     <string name="date_shortcut_morning">Ochtend</string>
@@ -622,7 +621,7 @@
     <string name="alarm_start">start</string>
     <string name="alarm_due">gepland</string>
     <string name="mark_completed">Voltooid markeren</string>
-    <string name="snoozed_reminder">Gepauzeerde herinnering</string>
+    <string name="snoozed_reminder">Uitgestelde herinnering</string>
     <string name="location_update_interval_title">Locatie-updates in de achtergrond</string>
     <string name="location_update_interval_disabled">Uitgeschakeld</string>
     <string name="location_update_interval_15_minutes">Elke 15 minuten</string>
@@ -778,4 +777,12 @@
     <string name="persistent_notifications_setup">Permanente meldingen instellen</string>
     <string name="persistent_notifications_setup_summary">Op Android 14 en hoger heeft Tasks een uitzondering nodig om te voorkomen dat herinneringen worden weggeveegd</string>
     <string name="hidden_task_count">+%1$s</string>
+    <string name="search_no_results_in">Geen resultaten in %1$s</string>
+    <string name="search_comments">Opmerkingen</string>
+    <string name="search_everywhere">Overal</string>
+    <string name="search_this_list">Deze lijst</string>
+    <string name="search_this_tag">Dit label</string>
+    <string name="search_this_place">Deze plaats</string>
+    <string name="search_this_filter">Dit filter</string>
+    <string name="search_attachments">Bijlagen</string>
 </resources>

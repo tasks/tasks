@@ -78,6 +78,11 @@ import tasks.kmp.generated.resources.sign_in
 import tasks.kmp.generated.resources.sync_metadata
 import tasks.kmp.generated.resources.url
 import tasks.kmp.generated.resources.user
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 data class CaldavAccountState(
     val url: String = "",
@@ -151,6 +156,7 @@ fun CaldavAccountScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surface)
                 .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
         ) {
             if (state.isLoading) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -297,6 +303,7 @@ fun CaldavAccountScreen(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                 .padding(SettingsContentPadding),
         )
     }

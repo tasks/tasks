@@ -130,6 +130,7 @@ android {
         create("googleplay") {
             isDefault = true
             dimension = "store"
+            proguardFile("proguard-googleplay.pro")
         }
     }
     packaging {
@@ -184,7 +185,6 @@ configurations.all {
 
 val genericImplementation by configurations
 val googleplayImplementation by configurations
-val testGoogleplayImplementation by configurations
 
 dependencies {
     implementation(projects.data)
@@ -193,6 +193,8 @@ dependencies {
     implementation(libs.kermit)
     implementation(libs.androidx.navigation)
     implementation(libs.androidx.browser)
+    implementation(libs.androidx.documentfile)
+    implementation(libs.androidx.localbroadcastmanager)
     implementation(libs.androidx.adaptive.navigation.android)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.bitfire.ical4android) {
@@ -293,7 +295,11 @@ dependencies {
     googleplayImplementation(libs.firebase.messaging)
     googleplayImplementation(libs.play.services.location)
     googleplayImplementation(libs.play.services.maps)
-    googleplayImplementation(projects.googleplay)
+    googleplayImplementation(libs.play.billing.ktx)
+    googleplayImplementation(libs.microsoft.authentication) {
+        exclude("com.microsoft.device.display", "display-mask")
+    }
+    googleplayImplementation(libs.androidx.xr.compose)
     googleplayImplementation(libs.play.review)
     googleplayImplementation(libs.play.services.oss.licenses)
     googleplayImplementation(libs.horologist.datalayer.phone)
@@ -323,5 +329,4 @@ dependencies {
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.robolectric)
     testImplementation(libs.xpp3)
-    testGoogleplayImplementation(testFixtures(projects.googleplay))
 }

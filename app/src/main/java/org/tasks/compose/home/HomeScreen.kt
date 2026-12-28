@@ -6,6 +6,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.todoroo.astrid.activity.MainActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.PaddingValues
@@ -88,6 +91,10 @@ fun HomeScreen(
         ) / 2
 
     val context = LocalContext.current
+    val activity = LocalActivity.current
+    val settingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        (activity as? MainActivity)?.restartActivity()
+    }
     val addToDrawer = rememberDrawerAddHandler(
         viewModel = viewModel,
         showNewFilterDialog = showNewFilterDialog,
@@ -143,6 +150,13 @@ fun HomeScreen(
                                 }
                             },
                             searchButtonInset = searchButtonInset,
+                            onSettingsClick = {
+                                scope.launch { drawerState.close() }
+                                settingsLauncher.launch(Intent(context, MainPreferences::class.java))
+                            },
+                            onMenuClick = { scope.launch { drawerState.close() } },
+                            closeButton = true,
+                            headerColor = MaterialTheme.colorScheme.surface,
                         )
 
                         SystemBarScrim(

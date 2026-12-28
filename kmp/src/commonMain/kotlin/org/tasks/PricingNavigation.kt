@@ -10,6 +10,8 @@ internal sealed interface AfterPaywall {
 
     data class Open(val destination: NavKey) : AfterPaywall
 
+    data class OpenUrl(val platform: Platform) : AfterPaywall
+
     data class SignIn(val platform: Platform) : AfterPaywall
 
     data object ResumeSignIn : AfterPaywall
@@ -19,6 +21,8 @@ internal val AfterPaywall.waitsForEntitlement: Boolean
     get() = this == AfterPaywall.ResumeSignIn
 
 internal const val SOURCE_SIGN_IN_PAYMENT_REQUIRED = "sign_in_402"
+
+internal const val SOURCE_LINK_DESKTOP = "link_desktop"
 
 internal fun afterPaywall(
     destination: PricingDestination,
@@ -52,12 +56,14 @@ internal fun List<NavKey>.withoutCloudOnboarding(): List<NavKey> {
 internal fun PricingDestination.unlocksFeature(configuration: PlatformConfiguration): Boolean =
     !resumeSignIn && unlocksFeature(source, configuration)
 
-internal fun afterPaywall(source: String): AfterPaywall = when (Platform.fromSource(source)) {
+internal fun afterPaywall(source: String): AfterPaywall = if (source == SOURCE_LINK_DESKTOP) {
+    AfterPaywall.Open(LinkDesktopDestination)
+} else when (Platform.fromSource(source)) {
     Platform.CALDAV -> AfterPaywall.Open(CaldavSignInDestination)
     Platform.ETEBASE -> AfterPaywall.Open(EtebaseSignInDestination)
     Platform.GOOGLE_TASKS -> AfterPaywall.SignIn(Platform.GOOGLE_TASKS)
     Platform.MICROSOFT -> AfterPaywall.SignIn(Platform.MICROSOFT)
-    Platform.DAVX5,
+    Platform.DAVX5 -> AfterPaywall.OpenUrl(Platform.DAVX5)
     Platform.TASKS_ORG,
     null -> AfterPaywall.None
 }

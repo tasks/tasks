@@ -25,22 +25,31 @@ import org.tasks.viewmodel.EtebaseAccountSettingsViewModel
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.etesync
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.MaterialTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EtebaseAccountSettingsDetail(
     pane: EtebaseAccountSettingsPane,
     onNavigateBack: () -> Unit,
+    onUnsavedChanges: (Boolean) -> Unit = {},
 ) {
     val viewModel = koinViewModel<EtebaseAccountSettingsViewModel>()
     LaunchedEffect(pane.accountId) { viewModel.setAccountId(pane.accountId) }
     val state by viewModel.state.collectAsState()
+    ReportUnsavedChanges(state.hasChanges, onUnsavedChanges)
     if (!state.loaded) return
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     val etesyncFallback = stringResource(Res.string.etesync)
     val accountName = state.account?.name?.takeIf { it.isNotBlank() } ?: etesyncFallback
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         topBar = {
             TopAppBar(
                 title = { Text(accountName) },

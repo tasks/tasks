@@ -56,6 +56,10 @@ kotlin {
         }
     }
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "ComposeApp"
+            isStatic = true
+        }
         target.compilations.getByName("main").cinterops.create("libical") {
             definitionFile.set(file("src/nativeInterop/cinterop/libical.def"))
             includeDirs(libicalSlice(target).map { it.dir("Headers") })
@@ -67,6 +71,10 @@ kotlin {
         val jvmCommonMain by creating {
             dependsOn(commonMain.get())
         }
+        val nonAndroidMain by creating {
+            dependsOn(commonMain.get())
+        }
+        iosMain.get().dependsOn(nonAndroidMain)
         androidMain {
             dependsOn(jvmCommonMain)
             dependencies {
@@ -95,6 +103,7 @@ kotlin {
         }
         jvmMain {
             dependsOn(jvmCommonMain)
+            dependsOn(nonAndroidMain)
             dependencies {
                 implementation(libs.xpp3)
                 implementation(libs.etebase.jvm)
@@ -135,6 +144,8 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
+            implementation(libs.crashkios.crashlytics)
+            implementation(libs.kermit.crashlytics)
         }
         commonMain.dependencies {
             api(projects.cert4android)
@@ -197,7 +208,7 @@ artifacts {
     add(jvmTestOutput.name, jvmTestJar)
 }
 
-fun registerBuildConfig(objectName: String) = tasks.register("generate${objectName}") {
+fun registerBuildConfig(objectName: String, hiddenFromObjC: Boolean = false) = tasks.register("generate${objectName}") {
     val outputDir = layout.buildDirectory.dir("generated/${objectName}")
     val versionCode = appVersionCode
     val versionName = appVersionName
@@ -216,6 +227,7 @@ fun registerBuildConfig(objectName: String) = tasks.register("generate${objectNa
     inputs.property("devUrl", devUrl)
     inputs.property("posthogKey", posthogKey)
     inputs.property("debug", debug)
+    inputs.property("hiddenFromObjC", hiddenFromObjC)
     outputs.dir(outputDir)
     doLast {
         outputDir.get().asFile.resolve("${objectName}.kt").apply {
@@ -223,7 +235,7 @@ fun registerBuildConfig(objectName: String) = tasks.register("generate${objectNa
             writeText("""
                 |package org.tasks.kmp
                 |
-                |object $objectName {
+                |${if (hiddenFromObjC) "@OptIn(kotlin.experimental.ExperimentalObjCRefinement::class)\n|@kotlin.native.HiddenFromObjC\n|" else ""}object $objectName {
                 |    const val VERSION_CODE = $versionCode
                 |    const val VERSION_NAME = "$versionName"
                 |    const val APPLICATION_ID = "$applicationId"
@@ -237,7 +249,7 @@ fun registerBuildConfig(objectName: String) = tasks.register("generate${objectNa
 }
 
 val generateJvmBuildConfig = registerBuildConfig("JvmBuildConfig")
-val generateIosBuildConfig = registerBuildConfig("IosBuildConfig")
+val generateIosBuildConfig = registerBuildConfig("IosBuildConfig", hiddenFromObjC = true)
 
 kotlin.sourceSets.named("jvmMain") {
     kotlin.srcDir(generateJvmBuildConfig)

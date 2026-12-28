@@ -27,7 +27,7 @@ runs:
       uses: actions/cache@v6
       with:
         path: ${{ runner.temp }}/sqlite-natives
-        key: sqlite-natives-${{ steps.sqlite.outputs.version }}-zig${{ steps.sqlite.outputs.zig }}-${{ hashFiles('composeApp/build-sqlite-natives.sh') }}
+        key: sqlite-natives-${{ steps.sqlite.outputs.version }}-zig${{ steps.sqlite.outputs.zig }}-${{ hashFiles('desktopApp/build-sqlite-natives.sh') }}
 
     - name: Build sqlite natives
       if: ${{ steps.cache-sqlite.outputs.cache-hit != 'true' }}
@@ -37,13 +37,13 @@ runs:
       run: |
         python3 -m venv "$RUNNER_TEMP/zig"
         "$RUNNER_TEMP/zig/bin/pip" install "ziglang==$ZIG_VERSION"
-        ZIG="$RUNNER_TEMP/zig/bin/python -m ziglang" composeApp/build-sqlite-natives.sh "$RUNNER_TEMP/sqlite-natives"
+        ZIG="$RUNNER_TEMP/zig/bin/python -m ziglang" desktopApp/build-sqlite-natives.sh "$RUNNER_TEMP/sqlite-natives"
 
     - name: Build desktop jar
       shell: bash
       env:
         POSTHOG_KEY: ${{ inputs.posthog-key }}
-      run: ./gradlew :composeApp:desktopJar -Prelease -PsqliteNatives="$RUNNER_TEMP/sqlite-natives"
+      run: ./gradlew :desktopApp:desktopJar -Prelease -PsqliteNatives="$RUNNER_TEMP/sqlite-natives"
 
     - name: Upload desktop jars
       uses: actions/upload-artifact@v7
@@ -51,6 +51,6 @@ runs:
         name: desktop-jar
         path: |
           cert4android/build/libs/cert4android-jvm.jar
-          composeApp/build/libs/composeApp-desktop*.jar
+          desktopApp/build/libs/desktopApp-desktop*.jar
           data/build/libs/data-jvm.jar
           kmp/build/libs/kmp-jvm.jar

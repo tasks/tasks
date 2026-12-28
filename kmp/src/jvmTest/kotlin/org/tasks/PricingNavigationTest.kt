@@ -44,6 +44,22 @@ class PricingNavigationTest {
     }
 
     @Test
+    fun payingForDavx5OpensItsPage() {
+        assertEquals(
+            AfterPaywall.OpenUrl(Platform.DAVX5),
+            afterPaywall(Platform.DAVX5.name),
+        )
+    }
+
+    @Test
+    fun payingToLinkDesktopOpensTheLinkScreen() {
+        assertEquals(
+            AfterPaywall.Open(LinkDesktopDestination),
+            afterPaywall(SOURCE_LINK_DESKTOP),
+        )
+    }
+
+    @Test
     fun payingFromSettingsJustLeavesThePaywall() {
         assertEquals(AfterPaywall.None, afterPaywall("settings"))
     }
@@ -54,7 +70,7 @@ class PricingNavigationTest {
             assertEquals(
                 it.name,
                 it.signInFollowsPaywall,
-                afterPaywall(it.name) != AfterPaywall.None,
+                afterPaywall(it.name).let { next -> next is AfterPaywall.Open || next is AfterPaywall.SignIn },
             )
         }
     }

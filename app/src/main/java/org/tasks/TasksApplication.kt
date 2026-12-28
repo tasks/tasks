@@ -69,6 +69,7 @@ class TasksApplication : Application(), Configuration.Provider {
     @Inject lateinit var tasksPreferences: TasksPreferences
     @Inject lateinit var buildSetup: BuildSetup
     @Inject lateinit var inventory: Inventory
+    @Inject lateinit var foregroundActivity: ForegroundActivity
     @Inject lateinit var localBroadcastManager: LocalBroadcastManager
     @Inject lateinit var upgrader: Lazy<Upgrader>
     @Inject lateinit var upgradeState: UpgradeState
@@ -85,6 +86,7 @@ class TasksApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        registerActivityLifecycleCallbacks(foregroundActivity)
         startKoinOverHilt()
         syncComposeResourceLocale()
         buildSetup.setup()

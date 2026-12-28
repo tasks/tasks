@@ -115,7 +115,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Build notarized desktop releases
-        working-directory: composeApp
+        working-directory: desktopApp
         env:
           SIGNING_KEY: ${{ secrets.CONVEYOR_SIGNING_KEY }}
           CONVEYOR_AGREE_TO_LICENSE: 1
@@ -147,22 +147,22 @@ jobs:
           name: desktop-site
           compression-level: 0
           path: |
-            composeApp/output/
-            !composeApp/output/*-linux-*.tar.gz
-            !composeApp/output/download.html
+            desktopApp/output/
+            !desktopApp/output/*-linux-*.tar.gz
+            !desktopApp/output/download.html
 
       - name: Upload download page
         uses: actions/upload-artifact@v7
         with:
           name: download-page
-          path: composeApp/output/download.html
+          path: desktopApp/output/download.html
 
       - name: Upload Linux tarballs
         uses: actions/upload-artifact@v7
         with:
           name: desktop-site-linux
           compression-level: 0
-          path: composeApp/output/*-linux-*.tar.gz
+          path: desktopApp/output/*-linux-*.tar.gz
 
   appimage:
     runs-on: ubuntu-latest

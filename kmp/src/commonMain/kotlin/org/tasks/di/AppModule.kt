@@ -291,6 +291,7 @@ val appModule: Module = module {
     viewModel { params ->
         val destination = params.get<TaskEditDestination>()
         val newTaskCreator = NewTaskCreator(get(), get(), get())
+        val taskRequests = get<TaskRequests>()
         TaskEditViewModel(
             taskId = destination.taskId,
             remoteId = destination.remoteId,
@@ -313,7 +314,8 @@ val appModule: Module = module {
             treeRegistry = get(),
             subtaskWriter = get(),
             createTask = { remoteId ->
-                newTaskCreator.create(remoteId, destination.listId, destination.tagUuid, destination.title)
+                taskRequests.takeDraft(remoteId)
+                    ?: newTaskCreator.create(remoteId, destination.listId, destination.tagUuid, destination.title)
             },
             refreshFlow = get<RefreshEvents>().refreshes,
         )

@@ -151,7 +151,6 @@
     <string name="url_required">Потрібний URL</string>
     <string name="username_required">Потрібне ім'я користувача</string>
     <string name="show_advanced_settings">Показати розширені налаштування</string>
-    <string name="app_settings">Налаштування застосунку</string>
     <string name="whats_new">Що нового</string>
     <string name="version_string">Версія %1$s</string>
     <string name="rate_tasks">Оцінити Tasks</string>

@@ -170,7 +170,6 @@
     <string name="url_required">URL је неопходан</string>
     <string name="username_required">Корисничко име је неопходно</string>
     <string name="show_advanced_settings">Прикажи напредна подешавања</string>
-    <string name="app_settings">Подешавања апликације</string>
     <string name="whats_new">Шта је ново</string>
     <string name="version_string">Верзија %1$s</string>
     <string name="rate_tasks">Оцени апликацију</string>

@@ -164,4 +164,63 @@ class TaskEditNavigationTest {
             openSubtask(backStack = listOf(list), destination = editor(2)),
         )
     }
+
+    @Test
+    fun aHostedEditorOpeningAnotherTaskReplacesItself() {
+        assertEquals(
+            OpenTask.Replace,
+            replaceTask(backStack = listOf(list, editor(1)), destination = editor(2)),
+        )
+    }
+
+    @Test
+    fun aHostedEditorReportingTheTaskAlreadyOpenIsIgnored() {
+        assertEquals(
+            OpenTask.Ignore,
+            replaceTask(
+                backStack = listOf(list, editor(2)),
+                destination = TaskEditDestination(taskId = 2, remoteId = "uuid-2"),
+            ),
+        )
+    }
+
+    @Test
+    fun aNewTaskIsRecognisedByItsUuidOnceSaved() {
+        assertEquals(
+            OpenTask.Ignore,
+            replaceTask(
+                backStack = listOf(list, TaskEditDestination(taskId = 0, remoteId = "uuid-9")),
+                destination = editor(9),
+            ),
+        )
+    }
+
+    @Test
+    fun aHostedEditorCannotOpenATaskOnceTheEditorIsGone() {
+        assertEquals(
+            OpenTask.Ignore,
+            replaceTask(backStack = listOf(list), destination = editor(2)),
+        )
+    }
+
+    @Test
+    fun aHostedListOpensATaskWhenNoEditorIsOpen() {
+        assertEquals(OpenTask.Replace, showTask(backStack = listOf(list), destination = editor(1)))
+    }
+
+    @Test
+    fun aHostedListReplacesAnotherOpenTask() {
+        assertEquals(
+            OpenTask.Replace,
+            showTask(backStack = listOf(list, editor(1)), destination = editor(2)),
+        )
+    }
+
+    @Test
+    fun aHostedListReportingTheOpenTaskIsIgnored() {
+        assertEquals(
+            OpenTask.Ignore,
+            showTask(backStack = listOf(list, editor(1)), destination = editor(1)),
+        )
+    }
 }

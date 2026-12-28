@@ -65,6 +65,13 @@ class MainActivityViewModel @Inject constructor(
     )
     val state = _state.asStateFlow()
 
+    private val _editorBackEnabled = MutableStateFlow(true)
+    val editorBackEnabled = _editorBackEnabled.asStateFlow()
+
+    fun setEditorBackEnabled(enabled: Boolean) {
+        _editorBackEnabled.value = enabled
+    }
+
     private val _openBoard = Channel<Unit>(Channel.CONFLATED)
     val openBoard = _openBoard.receiveAsFlow()
 

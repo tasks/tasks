@@ -185,7 +185,6 @@
     <string name="username_required">נדרש שם משתמש</string>
     <string name="sign_in_subtitle">כבר מנוי/ה או אורח/ת מוזמן/ת?</string>
     <string name="show_advanced_settings">הצגת הגדרות מתקדמות</string>
-    <string name="app_settings">הגדרות יישום</string>
     <string name="whats_new">מה חדש</string>
     <string name="version_string">גרסה %1$s</string>
     <string name="rate_tasks">דרגו את Tasks</string>

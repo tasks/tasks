@@ -32,6 +32,10 @@ import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.sign_in_with_google
 import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncSource
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.MaterialTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +58,9 @@ internal fun AccountSettingsDetail(
     val accountName = state.account?.name ?: stringResource(defaultName)
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         topBar = {
             TopAppBar(
                 title = { Text(accountName) },

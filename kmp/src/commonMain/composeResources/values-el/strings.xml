@@ -150,7 +150,6 @@
     <string name="url_required">Απαιτείται διεύθυνση URL</string>
     <string name="username_required">Απαιτείται όνομα χρήστη</string>
     <string name="show_advanced_settings">Εμφάνιση σύνθετων ρυθμίσεων</string>
-    <string name="app_settings">Ρυθμίσεις Εφαρμογής</string>
     <string name="whats_new">Τι καινούργιο υπάρχει</string>
     <string name="version_string">Έκδοση %1$s</string>
     <string name="rate_tasks">Βαθμολογήστε το Tasks</string>

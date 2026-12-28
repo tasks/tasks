@@ -88,6 +88,12 @@ import tasks.kmp.generated.resources.mcp_status_running
 import tasks.kmp.generated.resources.mcp_status_starting
 import tasks.kmp.generated.resources.mcp_status_stopped
 import tasks.kmp.generated.resources.ok
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.ScaffoldDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,6 +104,9 @@ fun McpServerDetail(
     val state by controller.state.collectAsState()
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.mcp_server)) },
@@ -177,7 +186,8 @@ fun McpServerContent(
     Column(
         modifier = modifier
             .background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 

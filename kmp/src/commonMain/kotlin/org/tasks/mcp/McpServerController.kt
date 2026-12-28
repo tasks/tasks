@@ -1,7 +1,9 @@
 package org.tasks.mcp
 
 import kotlinx.coroutines.flow.StateFlow
+import org.koin.core.annotation.Provided
 
+@Provided
 interface McpServerController {
 
     val state: StateFlow<McpServerState>

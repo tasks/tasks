@@ -27,6 +27,9 @@ import tasks.kmp.generated.resources.filter_recently_modified
 import tasks.kmp.generated.resources.hide_unused_places
 import tasks.kmp.generated.resources.hide_unused_tags
 import tasks.kmp.generated.resources.today
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 @Composable
 fun NavigationDrawerScreen(
@@ -51,6 +54,7 @@ fun NavigationDrawerScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 

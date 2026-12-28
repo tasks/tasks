@@ -46,7 +46,7 @@ runs:
         VERSION: ${{ inputs.version }}
       run: |
         set -euo pipefail
-        jdk=$(sed -n 's#.*/stdlib/jdk/\([0-9]*\)/.*#\1#p' composeApp/conveyor.conf)
+        jdk=$(sed -n 's#.*/stdlib/jdk/\([0-9]*\)/.*#\1#p' desktopApp/conveyor.conf)
         echo "jdk=$jdk" >> "$GITHUB_OUTPUT"
         echo "key=conveyor-linker-jdk-$VERSION-jdk$jdk-$RUNNER_OS-$RUNNER_ARCH" >> "$GITHUB_OUTPUT"
 

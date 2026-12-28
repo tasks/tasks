@@ -162,7 +162,6 @@
     <string name="url_required">URL krävs</string>
     <string name="username_required">Användarnamn krävs</string>
     <string name="show_advanced_settings">Visa avancerade inställningar</string>
-    <string name="app_settings">Appinställningar</string>
     <string name="whats_new">Nyheter</string>
     <string name="version_string">Version %1$s</string>
     <string name="rate_tasks">Betygsätt Tasks</string>
