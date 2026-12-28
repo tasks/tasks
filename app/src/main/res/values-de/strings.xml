@@ -344,7 +344,7 @@
     <string name="snackbar_tasks_completed">%d Aufgaben erledigt</string>
     <string name="custom_filter_has_reminder">Hat Erinnerung</string>
     <string name="customize_edit_screen_summary">Felder neu anordnen oder entfernen</string>
-    <string name="dismiss">Vewerfen</string>
+    <string name="dismiss">Verwerfen</string>
     <string name="hint_customize_edit_title">Zu viele Informationen\?</string>
     <string name="hint_customize_edit_body">Du kannst diese Ansicht anpassen, indem du Felder neu anordnest oder verschiebst</string>
     <string name="sort_completion_group">Vervollständigung %s</string>
