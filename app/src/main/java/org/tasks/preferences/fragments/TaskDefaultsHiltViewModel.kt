@@ -31,6 +31,7 @@ class TaskDefaultsHiltViewModel @Inject constructor(
     repeatRuleToString: RepeatRuleToString,
     calendarProvider: CalendarProvider,
     private val locationService: dagger.Lazy<LocationService>,
+    tasksPreferences: org.tasks.preferences.TasksPreferences,
 ) : TaskDefaultsViewModel(
     appPreferences = preferences,
     platformConfiguration = platformConfiguration,
@@ -45,6 +46,7 @@ class TaskDefaultsHiltViewModel @Inject constructor(
                 ?: context.getString(R.string.dont_add_to_calendar)
         }
     },
+    tasksPreferences = tasksPreferences,
 ) {
 
     override suspend fun onLocationUpdateIntervalChanged() {

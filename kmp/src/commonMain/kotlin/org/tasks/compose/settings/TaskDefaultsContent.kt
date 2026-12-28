@@ -62,6 +62,12 @@ fun TaskDefaultsContent(
         showRingMode = viewModel.showRingMode,
         showLocation = viewModel.showLocation,
         onAddToTop = { viewModel.updateAddToTop(it) },
+        suggestCompleted = viewModel.suggestCompleted,
+        onSuggestCompleted = if (viewModel.showSuggestCompleted) {
+            { viewModel.updateSuggestCompleted(it) }
+        } else {
+            null
+        },
         onDefaultList = onDefaultList,
         onDefaultTags = onDefaultTags,
         onImportance = { viewModel.openListPicker(ListPickerTarget.PRIORITY) },
