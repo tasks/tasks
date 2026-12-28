@@ -780,4 +780,6 @@
     <string name="search_this_place">이 장소</string>
     <string name="search_this_filter">이 필터</string>
     <string name="search_attachments">첨부</string>
+    <string name="sidebar_expand">메뉴 펼치기</string>
+    <string name="sidebar_collapse">메뉴 접기</string>
 </resources>
