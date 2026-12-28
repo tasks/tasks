@@ -19,7 +19,6 @@ import org.tasks.R
 import org.tasks.compose.settings.OpenTaskAccountScreen
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -41,10 +40,7 @@ class OpenTaskAccountFragment : Fragment() {
         LaunchedEffect(Unit) {
             viewModel.setAccount(initialAccount)
         }
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             val displayName by viewModel.displayName.collectAsStateWithLifecycle()
             val nameError by viewModel.nameError.collectAsStateWithLifecycle()
             val serverType by viewModel.serverType.collectAsStateWithLifecycle()

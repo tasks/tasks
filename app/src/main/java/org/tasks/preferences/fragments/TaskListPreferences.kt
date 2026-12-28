@@ -24,7 +24,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
 import org.tasks.compose.settings.TaskListScreen
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -40,10 +39,7 @@ class TaskListPreferences : Fragment() {
         container: ViewGroup?,
         savedInstanceState: android.os.Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             TaskListScreen(
                 fontSize = viewModel.fontSize,
                 rowSpacing = viewModel.rowSpacing,

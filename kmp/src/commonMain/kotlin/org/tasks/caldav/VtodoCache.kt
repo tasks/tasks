@@ -1,6 +1,8 @@
 package org.tasks.caldav
 
 import co.touchlab.kermit.Logger
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -11,7 +13,8 @@ import org.tasks.data.entity.CaldavTask
 
 private const val TAG_METADATA_FILE = "tag-metadata.json"
 
-class VtodoCache(
+@Singleton
+class VtodoCache @Inject constructor(
     private val caldavDao: CaldavDao,
     private val fileStorage: FileStorage,
 ) {

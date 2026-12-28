@@ -7,12 +7,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.api.services.drive.DriveScopes
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.tasks.R
 import org.tasks.analytics.Firebase
 import org.tasks.files.FileHelper
+import org.tasks.gtasks.GoogleAccountPicker
+import org.tasks.gtasks.accountErrorMessage
 import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.preferences.Preferences
@@ -24,7 +32,15 @@ class BackupsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val preferences: Preferences,
     private val firebase: Firebase,
+    private val googleAccountPicker: GoogleAccountPicker,
 ) : ViewModel() {
+
+    private val driveErrorChannel = Channel<String>(Channel.BUFFERED)
+    val driveErrors: Flow<String> = driveErrorChannel.receiveAsFlow()
+    private var driveSignIn: Job? = null
+
+    var authenticatingDrive by mutableStateOf(false)
+        private set
 
     var backupDirSummary by mutableStateOf("")
         private set
@@ -83,6 +99,30 @@ class BackupsViewModel @Inject constructor(
         preferences.remove(R.string.p_google_drive_backup_account)
         preferencesViewModel.updateDriveBackup()
         refreshDriveState(preferencesViewModel)
+    }
+
+    fun signInToDrive(preferencesViewModel: PreferencesViewModel) {
+        if (driveSignIn?.isActive == true) return
+        driveSignIn = viewModelScope.launch {
+            try {
+                val accountName = googleAccountPicker.pick(
+                    loginHint = null,
+                    scope = DriveScopes.DRIVE_FILE,
+                    onAccountChosen = { authenticatingDrive = true },
+                )
+                preferences.setString(R.string.p_google_drive_backup_account, accountName)
+                preferences.setBoolean(R.string.p_google_drive_backup, true)
+                preferencesViewModel.updateDriveBackup()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                preferences.setBoolean(R.string.p_google_drive_backup, false)
+                context.accountErrorMessage(e)?.let { driveErrorChannel.send(it) }
+            } finally {
+                authenticatingDrive = false
+                refreshDriveState(preferencesViewModel)
+            }
+        }
     }
 
     fun updateAndroidBackup(enabled: Boolean, preferencesViewModel: PreferencesViewModel) {

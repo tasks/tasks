@@ -35,6 +35,8 @@ import com.todoroo.astrid.core.SortHelper
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.themes.isDarkTheme
 import org.tasks.data.INDENT_STEP_DP
+import org.tasks.compose.LocalMarkdownEnabled
+import org.tasks.compose.highlighted
 import org.tasks.compose.markdownHighlights
 import org.tasks.compose.priorityColor
 import org.tasks.compose.rememberToday
@@ -93,6 +95,7 @@ fun TaskRow(
 ) {
     val isDark = isDarkTheme()
     val highlights = markdownHighlights(highlight)
+    val markdownEnabled = LocalMarkdownEnabled.current
     val checkColor = if (task.isCompleted) {
         MaterialTheme.colorScheme.outline
     } else {
@@ -149,22 +152,30 @@ fun TaskRow(
                         MaterialTheme.colorScheme.outline
                     else -> MaterialTheme.colorScheme.onSurface
                 }
-                Markdown(
-                    state = remember(task.title) { parseMarkdown(task.title ?: "") },
-                    colors = markdownColor(text = titleColor),
-                    typography = markdownTypography(
-                        paragraph = MaterialTheme.typography.bodyLarge.copy(
-                            textDecoration = if (task.isCompleted || doomed) {
-                                TextDecoration.LineThrough
-                            } else {
-                                null
-                            },
-                        ),
-                    ),
-                    animations = markdownAnimations(animateTextSize = { this }),
-                    extendedSpans = highlights,
-                    modifier = Modifier.weight(1f),
+                val titleStyle = MaterialTheme.typography.bodyLarge.copy(
+                    textDecoration = if (task.isCompleted || doomed) {
+                        TextDecoration.LineThrough
+                    } else {
+                        null
+                    },
                 )
+                if (markdownEnabled) {
+                    Markdown(
+                        state = remember(task.title) { parseMarkdown(task.title ?: "") },
+                        colors = markdownColor(text = titleColor),
+                        typography = markdownTypography(paragraph = titleStyle),
+                        animations = markdownAnimations(animateTextSize = { this }),
+                        extendedSpans = highlights,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Text(
+                        text = highlighted(task.title ?: "", highlight),
+                        style = titleStyle,
+                        color = titleColor,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 if (dueDateText != null) {
                     Text(
                         text = dueDateText!!,
@@ -181,27 +192,33 @@ fun TaskRow(
                 var expanded by remember { mutableStateOf(false) }
                 val lines = content.lines()
                 val hasMore = lines.size > 2
-                val mdColors = markdownColor(
-                    text = if (task.task.isHidden) {
-                        MaterialTheme.colorScheme.outline
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-                val mdTypography = markdownTypography(
-                    paragraph = MaterialTheme.typography.bodyMedium,
-                )
+                val notesColor = if (task.task.isHidden) {
+                    MaterialTheme.colorScheme.outline
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
                 val visible = if (expanded || !hasMore) content else lines.take(2).joinToString("\n")
-                Markdown(
-                    state = remember(visible) { parseMarkdown(visible) },
-                    colors = mdColors,
-                    typography = mdTypography,
-                    animations = markdownAnimations(
-                        animateTextSize = { this },
-                    ),
-                    extendedSpans = highlights,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                if (markdownEnabled) {
+                    Markdown(
+                        state = remember(visible) { parseMarkdown(visible) },
+                        colors = markdownColor(text = notesColor),
+                        typography = markdownTypography(
+                            paragraph = MaterialTheme.typography.bodyMedium,
+                        ),
+                        animations = markdownAnimations(
+                            animateTextSize = { this },
+                        ),
+                        extendedSpans = highlights,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    Text(
+                        text = highlighted(visible, highlight),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = notesColor,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 if (hasMore) {
                     Text(
                         text = stringResource(if (expanded) Res.string.show_less else Res.string.show_more),

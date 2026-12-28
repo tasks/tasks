@@ -51,13 +51,20 @@ class TasksContentProvider : ContentProvider() {
             }
         )
         return when (URI_MATCHER.match(uri)) {
-            URI_TODO_AGENDA -> hilt.contentProviderDao.rawQuery(
-                SupportSQLiteQueryBuilder
-                    .builder(TODO_AGENDA_TABLES)
-                    .selection(selection, selectionArgs)
-                    .create()
-                    .sql
-            )
+            URI_TODO_AGENDA -> {
+                val columns = hilt.contentProviderDao
+                    .rawQuery("SELECT ${TODO_AGENDA_COLUMNS.joinToString()} FROM $TODO_AGENDA_TABLES LIMIT 0")
+                    .use { it.columnNames.toSet() }
+                require(isSafeSelection(selection, columns)) { "Unsupported selection" }
+                hilt.contentProviderDao.rawQuery(
+                    SupportSQLiteQueryBuilder
+                        .builder(TODO_AGENDA_TABLES)
+                        .columns(TODO_AGENDA_COLUMNS)
+                        .selection(selection, selectionArgs)
+                        .create()
+                        .sql
+                )
+            }
             URI_TASKS -> hilt.contentProviderDao.getTasks()
             URI_LISTS -> hilt.contentProviderDao.getLists()
             URI_GOOGLE_TASK_LISTS -> null
@@ -96,6 +103,8 @@ class TasksContentProvider : ContentProvider() {
                     TasksContentProviderEntryPoint::class.java)
 
     companion object {
+        private val TODO_AGENDA_COLUMNS =
+            arrayOf("${Task.TABLE_NAME}.*", "cdl_id", "cdl_name", "cdl_color")
         private const val TODO_AGENDA_TABLES =
                 """${Task.TABLE_NAME}
                 LEFT JOIN caldav_tasks ON cd_task = _id
@@ -117,4 +126,26 @@ class TasksContentProvider : ContentProvider() {
             addURI(PURE_CALENDAR_WIDGET, "tasks/*", URI_OPEN_TASK)
         }
     }
+}
+
+private val SELECTION_TOKEN =
+    Regex("""[ \t\r\n]+|-?[0-9]+|[A-Za-z_][A-Za-z0-9_]*|<=|>=|<>|!=|==|[=<>(),]""")
+private const val MAX_SELECTION_LENGTH = 4096
+private val SELECTION_KEYWORDS = setOf("AND", "OR", "NOT", "IN", "IS", "NULL")
+
+internal fun isSafeSelection(selection: String?, columns: Set<String>): Boolean {
+    if (selection.isNullOrBlank()) return true
+    if (selection.length > MAX_SELECTION_LENGTH) return false
+    val allowed = columns.map { it.lowercase() }.toSet()
+    var index = 0
+    while (index < selection.length) {
+        val token = SELECTION_TOKEN.matchAt(selection, index)?.value ?: return false
+        if (token[0].isLetter() || token[0] == '_') {
+            if (token.uppercase() !in SELECTION_KEYWORDS && token.lowercase() !in allowed) {
+                return false
+            }
+        }
+        index += token.length
+    }
+    return true
 }

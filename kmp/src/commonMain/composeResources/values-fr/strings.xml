@@ -200,7 +200,6 @@
     <string name="username_required">Nom d'utilisateur requis</string>
     <string name="sign_in_subtitle">Déjà abonné ou invité ?</string>
     <string name="show_advanced_settings">Afficher les paramètres avancés</string>
-    <string name="app_settings">Paramètres de l'application</string>
     <string name="logout_confirmation">Se déconnecter de %1$s ?</string>
     <string name="caldav_server_owncloud">ownCloud</string>
     <string name="caldav_server_sabredav">sabre/dav</string>
@@ -797,4 +796,12 @@
     <string name="persistent_notifications_setup">Configurer les notifications persistantes</string>
     <string name="persistent_notifications_setup_summary">Sous Android 14 et versions ultérieures, l\'application « Tasks » nécessite une autorisation spéciale pour empêcher que les rappels ne soient supprimés d\'un simple glissement du doigt</string>
     <string name="hidden_task_count">+%1$s</string>
+    <string name="search_no_results_in">Pas de résultats pour %1$s</string>
+    <string name="search_comments">Commentaires</string>
+    <string name="search_everywhere">Partout</string>
+    <string name="search_this_list">Cette liste</string>
+    <string name="search_this_tag">Cette étiquette</string>
+    <string name="search_this_place">Cet endroid</string>
+    <string name="search_this_filter">Ce filtre</string>
+    <string name="search_attachments">Pièces jointes</string>
 </resources>

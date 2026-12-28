@@ -29,13 +29,12 @@ class LocalListSettingsHiltViewModel @Inject constructor(
     taskDeleter: TaskDeleter,
     reporting: Reporting,
     purchaseState: PurchaseState,
-    tasksPreferences: TasksPreferences,
     @ApplicationContext context: Context,
 ) : LocalListSettingsViewModel(
     caldavDao = caldavDao,
     taskDeleter = taskDeleter,
     reporting = reporting,
-    tasksPreferences = tasksPreferences,
+    appPreferences = preferences,
     purchaseState = purchaseState,
     isDark = context.resources.getBoolean(R.bool.is_dark),
     account = savedStateHandle.get<CaldavAccount>(EXTRA_CALDAV_ACCOUNT)!!,
@@ -43,15 +42,6 @@ class LocalListSettingsHiltViewModel @Inject constructor(
         ?: CaldavCalendar(uuid = org.tasks.data.UUIDHelper.newUUID()),
     hasColorWheel = true,
 ) {
-    private val _showBannerAndroid = MutableStateFlow(
-        !preferences.getBoolean(R.string.p_local_list_banner_dismissed, false)
-    )
-    override val showBanner: StateFlow<Boolean> = _showBannerAndroid.asStateFlow()
-
-    override fun dismissBanner() {
-        _showBannerAndroid.value = false
-        preferences.setBoolean(R.string.p_local_list_banner_dismissed, true)
-    }
 
     init {
         savedStateHandle.get<String>(KEY_NAME)?.let { setName(it) }

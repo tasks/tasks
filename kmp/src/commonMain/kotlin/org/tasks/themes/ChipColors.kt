@@ -47,9 +47,12 @@ const val AccentTintAlpha = 0.12f
 fun accentSurface(color: Color): Color {
     val raised = MaterialTheme.colorScheme.surfaceContainerLowest
     return remember(color, raised) {
-        color.copy(alpha = AccentTintAlpha).compositeOver(raised)
+        Color(accentSurface(color.toArgb(), raised.toArgb()))
     }
 }
+
+fun accentSurface(color: Int, raised: Int): Int =
+    Color(color).copy(alpha = AccentTintAlpha).compositeOver(Color(raised)).toArgb()
 
 data class FloatingBarColors(val container: Color, val content: Color)
 

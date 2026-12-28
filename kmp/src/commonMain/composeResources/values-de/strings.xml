@@ -189,7 +189,6 @@
     <string name="username_required">Benutzername benötigt</string>
     <string name="sign_in_subtitle">Schon abonniert oder als Gast eingeladen worden?</string>
     <string name="show_advanced_settings">Erweiterte Einstellungen anzeigen</string>
-    <string name="app_settings">App-Einstellungen</string>
     <string name="whats_new">Was gibt's Neues</string>
     <string name="version_string">Version %1$s</string>
     <string name="blog_notifications">Blog-Benachrichtigungen</string>
@@ -238,7 +237,7 @@
     <string name="gtasks_GLA_errorIOAuth">Leider ist während der Kommunikation mit den Google-Servern ein Problem aufgetreten. Bitte versuche es später erneut.</string>
     <string name="local_list_title">Dies ist eine lokale Liste</string>
     <string name="local_list_description">Aufgaben in dieser Liste werden nur auf diesem Gerät gespeichert. Verbinde ein Konto, um deine Daten zu sichern und von überall darauf zuzugreifen.</string>
-    <string name="dismiss">Vewerfen</string>
+    <string name="dismiss">Verwerfen</string>
     <string name="add_shortcut_to_home_screen">Verknüpfung zum Startbildschirm hinzufügen</string>
     <string name="add_widget_to_home_screen">Widget zum Startbildschirm hinzufügen</string>
     <string name="task_title">Aufgabentitel</string>

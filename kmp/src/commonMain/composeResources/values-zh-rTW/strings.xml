@@ -183,7 +183,6 @@
     <string name="username_required">需要使用者名稱</string>
     <string name="sign_in_subtitle">已經是訂閱者或受邀訪客？</string>
     <string name="show_advanced_settings">顯示進階設定</string>
-    <string name="app_settings">應用程式設定</string>
     <string name="whats_new">有什麼新鮮事</string>
     <string name="version_string">版本 %1$s</string>
     <string name="rate_tasks">為 Tasks 評分</string>

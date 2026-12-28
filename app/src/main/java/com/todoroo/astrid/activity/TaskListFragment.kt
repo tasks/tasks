@@ -5,6 +5,7 @@
  */
 package com.todoroo.astrid.activity
 
+import android.graphics.drawable.Drawable
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity.RESULT_OK
@@ -25,9 +26,10 @@ import android.view.ViewGroup.LAYOUT_DIRECTION_LTR
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.content.res.AppCompatResources.getDrawable
 import androidx.appcompat.view.ActionMode
+import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.children
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -143,7 +145,6 @@ import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.TasksBuildConfig
 import org.tasks.preferences.Device
-import org.tasks.preferences.MainPreferences
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.ResourceResolver.getData
 import org.tasks.resources.getString
@@ -178,6 +179,11 @@ import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+import com.google.android.material.behavior.HideViewOnScrollBehavior
+import org.tasks.themes.accentSurface
+import org.tasks.themes.contentColor
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.forEach
 
 @AndroidEntryPoint
 class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickListener,
@@ -222,6 +228,11 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private var mode: ActionMode? = null
     lateinit var themeColor: ThemeColor
     private var onClickMenu: () -> Unit = {}
+    private var showMenuButton = true
+    private var menuIcon: Drawable? = null
+    private var toolbarContentColor = 0
+    private var floatingToolbarSlots = 0
+    private var floatingToolbarSlotWidth = 0
     private lateinit var binding: FragmentTaskListBinding
     private var windowInsets: PaddingValues? = null
     private var recyclerViewState: Parcelable? = null
@@ -233,10 +244,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
         finishActionMode()
     }
-    private val settingsLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        (activity as? MainActivity)?.restartActivity()
-    }
-
     private val sortRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
@@ -330,6 +337,17 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         onClickMenu = onClick
     }
 
+    fun setMenuButtonVisible(visible: Boolean) {
+        showMenuButton = visible
+        if (this::binding.isInitialized) {
+            applyMenuButton()
+        }
+    }
+
+    private fun applyMenuButton() {
+        binding.floatingToolbarMenu.navigationIcon = menuIcon.takeIf { showMenuButton }
+    }
+
     @SuppressLint("PrivateResource")
     fun applyInsets(windowInsets: PaddingValues) {
         if (this::binding.isInitialized) {
@@ -364,7 +382,9 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             left = startInset,
             right = endInset,
         )
-        binding.bottomAppBar.updatePadding(bottom = bottomInset)
+        binding.bottomToolbar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            bottomMargin = bottomInset + resources.getDimensionPixelSize(R.dimen.floating_toolbar_margin)
+        }
         val scrimLayoutParams = binding.systemBarScrim.layoutParams
         scrimLayoutParams.height = bottomInset
         binding.systemBarScrim.layoutParams = scrimLayoutParams
@@ -407,7 +427,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         val baseFooterHeight = resources.getDimensionPixelSize(R.dimen.task_list_footer_height)
         val additionalFabSpace = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_DIP,
-            56f,
+            88f,
             resources.displayMetrics
         ).toInt()
         recyclerView.updatePadding(bottom = baseFooterHeight + additionalFabSpace)
@@ -456,8 +476,9 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         binding.toolbar.setTitleTextAppearance(requireContext(), com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall)
         binding.toolbar.setTitleTextColor(themeColor.primaryColor)
         binding.appbarlayout.addOnOffsetChangedListener { _, verticalOffset ->
-            if (verticalOffset == 0 && binding.bottomAppBar.isScrolledDown) {
-                binding.bottomAppBar.performShow()
+            val toolbarBehavior = HideViewOnScrollBehavior.from(binding.bottomToolbar)
+            if (verticalOffset == 0 && toolbarBehavior.isScrolledOut) {
+                toolbarBehavior.slideIn(binding.bottomToolbar)
             }
         }
 
@@ -469,7 +490,15 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             backgroundTintList = ColorStateList.valueOf(themeColor.primaryColor)
             imageTintList = ColorStateList.valueOf(themeColor.colorOnPrimary)
         }
-        with (binding.bottomAppBar) {
+        val toolbarContainer = accentSurface(
+            themeColor.primaryColor,
+            MaterialColors.getColor(binding.floatingToolbar, com.google.android.material.R.attr.colorSurfaceContainerLowest),
+        )
+        toolbarContentColor = contentColor(toolbarContainer)
+        binding.floatingToolbar.backgroundTintList = ColorStateList.valueOf(toolbarContainer)
+        with (binding.floatingToolbarMenu) {
+            menuIcon = (menuIcon ?: navigationIcon)?.mutate()?.apply { setTint(toolbarContentColor) }
+            applyMenuButton()
             setOnMenuItemClickListener(this@TaskListFragment)
             setNavigationOnClickListener {
                 activity?.hideKeyboard()
@@ -478,6 +507,9 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
         setupToolbarMenu()
         setupBottomAppBarMenu()
+        binding.bottomToolbar.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+            view.post { fitFloatingToolbar() }
+        }
         bannerAdapter.content = {
             val context = LocalContext.current
             val mainActivityState = mainViewModel.state.collectAsStateWithLifecycle().value
@@ -687,7 +719,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private fun setupToolbarMenu() {
         val toolbar = binding.toolbar
         toolbar.setOnMenuItemClickListener(this)
-        toolbar.overflowIcon = getDrawable(requireContext(), R.drawable.ic_outline_settings_24px)
         val menu = toolbar.menu
         menu.clear()
         toolbar.inflateMenu(R.menu.menu_task_list_fragment_top)
@@ -704,21 +735,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             val board = menu.findItem(R.id.menu_board).setVisible(true)
             lifecycleScope.launch { board.title = getString(Res.string.board) }
         }
-    }
-
-    private fun setupBottomAppBarMenu() {
-        val appBar = binding.bottomAppBar
-        val menu = appBar.menu
-        menu.clear()
-        if (filter is PlaceFilter) {
-            appBar.inflateMenu(R.menu.menu_location_actions)
-        }
-        appBar.inflateMenu(R.menu.menu_task_list_fragment_bottom)
-        val sortMenu = menu.findItem(R.id.menu_sort)
-        if (!filter.supportsSorting()) {
-            sortMenu.isEnabled = false
-            sortMenu.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        }
         val collapse = menu.findItem(R.id.menu_collapse_subtasks)
         val expand = menu.findItem(R.id.menu_expand_subtasks)
         if (!filter.supportsSubtasks() || taskAdapter.supportsAstridSorting()) {
@@ -730,8 +746,66 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 expand.title = getString(Res.string.expand_subtasks)
             }
         }
-        menu.findItem(R.id.menu_voice_add).isVisible = device.voiceInputAvailable() && filter.isWritable
         menu.findItem(R.id.menu_clear_completed).isVisible = filter.isWritable
+    }
+
+    private fun setupBottomAppBarMenu() {
+        val appBar = binding.floatingToolbarMenu
+        val menu = appBar.menu
+        menu.clear()
+        if (filter is PlaceFilter) {
+            appBar.inflateMenu(R.menu.menu_location_actions)
+        }
+        appBar.inflateMenu(R.menu.menu_task_list_fragment_bottom)
+        val sortMenu = menu.findItem(R.id.menu_sort)
+        if (!filter.supportsSorting()) {
+            sortMenu.isEnabled = false
+            sortMenu.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        }
+        menu.findItem(R.id.menu_voice_add).isVisible = device.voiceInputAvailable() && filter.isWritable
+        menu.forEach { it.icon = it.icon?.mutate()?.apply { setTint(toolbarContentColor) } }
+        appBar.overflowIcon = appBar.overflowIcon?.mutate()?.apply { setTint(toolbarContentColor) }
+        floatingToolbarSlots = floatingToolbarActions().size
+    }
+
+    private fun floatingToolbarActions(): List<MenuItem> {
+        val menu = binding.floatingToolbarMenu.menu
+        return FLOATING_TOOLBAR_ACTIONS
+            .mapNotNull { menu.findItem(it) }
+            .filter { it.isVisible && it.isEnabled }
+    }
+
+    private fun floatingToolbarActionViews(): List<View> =
+        binding.floatingToolbarMenu.children
+            .filterIsInstance<ActionMenuView>()
+            .flatMap { it.children }
+            .filter { (it.layoutParams as? ActionMenuView.LayoutParams)?.isOverflowButton == false }
+            .toList()
+
+    private fun fitFloatingToolbar() {
+        if (!isAdded) return
+        val coordinator = binding.taskListCoordinator
+        val available = coordinator.width - coordinator.paddingLeft - coordinator.paddingRight
+        if (available <= 0) return
+        val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        binding.bottomToolbar.measure(unspecified, unspecified)
+        val shownViews = floatingToolbarActionViews()
+        floatingToolbarSlotWidth = maxOf(
+            floatingToolbarSlotWidth,
+            resources.getDimensionPixelSize(androidx.appcompat.R.dimen.abc_action_button_min_width_material),
+            shownViews.maxOfOrNull { it.measuredWidth } ?: 0,
+        )
+        val fixedWidth = binding.bottomToolbar.measuredWidth - shownViews.sumOf { it.measuredWidth }
+        val actions = floatingToolbarActions()
+        val shown = floatingToolbarSlots.coerceAtMost(actions.size)
+        val fits = ((available - fixedWidth) / floatingToolbarSlotWidth).coerceIn(0, actions.size)
+        if (fits == shown) return
+        floatingToolbarSlots = fits
+        actions.forEachIndexed { index, item ->
+            item.setShowAsAction(
+                if (index < fits) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER
+            )
+        }
     }
 
     override fun onMenuItemClick(item: MenuItem): Boolean {
@@ -747,10 +821,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                     mainViewModel.setTask(null)
                     mainViewModel.openBoard()
                 }
-                true
-            }
-            R.id.menu_settings -> {
-                settingsLauncher.launch(Intent(context, MainPreferences::class.java))
                 true
             }
             R.id.menu_search -> {
@@ -929,6 +999,11 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     }
 
     private fun makeSnackbar(text: String): Snackbar? = activity?.let {
+        HideViewOnScrollBehavior.from(binding.bottomToolbar).let { toolbar ->
+            if (toolbar.isScrolledOut) {
+                toolbar.slideIn(binding.bottomToolbar, false)
+            }
+        }
         Snackbar.make(binding.taskListCoordinator, text, 4000)
                 .setAnchorView(R.id.fab)
                 .setBackgroundTint(it.getColor(R.color.dialog_background))
@@ -1160,6 +1235,11 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         finishActionMode()
     }
 
+    override fun onDestroyView() {
+        finishActionMode()
+        super.onDestroyView()
+    }
+
     override fun onDestroyActionMode(mode: ActionMode) {
         this.mode = null
         if (taskAdapter.numSelected > 0) {
@@ -1301,6 +1381,8 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     }
 
     companion object {
+        private val FLOATING_TOOLBAR_ACTIONS =
+            listOf(R.id.menu_search, R.id.menu_sort, R.id.menu_voice_add, R.id.menu_open_map)
         const val ACTION_RELOAD = "action_reload"
         const val ACTION_DELETED = "action_deleted"
         private const val EXTRA_SELECTED_TASK_IDS = "extra_selected_task_ids"

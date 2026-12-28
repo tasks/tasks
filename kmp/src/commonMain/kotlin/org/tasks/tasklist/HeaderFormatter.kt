@@ -2,6 +2,8 @@ package org.tasks.tasklist
 
 import co.touchlab.kermit.Logger
 import com.todoroo.astrid.core.SortHelper
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import org.tasks.filters.CaldavListCache
 import org.tasks.kmp.org.tasks.time.DateFormatter
@@ -22,7 +24,8 @@ import tasks.kmp.generated.resources.sort_due_group
 import tasks.kmp.generated.resources.sort_modified_group
 import tasks.kmp.generated.resources.sort_start_group
 
-class HeaderFormatter(
+@Singleton
+class HeaderFormatter @Inject constructor(
     private val caldavLists: CaldavListCache,
 ) {
     suspend fun headerString(

@@ -227,7 +227,7 @@
         android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar" />
 
     <activity
-      android:exported="true"
+      android:exported="false"
       android:excludeFromRecents="true"
       android:name=".compose.FilterSelectionActivity"
       android:taskAffinity=""
@@ -236,7 +236,7 @@
     <activity
         android:name=".compose.IconPickerActivity"
         android:excludeFromRecents="true"
-        android:exported="true"
+        android:exported="false"
         android:taskAffinity=""
         android:theme="@style/TranslucentDialog" />
 
@@ -509,11 +509,6 @@
       android:theme="@style/TranslucentDialog"/>
 
     <activity
-      android:name=".drive.DriveLoginActivity"
-      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
-      android:theme="@style/TranslucentDialog" />
-
-    <activity
       android:name=".voice.VoiceCommandActivity"
       android:theme="@style/TranslucentDialog"
       android:taskAffinity=""
@@ -687,10 +682,6 @@
 
     <activity
       android:name=".preferences.MainPreferences"
-      android:theme="@style/Tasks" />
-
-    <activity
-      android:name=".preferences.HelpAndFeedback"
       android:theme="@style/Tasks" />
 
     <activity

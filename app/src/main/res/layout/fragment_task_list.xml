@@ -57,8 +57,6 @@
 
       </FrameLayout>
 
-      <View style="@style/vertical_divider"/>
-
     </LinearLayout>
 
   </LinearLayout>
@@ -70,23 +68,50 @@
       android:layout_gravity="bottom"
       android:visibility="visible" />
 
-  <com.google.android.material.bottomappbar.BottomAppBar
-      android:id="@+id/bottomAppBar"
-      style="@style/Widget.Material3.BottomAppBar"
-      android:theme="@style/ToolbarTheme"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_gravity="bottom"
-      app:hideOnScroll="true"
-      app:navigationIcon="@drawable/ic_outline_menu_24px"/>
-
-  <com.google.android.material.floatingactionbutton.FloatingActionButton
-      android:id="@+id/fab"
+  <LinearLayout
+      android:id="@+id/bottomToolbar"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:contentDescription="@string/action_create_new_task"
-      app:layout_anchor="@id/bottomAppBar"
-      app:layout_anchorGravity="top|end"
-      app:srcCompat="@drawable/ic_outline_add_24px"/>
+      android:layout_gravity="bottom|center_horizontal"
+      android:layout_marginBottom="@dimen/floating_toolbar_margin"
+      android:clipChildren="false"
+      android:clipToPadding="false"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:padding="@dimen/floating_toolbar_shadow_space"
+      app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior">
+
+    <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
+        android:id="@+id/floatingToolbar"
+        style="@style/Widget.Material3.FloatingToolbar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:marginBottomSystemWindowInsets="false"
+        app:marginLeftSystemWindowInsets="false"
+        app:marginRightSystemWindowInsets="false"
+        app:marginTopSystemWindowInsets="false">
+
+      <androidx.appcompat.widget.Toolbar
+          android:id="@+id/floatingToolbarMenu"
+          android:layout_width="wrap_content"
+          android:layout_height="48dp"
+          android:minHeight="48dp"
+          android:theme="@style/ToolbarTheme"
+          app:contentInsetEnd="0dp"
+          app:contentInsetStart="0dp"
+          app:contentInsetStartWithNavigation="0dp"
+          app:navigationIcon="@drawable/ic_outline_menu_24px" />
+
+    </com.google.android.material.floatingtoolbar.FloatingToolbarLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/action_create_new_task"
+        app:srcCompat="@drawable/ic_outline_add_24px" />
+
+  </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

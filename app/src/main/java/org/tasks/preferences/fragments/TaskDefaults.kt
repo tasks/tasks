@@ -41,7 +41,6 @@ import org.tasks.preferences.BasePreferences
 import org.tasks.repeats.BasicRecurrenceDialog
 import org.tasks.tags.TagPickerActivity
 import org.tasks.tags.TagPickerActivity.Companion.EXTRA_SELECTED
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -92,10 +91,7 @@ class TaskDefaults : Fragment() {
         container: ViewGroup?,
         savedInstanceState: android.os.Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             var showDefaultReminders by rememberSaveable { mutableStateOf(false) }
             val is24HourFormat = LocalContext.current.is24HourFormat
 

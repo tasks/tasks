@@ -30,4 +30,14 @@ interface QueryPreferences {
     val alwaysDisplayFullDate: Boolean
 
     var completedTasksAtBottom: Boolean
+
+    val isPerListSortEnabled: Boolean
+        get() = false
 }
+
+fun QueryPreferences.forFilter(tasksPreferences: TasksPreferences, filterKey: String?): QueryPreferences =
+    if (filterKey != null && isPerListSortEnabled) {
+        FilterPreferences(this, tasksPreferences, filterKey)
+    } else {
+        this
+    }

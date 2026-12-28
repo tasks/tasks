@@ -1,9 +1,12 @@
 package org.tasks.preferences
 
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-class InstallId(private val preferences: TasksPreferences) {
+@Singleton
+class InstallId @Inject constructor(private val preferences: TasksPreferences) {
     suspend fun get(): String {
         preferences.get(TasksPreferences.installId, "").takeIf { it.isNotBlank() }?.let { return it }
         return preferences.getOrCreate(TasksPreferences.installId, seed())

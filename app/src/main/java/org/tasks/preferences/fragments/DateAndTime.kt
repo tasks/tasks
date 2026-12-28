@@ -18,7 +18,6 @@ import org.tasks.dialogs.MyTimePickerDialog
 import org.tasks.dialogs.MyTimePickerDialog.Companion.newTimePicker
 import org.tasks.extensions.Context.toast
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import org.tasks.time.DateTime
 import org.tasks.time.withMillisOfDay
@@ -77,10 +76,7 @@ class DateAndTime : Fragment() {
         container: ViewGroup?,
         savedInstanceState: android.os.Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             DateAndTimeScreen(
                 fullDateEnabled = viewModel.fullDateEnabled,
                 morningSummary = viewModel.morningSummary,

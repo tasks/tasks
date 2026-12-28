@@ -12,6 +12,7 @@
     <item name="android:colorBackground">@color/content_background</item>
     <item name="background">@color/window_background</item>
     <item name="colorSurface">@color/content_background</item>
+    <item name="colorSurfaceContainerLowest">@color/raised_surface</item>
     <item name="windowActionModeOverlay">true</item>
     <item name="actionModeStyle">@style/ActionModeStyle</item>
     <item name="actionBarTheme">@style/ActionModeTheme</item>
@@ -46,6 +47,7 @@
     <item name="android:colorBackground">@android:color/black</item>
     <item name="background">@android:color/black</item>
     <item name="colorSurface">@android:color/black</item>
+    <item name="colorSurfaceContainerLowest">@color/raised_surface_black</item>
     <item name="horizontal_divider_visibility">0</item> <!-- View.VISIBLE -->
   </style>
 

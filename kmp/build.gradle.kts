@@ -12,6 +12,11 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.redacted)
+    alias(libs.plugins.koin.compiler)
+}
+
+koinCompiler {
+    skipDefaultValues = false
 }
 
 redacted {
@@ -51,6 +56,10 @@ kotlin {
         }
     }
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "ComposeApp"
+            isStatic = true
+        }
         target.compilations.getByName("main").cinterops.create("libical") {
             definitionFile.set(file("src/nativeInterop/cinterop/libical.def"))
             includeDirs(libicalSlice(target).map { it.dir("Headers") })
@@ -62,6 +71,10 @@ kotlin {
         val jvmCommonMain by creating {
             dependsOn(commonMain.get())
         }
+        val nonAndroidMain by creating {
+            dependsOn(commonMain.get())
+        }
+        iosMain.get().dependsOn(nonAndroidMain)
         androidMain {
             dependsOn(jvmCommonMain)
             dependencies {
@@ -90,6 +103,7 @@ kotlin {
         }
         jvmMain {
             dependsOn(jvmCommonMain)
+            dependsOn(nonAndroidMain)
             dependencies {
                 implementation(libs.xpp3)
                 implementation(libs.etebase.jvm)
@@ -130,6 +144,8 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
+            implementation(libs.crashkios.crashlytics)
+            implementation(libs.kermit.crashlytics)
         }
         commonMain.dependencies {
             api(projects.cert4android)
@@ -152,6 +168,11 @@ kotlin {
             implementation(libs.confettikit)
             implementation(libs.androidx.datastore)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
+            implementation(libs.androidx.lifecycle.runtime.compose)
+            implementation(libs.jetbrains.adaptive)
+            implementation(libs.jetbrains.adaptive.layout)
+            implementation(libs.jetbrains.adaptive.navigation)
+            implementation(libs.jetbrains.adaptive.navigation3)
             api(libs.jetbrains.navigation3.ui)
             implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
             implementation(libs.markdown.renderer.m3)
@@ -162,6 +183,11 @@ kotlin {
             implementation(libs.kotlinx.serialization)
             implementation(libs.material.kolor)
             implementation(libs.qrose)
+            api(libs.koin.core)
+            api(libs.koin.compose)
+            api(libs.koin.compose.viewmodel)
+            implementation(libs.koin.annotations)
+            api(libs.koin.jsr330)
         }
     }
     tasks.register("testClasses")
@@ -182,7 +208,7 @@ artifacts {
     add(jvmTestOutput.name, jvmTestJar)
 }
 
-fun registerBuildConfig(objectName: String) = tasks.register("generate${objectName}") {
+fun registerBuildConfig(objectName: String, hiddenFromObjC: Boolean = false) = tasks.register("generate${objectName}") {
     val outputDir = layout.buildDirectory.dir("generated/${objectName}")
     val versionCode = appVersionCode
     val versionName = appVersionName
@@ -201,6 +227,7 @@ fun registerBuildConfig(objectName: String) = tasks.register("generate${objectNa
     inputs.property("devUrl", devUrl)
     inputs.property("posthogKey", posthogKey)
     inputs.property("debug", debug)
+    inputs.property("hiddenFromObjC", hiddenFromObjC)
     outputs.dir(outputDir)
     doLast {
         outputDir.get().asFile.resolve("${objectName}.kt").apply {
@@ -208,7 +235,7 @@ fun registerBuildConfig(objectName: String) = tasks.register("generate${objectNa
             writeText("""
                 |package org.tasks.kmp
                 |
-                |object $objectName {
+                |${if (hiddenFromObjC) "@OptIn(kotlin.experimental.ExperimentalObjCRefinement::class)\n|@kotlin.native.HiddenFromObjC\n|" else ""}object $objectName {
                 |    const val VERSION_CODE = $versionCode
                 |    const val VERSION_NAME = "$versionName"
                 |    const val APPLICATION_ID = "$applicationId"
@@ -222,7 +249,7 @@ fun registerBuildConfig(objectName: String) = tasks.register("generate${objectNa
 }
 
 val generateJvmBuildConfig = registerBuildConfig("JvmBuildConfig")
-val generateIosBuildConfig = registerBuildConfig("IosBuildConfig")
+val generateIosBuildConfig = registerBuildConfig("IosBuildConfig", hiddenFromObjC = true)
 
 kotlin.sourceSets.named("jvmMain") {
     kotlin.srcDir(generateJvmBuildConfig)

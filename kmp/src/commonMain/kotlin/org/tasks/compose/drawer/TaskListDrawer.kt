@@ -106,6 +106,11 @@ import tasks.kmp.generated.resources.new_tag
 import tasks.kmp.generated.resources.not_signed_in
 import tasks.kmp.generated.resources.search
 import tasks.kmp.generated.resources.sign_in
+import tasks.kmp.generated.resources.settings
+import tasks.kmp.generated.resources.back
+import tasks.kmp.generated.resources.sidebar_collapse
+import tasks.kmp.generated.resources.sidebar_expand
+import org.tasks.compose.components.TooltipIconButton
 
 val DrawerItemInset = 8.dp
 
@@ -127,6 +132,10 @@ fun TaskListDrawer(
     listState: LazyListState = rememberLazyListState(),
     searchButtonInset: Dp = 16.dp,
     showSearchButton: Boolean = true,
+    onSettingsClick: (() -> Unit)? = null,
+    onMenuClick: () -> Unit = {},
+    closeButton: Boolean = false,
+    headerColor: Color = MaterialTheme.colorScheme.surface,
 ) {
     // The query lives in the view model, not here. Where the sidebar is pinned to a rail the modal
     // sheet's copy of this drawer is composed alongside the sidebar's, and a local copy let the two
@@ -158,7 +167,12 @@ fun TaskListDrawer(
     val displayedFilters = if (query.isNotBlank()) drawerState.searchItems else drawerState.drawerItems
     val systemBarPadding = WindowInsets.systemBars.asPaddingValues()
     val bottomNavPadding = systemBarPadding.calculateBottomPadding()
-    val topGutter = systemBarPadding.calculateTopPadding() + searchButtonInset
+    val statusBarPadding = systemBarPadding.calculateTopPadding()
+    val topGutter = if (onSettingsClick != null) {
+        statusBarPadding + DrawerHeaderHeight + 16.dp
+    } else {
+        statusBarPadding + searchButtonInset
+    }
     val bottomGutter = searchButtonInset + bottomNavPadding +
             if (showSearchButton) SearchButtonSize + SearchButtonGap else 0.dp
     Box(
@@ -224,6 +238,25 @@ fun TaskListDrawer(
                 }
             }
         }
+        if (onSettingsClick != null) {
+            DrawerHeader(
+                expanded = expanded,
+                onMenuClick = onMenuClick,
+                closeButton = closeButton,
+                onSettingsClick = onSettingsClick,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(top = statusBarPadding)
+                    .fillMaxWidth()
+                    .background(headerColor.copy(alpha = 0.8f))
+                    .padding(
+                        top = 8.dp,
+                        bottom = 8.dp,
+                        start = DrawerItemInset,
+                        end = DrawerItemInset,
+                    ),
+            )
+        }
         AnimatedVisibility(
             visible = expanded && showSearchButton,
             enter = fadeIn(),
@@ -243,6 +276,64 @@ fun TaskListDrawer(
         }
     }
 }
+
+@Composable
+private fun DrawerHeader(
+    expanded: Boolean,
+    onMenuClick: () -> Unit,
+    closeButton: Boolean,
+    onSettingsClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val menu: @Composable () -> Unit = {
+        val label = stringResource(
+            when {
+                closeButton -> Res.string.back
+                expanded -> Res.string.sidebar_collapse
+                else -> Res.string.sidebar_expand
+            }
+        )
+        TooltipIconButton(
+            tooltip = label,
+            onClick = onMenuClick,
+            modifier = if (closeButton) Modifier else Modifier.testTag(TestTags.SIDEBAR_TOGGLE),
+        ) {
+            SymbolIcon(
+                name = if (closeButton) TasksIcons.ARROW_BACK else TasksIcons.MENU,
+                contentDescription = label,
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+    val settings: @Composable () -> Unit = {
+        val label = stringResource(Res.string.settings)
+        TooltipIconButton(tooltip = label, onClick = onSettingsClick) {
+            SymbolIcon(
+                name = TasksIcons.SETTINGS,
+                contentDescription = label,
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+    Box(
+        modifier = modifier
+            .height(DrawerHeaderHeight)
+            .padding(horizontal = 4.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        menu()
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.CenterEnd),
+        ) {
+            settings()
+        }
+    }
+}
+
+private val DrawerHeaderHeight = 48.dp
 
 @Composable
 private fun SearchFab(
@@ -340,37 +431,10 @@ fun FilterItem(
     highlight: SearchTerms? = null,
     onClick: () -> Unit,
 ) {
-    val tooltipState = rememberTooltipState()
-    val scope = rememberCoroutineScope()
-    var hoverJob by remember { mutableStateOf<Job?>(null) }
-    TooltipBox(
-        positionProvider = endTooltipPositionProvider(LocalLayoutDirection.current),
-        tooltip = { if (!expanded) PlainTooltip { Text(item.title) } },
-        state = tooltipState,
-        enableUserInput = false,
-    ) {
+    RailTooltip(title = item.title, expanded = expanded) { hover ->
     MenuRow(
         modifier = modifier
-            .pointerInput(expanded) {
-                if (expanded) return@pointerInput
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        when (event.type) {
-                            PointerEventType.Enter -> {
-                                hoverJob = scope.launch {
-                                    delay(1000)
-                                    tooltipState.show()
-                                }
-                            }
-                            PointerEventType.Exit -> {
-                                hoverJob?.cancel()
-                                tooltipState.dismiss()
-                            }
-                        }
-                    }
-                }
-            }
+            .then(hover)
             .background(
                 if (item.selected)
                     MaterialTheme.colorScheme.surfaceContainerHigh
@@ -538,8 +602,9 @@ private fun DrawerRow(
     onClick: (() -> Unit)?,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
+    RailTooltip(title = title, expanded = expanded) { hover ->
     MenuRow(
-        modifier = modifier,
+        modifier = modifier.then(hover),
         padding = PaddingValues(start = 16.dp),
         onClick = onClick,
     ) {
@@ -592,6 +657,60 @@ private fun DrawerRow(
                 trailing()
             }
         }
+    }
+    }
+}
+
+/**
+ * The name of a row on hover while the sidebar is a rail, where the row shows only its icon. The
+ * hover modifier handed to [content] has to go on the row itself.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RailTooltip(
+    title: String,
+    expanded: Boolean,
+    content: @Composable (hover: Modifier) -> Unit,
+) {
+    val tooltipState = rememberTooltipState()
+    val scope = rememberCoroutineScope()
+    var hoverJob by remember { mutableStateOf<Job?>(null) }
+    // A tooltip still up when the rail expands would otherwise stay over the names.
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            hoverJob?.cancel()
+            tooltipState.dismiss()
+        }
+    }
+    TooltipBox(
+        positionProvider = endTooltipPositionProvider(LocalLayoutDirection.current),
+        tooltip = { if (!expanded && title.isNotBlank()) PlainTooltip { Text(title) } },
+        state = tooltipState,
+        enableUserInput = false,
+    ) {
+        content(
+            Modifier.pointerInput(expanded) {
+                if (expanded) return@pointerInput
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        when (event.type) {
+                            PointerEventType.Enter -> {
+                                hoverJob?.cancel()
+                                hoverJob = scope.launch {
+                                    delay(1000)
+                                    tooltipState.show()
+                                }
+                            }
+                            PointerEventType.Exit -> {
+                                hoverJob?.cancel()
+                                tooltipState.dismiss()
+                            }
+                        }
+                    }
+                }
+            }
+        )
     }
 }
 

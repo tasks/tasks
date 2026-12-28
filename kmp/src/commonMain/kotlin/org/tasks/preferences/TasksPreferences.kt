@@ -25,6 +25,8 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
 
     suspend fun snapshot(): PreferencesSnapshot = PreferencesSnapshot(dataStore.data.first())
 
+    val snapshots: Flow<PreferencesSnapshot> = dataStore.data.map { PreferencesSnapshot(it) }
+
     fun <T> flow(key: Preferences.Key<T>, defaultValue: T): Flow<T> =
         dataStore.data.map { it[key] ?: defaultValue }
 
@@ -113,7 +115,6 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
         val acceptedTosVersion = intPreferencesKey("accepted_tos_version")
         val hasLoggedOnboardingComplete = booleanPreferencesKey("has_logged_onboarding_complete")
         val subscriptionDismissedAccounts = stringSetPreferencesKey("subscription_dismissed_accounts")
-        val playPurchases = stringPreferencesKey("play_purchases")
         val appStoreTransactions = stringPreferencesKey("app_store_transactions")
         val syncSource = stringPreferencesKey("sync_source")
         val cachedAccountData = stringPreferencesKey("cached_account_data")

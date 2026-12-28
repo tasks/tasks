@@ -347,7 +347,6 @@
   <string name="event_create_list">create_list</string>
   <string name="event_sort_change">sort_change</string>
   <string name="event_settings_click">settings_click</string>
-  <string name="event_help_and_feedback">help_and_feedback</string>
   <string name="event_notification">notification</string>
   <string name="event_preference_changed">preference_changed</string>
   <string name="event_widget_click">widget_click</string>

@@ -65,7 +65,9 @@ class DashClockExtension : DashClockExtension() {
         if (count == 0) {
             publish(null)
         } else {
-            val clickIntent = TaskIntents.getTaskListIntent(this@DashClockExtension, filter)
+            val clickIntent = TaskIntents
+                .getTaskListByIdIntent(this@DashClockExtension, filterPreference)
+                .setFlags(TaskIntents.FLAGS)
             val extensionData = ExtensionData()
                     .visible(true)
                     .icon(R.drawable.ic_check_white_24dp)

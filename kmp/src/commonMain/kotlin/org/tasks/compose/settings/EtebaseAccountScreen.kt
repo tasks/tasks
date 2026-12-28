@@ -46,6 +46,11 @@ import tasks.kmp.generated.resources.sign_in
 import tasks.kmp.generated.resources.show_advanced_settings
 import tasks.kmp.generated.resources.url
 import tasks.kmp.generated.resources.user
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 data class EtebaseAccountState(
     val url: String = "",
@@ -101,6 +106,7 @@ fun EtebaseAccountScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
     ) {
         if (state.isLoading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())

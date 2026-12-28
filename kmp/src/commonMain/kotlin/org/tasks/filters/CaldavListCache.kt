@@ -1,5 +1,7 @@
 package org.tasks.filters
 
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +16,8 @@ import kotlinx.coroutines.flow.onEach
 import org.tasks.compose.throttleLatest
 import org.tasks.data.dao.CaldavDao
 
-class CaldavListCache(
+@Singleton
+class CaldavListCache @Inject constructor(
     private val caldavDao: CaldavDao,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

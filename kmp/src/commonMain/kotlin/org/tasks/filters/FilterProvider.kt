@@ -1,5 +1,6 @@
 package org.tasks.filters
 
+import jakarta.inject.Inject
 import org.jetbrains.compose.resources.StringResource
 import org.tasks.billing.PurchaseState
 import org.tasks.compose.drawer.DrawerConfiguration
@@ -42,7 +43,7 @@ private fun CaldavAccount.drawerSubtitle(multipleTypes: Boolean): StringResource
     else -> null
 }
 
-class FilterProvider(
+class FilterProvider @Inject constructor(
     private val filterDao: FilterDao,
     private val tagDataDao: TagDataDao,
     private val caldavDao: CaldavDao,

@@ -2,6 +2,7 @@ package org.tasks.data
 
 import co.touchlab.kermit.Logger
 import com.todoroo.astrid.alarms.AlarmService
+import jakarta.inject.Inject
 import kotlinx.coroutines.CancellationException
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.compose.pickers.NO_DAY
@@ -30,7 +31,7 @@ data class SubtaskWriteResult(
     }
 }
 
-class SubtaskTreeWriter(
+class SubtaskTreeWriter @Inject constructor(
     private val taskDao: TaskDao,
     private val caldavDao: CaldavDao,
     private val googleTaskDao: GoogleTaskDao,

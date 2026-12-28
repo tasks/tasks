@@ -162,7 +162,6 @@
     <string name="url_required">URL krävs</string>
     <string name="username_required">Användarnamn krävs</string>
     <string name="show_advanced_settings">Visa avancerade inställningar</string>
-    <string name="app_settings">Appinställningar</string>
     <string name="whats_new">Nyheter</string>
     <string name="version_string">Version %1$s</string>
     <string name="rate_tasks">Betygsätt Tasks</string>
@@ -778,4 +777,12 @@
     <string name="mark_incomplete">Markera som ofullständig</string>
     <string name="hidden_task_count">+%1$s</string>
     <string name="tasks">Uppgifter</string>
+    <string name="search_no_results_in">Inga resultat i %1$s</string>
+    <string name="search_comments">Kommentarer</string>
+    <string name="search_everywhere">Överallt</string>
+    <string name="search_this_list">Den här listan</string>
+    <string name="search_this_tag">Denna tagg</string>
+    <string name="search_this_place">Denna plats</string>
+    <string name="search_this_filter">Detta filter</string>
+    <string name="search_attachments">Bilagor</string>
 </resources>

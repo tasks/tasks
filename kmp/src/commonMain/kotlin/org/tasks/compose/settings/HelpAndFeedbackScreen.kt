@@ -51,6 +51,11 @@ import tasks.kmp.generated.resources.terms_of_service
 import tasks.kmp.generated.resources.third_party_licenses
 import tasks.kmp.generated.resources.version_string
 import tasks.kmp.generated.resources.whats_new
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 @Composable
 fun HelpAndFeedbackScreen(
@@ -81,6 +86,7 @@ fun HelpAndFeedbackScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 

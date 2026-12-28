@@ -1,6 +1,8 @@
 package org.tasks.preferences
 
 import co.touchlab.kermit.Logger
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
 import org.tasks.compose.pickers.DEFAULT_AFTERNOON
 import org.tasks.compose.pickers.DEFAULT_EVENING
@@ -194,6 +196,11 @@ interface AppPreferences {
     suspend fun setOpenLastViewedList(value: Boolean)
     suspend fun setDefaultOpenFilter(value: String?)
     suspend fun setLanguageTag(value: String?)
+    fun lookAndFeelChanges(): Flow<LookAndFeelSettings> = flow { emit(lookAndFeelSettings()) }
+    suspend fun lastViewedList(): String?
+    suspend fun setLastViewedList(value: String?)
+    suspend fun localListBannerDismissed(): Boolean
+    suspend fun setLocalListBannerDismissed()
     suspend fun notificationSettings(): NotificationSettings
     suspend fun setNotificationsEnabled(value: Boolean)
     suspend fun setPersistentNotifications(value: Boolean)

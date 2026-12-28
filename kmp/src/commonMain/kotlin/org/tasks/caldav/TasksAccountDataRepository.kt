@@ -1,6 +1,8 @@
 package org.tasks.caldav
 
 import co.touchlab.kermit.Logger
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -12,7 +14,8 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.preferences.TasksPreferences
 import org.tasks.preferences.TasksPreferences.Companion.cachedAccountData
 
-class TasksAccountDataRepository(
+@Singleton
+class TasksAccountDataRepository @Inject constructor(
     private val provider: CaldavClientFactory?,
     private val caldavDao: CaldavDao,
     private val tasksPreferences: TasksPreferences,

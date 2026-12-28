@@ -77,6 +77,11 @@ import tasks.kmp.generated.resources.repeats_from
 import tasks.kmp.generated.resources.today
 import tasks.kmp.generated.resources.tomorrow
 import tasks.kmp.generated.resources.week_before_due
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 val PriorityOptions: List<Pair<Int, StringResource>> = listOf(
     Task.Priority.HIGH to Res.string.priority_high,
@@ -166,6 +171,7 @@ fun TaskDefaultsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 

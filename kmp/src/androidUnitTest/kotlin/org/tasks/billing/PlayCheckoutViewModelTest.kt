@@ -32,7 +32,15 @@ class PlayCheckoutViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val preferences = TasksPreferences(InMemoryDataStore())
     private val purchases = PlayPurchases(
-        JsonPlayPurchaseStore(preferences),
+        object : PlayPurchaseStore {
+            private var saved = emptyList<PlayPurchase>()
+
+            override suspend fun load() = saved
+
+            override suspend fun save(purchases: List<PlayPurchase>) {
+                saved = purchases
+            }
+        },
         PlayPurchaseVerifier { true },
     )
     private val activity: Activity = mock()

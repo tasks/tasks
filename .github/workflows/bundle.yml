@@ -76,7 +76,7 @@ jobs:
           name: desktop-jar
 
       - name: Build ${{ matrix.platform }} desktop
-        working-directory: composeApp
+        working-directory: desktopApp
         env:
           CONVEYOR_AGREE_TO_LICENSE: 1
           SIGNING_KEY: ${{ secrets.CONVEYOR_SIGNING_KEY }}
@@ -96,7 +96,7 @@ jobs:
         with:
           name: desktop-${{ matrix.platform }}
           compression-level: 0
-          path: composeApp/output/
+          path: desktopApp/output/
 
   appimage:
     runs-on: ubuntu-latest

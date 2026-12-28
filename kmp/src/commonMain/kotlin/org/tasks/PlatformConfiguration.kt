@@ -43,8 +43,8 @@ data class PlatformConfiguration(
     val supportsRingMode: Boolean = false,
 
     val supportsDynamicColor: Boolean = false,
+    val supportsColorWheel: Boolean = false,
     val supportsLauncherIcon: Boolean = false,
-    val supportsMarkdownToggle: Boolean = false,
     val supportsWallpaperTheme: Boolean = false,
     val supportsAutoNightTheme: Boolean = false,
     val supportsLanguageSelection: Boolean = false,

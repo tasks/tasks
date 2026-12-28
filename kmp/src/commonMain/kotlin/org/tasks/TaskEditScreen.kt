@@ -5,10 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -17,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -89,6 +93,7 @@ import tasks.kmp.generated.resources.subtasks_multilevel_google_task
 import tasks.kmp.generated.resources.subtasks_multilevel_microsoft
 import tasks.kmp.generated.resources.subtasks_will_be_flattened
 import tasks.kmp.generated.resources.task_title
+import kotlinx.coroutines.delay
 
 val TaskEditIslandInset = 16.dp
 
@@ -123,6 +128,7 @@ fun TaskEditScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(WindowInsets.ime),
         topBar = {
             TopAppBar(
                 title = {},
@@ -543,22 +549,40 @@ fun TaskEditScreen(
             // uncancellable. Without something on screen, back and escape were consumed and the
             // editor just sat there looking untouched. Takes the pointer input with it, because a
             // screen that is on its way out should not still look editable.
+            var showSaving by remember { mutableStateOf(false) }
+            LaunchedEffect(saving) {
+                showSaving = false
+                if (saving) {
+                    delay(SAVING_INDICATOR_DELAY_MS)
+                    showSaving = true
+                }
+            }
             if (saving) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.2f))
+                        .then(
+                            if (showSaving) {
+                                Modifier.background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.2f))
+                            } else {
+                                Modifier
+                            }
+                        )
                         .pointerInput(Unit) {
                             awaitPointerEventScope { while (true) awaitPointerEvent() }
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    if (showSaving) {
+                        CircularProgressIndicator()
+                    }
                 }
             }
         }
     }
 }
+
+private const val SAVING_INDICATOR_DELAY_MS = 400L
 
 internal enum class MultilevelSubtaskLimit { GoogleTasks, Microsoft }
 

@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.ui.Modifier
-import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
 import androidx.lifecycle.lifecycleScope
-import com.todoroo.astrid.utility.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.R
@@ -24,11 +22,10 @@ import org.tasks.TasksUrls
 import org.tasks.analytics.Firebase
 import org.tasks.compose.settings.HelpAndFeedbackContent
 import org.tasks.extensions.Context.openUri
-import org.tasks.logging.FileLogger
+import org.tasks.logging.AndroidLogExporter
 import org.tasks.preferences.BasePreferences
 import org.tasks.preferences.DiagnosticInfo
 import org.tasks.preferences.Preferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 import kotlin.system.exitProcess
@@ -38,7 +35,7 @@ class HelpAndFeedback : Fragment() {
 
     @Inject lateinit var theme: Theme
     @Inject lateinit var diagnosticInfo: DiagnosticInfo
-    @Inject lateinit var fileLogger: FileLogger
+    @Inject lateinit var logExporter: AndroidLogExporter
     @Inject lateinit var preferences: Preferences
     @Inject lateinit var firebase: Firebase
 
@@ -49,10 +46,7 @@ class HelpAndFeedback : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             HelpAndFeedbackContent(
                 viewModel = viewModel,
                 openUri = { context?.openUri(it) },
@@ -73,19 +67,7 @@ class HelpAndFeedback : Fragment() {
                 },
                 onSendLogs = {
                     lifecycleScope.launch {
-                        val file = FileProvider.getUriForFile(
-                            requireContext(),
-                            Constants.FILE_PROVIDER_AUTHORITY,
-                            fileLogger.getZipFile()
-                        )
-                        val intent = Intent(Intent.ACTION_SEND)
-                            .setType("message/rfc822")
-                            .putExtra(Intent.EXTRA_EMAIL, arrayOf(TasksUrls.SUPPORT_EMAIL))
-                            .putExtra(Intent.EXTRA_SUBJECT, "Tasks logs")
-                            .putExtra(Intent.EXTRA_TEXT, diagnosticInfo.debugInfo)
-                            .putExtra(Intent.EXTRA_STREAM, file)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        startActivity(intent)
+                        startActivity(logExporter.intent())
                     }
                 },
                 onThirdPartyLicenses = {

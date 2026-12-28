@@ -41,6 +41,11 @@ import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.works_with_filter_all
 import tasks.kmp.generated.resources.works_with_missing
 import tasks.kmp.generated.resources.works_with_submit_pull_request
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 @Composable
 fun WorksWithScreen(
@@ -68,6 +73,7 @@ fun WorksWithScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 

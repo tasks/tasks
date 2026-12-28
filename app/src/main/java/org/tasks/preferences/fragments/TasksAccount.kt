@@ -47,7 +47,6 @@ import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
 import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
 import org.tasks.compose.accounts.AddAccountActivity
 import org.tasks.compose.settings.TasksAccountScreen
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.isPaymentRequired
@@ -89,10 +88,7 @@ class TasksAccount : Fragment() {
         savedInstanceState: Bundle?,
     ) = content {
         viewModel.setAccountUuid(initialAccount.uuid!!)
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val account = state.account
             val subscription by inventory.subscription.collectAsStateWithLifecycle()

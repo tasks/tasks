@@ -2,6 +2,8 @@ package org.tasks.caldav.metadata
 
 import co.touchlab.kermit.Logger
 import io.ktor.http.Url
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
@@ -32,7 +34,8 @@ private const val TAG = "TagMetadataSync"
 
 private fun TagData.toEntry() = RemoteTagEntry(normalizedName, name, normalizeColor(color), normalizeIcon(icon))
 
-class TagMetadataSync(
+@Singleton
+class TagMetadataSync @Inject constructor(
     private val caldavDao: CaldavDao,
     private val tagDataDao: TagDataDao,
     private val provider: CaldavClientProvider,

@@ -29,6 +29,8 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.tasks.DatabaseTest
 import org.tasks.InMemoryDataStore
+import org.tasks.billing.PaymentRequiredClaim
+import org.tasks.billing.PaymentRequiredOutcome
 import org.tasks.data.MergedGeofence
 import org.tasks.data.TaskMover
 import org.tasks.data.TaskSaver
@@ -155,6 +157,7 @@ class ResetSyncScenarioTest : DatabaseTest() {
             vtodoCache = vtodoCache,
             accountDataRepository = mock(),
             tagMetadataSync = mock { onBlocking { isPrimary(any()) } doReturn false },
+            paymentRequiredClaim = PaymentRequiredClaim { PaymentRequiredOutcome.NotClaimed },
         )
     }
 

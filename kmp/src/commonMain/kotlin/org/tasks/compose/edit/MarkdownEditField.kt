@@ -1,5 +1,6 @@
 package org.tasks.compose.edit
 
+import org.tasks.compose.LocalMarkdownEnabled
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -97,7 +98,7 @@ fun MarkdownEditField(
                 }
             },
         decorationBox = { inner ->
-            val showPreview = !focused && value.isNotEmpty()
+            val showPreview = LocalMarkdownEnabled.current && !focused && value.isNotEmpty()
             val horizontalPadding = Modifier.padding(horizontal = contentPadding)
             Box(modifier = Modifier.fillMaxWidth().animateContentSize()) {
                 // Raw text field — always in the tree so focus/IME works.

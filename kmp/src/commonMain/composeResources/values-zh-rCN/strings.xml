@@ -219,7 +219,6 @@
     <string name="pricing_nyp_feature_1">自定义主题和图标</string>
     <string name="pricing_nyp_feature_2">借助 CalDAV 和 EteSync 的自托管同步</string>
     <string name="pricing_nyp_feature_3">支持开源软件</string>
-    <string name="app_settings">应用设置</string>
     <string name="link_desktop_step_1">打开 Tasks.org 桌面应用</string>
     <string name="link_desktop_step_2">单击 '%1$s' 选择 '%2$s'</string>
     <string name="link_desktop_step_3">选择 '%1$s'</string>
@@ -778,4 +777,6 @@
     <string name="search_this_place">此地点</string>
     <string name="search_this_filter">此过滤器</string>
     <string name="search_attachments">附件</string>
+    <string name="sidebar_expand">展开菜单</string>
+    <string name="sidebar_collapse">收起菜单</string>
 </resources>

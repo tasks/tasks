@@ -200,7 +200,6 @@
     <string name="error_network">Erro ao conectar. Verifique sua conexão com a internet.</string>
     <string name="sign_in_subtitle">Já tem inscrição ou é um convidado?</string>
     <string name="show_advanced_settings">Mostrar configurações avançadas</string>
-    <string name="app_settings">Configurações do aplicativo</string>
     <string name="whats_new">Novidades</string>
     <string name="version_string">Versão %1$s</string>
     <string name="blog_notifications">Notificações do blog</string>

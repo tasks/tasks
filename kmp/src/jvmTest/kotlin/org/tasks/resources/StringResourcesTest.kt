@@ -10,7 +10,7 @@ class StringResourcesTest {
         val root = File("..").canonicalFile
         val wrappers = File("src/commonMain/kotlin/org/tasks/resources/StringResources.kt").canonicalFile
         val pattern = Regex("""org\.jetbrains\.compose\.resources\.(getString|getPluralString|getStringArray)\b""")
-        val offenders = listOf("kmp", "app", "composeApp", "wear")
+        val offenders = listOf("kmp", "app", "desktopApp", "wear")
             .map { File(root, "$it/src") }
             .filter { it.isDirectory }
             .flatMap { dir -> dir.walkTopDown().filter { it.isFile && it.extension == "kt" } }

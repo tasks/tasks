@@ -26,7 +26,6 @@ import org.tasks.compose.settings.LocalAccountScreen
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.extensions.Context.toast
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.local_lists
@@ -50,10 +49,7 @@ class LocalAccount : Fragment() {
         LaunchedEffect(Unit) {
             viewModel.setAccount(initialAccount)
         }
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             val displayName = viewModel.displayName.collectAsStateWithLifecycle().value
             val nameError = viewModel.nameError.collectAsStateWithLifecycle().value
             val taskCount = viewModel.taskCount.collectAsStateWithLifecycle().value

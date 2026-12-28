@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.todoroo.astrid.activity.MainActivity
+import com.todoroo.astrid.activity.intent
 import com.todoroo.astrid.activity.TaskListFragment
 import dagger.hilt.android.AndroidEntryPoint
 import org.jetbrains.compose.resources.stringResource
@@ -102,10 +103,8 @@ class LocalListSettingsActivity : AppCompatActivity() {
                             action = stringResource(Res.string.add_account),
                             onAction = {
                                 startActivity(
-                                    Intent(
-                                        this@LocalListSettingsActivity,
-                                        MainActivity::class.java
-                                    ).putExtra(MainActivity.OPEN_ADD_ACCOUNT, true)
+                                    MainActivity.intent(this@LocalListSettingsActivity)
+                                        .putExtra(MainActivity.OPEN_ADD_ACCOUNT, true)
                                 )
                                 finish()
                             },

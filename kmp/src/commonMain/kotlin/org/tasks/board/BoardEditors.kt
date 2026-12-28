@@ -29,6 +29,7 @@ import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import org.tasks.OpenTask
 import org.tasks.TaskEditDestination
+import org.tasks.closeEditor
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.filters.Filter
 import org.tasks.openSubtask
@@ -97,9 +98,7 @@ class BoardEditorState internal constructor(
     }
 
     fun close(destination: TaskEditDestination) {
-        if (backStack.lastOrNull() == destination) {
-            backStack.removeLastOrNull()
-        }
+        backStack.closeEditor(destination)
     }
 
     fun clear() {

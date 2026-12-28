@@ -150,7 +150,6 @@
     <string name="url_required">URL 필수</string>
     <string name="username_required">계정명 필수</string>
     <string name="show_advanced_settings">고급 설정 표시</string>
-    <string name="app_settings">앱 설정</string>
     <string name="whats_new">새 기능</string>
     <string name="version_string">버전 %1$s</string>
     <string name="rate_tasks">Tasks 평가하기</string>

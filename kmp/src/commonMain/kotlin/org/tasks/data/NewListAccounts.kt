@@ -1,6 +1,7 @@
 package org.tasks.data
 
 import co.touchlab.kermit.Logger
+import jakarta.inject.Inject
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
@@ -28,7 +29,7 @@ suspend fun NewListAccounts.newListAction(account: CaldavAccount): NewListAction
     }
 }
 
-class TasksNewListAccounts(
+class TasksNewListAccounts @Inject constructor(
     private val caldavDao: CaldavDao,
     private val accountDataRepository: TasksAccountDataRepository,
 ) : NewListAccounts {

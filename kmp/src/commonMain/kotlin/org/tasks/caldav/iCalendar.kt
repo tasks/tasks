@@ -2,6 +2,7 @@ package org.tasks.caldav
 
 import co.touchlab.kermit.Logger
 import com.todoroo.astrid.alarms.AlarmService
+import jakarta.inject.Inject
 import kotlinx.datetime.TimeZone
 import org.tasks.TasksBuildConfig
 import org.tasks.caldav.GeoUtils.equalish
@@ -64,7 +65,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 @Suppress("ClassName")
-class iCalendar(
+class iCalendar @Inject constructor(
     private val tagDataDao: TagDataDao,
     private val preferences: AppPreferences,
     private val locationDao: LocationDao,

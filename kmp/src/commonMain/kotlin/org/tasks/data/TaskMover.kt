@@ -1,6 +1,7 @@
 package org.tasks.data
 
 import co.touchlab.kermit.Logger
+import jakarta.inject.Inject
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.DirtyDao
@@ -14,7 +15,7 @@ import org.tasks.filters.Filter
 import org.tasks.preferences.AppPreferences
 import org.tasks.service.TaskDeleter
 
-class TaskMover(
+class TaskMover @Inject constructor(
     private val taskDao: TaskDao,
     private val caldavDao: CaldavDao,
     private val googleTaskDao: GoogleTaskDao,

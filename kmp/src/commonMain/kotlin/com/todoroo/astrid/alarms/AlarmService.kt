@@ -6,6 +6,7 @@
 package com.todoroo.astrid.alarms
 
 import co.touchlab.kermit.Logger
+import jakarta.inject.Inject
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.data.dao.AlarmDao
 import org.tasks.data.dao.DirtyDao
@@ -23,7 +24,7 @@ import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.ONE_MINUTE
 import org.tasks.time.startOfMinute
 
-class AlarmService(
+class AlarmService @Inject constructor(
     private val alarmDao: AlarmDao,
     private val taskDao: TaskDao,
     private val dirtyDao: DirtyDao,

@@ -1,5 +1,7 @@
 package org.tasks.data
 
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,7 +12,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
-class SubtaskTreeRegistry {
+@Singleton
+class SubtaskTreeRegistry @Inject constructor() {
     private val trees = MutableStateFlow<List<SubtaskTrees>>(emptyList())
 
     val openTrees: List<SubtaskTrees> get() = trees.value

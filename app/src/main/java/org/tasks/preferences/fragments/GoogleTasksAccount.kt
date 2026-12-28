@@ -16,7 +16,6 @@ import org.tasks.R
 import org.tasks.compose.settings.GoogleTasksAccountScreen
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.preferences.BasePreferences
-import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -32,10 +31,7 @@ class GoogleTasksAccount : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ) = content {
-        TasksSettingsTheme(
-            theme = theme.themeBase.index,
-            primary = theme.themeColor.primaryColor,
-        ) {
+        SettingsTheme(theme) {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val accountName = state.account?.name ?: ""
 

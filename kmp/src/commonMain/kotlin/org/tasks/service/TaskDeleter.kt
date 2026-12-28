@@ -1,6 +1,9 @@
 package org.tasks.service
 
+import jakarta.inject.Inject
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.VtodoCache
@@ -15,7 +18,7 @@ import org.tasks.filters.filterPreferencesKey
 import org.tasks.preferences.FilterPreferences.Companion.delete
 import org.tasks.preferences.TasksPreferences
 
-class TaskDeleter(
+class TaskDeleter @Inject constructor(
     private val deletionDao: DeletionDao,
     private val taskDao: TaskDao,
     private val caldavDao: CaldavDao,
@@ -62,23 +65,29 @@ class TaskDeleter(
     }
 
     suspend fun delete(list: CaldavCalendar) {
-        vtodoCache.delete(list)
-        deletionDao.delete(
-            caldavCalendar = list,
-            cleanup = { taskCleanup.cleanup(it) }
-        )
-        tasksPreferences.delete(list.filterPreferencesKey())
-        refreshBroadcaster.broadcastRefresh()
+        withContext(NonCancellable) {
+            vtodoCache.delete(list)
+            deletionDao.delete(
+                caldavCalendar = list,
+                cleanup = { taskCleanup.cleanup(it) }
+            )
+            tasksPreferences.delete(list.filterPreferencesKey())
+            refreshBroadcaster.broadcastRefresh()
+        }
+        currentCoroutineContext().ensureActive()
     }
 
     suspend fun delete(account: CaldavAccount) {
-        vtodoCache.delete(account)
-        val calendars = deletionDao.delete(
-            caldavAccount = account,
-            cleanup = { taskCleanup.cleanup(it) }
-        )
-        calendars.forEach { tasksPreferences.delete(it.filterPreferencesKey()) }
-        refreshBroadcaster.broadcastRefresh()
+        withContext(NonCancellable) {
+            vtodoCache.delete(account)
+            val calendars = deletionDao.delete(
+                caldavAccount = account,
+                cleanup = { taskCleanup.cleanup(it) }
+            )
+            calendars.forEach { tasksPreferences.delete(it.filterPreferencesKey()) }
+            refreshBroadcaster.broadcastRefresh()
+        }
+        currentCoroutineContext().ensureActive()
     }
 
     suspend fun isDeleted(task: Long): Boolean = deletionDao.isDeleted(task)

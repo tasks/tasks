@@ -41,6 +41,7 @@ import org.tasks.billing.Inventory
 import org.tasks.caldav.CaldavClient
 import org.tasks.data.dao.DirtyDao
 import org.tasks.fcm.PushTokenManager
+import org.tasks.injection.startKoinOverHilt
 import org.tasks.jobs.WorkManager
 import org.tasks.location.LocationService
 import org.tasks.notifications.NotificationManager.Companion.createMiscellaneousNotificationChannel
@@ -68,6 +69,7 @@ class TasksApplication : Application(), Configuration.Provider {
     @Inject lateinit var tasksPreferences: TasksPreferences
     @Inject lateinit var buildSetup: BuildSetup
     @Inject lateinit var inventory: Inventory
+    @Inject lateinit var foregroundActivity: ForegroundActivity
     @Inject lateinit var localBroadcastManager: LocalBroadcastManager
     @Inject lateinit var upgrader: Lazy<Upgrader>
     @Inject lateinit var upgradeState: UpgradeState
@@ -84,6 +86,8 @@ class TasksApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        registerActivityLifecycleCallbacks(foregroundActivity)
+        startKoinOverHilt()
         syncComposeResourceLocale()
         buildSetup.setup()
         val defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()

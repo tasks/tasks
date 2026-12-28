@@ -30,6 +30,7 @@ object TasksIcons {
     const val SUBTASK = "subdirectory_arrow_right"
     const val VIEW_KANBAN = "view_kanban"
     const val OPEN_IN_FULL = "open_in_full"
+    const val CLOSE = "close"
     const val CLOSE_FULLSCREEN = "close_fullscreen"
 
     const val ABC = "abc"

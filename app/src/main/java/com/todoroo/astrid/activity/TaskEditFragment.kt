@@ -13,8 +13,6 @@ import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.todoroo.astrid.activity.MainActivity.Companion.finishAffinity
-import com.todoroo.astrid.activity.MainActivity.Companion.removeTask
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.calendars.CalendarPicker
@@ -127,6 +125,8 @@ class TaskEditFragment : Fragment() {
                 repeatRuleToString = { repeatRuleToString.toStringBlocking(it) },
                 colorProvider = { chipProvider.getColor(it) },
                 locale = remember { locale },
+                backHandlerEnabled = mainViewModel.editorBackEnabled
+                    .collectAsStateWithLifecycle().value,
             )
         }
     }
@@ -136,17 +136,7 @@ class TaskEditFragment : Fragment() {
         val activity = activity ?: return
         mainViewModel.setTask(null)
         activity.hideKeyboard()
-        when {
-            activity.intent.finishAffinity -> {
-                Timber.d("finishAffinity")
-                activity.finishAffinity()
-            }
-            activity.intent.removeTask -> {
-                Timber.d("removeTask")
-                activity.moveTaskToBack(true)
-                activity.finish()
-            }
-        }
+        activity.finishIfOpenedForTask()
     }
 
     suspend fun save(remove: Boolean = true) {

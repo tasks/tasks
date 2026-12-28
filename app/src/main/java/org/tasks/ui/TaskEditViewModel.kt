@@ -158,22 +158,7 @@ class TaskEditViewModel @Inject constructor(
             } else {
                 null
             },
-            displayOrder = TASK_EDIT_CONTROL_SET_FRAGMENTS
-                .associateBy(context::getString) { it }
-                .let { controlSetStrings ->
-                    BeastModePreferences
-                        .constructOrderedControlList(preferences, context)
-                        .let { items ->
-                            items
-                                .subList(
-                                    0,
-                                    items.indexOf(context.getString(R.string.TEA_ctrl_hide_section_pref))
-                                )
-                                .also { it.add(0, context.getString(R.string.TEA_ctrl_title)) }
-                        }
-                        .mapNotNull { controlSetStrings[it] }
-                        .toPersistentList()
-                },
+            displayOrder = loadDisplayOrder(),
             alarms = if (task.isNew) {
                 task.getDefaultAlarms(runBlocking { preferences.isDefaultDueTimeEnabled() })
             } else {
@@ -548,7 +533,33 @@ class TaskEditViewModel @Inject constructor(
         userActivityDao.createNew(userActivity)
     }
 
+    fun reloadDisplayOrder() {
+        val displayOrder = loadDisplayOrder()
+        _originalState.update { it.copy(displayOrder = displayOrder) }
+        _viewState.update { it.copy(displayOrder = displayOrder) }
+    }
+
+    private fun loadDisplayOrder() = TASK_EDIT_CONTROL_SET_FRAGMENTS
+        .associateBy(context::getString) { it }
+        .let { controlSetStrings ->
+            BeastModePreferences
+                .constructOrderedControlList(preferences, context)
+                .let { items ->
+                    items
+                        .subList(
+                            0,
+                            items.indexOf(context.getString(R.string.TEA_ctrl_hide_section_pref))
+                        )
+                        .also { it.add(0, context.getString(R.string.TEA_ctrl_title)) }
+                }
+                .mapNotNull { controlSetStrings[it] }
+                .toPersistentList()
+        }
+
     fun hideBeastModeHint(click: Boolean) {
+        _originalState.update {
+            it.copy(showBeastModeHint = false)
+        }
         _viewState.update {
             it.copy(showBeastModeHint = false)
         }
@@ -661,6 +672,7 @@ class TaskEditViewModel @Inject constructor(
             val list = async { defaultFilterProvider.getList(task) }
             val location = async { locationDao.getLocation(task, preferences) }
             val tags = async { tagDataDao.getTags(task).toPersistentSet() }
+            val shared = async { importSharedAttachments() }
             _originalState.update {
                 it.copy(
                     attachments = attachments.await(),
@@ -672,13 +684,25 @@ class TaskEditViewModel @Inject constructor(
             }
             _viewState.update {
                 it.copy(
-                    attachments = originalState.value.attachments,
+                    attachments = (originalState.value.attachments + shared.await()).toPersistentSet(),
                     alarms = originalState.value.alarms,
                     list = originalState.value.list,
                     location = originalState.value.location,
                     tags = originalState.value.tags,
                 )
             }
+        }
+    }
+
+    private suspend fun importSharedAttachments(): List<TaskAttachment> {
+        if (!task.isNew) return emptyList()
+        return task.getTransitory<ArrayList<Uri>>(TaskAttachment.KEY).orEmpty().mapNotNull { uri ->
+            val attachment = TaskAttachment(
+                uri = uri.toString(),
+                name = FileHelper.getFilename(context, uri)!!,
+            )
+            taskAttachmentDao.insert(attachment)
+            taskAttachmentDao.getAttachment(attachment.remoteId)
         }
     }
 

@@ -2,7 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:tools="http://schemas.android.com/tools">
 
+  <uses-feature
+      android:name="android.software.xr.api.spatial"
+      android:required="false" />
+
   <application tools:ignore="GoogleAppIndexingWarning">
+
+    <property
+        android:name="android.window.PROPERTY_XR_ACTIVITY_START_MODE"
+        android:value="XR_ACTIVITY_START_MODE_HOME_SPACE" />
 
     <meta-data
         android:name="firebase_crashlytics_collection_enabled"

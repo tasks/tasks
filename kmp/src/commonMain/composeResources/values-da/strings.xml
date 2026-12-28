@@ -169,7 +169,6 @@
     <string name="url_required">URL påkrævet</string>
     <string name="username_required">Brugernavn påkrævet</string>
     <string name="show_advanced_settings">Vis avancerede indstillinger</string>
-    <string name="app_settings">App-indstillinger</string>
     <string name="whats_new">Hvad er nyt</string>
     <string name="version_string">Version %1$s</string>
     <string name="rate_tasks">Bedøm Tasks</string>

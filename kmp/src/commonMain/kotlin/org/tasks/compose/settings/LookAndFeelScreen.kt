@@ -45,6 +45,9 @@ import tasks.kmp.generated.resources.theme_system_default
 import tasks.kmp.generated.resources.theme_wallpaper
 import tasks.kmp.generated.resources.translations
 import tasks.kmp.generated.resources.widget_open_list
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 @Composable
 fun LookAndFeelScreen(
@@ -56,7 +59,6 @@ fun LookAndFeelScreen(
     launcherColor: Int,
     showLauncherIcon: Boolean = true,
     showLanguage: Boolean = true,
-    showMarkdown: Boolean = true,
     markdownEnabled: Boolean,
     openLastViewedList: Boolean,
     defaultFilterName: String,
@@ -76,6 +78,7 @@ fun LookAndFeelScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 
@@ -129,17 +132,15 @@ fun LookAndFeelScreen(
             }
         }
 
-        if (showMarkdown) {
-            Spacer(modifier = Modifier.height(SettingsContentPadding))
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
 
-            SettingsItemCard(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
-                SwitchPreferenceRow(
-                    title = stringResource(Res.string.markdown),
-                    summary = stringResource(Res.string.markdown_description),
-                    checked = markdownEnabled,
-                    onCheckedChange = onMarkdown,
-                )
-            }
+        SettingsItemCard(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
+            SwitchPreferenceRow(
+                title = stringResource(Res.string.markdown),
+                summary = stringResource(Res.string.markdown_description),
+                checked = markdownEnabled,
+                onCheckedChange = onMarkdown,
+            )
         }
 
         SectionHeader(

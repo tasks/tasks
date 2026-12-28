@@ -15,7 +15,7 @@ import org.tasks.data.UUIDHelper
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
-import org.tasks.preferences.TasksPreferences
+import org.tasks.preferences.AppPreferences
 import org.tasks.resources.getString
 import org.tasks.service.TaskDeleter
 import tasks.kmp.generated.resources.Res
@@ -25,7 +25,7 @@ open class LocalListSettingsViewModel(
     private val caldavDao: CaldavDao,
     private val taskDeleter: TaskDeleter,
     private val reporting: Reporting,
-    private val tasksPreferences: TasksPreferences,
+    private val appPreferences: AppPreferences,
     purchaseState: PurchaseState,
     isDark: Boolean,
     account: CaldavAccount,
@@ -35,14 +35,14 @@ open class LocalListSettingsViewModel(
 ) : ViewModel(), ListSettingsCallbacks by stateManager {
 
     protected val _showBanner = MutableStateFlow(
-        !runBlocking { tasksPreferences.get(TasksPreferences.localListBannerDismissed, false) }
+        !runBlocking { appPreferences.localListBannerDismissed() }
     )
     open val showBanner = _showBanner.asStateFlow()
 
     open fun dismissBanner() {
         _showBanner.value = false
         viewModelScope.launch {
-            tasksPreferences.set(TasksPreferences.localListBannerDismissed, true)
+            appPreferences.setLocalListBannerDismissed()
         }
     }
 

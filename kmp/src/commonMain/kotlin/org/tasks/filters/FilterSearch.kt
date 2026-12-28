@@ -1,5 +1,6 @@
 package org.tasks.filters
 
+import jakarta.inject.Inject
 import org.tasks.billing.PurchaseState
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.data.dao.SearchDao
@@ -8,7 +9,7 @@ import org.tasks.data.db.Accents
 import org.tasks.data.db.SearchTerms
 import org.tasks.viewmodel.toDrawerItem
 
-class FilterSearch(
+class FilterSearch @Inject constructor(
     private val filterProvider: FilterProvider,
     private val searchDao: SearchDao,
     private val taskDao: TaskDao,
