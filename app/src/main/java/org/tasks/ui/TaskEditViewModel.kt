@@ -664,6 +664,7 @@ class TaskEditViewModel @Inject constructor(
             val list = async { defaultFilterProvider.getList(task) }
             val location = async { locationDao.getLocation(task, preferences) }
             val tags = async { tagDataDao.getTags(task).toPersistentSet() }
+            val shared = async { importSharedAttachments() }
             _originalState.update {
                 it.copy(
                     attachments = attachments.await(),
@@ -675,13 +676,25 @@ class TaskEditViewModel @Inject constructor(
             }
             _viewState.update {
                 it.copy(
-                    attachments = originalState.value.attachments,
+                    attachments = (originalState.value.attachments + shared.await()).toPersistentSet(),
                     alarms = originalState.value.alarms,
                     list = originalState.value.list,
                     location = originalState.value.location,
                     tags = originalState.value.tags,
                 )
             }
+        }
+    }
+
+    private suspend fun importSharedAttachments(): List<TaskAttachment> {
+        if (!task.isNew) return emptyList()
+        return task.getTransitory<ArrayList<Uri>>(TaskAttachment.KEY).orEmpty().mapNotNull { uri ->
+            val attachment = TaskAttachment(
+                uri = uri.toString(),
+                name = FileHelper.getFilename(context, uri)!!,
+            )
+            taskAttachmentDao.insert(attachment)
+            taskAttachmentDao.getAttachment(attachment.remoteId)
         }
     }
 
