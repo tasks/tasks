@@ -785,4 +785,6 @@
     <string name="microsoft_tasks_permission_not_granted">Microsoft To Do õigused jäid lisamata. Palun logi uuesti sisse ja luba nõusolekuvaatest Microsoft To Do teenusele ligipääs.</string>
     <string name="pricing_renewal_disclosure">Tellimused uuenevad automaatselt iga arveldusperioodi jooksul näidatud hinnaga, kuni sa selle tühistad. Tasuta prooviperioodid muutuvad nende lõppemisel tasuliseks tellimuseks. Tühista tellimus vähemalt 24 tundi enne uuendamiskuupäeva, et vältida järgmise perioodi eest tasu võtmist.</string>
     <string name="change_plan_message">Alates tänasest on sinu tellimuse puhul kasutusel „%1$s“ teenusepakett. Sinu senisest tellimusest järelejäänud summa kantakse sinu kontole või arvestatakse maha käesolevast arvest.</string>
+    <string name="sidebar_expand">Kuva menüü laiemalt</string>
+    <string name="sidebar_collapse">Kuva menüü kitsamalt</string>
 </resources>
