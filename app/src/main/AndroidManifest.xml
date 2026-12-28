@@ -227,7 +227,7 @@
         android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar" />
 
     <activity
-      android:exported="true"
+      android:exported="false"
       android:excludeFromRecents="true"
       android:name=".compose.FilterSelectionActivity"
       android:taskAffinity=""
@@ -236,7 +236,7 @@
     <activity
         android:name=".compose.IconPickerActivity"
         android:excludeFromRecents="true"
-        android:exported="true"
+        android:exported="false"
         android:taskAffinity=""
         android:theme="@style/TranslucentDialog" />
 
