@@ -11,7 +11,8 @@ import org.tasks.filters.Filter
 class HeaderViewHolder(
         private val context: Context,
         view: View,
-        callback: (Long) -> Unit
+        callback: (Long) -> Unit,
+        longClickCallback: (Long) -> Unit,
 ) : RecyclerView.ViewHolder(view) {
     private val title: TextView = view.findViewById(R.id.header)
     private val chevron: ImageView = view.findViewById(R.id.chevron)
@@ -43,6 +44,10 @@ class HeaderViewHolder(
         row.setOnClickListener {
             rotate()
             callback(sortGroup)
+        }
+        row.setOnLongClickListener {
+            longClickCallback(sortGroup)
+            true
         }
     }
 }

@@ -75,13 +75,27 @@ class DragAndDropRecyclerAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder = if (viewType == 1) {
-        viewHolderFactory.newHeaderViewHolder(parent, this::toggleGroup)
+        viewHolderFactory.newHeaderViewHolder(parent, this::toggleGroup, this::selectGroup)
     } else {
         super.onCreateViewHolder(parent, viewType)
     }
 
     private fun toggleGroup(group: Long) {
         toggleCollapsed(group)
+    }
+
+    private fun selectGroup(group: Long) {
+        val position = (0 until items.size).firstOrNull {
+            items.isHeader(it) && items.getHeaderValue(it) == group
+        } ?: return
+        val start = position + 1
+        val end = (start until items.size).firstOrNull { items.isHeader(it) } ?: items.size
+        if (start >= end) return
+        val ids = (start until end).map { items.getItem(it).id }
+        taskList.startActionMode()
+        adapter.setSelected(adapter.getSelected() + ids)
+        taskList.updateModeTitle()
+        notifyItemRangeChanged(start, end - start)
     }
 
     override fun dragAndDropEnabled() = taskList.getFilter().supportsSubtasks()
