@@ -72,6 +72,12 @@ interface AppPlatform {
         onCancel: () -> Unit,
         onDismiss: () -> Unit,
     ) {}
+
+    @Composable
+    fun filterSettingsLauncher(
+        onSaved: (Filter) -> Unit,
+        onDeleted: () -> Unit,
+    ): ((Filter) -> Unit)? = null
 }
 
 interface HomeScreenPins {

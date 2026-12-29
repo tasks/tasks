@@ -276,6 +276,7 @@ import org.tasks.newTaskDestination
 import org.tasks.compose.GuestCreateListDialog
 import org.tasks.extensions.guarded
 import org.tasks.filters.CaldavFilter
+import org.tasks.filters.CustomFilter
 import org.tasks.filters.EmptyFilter
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterProvider.Companion.REQUEST_NEW_TAGS
@@ -287,6 +288,7 @@ import org.tasks.board.rememberBoardEditorState
 import org.tasks.xr.LocalSpatialControls
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.MyTasksFilter
+import org.tasks.filters.PlaceFilter
 import org.tasks.filters.SearchFilter
 import org.tasks.preferences.TasksPreferences
 import org.tasks.filters.TagFilter
@@ -934,6 +936,17 @@ fun App(
             // captured keeps whatever these were at the last navigation - and window geometry, the
             // selected filter and "is there a writable list" all change without one.
             val currentTaskListState by rememberUpdatedState(taskListState)
+            fun onFilterSaved(filter: Filter) {
+                drawerViewModel?.updateFilters()
+                if (currentTaskListState?.filter?.let(filter::areItemsTheSame) != true) closeDetail()
+                taskListViewModel?.setFilter(filter)
+                closeSearch()
+            }
+            fun onFilterDeleted() {
+                drawerViewModel?.updateFilters()
+                closeDetail()
+                chromeScope.launch { taskListViewModel?.setFilter(MyTasksFilter.create()) }
+            }
             val startDestinationReady = topDestination !is TaskListDestination ||
                 taskListState?.filter?.let { it !is EmptyFilter } == true
             val currentOnReady by rememberUpdatedState(onReady)
@@ -1312,6 +1325,8 @@ fun App(
                                 showMenuButton = !currentShowSidebar,
                                 onBoardClick = { backStack.push(BoardDestination) },
                                 onSearchClick = { openSearch() },
+                                onFilterSaved = { onFilterSaved(it) },
+                                onFilterDeleted = { onFilterDeleted() },
                             )
                         } else {
                             LoadingPane()
@@ -1905,18 +1920,11 @@ fun App(
                     discardNew = celebrating,
                     onDismiss = { saved ->
                         listSettingsRequest = null
-                        drawerViewModel?.updateFilters()
-                        saved?.let { filter ->
-                            if (currentTaskListState?.filter?.let(filter::areItemsTheSame) != true) closeDetail()
-                            taskListViewModel?.setFilter(filter)
-                            closeSearch()
-                        }
+                        if (saved != null) onFilterSaved(saved) else drawerViewModel?.updateFilters()
                     },
                     onDeleted = {
                         listSettingsRequest = null
-                        drawerViewModel?.updateFilters()
-                        closeDetail()
-                        chromeScope.launch { taskListViewModel?.setFilter(MyTasksFilter.create()) }
+                        onFilterDeleted()
                     },
                     onSubscribe = { source ->
                         backStack.push(PricingDestination(source = source))
@@ -2182,6 +2190,8 @@ private fun TaskListScreen(
     showMenuButton: Boolean,
     onBoardClick: () -> Unit,
     onSearchClick: () -> Unit,
+    onFilterSaved: (Filter) -> Unit,
+    onFilterDeleted: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     val chipDataProvider = koinInject<ChipDataProvider>()
@@ -2195,8 +2205,22 @@ private fun TaskListScreen(
     val filterTint = state.filter.tint
     val themeColor = rememberThemeColor(filterTint)
 
-    val editableCaldavFilter = (state.filter as? CaldavFilter)?.takeUnless { it.account.isOpenTasks }
-    val editableTagFilter = state.filter as? TagFilter
+    val editOtherFilter = koinInject<AppPlatform>().filterSettingsLauncher(
+        onSaved = onFilterSaved,
+        onDeleted = onFilterDeleted,
+    )
+    val onEditClick: (() -> Unit)? = when (val filter = state.filter) {
+        is CaldavFilter -> if (filter.account.isOpenTasks) {
+            editOtherFilter?.let { edit -> { edit(filter) } }
+        } else {
+            { listSettingsRequests.open(ListSettingsRequest.EditList(filter.calendar.id)) }
+        }
+        is TagFilter -> {
+            { listSettingsRequests.open(ListSettingsRequest.EditTag(filter.uuid)) }
+        }
+        is CustomFilter, is PlaceFilter -> editOtherFilter?.let { edit -> { edit(filter) } }
+        else -> null
+    }
 
     TaskListPane(
         state = state,
@@ -2208,14 +2232,7 @@ private fun TaskListScreen(
         onTaskClick = onTaskClick,
         showMenuButton = showMenuButton,
         onMenuClick = onMenuClick,
-        showListSettings = editableCaldavFilter != null,
-        onListSettingsClick = {
-            editableCaldavFilter?.let { listSettingsRequests.open(ListSettingsRequest.EditList(it.calendar.id)) }
-        },
-        showTagSettings = editableTagFilter != null,
-        onTagSettingsClick = {
-            editableTagFilter?.let { listSettingsRequests.open(ListSettingsRequest.EditTag(it.uuid)) }
-        },
+        onEditClick = onEditClick,
         onCreateTask = onCreateTask,
         onBoardClick = {
             reporting.boardOpened(state.filter, AnalyticsEvents.SOURCE_TOOLBAR, xr = spatial != null)
@@ -2800,10 +2817,7 @@ private fun TaskListPane(
     showMenuButton: Boolean,
     onShowSortSheet: () -> Unit,
     onMenuClick: () -> Unit,
-    showListSettings: Boolean = false,
-    onListSettingsClick: () -> Unit = {},
-    showTagSettings: Boolean = false,
-    onTagSettingsClick: () -> Unit = {},
+    onEditClick: (() -> Unit)? = null,
     onTaskClick: (TaskEditDestination) -> Unit,
     onCreateTask: () -> Unit,
     onBoardClick: () -> Unit,
@@ -2935,12 +2949,7 @@ private fun TaskListPane(
                         SymbolIcon(TasksIcons.VIEW_KANBAN, contentDescription = board)
                     }
                 }
-                ListMenuButton(
-                    showListSettings = showListSettings,
-                    showTagSettings = showTagSettings,
-                    onListSettingsClick = onListSettingsClick,
-                    onTagSettingsClick = onTagSettingsClick,
-                )
+                ListMenuButton(onEditClick = onEditClick)
             },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.surface,

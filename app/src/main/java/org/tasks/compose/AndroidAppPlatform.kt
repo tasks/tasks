@@ -81,7 +81,17 @@ import org.tasks.preferences.fragments.TaskListPreferences
 import org.tasks.preferences.fragments.Widgets
 import javax.inject.Inject
 import org.tasks.ShortcutManager
+import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_ACCOUNT
+import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_CALENDAR
 import org.tasks.compose.settings.AndroidHomeScreenPins
+import android.os.Parcelable
+import com.todoroo.astrid.activity.TaskListFragment
+import org.tasks.activities.FilterSettingsActivity
+import org.tasks.activities.PlaceSettingsActivity
+import org.tasks.filters.CaldavFilter
+import org.tasks.filters.CustomFilter
+import org.tasks.filters.PlaceFilter
+import org.tasks.opentasks.OpenTasksListSettingsActivity
 import org.tasks.preferences.DefaultFilterProvider
 import timber.log.Timber
 import kotlin.system.exitProcess
@@ -123,6 +133,47 @@ class AndroidAppPlatform @Inject constructor(
             onCancel = onCancel,
             onDismiss = onDismiss,
         )
+    }
+
+    @Composable
+    override fun filterSettingsLauncher(
+        onSaved: (Filter) -> Unit,
+        onDeleted: () -> Unit,
+    ): (Filter) -> Unit {
+        val context = LocalContext.current
+        val currentOnSaved by rememberUpdatedState(onSaved)
+        val currentOnDeleted by rememberUpdatedState(onDeleted)
+        val launcher = rememberLauncherForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            val data = result.data?.takeIf { result.resultCode == Activity.RESULT_OK }
+            when (data?.action) {
+                TaskListFragment.ACTION_DELETED -> currentOnDeleted()
+                TaskListFragment.ACTION_RELOAD ->
+                    IntentCompat.getParcelableExtra(data, MainActivity.OPEN_FILTER, Filter::class.java)
+                        ?.let { currentOnSaved(it) }
+            }
+        }
+        return remember(context, launcher) {
+            { filter ->
+                when (filter) {
+                    is CustomFilter -> launcher.launch(
+                        Intent(context, FilterSettingsActivity::class.java)
+                            .putExtra(FilterSettingsActivity.TOKEN_FILTER, filter)
+                    )
+                    is PlaceFilter -> launcher.launch(
+                        Intent(context, PlaceSettingsActivity::class.java)
+                            .putExtra(PlaceSettingsActivity.EXTRA_PLACE, filter.place as Parcelable)
+                    )
+                    is CaldavFilter -> launcher.launch(
+                        Intent(context, OpenTasksListSettingsActivity::class.java)
+                            .putExtra(EXTRA_CALDAV_ACCOUNT, filter.account)
+                            .putExtra(EXTRA_CALDAV_CALENDAR, filter.calendar)
+                    )
+                    else -> Unit
+                }
+            }
+        }
     }
 
     override val importing: StateFlow<Boolean> = importingState.asStateFlow()

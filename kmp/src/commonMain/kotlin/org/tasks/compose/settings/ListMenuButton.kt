@@ -18,13 +18,8 @@ import tasks.kmp.generated.resources.edit
 import tasks.kmp.generated.resources.more_options
 
 @Composable
-fun ListMenuButton(
-    showListSettings: Boolean,
-    showTagSettings: Boolean,
-    onListSettingsClick: () -> Unit,
-    onTagSettingsClick: () -> Unit,
-) {
-    if (!showListSettings && !showTagSettings) return
+fun ListMenuButton(onEditClick: (() -> Unit)?) {
+    if (onEditClick == null) return
     var expanded by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
@@ -37,24 +32,13 @@ fun ListMenuButton(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            if (showListSettings) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.edit)) },
-                    onClick = {
-                        expanded = false
-                        onListSettingsClick()
-                    },
-                )
-            }
-            if (showTagSettings) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.edit)) },
-                    onClick = {
-                        expanded = false
-                        onTagSettingsClick()
-                    },
-                )
-            }
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.edit)) },
+                onClick = {
+                    expanded = false
+                    onEditClick()
+                },
+            )
         }
     }
 }
