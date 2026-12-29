@@ -2,6 +2,7 @@ package org.tasks.filters
 
 import com.todoroo.astrid.api.PermaSql
 import org.tasks.CommonParcelize
+import org.tasks.data.Redacted
 import org.tasks.data.db.SearchIndexes
 import org.tasks.data.db.SearchTerms
 import org.tasks.db.QueryUtils
@@ -14,8 +15,8 @@ import org.tasks.data.sql.QueryTemplate
 
 @CommonParcelize
 data class SearchFilter(
-    override val title: String,
-    val query: String,
+    @Redacted override val title: String,
+    @Redacted val query: String,
     val scope: Filter? = null,
 ) : Filter() {
     override val sql: String

@@ -1,5 +1,6 @@
 package org.tasks
 
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -7,6 +8,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,7 +62,10 @@ class TaskRequests {
         val task: TaskEditDestination?,
         val addAccount: Boolean,
         val openSettings: Boolean,
-    )
+    ) {
+        override fun toString() =
+            "Launch(filter=$filter, task=$task, addAccount=$addAccount, openSettings=$openSettings)"
+    }
 
     private val pendingLaunch = MutableStateFlow<Launch?>(null)
     val launchRequests: Flow<Launch> = pendingLaunch.filterNotNull()
@@ -72,16 +77,33 @@ class TaskRequests {
         task: Task? = null,
         addAccount: Boolean = false,
         openSettings: Boolean = false,
-    ) {
+    ): Launch? {
         if (filter == null && task == null && !addAccount && !openSettings) {
-            return
+            return null
         }
-        pendingLaunch.value?.task?.let { takeDraft(it.remoteId) }
+        pendingLaunch.value?.let { replaced ->
+            Logger.i(TAG) { "Replacing $replaced" }
+            replaced.task?.let { takeDraft(it.remoteId) }
+        }
         val destination = task?.let { destination(it) }
-        pendingLaunch.value = Launch(filter, destination, addAccount, openSettings)
+        return Launch(filter, destination, addAccount, openSettings).also {
+            Logger.i(TAG) { "Posting $it" }
+            pendingLaunch.value = it
+        }
     }
 
     fun consume(launch: Launch): Boolean = pendingLaunch.compareAndSet(launch, null)
+
+    suspend fun awaitTaken(launch: Launch) {
+        pendingLaunch.first { it !== launch }
+    }
+
+    fun cancelLaunch(launch: Launch) {
+        if (pendingLaunch.compareAndSet(launch, null)) {
+            Logger.i(TAG) { "Cancelled $launch" }
+            launch.task?.let { takeDraft(it.remoteId) }
+        }
+    }
 
     fun destination(task: Task): TaskEditDestination =
         if (task.isNew) {
@@ -107,5 +129,6 @@ class TaskRequests {
 
     companion object {
         private const val OPEN_TIMEOUT_MS = 5_000L
+        private const val TAG = "TaskRequests"
     }
 }

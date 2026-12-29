@@ -814,6 +814,7 @@ fun App(
                     val closeSearch = launch.filter != null
                     snapshotFlow { backStack.acceptsLaunch(closeSearch) }.first { it }
                     if (!taskRequests.consume(launch)) {
+                        Logger.i("App") { "Superseded $launch" }
                         return@collectLatest
                     }
                     guarded(tag = "App", what = "Failed to launch", fallback = Unit) {
@@ -821,9 +822,11 @@ fun App(
                             backStack.popForLaunch(closeSearch)
                         }
                         if (!popped) {
+                            Logger.i("App") { "Dropped $launch" }
                             launch.task?.let { taskRequests.takeDraft(it.remoteId) }
                             return@guarded
                         }
+                        Logger.i("App") { "Opening $launch" }
                         launchedTask = null
                         chromeScope.launch { materialDrawerState.close() }
                         launch.filter?.let { viewModel.setFilter(it) }
