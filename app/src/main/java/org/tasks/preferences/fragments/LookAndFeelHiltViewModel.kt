@@ -79,11 +79,13 @@ class LookAndFeelHiltViewModel @Inject constructor(
         refreshState()
     }
 
-    fun updateDynamicColor(enabled: Boolean) {
-        if (!inventory.hasPro) {
-            return
+    fun updateDynamicColor(enabled: Boolean): Boolean {
+        if (!inventory.hasPro || preferences.dynamicColor == enabled) {
+            return false
         }
-        setDynamicColor(enabled)
+        preferences.setBoolean(R.string.p_dynamic_color, enabled)
+        refreshState()
+        return true
     }
 
     fun setBaseTheme(index: Int): Boolean {

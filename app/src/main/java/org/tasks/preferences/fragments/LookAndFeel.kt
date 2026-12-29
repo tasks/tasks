@@ -119,7 +119,9 @@ class LookAndFeel : Fragment() {
                         .show(parentFragmentManager, FRAG_TAG_THEME_PICKER)
                 },
                 onDynamicColor = { enabled ->
-                    viewModel.updateDynamicColor(enabled)
+                    if (viewModel.updateDynamicColor(enabled)) {
+                        requireActivity().recreate()
+                    }
                 },
                 onColor = {
                     newColorPalette(
