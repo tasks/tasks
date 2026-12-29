@@ -223,6 +223,7 @@ fun ListSettingsScreen(
                 onNavigateBack()
             }
         },
+        onDelete = if (state.isNew) null else ({ showDeleteDialog = true }),
         snackbar = {
             if (state.snackbar != null) {
                 Snackbar(
@@ -333,22 +334,6 @@ fun ListSettingsScreen(
                         icon = TasksIcons.SAVE,
                         enabled = state.hasChanges && !state.isLoading,
                         onClick = onSave,
-                    )
-                }
-            }
-
-            // Delete button
-            if (!state.isNew) {
-                Spacer(modifier = Modifier.height(SettingsContentPadding))
-
-                Column(
-                    modifier = Modifier.padding(horizontal = SettingsContentPadding),
-                ) {
-                    DangerCard(
-                        icon = TasksIcons.DELETE,
-                        title = stringResource(Res.string.delete),
-                        tint = MaterialTheme.colorScheme.error,
-                        onClick = { showDeleteDialog = true },
                     )
                 }
             }

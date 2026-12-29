@@ -17,11 +17,13 @@ import org.tasks.compose.components.SymbolIcon
 import org.tasks.themes.TasksIcons
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
+import tasks.kmp.generated.resources.delete
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsDialogLayout(
     onNavigateBack: () -> Unit,
+    onDelete: (() -> Unit)? = null,
     snackbar: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -40,6 +42,16 @@ internal fun SettingsDialogLayout(
                             name = TasksIcons.ARROW_BACK,
                             contentDescription = stringResource(Res.string.back),
                         )
+                    }
+                },
+                actions = {
+                    if (onDelete != null) {
+                        IconButton(onClick = onDelete) {
+                            SymbolIcon(
+                                name = TasksIcons.DELETE,
+                                contentDescription = stringResource(Res.string.delete),
+                            )
+                        }
                     }
                 },
             )

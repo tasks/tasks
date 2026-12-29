@@ -68,7 +68,10 @@ fun TagSettingsScreen(
 
     PlatformBackHandler(enabled = true, onBack = navigateBackOrPrompt)
 
-    SettingsDialogLayout(onNavigateBack = navigateBackOrPrompt) {
+    SettingsDialogLayout(
+        onNavigateBack = navigateBackOrPrompt,
+        onDelete = if (isNew) null else ({ showDeleteDialog = true }),
+    ) {
         Column(
             modifier = Modifier
                 .weight(1f, fill = false)
@@ -116,19 +119,6 @@ fun TagSettingsScreen(
                         icon = TasksIcons.SAVE,
                         enabled = state.name.isNotBlank() && state.hasChanges && !state.isLoading,
                         onClick = onSave,
-                    )
-                }
-            }
-
-            if (!isNew) {
-                Spacer(modifier = Modifier.height(SettingsContentPadding))
-
-                Column(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
-                    DangerCard(
-                        icon = TasksIcons.DELETE,
-                        title = stringResource(Res.string.delete),
-                        tint = MaterialTheme.colorScheme.error,
-                        onClick = { showDeleteDialog = true },
                     )
                 }
             }
