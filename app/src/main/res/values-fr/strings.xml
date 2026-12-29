@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">Trier</string>
     <string name="TLA_menu_search">Rechercher</string>
     <string name="TLA_menu_settings">Paramètres</string>
-    <string name="TAd_actionEditTask">Modifier</string>
     <string name="action_call">Appeler</string>
     <string name="SSD_sort_auto">Tri intelligent</string>
     <string name="SSD_sort_alpha">Par titre</string>
@@ -147,12 +146,9 @@
     <string name="date_shortcut_must_come_before">%1$s doit venir avant %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s doit venir après %2$s</string>
     <string name="discard_changes">Ignorer les modifications ?</string>
-    <string name="tag_settings">Paramètres des étiquettes</string>
-    <string name="list_settings">Paramètres de la liste</string>
     <string name="delete">Supprimer</string>
     <string name="copy">Copier</string>
     <string name="move">Déplacer</string>
-    <string name="filter_settings">Paramètres du filtre</string>
     <string name="add_attachment">Ajouter une pièce jointe</string>
     <string name="take_a_picture">Prendre une photo</string>
     <string name="pick_from_gallery">Choisir depuis la galerie</string>

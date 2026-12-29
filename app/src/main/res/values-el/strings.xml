@@ -15,7 +15,6 @@
     <string name="TLA_menu_sort">Ταξινόμηση</string>
     <string name="TLA_menu_search">Αναζήτηση</string>
     <string name="TLA_menu_settings">Ρυθμίσεις</string>
-    <string name="TAd_actionEditTask">Επεξεργασία</string>
     <string name="SSD_sort_auto">Έξυπνη ταξινόμηση</string>
     <string name="SSD_sort_alpha">Με βάση τον τίτλο</string>
     <string name="SSD_sort_due">Με βάση την ημερομηνία λήξης</string>
@@ -337,12 +336,9 @@
     <string name="date_shortcut_must_come_before">%1$s πρέπει να είναι πριν από το %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s πρέπει να είναι μετά από το %2$s</string>
     <string name="discard_changes">Απόρριψη αλλαγών;</string>
-    <string name="tag_settings">Ρυθμίσεις ετικέτας</string>
-    <string name="list_settings">Ρυθμίσεις λίστας</string>
     <string name="delete">Διαγραφή</string>
     <string name="copy">Αντιγραφή</string>
     <string name="move">Μετακίνηση αλλού</string>
-    <string name="filter_settings">Ρυθμίσεις φίλτρων</string>
     <string name="filter_criteria_unstarted">Δεν έχει ξεκινήσει</string>
     <string name="no_app_found">Καμία εφαρμογή δεν μπορούσε να χειριστεί αυτό το αίτημα</string>
     <string name="add_attachment">Προσθήκη συνημμένου</string>

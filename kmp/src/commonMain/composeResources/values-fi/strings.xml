@@ -195,7 +195,6 @@
     <string name="color">Väri</string>
     <string name="icon">Kuvake</string>
     <string name="share">Jaa</string>
-    <string name="list_settings">Listan asetukset</string>
     <string name="reinitialize_account">Uudelleenalustus</string>
     <string name="gtasks_GLA_errorIOAuth">Valitettavasti meillä on yhteysongelmia Google palvelimiin. Ole hyvä ja yritä myöhemmin uudestaa.</string>
     <string name="local_list_title">Tämä on paikallinen lista</string>
@@ -206,7 +205,6 @@
     <string name="new_tag">Luo uusi tunniste</string>
     <string name="enter_tag_name">Anna tunnisteen nimi</string>
     <string name="tag_already_exists">Tunniste on jo olemassa</string>
-    <string name="tag_settings">Tunnisteiden asetukset</string>
     <string name="priority_high">Korkea</string>
     <string name="priority_medium">Kohtalainen</string>
     <string name="priority_low">Matala</string>
@@ -475,4 +473,5 @@
     <string name="expand_subtasks">Laajenna alitehtävät</string>
     <string name="collapse_subtasks">Pienennä alitehtävät</string>
     <string name="lists">Listat</string>
+    <string name="edit">Muokkaa</string>
 </resources>

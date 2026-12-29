@@ -174,7 +174,6 @@
     <string name="color">Kolor</string>
     <string name="icon">Ikona</string>
     <string name="share">Udostępnij</string>
-    <string name="list_settings">Ustawienie listy</string>
     <string name="reinitialize_account">Powiąż ponownie</string>
     <string name="gtasks_GLA_errorIOAuth">Przepraszamy, mieliśmy problem z porozumieniem się z serwerami Google. Prosimy spróbować ponownie.</string>
     <string name="dismiss">Odrzuć</string>
@@ -183,7 +182,6 @@
     <string name="new_tag">Stwórz nowy tag</string>
     <string name="enter_tag_name">Wprowadź nazwę tagu</string>
     <string name="tag_already_exists">Tag już istnieje</string>
-    <string name="tag_settings">Ustawienia taga</string>
     <string name="priority_high">Ważne</string>
     <string name="priority_medium">Średnio ważne</string>
     <string name="priority_low">Mało ważne</string>
@@ -478,4 +476,5 @@
     <string name="expand_subtasks">Rozwiń podzadania</string>
     <string name="collapse_subtasks">Zwiń podzadania</string>
     <string name="lists">Listy</string>
+    <string name="edit">Edytuj</string>
 </resources>

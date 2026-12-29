@@ -21,7 +21,6 @@
     <string name="TLA_menu_sort">Eiliškumas</string>
     <string name="TLA_menu_search">Ieškoti</string>
     <string name="TLA_menu_settings">Nustatymai</string>
-    <string name="TAd_actionEditTask">Redaguoti</string>
     <string name="action_call">Skambinti</string>
     <string name="SSD_sort_auto">Gudrus eiliškumas</string>
     <string name="SSD_sort_alpha">Pagal pavadinimą</string>
@@ -166,12 +165,9 @@
     <string name="date_shortcut_must_come_before">%1$s turi būti prieš %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s turi būti po %2$s</string>
     <string name="discard_changes">Atmesti pakeitimus\?</string>
-    <string name="tag_settings">Etikečių nustatymai</string>
-    <string name="list_settings">Sąrašo nustatymai</string>
     <string name="delete">Ištrinti</string>
     <string name="copy">Kopijuoti</string>
     <string name="move">Perkelti</string>
-    <string name="filter_settings">Filtrų nustatymai</string>
     <string name="add_attachment">Pridėti priedą</string>
     <string name="take_a_picture">Nufotografuoti</string>
     <string name="pick_from_gallery">Pasirinkti iš galerijos</string>

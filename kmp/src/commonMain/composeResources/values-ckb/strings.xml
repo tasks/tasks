@@ -19,4 +19,5 @@
     <string name="DLG_delete_this_task_question">دەتەوێت ئەم ئەرکە بسڕیتەوە؟</string>
     <string name="action_open">بکەوە</string>
     <string name="new_filter">پاڵاوتنێک دروست بکە</string>
+    <string name="edit">دەستکاری</string>
 </resources>

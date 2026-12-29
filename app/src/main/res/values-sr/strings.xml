@@ -13,7 +13,6 @@
     <string name="CFA_button_add">Додај критеријум</string>
     <string name="CFC_dueBefore_text">По датуму: ?</string>
     <string name="gcal_completed_title">%s (завршено)</string>
-    <string name="filter_settings">Подешавања филтера</string>
     <string name="import_summary_title">Обнови сажетак</string>
     <string name="export_toast">Копија сачувана од %1$s до %2$s.</string>
     <string name="backup_BAc_import">Увези задатке</string>
@@ -33,7 +32,6 @@
     <string name="tomorrow">Сутра</string>
     <string name="TLA_menu_search">Претражи</string>
     <string name="app_settings">Подешавања апликације</string>
-    <string name="TAd_actionEditTask">Преправи</string>
     <string name="yesterday">Јуче</string>
     <string name="today">Данас</string>
     <string name="action_call">Позив</string>
@@ -155,8 +153,6 @@
     <string name="date_shortcut_evening">Вече</string>
     <string name="date_shortcut_night">Ноћ</string>
     <string name="discard_changes">Одбаци измене?</string>
-    <string name="tag_settings">Подешавања тагова</string>
-    <string name="list_settings">Подешавања листе</string>
     <string name="delete">Обриши</string>
     <string name="copy">Копирај</string>
     <string name="move">Премести</string>

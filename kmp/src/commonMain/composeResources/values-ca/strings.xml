@@ -184,7 +184,6 @@
     <string name="color">Color</string>
     <string name="icon">Icona</string>
     <string name="share">Compartiu</string>
-    <string name="list_settings">Preferències de les llistes</string>
     <string name="reinitialize_account">Reinicialitzeu</string>
     <string name="gtasks_GLA_errorIOAuth">Perdoneu, hem tingut un problema connectant-nos als servidors de Google. Si us plau proveu un altre cop més tard.</string>
     <string name="dismiss">Descarteu</string>
@@ -193,7 +192,6 @@
     <string name="new_tag">Creeu una nova etiqueta</string>
     <string name="enter_tag_name">Introduïu el nom de l'etiqueta</string>
     <string name="tag_already_exists">L'etiqueta ja existeix</string>
-    <string name="tag_settings">Preferències de les etiquetes</string>
     <string name="priority_high">Alt</string>
     <string name="priority_medium">Mig</string>
     <string name="priority_low">Baix</string>
@@ -475,4 +473,5 @@
     <string name="expand_subtasks">Expandir subtasques</string>
     <string name="collapse_subtasks">Contraure subtasques</string>
     <string name="lists">Llistes</string>
+    <string name="edit">Edita</string>
 </resources>

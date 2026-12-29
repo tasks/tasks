@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">정렬</string>
     <string name="TLA_menu_search">검색</string>
     <string name="TLA_menu_settings">설정</string>
-    <string name="TAd_actionEditTask">편집</string>
     <string name="action_call">전화</string>
     <string name="SSD_sort_auto">Tasks 스마트 정렬</string>
     <string name="SSD_sort_alpha">제목 기준</string>
@@ -149,12 +148,9 @@
     <string name="date_shortcut_must_come_before">%1$s은(는) %2$s보다 이전에 위치해야 합니다</string>
     <string name="date_shortcut_must_come_after">%1$s은(는) %2$s보다 이후에 위치해야 합니다</string>
     <string name="discard_changes">변경 사항을 폐기할까요\?</string>
-    <string name="tag_settings">태그 설정</string>
-    <string name="list_settings">목록 설정</string>
     <string name="delete">삭제</string>
     <string name="copy">복사</string>
     <string name="move">이동</string>
-    <string name="filter_settings">필터 설정</string>
     <string name="add_attachment">첨부파일 추가</string>
     <string name="take_a_picture">사진 촬영</string>
     <string name="pick_from_gallery">갤러리에서 선택</string>

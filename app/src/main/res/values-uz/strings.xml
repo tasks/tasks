@@ -24,7 +24,6 @@
     <string name="TLA_menu_search">Qidirish</string>
     <string name="TLA_menu_settings">Sozlamalar</string>
     <string name="app_settings">Ilova sozlamalari</string>
-    <string name="TAd_actionEditTask">Tahrirlash</string>
     <string name="customize_drawer">Yon menyuni sozlash</string>
     <string name="action_call">Qo\'ng\'iroq qilish</string>
     <string name="SSD_sort_my_order">Mening tartibim</string>
@@ -186,12 +185,9 @@
     <string name="date_shortcut_must_come_before">%1$s, %2$s dan oldin kelishi kerak</string>
     <string name="date_shortcut_must_come_after">%1$s, %2$s dan keyin kelishi kerak</string>
     <string name="discard_changes">O‘zgarishlar bekor qilinsinmi?</string>
-    <string name="tag_settings">Teg sozlamalari</string>
-    <string name="list_settings">Ro‘yxat sozlamalari</string>
     <string name="delete">Oʻchirish</string>
     <string name="copy">Koʻchirma</string>
     <string name="move">Ko‘chirish</string>
-    <string name="filter_settings">Filtr sozlamalari</string>
     <string name="filter_criteria_unstarted">Boshlanmagan</string>
     <string name="no_app_found">Bu so‘rovni bajara oladigan ilova topilmadi</string>
     <string name="add_attachment">Ilova qo‘shish</string>

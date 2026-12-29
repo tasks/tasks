@@ -11,7 +11,6 @@
     <string name="TLA_menu_sort">Urutkan</string>
     <string name="TLA_menu_search">Cari</string>
     <string name="TLA_menu_settings">Pengaturan</string>
-    <string name="TAd_actionEditTask">Sunting</string>
     <string name="SSD_sort_my_order">Urutan saya</string>
     <string name="SSD_sort_auto">Urutan cerdas</string>
     <string name="SSD_sort_alpha">Berdasarkan judul</string>
@@ -111,12 +110,9 @@
     <string name="date_shortcut_evening">Petang</string>
     <string name="date_shortcut_night">Malam</string>
     <string name="discard_changes">Buang perubahan\?</string>
-    <string name="tag_settings">Pengaturan tag</string>
-    <string name="list_settings">Pengaturan daftar</string>
     <string name="delete">Hapus</string>
     <string name="copy">Salin</string>
     <string name="move">Pindah</string>
-    <string name="filter_settings">Pengaturan filter</string>
     <string name="add_attachment">Tambah lampiran</string>
     <string name="take_a_picture">Ambil gambar</string>
     <string name="pick_from_gallery">Pilih dari galeri</string>

@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">Ordina</string>
     <string name="TLA_menu_search">Cerca</string>
     <string name="TLA_menu_settings">Impostazioni</string>
-    <string name="TAd_actionEditTask">Modifica</string>
     <string name="action_call">Chiama</string>
     <string name="SSD_sort_auto">Intelligente</string>
     <string name="SSD_sort_alpha">Per titolo</string>
@@ -156,12 +155,9 @@
     <string name="date_shortcut_must_come_before">%1$s deve precedere %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s deve essere successiva a %2$s</string>
     <string name="discard_changes">Annullare le modifiche\?</string>
-    <string name="tag_settings">Impostazioni etichetta</string>
-    <string name="list_settings">Impostazioni lista</string>
     <string name="delete">Elimina</string>
     <string name="copy">Copia</string>
     <string name="move">Sposta</string>
-    <string name="filter_settings">Impostazioni filtro</string>
     <string name="add_attachment">Aggiungi allegato</string>
     <string name="take_a_picture">Scatta una foto</string>
     <string name="pick_from_gallery">Scegli dalla galleria</string>

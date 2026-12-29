@@ -24,7 +24,6 @@
     <string name="TLA_menu_search">Пребарај</string>
     <string name="TLA_menu_settings">Поставки</string>
     <string name="app_settings">Поставки на апликацијата</string>
-    <string name="TAd_actionEditTask">Уреди</string>
     <string name="customize_drawer">Прилагоди мени</string>
     <string name="action_call">Повикај</string>
     <string name="SSD_sort_my_order">Мој редослед</string>
@@ -186,12 +185,9 @@
     <string name="date_shortcut_must_come_before">%1$s мора да биде пред %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s мора да биде по %2$s</string>
     <string name="discard_changes">Да се отфрлат промените?</string>
-    <string name="tag_settings">Поставки за ознаката</string>
-    <string name="list_settings">Поставки за списокот</string>
     <string name="delete">Избриши</string>
     <string name="copy">Копирај</string>
     <string name="move">Премести</string>
-    <string name="filter_settings">Поставки за филтерот</string>
     <string name="filter_criteria_unstarted">Незапочнати</string>
     <string name="no_app_found">Нема апликација што може да го обработи ова барање</string>
     <string name="add_attachment">Додај прилог</string>

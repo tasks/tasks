@@ -183,7 +183,6 @@
     <string name="color">Χρώμα</string>
     <string name="icon">Εικονίδιο</string>
     <string name="share">Μοιραστείτε το</string>
-    <string name="list_settings">Ρυθμίσεις λίστας</string>
     <string name="reinitialize_account">Εκ νέου αρχικοποίηση</string>
     <string name="gtasks_GLA_errorIOAuth">Συγγνώμη, υπήρξε σφάλμα επικοινωνίας με τους διακομιστές της Google. Παρακαλουμε δοκιμάστε πάλι μετά.</string>
     <string name="dismiss">Απορρίψτε</string>
@@ -192,7 +191,6 @@
     <string name="new_tag">Δημιουργία νέας ετικέτας</string>
     <string name="enter_tag_name">Εισαγωγή ονόματος ετικέτας</string>
     <string name="tag_already_exists">Η ετικέτα υπάρχει ήδη</string>
-    <string name="tag_settings">Ρυθμίσεις ετικέτας</string>
     <string name="priority_high">Υψηλή</string>
     <string name="priority_medium">Μεσαία</string>
     <string name="priority_low">Χαμηλή</string>
@@ -456,4 +454,5 @@
     <string name="expand_subtasks">Άνοιγμα υποεργασιών</string>
     <string name="collapse_subtasks">Κλείσιμο υποεργασιών</string>
     <string name="lists">Λίστες</string>
+    <string name="edit">Επεξεργασία</string>
 </resources>

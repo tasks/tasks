@@ -29,7 +29,6 @@
     <string name="SSD_sort_auto">Sắp xếp thông minh</string>
     <string name="astrid_sort_order_summary">Bật chế độ sắp xếp thủ công của Astrid đối với \'Công việc của tôi\', \'Hôm nay\', và các thẻ. Chế độ sắp xếp này sẽ được \'Thứ tự của tôi\' thay thế ở một bản cập nhật trong tương lai</string>
     <string name="action_call">Gọi</string>
-    <string name="TAd_actionEditTask">Chỉnh sửa</string>
     <string name="TLA_menu_settings">Cài đặt</string>
     <string name="TLA_menu_search">Tìm kiếm</string>
     <string name="TLA_menu_sort">Sắp xếp</string>
@@ -202,12 +201,9 @@
     <string name="add_attachment">Add attachment</string>
     <string name="no_app_found">Không có ứng dụng nào có thể xử lý yêu cầu này</string>
     <string name="filter_criteria_unstarted">Chưa bắt đầu</string>
-    <string name="filter_settings">Cài đặt bộ lọc</string>
     <string name="move">Di chuyển</string>
     <string name="copy">Sao chép</string>
     <string name="delete">Xoá</string>
-    <string name="list_settings">Cài đặt danh sách</string>
-    <string name="tag_settings">Cài đặt thẻ</string>
     <string name="discard_changes">Bỏ các thay đổi\?</string>
     <string name="date_shortcut_must_come_after">%1$s phải đến sau %2$s</string>
     <string name="date_shortcut_must_come_before">%1$s phải đến trước %2$s</string>

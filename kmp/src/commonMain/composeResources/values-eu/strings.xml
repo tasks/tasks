@@ -166,14 +166,12 @@
     <string name="color">Kolorea</string>
     <string name="icon">Ikonoa</string>
     <string name="share">Partekatu</string>
-    <string name="list_settings">Zerrenda-ezarpenak</string>
     <string name="reinitialize_account">Berrhasi</string>
     <string name="gtasks_GLA_errorIOAuth">Google zerbitzariekin komunikatzeko arazo bat izan dugu. Saiatu geroago.</string>
     <string name="dismiss">Baztertu</string>
     <string name="new_tag">Sortu etiketa berria</string>
     <string name="enter_tag_name">Idatzi etiketaren izena</string>
     <string name="tag_already_exists">Etiketa hau badago aurretik</string>
-    <string name="tag_settings">Etiketa-ezarpenak</string>
     <string name="priority_high">Altua</string>
     <string name="priority_medium">Ertaina</string>
     <string name="priority_low">Baxua</string>
@@ -411,4 +409,5 @@
     <string name="expand_subtasks">Hedatu azpi-zereginak</string>
     <string name="collapse_subtasks">Tolestu azpi-zereginak</string>
     <string name="lists">Zerrendak</string>
+    <string name="edit">Editatu</string>
 </resources>

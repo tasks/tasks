@@ -91,7 +91,6 @@
     <string name="import_summary_message">Datoteka %1$s je sadržala %2$s. \n \n %3$s uvezena, \n %4$s već postoje \n %5$s s greškama</string>
     <string name="SSD_sort_start">Po datumu početka</string>
     <string name="SSD_sort_modified">Po zadnjoj promjeni</string>
-    <string name="TAd_actionEditTask">Uredi</string>
     <string name="customize_edit_screen">Prilagodi ekran za uređivanje</string>
     <string name="font_size">Veličina fonta</string>
     <string name="enabled">Omogućeno</string>
@@ -196,12 +195,9 @@
     <string name="take_a_picture">Snimi sliku</string>
     <string name="no_app_found">Nijedan program nije uspio obraditi ovaj zahtjev</string>
     <string name="filter_criteria_unstarted">Nije započeto</string>
-    <string name="filter_settings">Postavke filtra</string>
     <string name="move">Premjesti</string>
     <string name="copy">Kopiraj</string>
     <string name="delete">Izbriši</string>
-    <string name="list_settings">Postavke popisa</string>
-    <string name="tag_settings">Postavke oznaka</string>
     <string name="date_shortcut_must_come_after">%1$s mora doći nakon %2$s</string>
     <string name="date_shortcut_must_come_before">%1$s mora doći prije %2$s</string>
     <string name="date_shortcut_night">Noć</string>

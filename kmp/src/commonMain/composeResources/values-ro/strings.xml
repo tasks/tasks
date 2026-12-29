@@ -193,7 +193,6 @@
     <string name="color">Culoare</string>
     <string name="icon">Pictogramă</string>
     <string name="share">Distribuie</string>
-    <string name="list_settings">Setări listă</string>
     <string name="reinitialize_account">Reinițializare</string>
     <string name="gtasks_GLA_errorIOAuth">Ne pare rău, am avut probleme de comunicare cu serverele Google.Încearcă din nou mai târziu.</string>
     <string name="local_list_title">Aceasta este o listă locală</string>
@@ -204,7 +203,6 @@
     <string name="new_tag">Crează o nouă etichetă</string>
     <string name="enter_tag_name">Introdu numele etichetei</string>
     <string name="tag_already_exists">Etichetă deja existentă</string>
-    <string name="tag_settings">Setări etichetă</string>
     <string name="priority_high">Mare</string>
     <string name="priority_medium">Mediu</string>
     <string name="priority_low">Redus</string>
@@ -503,4 +501,5 @@
     <string name="collapse_subtasks">Restrânge sub-sarcinile</string>
     <string name="lists">Liste</string>
     <string name="guest_create_list_message">În prezent, ai acces pentru invitați la listele partajate. Pentru a crea și sincroniza propriile liste private în cloud, vei avea nevoie de un abonament la Tasks.org. Sau poți crea o listă locală gratuită care rămâne pe acest dispozitiv.</string>
+    <string name="edit">Editare</string>
 </resources>

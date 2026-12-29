@@ -226,7 +226,6 @@
     <string name="color">Värv</string>
     <string name="icon">Ikoon</string>
     <string name="share">Jaga</string>
-    <string name="list_settings">Loendi seadistused</string>
     <string name="reinitialize_account">Initsialiseeri uuesti</string>
     <string name="gtasks_GLA_errorIOAuth">Vabandust, Google'i serveri ühendusega on probleeme. Palun proovi hiljem uuesti.</string>
     <string name="local_list_title">See on kohalik loend</string>
@@ -307,7 +306,6 @@
     <string name="tag_already_exists">Silt on juba olemas</string>
     <string name="delete_tag_warning">Sellise sildiga ülesanded jäävad kustutamata</string>
     <string name="delete_list_warning">Kõik selle loendi ülesanded kuuluvad kustutamisele. Seda tegevust ei saa tagasi pöörata!</string>
-    <string name="tag_settings">Siltide seadistused</string>
     <string name="priority_high">Kõrge</string>
     <string name="priority_medium">Keskmine</string>
     <string name="priority_low">Madal</string>
@@ -790,4 +788,5 @@
     <string name="create_list_in_app">Uute loendite koostamiseks ava %1$s ja lisa need sealt.</string>
     <string name="open_app">Ava %1$s</string>
     <string name="sort_best_match">Parim sobivus</string>
+    <string name="edit">Muuda</string>
 </resources>

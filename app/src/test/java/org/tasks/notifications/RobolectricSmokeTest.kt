@@ -20,7 +20,7 @@ class RobolectricSmokeTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
 
         assertEquals("org.tasks", context.packageName)
-        assertTrue(context.getString(R.string.TAd_actionEditTask).isNotBlank())
+        assertTrue(context.getString(R.string.cancel).isNotBlank())
         assertTrue(context.resources.getQuantityString(R.plurals.repeat_times, 2, 2).isNotBlank())
     }
 

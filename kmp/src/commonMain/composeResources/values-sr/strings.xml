@@ -207,7 +207,6 @@
     <string name="color">Боја</string>
     <string name="icon">Иконица</string>
     <string name="share">Подели</string>
-    <string name="list_settings">Подешавања листе</string>
     <string name="reinitialize_account">Поново иницијализуј</string>
     <string name="gtasks_GLA_errorIOAuth">Грешка при комуникацији са Гугл серверима. Молимо покушај касније.</string>
     <string name="local_list_title">Ово је локална листа</string>
@@ -218,7 +217,6 @@
     <string name="new_tag">Креирај нови таг</string>
     <string name="enter_tag_name">Унеси назив тага</string>
     <string name="tag_already_exists">Таг већ постоји</string>
-    <string name="tag_settings">Подешавања тагова</string>
     <string name="priority_high">Висок</string>
     <string name="priority_medium">Средњи</string>
     <string name="priority_low">Низак</string>
@@ -695,4 +693,5 @@
     <string name="collapse_subtasks">Споји подзадатке</string>
     <string name="lists">Листе</string>
     <string name="guest_create_list_message">Тренутно имаш приступ дељеној листи као гост. За креирање и синхронизацију сопствених приватних листи у облаку, потребна је Tasks.org претплата. Или можеш креирати бесплатну локалну листу која ће остати само на овом уређају.</string>
+    <string name="edit">Преправи</string>
 </resources>

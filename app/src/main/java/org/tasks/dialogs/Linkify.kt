@@ -23,6 +23,7 @@ import org.tasks.extensions.Context.safeStartActivity
 import org.tasks.resources.getString
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.action_open
+import tasks.kmp.generated.resources.edit
 import timber.log.Timber
 import java.io.UnsupportedEncodingException
 import java.net.URLDecoder
@@ -110,13 +111,14 @@ class Linkify @Inject constructor(
             }
             owner.lifecycleScope.launch {
                 val actionLabel = uri.actionLabel()
+                val editLabel = getString(Res.string.edit)
                 owner.withStarted {
                     dialogBuilder
                         .newDialog(title)
                         .setItems(
                             listOf(
                                 actionLabel,
-                                context.getString(R.string.TAd_actionEditTask),
+                                editLabel,
                             )
                         ) { _, selected ->
                             if (selected == 0) {

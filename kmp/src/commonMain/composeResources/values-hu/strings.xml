@@ -228,7 +228,6 @@
     <string name="color">Szín</string>
     <string name="icon">Ikon</string>
     <string name="share">Megosztás</string>
-    <string name="list_settings">Lista beállításai</string>
     <string name="reinitialize_account">Újrainicializálás</string>
     <string name="gtasks_GLA_errorIOAuth">Sajnáljuk, de hiba történt a Google szervereivel való kommunikálás során. Próbáld újra később.</string>
     <string name="local_list_title">Ez egy helyi lista</string>
@@ -239,7 +238,6 @@
     <string name="new_tag">Új címke létrehozása</string>
     <string name="enter_tag_name">Címke neve</string>
     <string name="tag_already_exists">A címke már létezik</string>
-    <string name="tag_settings">Címkék beállításai</string>
     <string name="priority_high">Magas</string>
     <string name="priority_medium">Közepes</string>
     <string name="priority_low">Alacsony</string>
@@ -520,4 +518,5 @@
     <string name="collapse_subtasks">Részfeladatok összecsukása</string>
     <string name="lists">Listák</string>
     <string name="guest_create_list_message">A megosztott listához jelenleg vendég hozzáféréssel rendelkezel. Saját privát listák létrehozásához és felhős szinkronizálásához Tasks.org előfizetésre van szükséged. Alternatívaként létrehozhatsz egy ingyenes helyi listát, ami ezen a készüléken tárolódik.</string>
+    <string name="edit">Szerkesztés</string>
 </resources>

@@ -159,13 +159,11 @@
     <string name="color">වර්ණය</string>
     <string name="icon">අයිකනය</string>
     <string name="share">බෙදාගන්න</string>
-    <string name="list_settings">ලැයිස්තු සැකසුම්</string>
     <string name="reinitialize_account">නැවත ආරම්භ කරන්න</string>
     <string name="gtasks_GLA_errorIOAuth">කණගාටුයි, අපට Google සේවාදායකයන් සමඟ සන්නිවේදනය කිරීමේ අපහසුතාවයක් ඇති විය. කරුණාකර පසුව නැවත උත්සාහ කරන්න.</string>
     <string name="new_tag">නව ටැගයක් සාදන්න</string>
     <string name="enter_tag_name">ටැගයේ නම ඇතුළත් කරන්න</string>
     <string name="tag_already_exists">ටැගය දැනටමත් පවතී</string>
-    <string name="tag_settings">ටැග් සැකසුම්</string>
     <string name="priority_high">ඉහල</string>
     <string name="priority_medium">මධ්‍යම</string>
     <string name="priority_low">අවම</string>
@@ -397,4 +395,5 @@
     <string name="expand_subtasks">උප කාර්යයන් පුළුල් කරන්න</string>
     <string name="collapse_subtasks">උප කාර්යයන් හකුළුවන්න</string>
     <string name="lists">ලැයිස්තු</string>
+    <string name="edit">සංස්කරණය කරන්න</string>
 </resources>

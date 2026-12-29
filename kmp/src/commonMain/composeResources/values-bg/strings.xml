@@ -253,7 +253,6 @@
     <string name="color">Цвят</string>
     <string name="icon">Икона</string>
     <string name="share">Споделяне</string>
-    <string name="list_settings">Настройки на списъка</string>
     <string name="reinitialize_account">Повторно инициализиране</string>
     <string name="gtasks_GLA_errorIOAuth">Има проблем с връзката до сървърите на Google. Опитайте отново по-късно.</string>
     <string name="local_list_title">Това е местен списък</string>
@@ -264,7 +263,6 @@
     <string name="new_tag">Създаване на етикет</string>
     <string name="enter_tag_name">Въведете име на етикета</string>
     <string name="tag_already_exists">Етикетът вече съществува</string>
-    <string name="tag_settings">Настройки на етикети</string>
     <string name="priority_high">Висок</string>
     <string name="priority_medium">Среден</string>
     <string name="priority_low">Нисък</string>
@@ -549,4 +547,5 @@
     <string name="collapse_subtasks">Свиване на задачи</string>
     <string name="lists">Списъци</string>
     <string name="guest_create_list_message">В момента имате достъп като гост до споделените списъци. За да създавате и синхронизирате свои списъци в облака, ще ви е необходим абонамент за Tasks.org. Можете и да създадете безплатен местен списък, който остава на това устройство. Периодичните обновявания на местоположението подобряват надеждността на ограниченията по местоположение.</string>
+    <string name="edit">Редактиране</string>
 </resources>

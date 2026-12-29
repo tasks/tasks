@@ -232,7 +232,6 @@
     <string name="color">Farbe</string>
     <string name="icon">Symbol</string>
     <string name="share">Teilen</string>
-    <string name="list_settings">Listeneinstellungen</string>
     <string name="reinitialize_account">Neu initialisieren</string>
     <string name="gtasks_GLA_errorIOAuth">Leider ist während der Kommunikation mit den Google-Servern ein Problem aufgetreten. Bitte versuche es später erneut.</string>
     <string name="local_list_title">Dies ist eine lokale Liste</string>
@@ -266,7 +265,6 @@
     <string name="new_tag">Neues Schlagwort erstellen</string>
     <string name="enter_tag_name">Schlagwort eingeben</string>
     <string name="tag_already_exists">Schlagwort existiert bereits</string>
-    <string name="tag_settings">Schlagworteinstellungen</string>
     <string name="priority_high">Hoch</string>
     <string name="priority_medium">Mittel</string>
     <string name="priority_low">Niedrig</string>
@@ -761,4 +759,5 @@
     <string name="board_font_handwriting">Handschrift</string>
     <string name="board_font_system">System</string>
     <string name="board_text_size">Textgröße</string>
+    <string name="edit">Bearbeiten</string>
 </resources>

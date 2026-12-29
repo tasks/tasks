@@ -167,14 +167,12 @@
     <string name="color">Spalva</string>
     <string name="icon">Piktograma</string>
     <string name="share">Dalintis</string>
-    <string name="list_settings">Sąrašo nustatymai</string>
     <string name="reinitialize_account">Inicijuoti iš naujo</string>
     <string name="gtasks_GLA_errorIOAuth">Atsiprašome, turime bėdų susisiekiant su Google serveriais. Prašome pabandyti vėliau.</string>
     <string name="dismiss">Atsisakyti</string>
     <string name="new_tag">Sukurti naują etiketę</string>
     <string name="enter_tag_name">Įvesti etiketės pavadinimą</string>
     <string name="tag_already_exists">Etiketė jau egzistuoja</string>
-    <string name="tag_settings">Etikečių nustatymai</string>
     <string name="priority_high">Aukštas</string>
     <string name="priority_medium">Vidutinis</string>
     <string name="priority_low">Žemas</string>
@@ -429,4 +427,5 @@
     <string name="expand_subtasks">Išplėsti antrines užduotis</string>
     <string name="collapse_subtasks">Sutraukti antrines užduotis</string>
     <string name="lists">Sąrašai</string>
+    <string name="edit">Redaguoti</string>
 </resources>

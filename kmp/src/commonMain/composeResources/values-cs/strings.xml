@@ -279,7 +279,6 @@
     <string name="color">Barva</string>
     <string name="icon">Ikona</string>
     <string name="share">Sdílet</string>
-    <string name="list_settings">Nastavení seznamu</string>
     <string name="reinitialize_account">Znovu inicializovat</string>
     <string name="gtasks_GLA_errorIOAuth">Nastal problém při komunikaci se servery Google. Zkuste to prosím později.</string>
     <string name="add_platform_account">Přidat účet %1$s</string>
@@ -307,7 +306,6 @@
     <string name="new_tag">Vytvořit nový štítek</string>
     <string name="enter_tag_name">Zadejte název štítku</string>
     <string name="tag_already_exists">Štítek již existuje</string>
-    <string name="tag_settings">Nastavení štítku</string>
     <string name="priority_high">Vysoká</string>
     <string name="priority_medium">Střední</string>
     <string name="priority_low">Nízká</string>
@@ -612,4 +610,5 @@
     <string name="collapse_subtasks">Sbalit podúkoly</string>
     <string name="lists">Seznamy</string>
     <string name="guest_create_list_message">V současné době máte přístup hosta ke sdíleným seznamům. Pro vytvoření a synchronizaci vašich vlastních soukromých seznamů budete potřebovat předplatné Tasks.org. Můžete si také vytvořit lokální seznam, který zůstane na vašem zařízení.</string>
+    <string name="edit">Upravit</string>
 </resources>

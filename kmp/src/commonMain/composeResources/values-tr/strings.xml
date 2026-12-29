@@ -277,7 +277,6 @@
     <string name="color">Renk</string>
     <string name="icon">Simge</string>
     <string name="share">Paylaş</string>
-    <string name="list_settings">Liste ayarları</string>
     <string name="reinitialize_account">Yeniden başlat</string>
     <string name="gtasks_GLA_errorIOAuth">Üzgünüm, Google sunucuları ile bağlanmakta sıkıntı yaşıyoruz. Lütfen daha sonra yeniden deneyin.</string>
     <string name="local_list_title">Bu yerel listedir</string>
@@ -307,7 +306,6 @@
     <string name="tag_already_exists">Etiket zaten var</string>
     <string name="delete_tag_warning">Bu etiketli görevler silinmeyecek</string>
     <string name="delete_list_warning">Bu listedeki tüm görevler silinecek. Bu işlem geri alınamaz!</string>
-    <string name="tag_settings">Etiket ayarları</string>
     <string name="priority_high">Yüksek</string>
     <string name="priority_medium">Orta</string>
     <string name="priority_low">Düşük</string>
@@ -785,4 +783,5 @@
     <string name="persistent_notifications_setup">Kalıcı bildirimleri kur</string>
     <string name="persistent_notifications_setup_summary">Android 14 ve sonrasında anımsatıcıların kaydırılamaması için Tasks\'a ayrıcalık gerekmektedir</string>
     <string name="hidden_task_count">%1$s+</string>
+    <string name="edit">Düzenle</string>
 </resources>

@@ -242,7 +242,6 @@
     <string name="color">Cor</string>
     <string name="icon">Ícone</string>
     <string name="share">Compartilhar</string>
-    <string name="list_settings">Configurações da lista</string>
     <string name="reinitialize_account">Reinicializar</string>
     <string name="gtasks_GLA_errorIOAuth">Lamentamos, mas tivemos problemas na comunicação com os servidores do Google. Por favor, tente novamente mais tarde.</string>
     <string name="local_list_title">Essa é uma lista local</string>
@@ -277,7 +276,6 @@
     <string name="new_tag">Criar nova etiqueta</string>
     <string name="enter_tag_name">Adicione nome da etiqueta</string>
     <string name="tag_already_exists">Etiqueta já existe</string>
-    <string name="tag_settings">Configurações de etiquetas</string>
     <string name="priority_high">Alta</string>
     <string name="priority_medium">Média</string>
     <string name="priority_low">Baixa</string>
@@ -789,4 +787,5 @@
     <string name="persistent_notifications_setup">Configurar notificações persistentes</string>
     <string name="persistent_notifications_setup_summary">No Android 14 e posterior, as tarefas precisam de uma isenção para evitar que os lembretes sejam deslizados</string>
     <string name="hidden_task_count">+%1$s</string>
+    <string name="edit">Editar</string>
 </resources>

@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">Järjestä</string>
     <string name="TLA_menu_search">Etsi</string>
     <string name="TLA_menu_settings">Asetukset</string>
-    <string name="TAd_actionEditTask">Muokkaa</string>
     <string name="SSD_sort_auto">Älykäs järjestely</string>
     <string name="SSD_sort_alpha">Otsikoittain</string>
     <string name="SSD_sort_due">Eräpäivän mukaan</string>
@@ -146,11 +145,8 @@
     <string name="date_shortcut_must_come_before">%1$s on oltava ennen %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s on oltava jälkeen %2$s</string>
     <string name="discard_changes">Hylkää muutokset?</string>
-    <string name="tag_settings">Tunnisteiden asetukset</string>
-    <string name="list_settings">Listan asetukset</string>
     <string name="delete">Poista</string>
     <string name="copy">Kopio</string>
-    <string name="filter_settings">Suodatusasetukset</string>
     <string name="add_attachment">Lisää liite</string>
     <string name="take_a_picture">Ota kuva</string>
     <string name="pick_from_gallery">Valitse galleriasta</string>

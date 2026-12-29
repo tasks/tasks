@@ -5,7 +5,6 @@
     <string name="DLG_hour_minutes">เวลา (ชั่วโมง : นาที)</string>
     <string name="WID_dateButtonUnset">คลิก เพื่อตั้งค่า</string>
     <string name="TLA_menu_sort">Sort &amp; Hidden</string>
-    <string name="TAd_actionEditTask">แก้ไข</string>
     <string name="SSD_sort_auto">จัดเรียงด้วย Tasks Smart</string>
     <string name="SSD_sort_alpha">ตามชื่อ</string>
     <string name="SSD_sort_importance">ตามความสำคัญ</string>
@@ -154,12 +153,9 @@
     <string name="add_attachment">เพิ่มสิ่งที่แนบมา</string>
     <string name="no_app_found">ไม่มีแอปใดที่สามารถจัดการคําขอนี้</string>
     <string name="filter_criteria_unstarted">ยังไม่เริ่มต้น</string>
-    <string name="filter_settings">การตั้งค่าตัวกรอง</string>
     <string name="move">ย้าย</string>
     <string name="copy">สำเนา</string>
     <string name="delete">ลบ</string>
-    <string name="list_settings">การตั้งค่ารายการ</string>
-    <string name="tag_settings">การตั้งค่าแท็ก</string>
     <string name="discard_changes">ละทิ้งการเปลี่ยนแปลงหรือไม่\?</string>
     <string name="date_shortcut_must_come_after">%1$s ต้องมาหลังจาก %2$s</string>
     <string name="date_shortcut_must_come_before">%1$s ต้องมาก่อน %2$s</string>

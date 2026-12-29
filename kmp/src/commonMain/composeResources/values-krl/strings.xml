@@ -5,4 +5,5 @@
     <string name="discard_confirmation">Ihan ku tahot hüllätä sinun vaitamizet?</string>
     <string name="keep_editing">Jata korjata</string>
     <string name="DLG_delete_this_task_question">Hävittiägö tämän tehtävän?</string>
+    <string name="edit">Korjata</string>
 </resources>

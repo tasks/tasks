@@ -201,7 +201,6 @@
     <string name="color">Kleur</string>
     <string name="icon">Pictogram</string>
     <string name="share">Taken delen</string>
-    <string name="list_settings">Lijst instellingen</string>
     <string name="reinitialize_account">Herinitialiseren</string>
     <string name="gtasks_GLA_errorIOAuth">Sorry, er zijn problemen opgetreden bij de communicatie met de servers van Google. Probeer het later nog een keer.</string>
     <string name="local_list_title">Dit is een lokale lijst</string>
@@ -212,7 +211,6 @@
     <string name="new_tag">Nieuw label aanmaken</string>
     <string name="enter_tag_name">Voer labelnaam in</string>
     <string name="tag_already_exists">Label bestaat al</string>
-    <string name="tag_settings">Label instellingen</string>
     <string name="priority_high">Hoog</string>
     <string name="priority_medium">Gemiddeld</string>
     <string name="priority_low">Laag</string>
@@ -785,4 +783,5 @@
     <string name="search_this_place">Deze plaats</string>
     <string name="search_this_filter">Dit filter</string>
     <string name="search_attachments">Bijlagen</string>
+    <string name="edit">Bewerken</string>
 </resources>

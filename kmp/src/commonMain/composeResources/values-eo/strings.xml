@@ -218,7 +218,6 @@
     <string name="color">Koloro</string>
     <string name="icon">Piktogramo</string>
     <string name="share">Kunhavigi</string>
-    <string name="list_settings">Agordoj de listo</string>
     <string name="reinitialize_account">Repravalorizi</string>
     <string name="gtasks_GLA_errorIOAuth">Bedaŭrinde ni spertis problemon dum komuniki kun serviloj de Google. Bonvolu repeni poste.</string>
     <string name="local_list_title">Ĉi tiu estas loka listo</string>
@@ -241,7 +240,6 @@
     <string name="new_tag">Krei novan etikedon</string>
     <string name="enter_tag_name">Entajpu etikedonomon</string>
     <string name="tag_already_exists">Etikedo jam ekzistas</string>
-    <string name="tag_settings">Agordoj de etikedo</string>
     <string name="priority_high">Grava</string>
     <string name="priority_medium">Mezgrava</string>
     <string name="priority_low">Graveta</string>
@@ -752,4 +750,5 @@
     <string name="board_text_size">Tekstogrando</string>
     <string name="board_settings_preview">Akvumi la plantojn</string>
     <string name="guest_create_list_message">Vi nun havas aliron kiel gasto al komunaj listoj. Por krei kaj sinkronigi proprajn privatajn listojn al la nubo, vi bezonas abonon de Tasks.org. Vi povas ankaŭ krei senpagan lokan liston kiu restas en ĉi tiu aparato.</string>
+    <string name="edit">Redakti</string>
 </resources>

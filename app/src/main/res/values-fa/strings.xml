@@ -11,7 +11,6 @@
     <string name="TLA_menu_sort">چینش</string>
     <string name="TLA_menu_search">جست و جو</string>
     <string name="TLA_menu_settings">تنظیمات</string>
-    <string name="TAd_actionEditTask">ویرایش</string>
     <string name="SSD_sort_auto">چینش هوشمندانه</string>
     <string name="SSD_sort_alpha">براساس موضوع</string>
     <string name="SSD_sort_due">براساس تاریخ موعود</string>
@@ -98,9 +97,7 @@
     <string name="date_shortcut_evening">عصر</string>
     <string name="date_shortcut_night">شب</string>
     <string name="discard_changes">چشم پوشی از تغییرات؟</string>
-    <string name="tag_settings">تنظیمات تگ</string>
     <string name="delete">حذف</string>
-    <string name="filter_settings">تنظیمات فیلتر</string>
     <string name="add_attachment">الصاق پیوست</string>
     <string name="take_a_picture">گرفتن عکس</string>
     <string name="opacity">شفافیت</string>
@@ -202,7 +199,6 @@
     <string name="change_priority">تغییر اولویت</string>
     <string name="date_shortcut_must_come_before">%1$s باید قبل از %2$s باشد</string>
     <string name="date_shortcut_must_come_after">%1$s باید بعد از %2$s باشد</string>
-    <string name="list_settings">تنظیمات فهرست</string>
     <string name="copy">کپی</string>
     <string name="move">انتقال</string>
     <string name="filter_criteria_unstarted">شروع نشده</string>

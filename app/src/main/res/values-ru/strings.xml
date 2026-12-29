@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">Сортировка</string>
     <string name="TLA_menu_search">Поиск</string>
     <string name="TLA_menu_settings">Настройки</string>
-    <string name="TAd_actionEditTask">Редактировать</string>
     <string name="action_call">Позвонить</string>
     <string name="SSD_sort_auto">Умная сортировка</string>
     <string name="SSD_sort_alpha">Название</string>
@@ -159,12 +158,9 @@
     <string name="date_shortcut_must_come_before">%1$s должно идти перед %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s должно идти после %2$s</string>
     <string name="discard_changes">Отменить изменения\?</string>
-    <string name="tag_settings">Настройки метки</string>
-    <string name="list_settings">Настройки списка</string>
     <string name="delete">Удалить</string>
     <string name="copy">Копировать</string>
     <string name="move">Перенести</string>
-    <string name="filter_settings">Настройки фильтра</string>
     <string name="add_attachment">Прикрепить файл</string>
     <string name="take_a_picture">Сделать снимок</string>
     <string name="pick_from_gallery">Выбрать из галереи</string>

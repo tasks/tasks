@@ -21,7 +21,6 @@
     <string name="TLA_menu_sort">Ordenatu</string>
     <string name="TLA_menu_search">Bilatu</string>
     <string name="TLA_menu_settings">Ezarpenak</string>
-    <string name="TAd_actionEditTask">Editatu</string>
     <string name="action_call">Deitu</string>
     <string name="SSD_sort_auto">Ordenatze adimentsua</string>
     <string name="SSD_sort_alpha">Izenburuaren arabera</string>
@@ -157,12 +156,9 @@
     <string name="date_shortcut_must_come_before">%1$s %2$s aurretik gertatu behar da</string>
     <string name="date_shortcut_must_come_after">%1$s %2$s eta gero gertatu behar da</string>
     <string name="discard_changes">Baztertu aldaketak\?</string>
-    <string name="tag_settings">Etiketa-ezarpenak</string>
-    <string name="list_settings">Zerrenda-ezarpenak</string>
     <string name="delete">Ezabatu</string>
     <string name="copy">Kopiatu</string>
     <string name="move">Lekuz aldatu</string>
-    <string name="filter_settings">Iragazki-ezarpenak</string>
     <string name="add_attachment">Gehitu eranskina</string>
     <string name="take_a_picture">Atera argazkia</string>
     <string name="pick_from_gallery">Hautatu galeriatik</string>

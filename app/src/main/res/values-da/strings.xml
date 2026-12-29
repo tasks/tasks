@@ -13,7 +13,6 @@
     <string name="WID_dateButtonUnset">Tryk for at indstille</string>
     <string name="TLA_menu_sort">Sortér</string>
     <string name="TLA_menu_settings">Indstillinger</string>
-    <string name="TAd_actionEditTask">Rediger</string>
     <string name="SSD_sort_auto">Smart sortering</string>
     <string name="SSD_sort_alpha">Efter titel</string>
     <string name="SSD_sort_due">Efter forfaldsdato</string>
@@ -177,12 +176,9 @@
     <string name="pick_from_gallery">Vælg fra galleri</string>
     <string name="take_a_picture">Tag et billede</string>
     <string name="add_attachment">Vedhæft fil</string>
-    <string name="filter_settings">Filterindstillinger</string>
     <string name="move">Flyt</string>
     <string name="copy">Kopiér</string>
     <string name="delete">Slet</string>
-    <string name="list_settings">Listeindstillinger</string>
-    <string name="tag_settings">Tag-indstillinger</string>
     <string name="discard_changes">Kassér ændringer\?</string>
     <string name="date_shortcut_must_come_after">%1$s skal komme efter %2$s</string>
     <string name="date_shortcut_must_come_before">%1$s skal komme før %2$s</string>

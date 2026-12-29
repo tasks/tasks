@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">Sortieren</string>
     <string name="TLA_menu_search">Suchen</string>
     <string name="TLA_menu_settings">Einstellungen</string>
-    <string name="TAd_actionEditTask">Bearbeiten</string>
     <string name="action_call">Anrufen</string>
     <string name="SSD_sort_auto">Intelligente Sortierung</string>
     <string name="SSD_sort_alpha">Nach Titel</string>
@@ -150,12 +149,9 @@
     <string name="date_shortcut_must_come_before">%1$s muss vor %2$s kommen</string>
     <string name="date_shortcut_must_come_after">%1$s muss nach %2$s kommen</string>
     <string name="discard_changes">Änderungen verwerfen?</string>
-    <string name="tag_settings">Schlagworteinstellungen</string>
-    <string name="list_settings">Listeneinstellungen</string>
     <string name="delete">Löschen</string>
     <string name="copy">Kopieren</string>
     <string name="move">Bewegen</string>
-    <string name="filter_settings">Filtereinstellungen</string>
     <string name="add_attachment">Anhang hinzufügen</string>
     <string name="take_a_picture">Bild aufnehmen</string>
     <string name="pick_from_gallery">Aus Galerie wählen</string>

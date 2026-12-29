@@ -194,7 +194,6 @@
     <string name="color">Цвет</string>
     <string name="icon">Иконка</string>
     <string name="share">Поделиться</string>
-    <string name="list_settings">Настройки списка</string>
     <string name="reinitialize_account">Инициализировать заново</string>
     <string name="gtasks_GLA_errorIOAuth">При обращении к серверам Google возникли проблемы. Пожалуйста, попробуйте позже.</string>
     <string name="local_list_title">Это локальный список</string>
@@ -204,7 +203,6 @@
     <string name="new_tag">Создать новую метку</string>
     <string name="enter_tag_name">Введите название метки</string>
     <string name="tag_already_exists">Тег уже существует</string>
-    <string name="tag_settings">Настройки метки</string>
     <string name="priority_high">Высокий</string>
     <string name="priority_medium">Средний</string>
     <string name="priority_low">Низкий</string>
@@ -593,4 +591,5 @@
     <string name="collapse_subtasks">Свернуть подзадачи</string>
     <string name="lists">Списки</string>
     <string name="guest_create_list_message">У вас гостевой доступ к общим спискам. Чтобы создавать и синхронизировать свои приватные списки с облаком, нужна подписка Tasks.org. Также вы можете создать бесплатный локальный список — он будет храниться только на этом устройстве.</string>
+    <string name="edit">Редактировать</string>
 </resources>

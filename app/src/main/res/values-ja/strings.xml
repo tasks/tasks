@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">並べ替え</string>
     <string name="TLA_menu_search">検索</string>
     <string name="TLA_menu_settings">設定</string>
-    <string name="TAd_actionEditTask">編集</string>
     <string name="action_call">電話</string>
     <string name="SSD_sort_auto">自動</string>
     <string name="SSD_sort_alpha">タイトル</string>
@@ -154,12 +153,9 @@
     <string name="date_shortcut_must_come_before">%1$s は %2$s の前に来る必要があります</string>
     <string name="date_shortcut_must_come_after">%1$s は %2$s の後に来る必要があります</string>
     <string name="discard_changes">変更を破棄しますか？</string>
-    <string name="tag_settings">タグ設定</string>
-    <string name="list_settings">リスト設定</string>
     <string name="delete">削除</string>
     <string name="copy">コピー</string>
     <string name="move">移動</string>
-    <string name="filter_settings">フィルター設定</string>
     <string name="add_attachment">添付ファイルを追加</string>
     <string name="take_a_picture">写真を撮影</string>
     <string name="pick_from_gallery">ギャラリーから選択</string>

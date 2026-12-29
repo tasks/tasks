@@ -17,7 +17,6 @@
     <string name="TLA_menu_search">Որոնում</string>
     <string name="TLA_menu_settings">Կարգավորումներ</string>
     <string name="app_settings">Ծրագրի կարգավորումներ</string>
-    <string name="TAd_actionEditTask">Փոխել</string>
     <string name="customize_drawer">Կարգավորել պանելը</string>
     <string name="action_call">Զանգել</string>
     <string name="SSD_sort_my_order">Իմ դասավորությունը</string>
@@ -176,12 +175,9 @@
     <string name="date_shortcut_must_come_before">%1$s-ը պետք է լինի %2$s-ից առաջ</string>
     <string name="date_shortcut_must_come_after">%1$s-ը պետք է լինի %2$s-ից հետո</string>
     <string name="discard_changes">Չեղարկե՞լ փոփոխությունները</string>
-    <string name="tag_settings">Թեգերի կարգավորումներ</string>
-    <string name="list_settings">Ցուցակի կարգավորումներ</string>
     <string name="delete">Ջնջել</string>
     <string name="copy">Պատճենել</string>
     <string name="move">Տեղափոխել</string>
-    <string name="filter_settings">Ֆիլտրերի կարգավորումներ</string>
     <string name="filter_criteria_unstarted">Չսկսված</string>
     <string name="no_app_found">Ոչ մի ծրագիր չի կարողանում մշակել այս հարցումը։</string>
     <string name="add_attachment">Ավելացնել ֆայլ</string>

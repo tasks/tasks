@@ -184,7 +184,6 @@
     <string name="color">Колір</string>
     <string name="icon">Піктограма</string>
     <string name="share">Поділитися</string>
-    <string name="list_settings">Налаштування списку</string>
     <string name="reinitialize_account">Ініціалізувати ще раз</string>
     <string name="gtasks_GLA_errorIOAuth">Вибачте, виникли проблеми звернення до серверів Google. Будь ласка, спробуйте пізніше.</string>
     <string name="dismiss">Відхилити</string>
@@ -193,7 +192,6 @@
     <string name="new_tag">Створити нову мітку</string>
     <string name="enter_tag_name">Введіть назву мітки</string>
     <string name="tag_already_exists">Мітка вже існує</string>
-    <string name="tag_settings">Налаштування міток</string>
     <string name="priority_high">Високий</string>
     <string name="priority_medium">Середній</string>
     <string name="priority_low">Низький</string>
@@ -503,4 +501,5 @@
     <string name="collapse_subtasks">Згорнути підзавдання</string>
     <string name="lists">Списки</string>
     <string name="guest_create_list_message">Наразі ви маєте доступ до спільних списків як гість. Щоб створювати власні приватні списки та синхронізувати їх із хмарою, вам знадобиться передплата на Tasks.org. Або ви можете створити безплатний локальний список, який зберігатиметься на цьому пристрої.</string>
+    <string name="edit">Редагувати</string>
 </resources>

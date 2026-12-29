@@ -107,13 +107,11 @@
     <string name="new_list">نئی فہرست بنائیں</string>
     <string name="color">رنگ</string>
     <string name="icon">آئیکن</string>
-    <string name="list_settings">لسٹ سیٹنگ</string>
     <string name="reinitialize_account">دوبارہ شروع کریں</string>
     <string name="gtasks_GLA_errorIOAuth">معذرت ، گوگل سرورز کے ساتھ رابطہ نہیں ہو سکا براہ کرم کچھ دیر بعد کوشش کریں.</string>
     <string name="new_tag">نیا ٹیگ بنائیں</string>
     <string name="enter_tag_name">ٹیگ کا نام درج کریں</string>
     <string name="tag_already_exists">ٹیگ پہلے ہی موجود ہے</string>
-    <string name="tag_settings">ٹیگ سیٹنگ</string>
     <string name="priority_high">ہائی</string>
     <string name="priority_medium">درمیانہ</string>
     <string name="priority_low">کم</string>
@@ -300,4 +298,5 @@
     <string name="dialog_pane_title">ڈائلاگ</string>
     <string name="expand_subtasks">ذیلی ٹاسکس کو کھولیں</string>
     <string name="collapse_subtasks">ذیلی ٹاسکس کو بند کریں</string>
+    <string name="edit">ترمیم</string>
 </resources>

@@ -49,8 +49,6 @@
     <string name="date_shortcut_evening">Kechqurun</string>
     <string name="date_shortcut_night">Tun</string>
     <string name="discard_changes">O‘zgarishlar bekor qilinsinmi?</string>
-    <string name="tag_settings">Teg sozlamalari</string>
-    <string name="list_settings">Ro‘yxat sozlamalari</string>
     <string name="delete">Oʻchirish</string>
     <string name="name_cannot_be_empty">Nom bo‘sh bo‘lmasligi kerak.</string>
     <string name="theme_wallpaper">Fon rasmi</string>
@@ -242,4 +240,5 @@
         <item quantity="one">%1$d ta vazifa</item>
         <item quantity="other">%1$d ta vazifa</item>
     </plurals>
+    <string name="edit">Tahrirlash</string>
 </resources>

@@ -29,7 +29,6 @@ File %1$s contained %2$s.\n\n
   <string name="TLA_menu_search">Search</string>
   <string name="TLA_menu_settings">Settings</string>
   <string name="app_settings">App settings</string>
-  <string name="TAd_actionEditTask">Edit</string>
   <string name="customize_drawer">Customize drawer</string>
   <string name="action_call">Call</string>
   <string name="SSD_sort_my_order">My order</string>
@@ -193,12 +192,9 @@ File %1$s contained %2$s.\n\n
   <string name="date_shortcut_must_come_before">%1$s must come before %2$s</string>
   <string name="date_shortcut_must_come_after">%1$s must come after %2$s</string>
   <string name="discard_changes">Discard changes?</string>
-  <string name="tag_settings">Tag settings</string>
-  <string name="list_settings">List settings</string>
   <string name="delete">Delete</string>
   <string name="copy">Copy</string>
   <string name="move">Move</string>
-  <string name="filter_settings">Filter settings</string>
   <string name="filter_criteria_unstarted">Not started</string>
   <string name="no_app_found">No app could handle this request</string>
   <string name="add_attachment">Add attachment</string>

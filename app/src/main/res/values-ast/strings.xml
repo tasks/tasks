@@ -19,7 +19,6 @@
     <string name="TLA_menu_search">Guetar</string>
     <string name="TLA_menu_settings">Axustes</string>
     <string name="app_settings">Axustes de l\'aplicación</string>
-    <string name="TAd_actionEditTask">Editar</string>
     <string name="customize_drawer">Personalizar caxón</string>
     <string name="action_call">Llamar</string>
     <string name="SSD_sort_my_order">El mio orden</string>
@@ -182,12 +181,9 @@
     <string name="date_shortcut_must_come_before">%1$s tien de venir enantes %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s tien de venir dempués %2$s</string>
     <string name="discard_changes">¿Escartar cambeos?</string>
-    <string name="tag_settings">Axustes d\'etiquetes</string>
-    <string name="list_settings">Axustes de llistes</string>
     <string name="delete">Esborriar</string>
     <string name="copy">Copiar</string>
     <string name="move">Mover</string>
-    <string name="filter_settings">Axustes de filtros</string>
     <string name="filter_criteria_unstarted">Non entamaes</string>
     <string name="no_app_found">Denguna app puede xestionar esta solicitú</string>
     <string name="add_attachment">Amestar ficheru</string>

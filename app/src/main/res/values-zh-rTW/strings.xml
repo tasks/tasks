@@ -15,7 +15,6 @@
     <string name="TLA_menu_sort">排序</string>
     <string name="TLA_menu_search">搜尋</string>
     <string name="TLA_menu_settings">設定</string>
-    <string name="TAd_actionEditTask">編輯</string>
     <string name="SSD_sort_auto">智慧排序</string>
     <string name="SSD_sort_alpha">依名稱</string>
     <string name="SSD_sort_due">依到期日</string>
@@ -96,7 +95,6 @@
     <string name="tags">標籤</string>
     <string name="date_shortcut_must_come_before">%1$s 必須在 %2$s 之前</string>
     <string name="date_shortcut_must_come_after">%1$s 必須在 %2$s 之後</string>
-    <string name="filter_settings">過濾器設定</string>
     <string name="opacity">透明度</string>
     <string name="theme">主題</string>
     <string name="color">色彩</string>
@@ -142,8 +140,6 @@
     <string name="move">移動</string>
     <string name="copy">複製</string>
     <string name="delete">刪除</string>
-    <string name="list_settings">清單設定</string>
-    <string name="tag_settings">標籤設定</string>
     <string name="discard_changes">要捨棄更改嗎 \?</string>
     <string name="date_shortcut_night">晚上</string>
     <string name="date_shortcut_evening">傍晚</string>

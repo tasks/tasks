@@ -205,7 +205,6 @@
     <string name="color">Farve</string>
     <string name="icon">Ikon</string>
     <string name="share">Del</string>
-    <string name="list_settings">Listeindstillinger</string>
     <string name="reinitialize_account">Geninitialiser</string>
     <string name="gtasks_GLA_errorIOAuth">Beklager, noget gik galt i kommunikationen med Googles servere. Prøv igen senere.</string>
     <string name="local_list_title">Dette er en lokal liste</string>
@@ -216,7 +215,6 @@
     <string name="new_tag">Opret nyt tag</string>
     <string name="enter_tag_name">Indtast tagnavn</string>
     <string name="tag_already_exists">Tagget findes allerede</string>
-    <string name="tag_settings">Tag-indstillinger</string>
     <string name="priority_high">Høj</string>
     <string name="priority_medium">Middel</string>
     <string name="priority_low">Lav</string>
@@ -790,4 +788,5 @@
     <string name="create_list_in_app">Hvis du vil oprette nye lister, så åbn %1$s, og tilføj dem der.</string>
     <string name="open_app">Åbn %1$s</string>
     <string name="sort_best_match">Bedste match</string>
+    <string name="edit">Rediger</string>
 </resources>

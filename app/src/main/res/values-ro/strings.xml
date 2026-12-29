@@ -76,12 +76,9 @@
     <string name="add_attachment">Adaugă atașament</string>
     <string name="no_app_found">Nici o aplicație nu a putut gestiona această cerere</string>
     <string name="filter_criteria_unstarted">Nu a început</string>
-    <string name="filter_settings">Setări de filtrare</string>
     <string name="move">Mută</string>
     <string name="copy">Copiază</string>
     <string name="delete">Șterge</string>
-    <string name="list_settings">Setări listă</string>
-    <string name="tag_settings">Setări etichetă</string>
     <string name="discard_changes">Renunți la modificări\?</string>
     <string name="date_shortcut_must_come_after">%1$s trebuie să vină după %2$s</string>
     <string name="date_shortcut_must_come_before">%1$s trebuie să vină înainte de %2$s</string>
@@ -221,7 +218,6 @@
     <string name="astrid_sort_order">Sortare manuală Astrid</string>
     <string name="SSD_sort_my_order">Sortarea mea</string>
     <string name="action_call">Sună</string>
-    <string name="TAd_actionEditTask">Editare</string>
     <string name="TLA_menu_settings">Setări</string>
     <string name="TLA_menu_search">Căutare</string>
     <string name="TLA_menu_sort">Sortare</string>

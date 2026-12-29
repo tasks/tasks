@@ -7,7 +7,6 @@
     <string name="WID_dateButtonUnset">Pane, azeta</string>
     <string name="TLA_no_items">Täs ei ole tehtäviä.</string>
     <string name="TLA_menu_settings">Azettamizet</string>
-    <string name="TAd_actionEditTask">Korjata</string>
     <string name="action_call">Kučču</string>
     <string name="TVA_add_comment">Ližätä selitüxen</string>
     <string name="import_progress_read">Lugemine tehtävä %d…</string>

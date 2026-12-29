@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">排序</string>
     <string name="TLA_menu_search">搜索</string>
     <string name="TLA_menu_settings">设置</string>
-    <string name="TAd_actionEditTask">编辑</string>
     <string name="action_call">通话</string>
     <string name="SSD_sort_auto">智能排序</string>
     <string name="SSD_sort_alpha">按标题</string>
@@ -145,12 +144,9 @@
     <string name="date_shortcut_must_come_before">%1$s 必须在 %2$s 之前</string>
     <string name="date_shortcut_must_come_after">%1$s 必须在 %2$s 之后</string>
     <string name="discard_changes">是否放弃修改？</string>
-    <string name="tag_settings">标签设置</string>
-    <string name="list_settings">清单设置</string>
     <string name="delete">删除</string>
     <string name="copy">克隆</string>
     <string name="move">移动</string>
-    <string name="filter_settings">过滤器设置</string>
     <string name="add_attachment">添加附件</string>
     <string name="take_a_picture">拍张照片</string>
     <string name="pick_from_gallery">从相册选一张</string>

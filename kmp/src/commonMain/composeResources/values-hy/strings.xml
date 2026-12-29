@@ -51,8 +51,6 @@
     <string name="date_shortcut_evening">Երեկո</string>
     <string name="date_shortcut_night">Գիշեր</string>
     <string name="discard_changes">Չեղարկե՞լ փոփոխությունները</string>
-    <string name="tag_settings">Թեգերի կարգավորումներ</string>
-    <string name="list_settings">Ցուցակի կարգավորումներ</string>
     <string name="delete">Ջնջել</string>
     <string name="name_cannot_be_empty">Պետք է անուն տալ</string>
     <string name="filter">Ֆիլտր</string>
@@ -149,4 +147,5 @@
         <item quantity="one">%1$d անելիք</item>
         <item quantity="other">%1$d անելիք</item>
     </plurals>
+    <string name="edit">Փոխել</string>
 </resources>

@@ -224,7 +224,6 @@
     <string name="color">צבע</string>
     <string name="icon">סמל</string>
     <string name="share">שיתוף</string>
-    <string name="list_settings">הגדרות רשימה</string>
     <string name="reinitialize_account">אתחול מחדש</string>
     <string name="gtasks_GLA_errorIOAuth">מצטערים, התקשינו לתקשר עם השרתים של Google. נא לנסות שוב מאוחר יותר.</string>
     <string name="local_list_title">זוהי רשימה מקומית</string>
@@ -235,7 +234,6 @@
     <string name="new_tag">יצירת תגית חדשה</string>
     <string name="enter_tag_name">הזנת שם תגית</string>
     <string name="tag_already_exists">תגית כבר קיימת</string>
-    <string name="tag_settings">הגדרות תגית</string>
     <string name="priority_high">גבוהה</string>
     <string name="priority_medium">בינונית</string>
     <string name="priority_low">נמוכה</string>
@@ -585,4 +583,5 @@
     <string name="collapse_subtasks">כיווץ תתי־משימות</string>
     <string name="lists">רשימות</string>
     <string name="guest_create_list_message">כרגע יש לך גישת אורח לרשימות משותפות. כדי ליצור ולסנכרן את הרשימות הפרטיות שלך לענן, יש צורך במינוי Tasks.org. או שבאפשרותך ליצור רשימה מקומית חינמית אשר נשארת במכשיר זה.</string>
+    <string name="edit">עריכה</string>
 </resources>

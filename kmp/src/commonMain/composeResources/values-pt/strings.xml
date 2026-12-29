@@ -183,7 +183,6 @@
     <string name="color">Cor</string>
     <string name="icon">Ícone</string>
     <string name="share">Partilhar</string>
-    <string name="list_settings">Definições de lista</string>
     <string name="reinitialize_account">Reinicializar</string>
     <string name="gtasks_GLA_errorIOAuth">Ocorreu um erro ao comunicar com os servidores do Google. Tente mais tarde.</string>
     <string name="dismiss">Dispensar</string>
@@ -281,7 +280,6 @@
     <string name="new_tag">Criar nova etiqueta</string>
     <string name="enter_tag_name">Digite o nome da etiqueta</string>
     <string name="tag_already_exists">A etiqueta já existe</string>
-    <string name="tag_settings">Definições das etiquetas</string>
     <string name="priority_high">Alta</string>
     <string name="priority_medium">Média</string>
     <string name="priority_low">Baixa</string>
@@ -563,4 +561,5 @@
     <string name="collapse_subtasks">Colapsar subtarefas</string>
     <string name="lists">Listas</string>
     <string name="guest_create_list_message">Tem acesso de convidado a listas partilhadas. Para criar e partilhar as suas próprias listas privadas na nuvem, é necessário uma inscrição Tasks.org. Ou então, pode criar uma lista local de graça que fica nesse dispositivo.</string>
+    <string name="edit">Editar</string>
 </resources>

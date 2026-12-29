@@ -55,7 +55,6 @@
     <string name="display_name">പ്രദർശന നാമം</string>
     <string name="actfm_picture_clear">ചിത്രം ഒഴിവാക്കുക</string>
     <string name="app_settings">ആപ്പ് ക്രമീകരണങ്ങൾ</string>
-    <string name="TAd_actionEditTask">തിരുത്തുക</string>
     <string name="SSD_sort_auto">സ്മാർട്ട് സോർട്ടിംഗ്</string>
     <string name="sort_created">ഉണ്ടാക്കിയ സമയം അനുസരിച്ച്</string>
     <string name="TEA_elapsedDuration_label">ഇതിനകം ചെലവഴിച്ച സമയം</string>

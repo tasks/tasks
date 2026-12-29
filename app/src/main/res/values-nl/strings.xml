@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">Sorteren</string>
     <string name="TLA_menu_search">Zoeken</string>
     <string name="TLA_menu_settings">Instellingen</string>
-    <string name="TAd_actionEditTask">Bewerken</string>
     <string name="action_call">Bellen</string>
     <string name="SSD_sort_auto">Slim sorteren</string>
     <string name="SSD_sort_alpha">Op naam</string>
@@ -149,12 +148,9 @@
     <string name="date_shortcut_must_come_before">%1$s moet voor %2$s komen</string>
     <string name="date_shortcut_must_come_after">%1$s moet na %2$s komen</string>
     <string name="discard_changes">Wijzigingen negeren?</string>
-    <string name="tag_settings">Label instellingen</string>
-    <string name="list_settings">Lijst instellingen</string>
     <string name="delete">Verwijderen</string>
     <string name="copy">Kopiëren</string>
     <string name="move">Verplaatsen</string>
-    <string name="filter_settings">Filter instellingen</string>
     <string name="add_attachment">Bijlage toevoegen</string>
     <string name="take_a_picture">Foto maken</string>
     <string name="pick_from_gallery">Uit galerij kiezen</string>

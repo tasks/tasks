@@ -49,8 +49,6 @@
     <string name="date_shortcut_evening">Навечер</string>
     <string name="date_shortcut_night">Ноќе</string>
     <string name="discard_changes">Да се отфрлат промените?</string>
-    <string name="tag_settings">Поставки за ознаката</string>
-    <string name="list_settings">Поставки за списокот</string>
     <string name="delete">Избриши</string>
     <string name="name_cannot_be_empty">Името не може да биде празно</string>
     <string name="filter">Филтер</string>
@@ -734,4 +732,5 @@
     <string name="collapse_subtasks">Собери подзадачи</string>
     <string name="lists">Списоци</string>
     <string name="guest_create_list_message">Моментално имате гостински пристап до споделени списоци. За да создавате и синхронизирате сопствени приватни списоци во облакот, ви треба претплата на Tasks.org. Или, можете да создадете бесплатен локален список што останува на овој уред.</string>
+    <string name="edit">Уреди</string>
 </resources>

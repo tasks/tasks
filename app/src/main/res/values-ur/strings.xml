@@ -33,7 +33,6 @@
     <string name="astrid_sort_order">آسرڈ کی مینول ترتیب</string>
     <string name="SSD_sort_my_order">میرا آرڈر</string>
     <string name="action_call">کال</string>
-    <string name="TAd_actionEditTask">ترمیم</string>
     <string name="TLA_menu_settings">سیٹنگز</string>
     <string name="TLA_menu_search">تلاش</string>
     <string name="TLA_menu_sort">ترتیب</string>
@@ -184,12 +183,9 @@
     <string name="add_attachment">اٹیچ منٹ لگائیں</string>
     <string name="no_app_found">کوئی ایپ اس درخواست پر عمل نہیں کر سکتی</string>
     <string name="filter_criteria_unstarted">شروع نہ کیے گئے</string>
-    <string name="filter_settings">فلٹر سیٹنگ</string>
     <string name="move">منتقل کریں</string>
     <string name="copy">کاپی کریں</string>
     <string name="delete">ڈیلیٹ کریں</string>
-    <string name="list_settings">لسٹ سیٹنگ</string>
-    <string name="tag_settings">ٹیگ سیٹنگ</string>
     <string name="discard_changes">تبدیلیاں مسترد کریں؟</string>
     <string name="date_shortcut_must_come_after">%1$s کو %2$sسے پہلے آنا چاہیے</string>
     <string name="date_shortcut_must_come_before">%1$s کو %2$s سے پہلے آنا چایئے</string>

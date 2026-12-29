@@ -276,7 +276,6 @@
     <string name="color">颜色</string>
     <string name="icon">图标</string>
     <string name="share">分享</string>
-    <string name="list_settings">清单设置</string>
     <string name="add_platform_account">添加 %1$s 账号</string>
     <string name="reinitialize_account">重新初始化</string>
     <string name="gtasks_GLA_errorIOAuth">抱歉，我们在与 Google 服务器通信时遇到了问题。请稍后重试。</string>
@@ -306,7 +305,6 @@
     <string name="tag_already_exists">标签已存在</string>
     <string name="delete_tag_warning">不会删除含此标签的任务</string>
     <string name="delete_list_warning">将删除此清单中所有任务。此操作无法撤销!</string>
-    <string name="tag_settings">标签设置</string>
     <string name="priority_high">高</string>
     <string name="priority_medium">中</string>
     <string name="priority_low">低</string>
@@ -782,4 +780,5 @@
     <string name="create_list_in_app">要创建新清单，打开 %1$s 并在那里添加它们。</string>
     <string name="open_app">打开 %1$s</string>
     <string name="sort_best_match">最佳匹配</string>
+    <string name="edit">编辑</string>
 </resources>

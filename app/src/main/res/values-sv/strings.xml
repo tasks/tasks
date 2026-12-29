@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">Sortera</string>
     <string name="TLA_menu_search">Sök</string>
     <string name="TLA_menu_settings">Inställningar</string>
-    <string name="TAd_actionEditTask">Redigera</string>
     <string name="SSD_sort_auto">Smart sortering</string>
     <string name="SSD_sort_alpha">Efter titel</string>
     <string name="SSD_sort_due">Efter förfallodatum</string>
@@ -125,10 +124,7 @@
     <string name="date_shortcut_must_come_before">%1$s måste komma före %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s måste komma efter %2$s</string>
     <string name="discard_changes">Kassera ändringarna?</string>
-    <string name="tag_settings">Etikettinställningar</string>
-    <string name="list_settings">Listinställningar</string>
     <string name="delete">Ta bort</string>
-    <string name="filter_settings">Filterinställningar</string>
     <string name="add_attachment">Lägg till bilaga</string>
     <string name="take_a_picture">Ta en bild</string>
     <string name="pick_from_gallery">Välj från galleriet</string>

@@ -69,7 +69,6 @@
     <string name="gtasks_GLA_errorIOAuth">پوزش، ارتباط با سرورهای گوگل میسر نشد. لطفا دوباره تلاش نمایید.</string>
     <string name="new_tag">ایجاد تگ جدید</string>
     <string name="tag_already_exists">این تگ قبلاً ایجاد شده است</string>
-    <string name="tag_settings">تنظیمات تگ</string>
     <string name="priority_high">زیاد</string>
     <string name="priority_medium">متوسط</string>
     <string name="priority_low">کم</string>
@@ -179,7 +178,6 @@
         <item quantity="other">زمان ها</item>
     </plurals>
     <string name="subtasks">زیرکارها</string>
-    <string name="list_settings">تنظیمات فهرست</string>
     <string name="name_cannot_be_empty">نام نمی‌تواند خالی باشد</string>
     <string name="filter">فیلتر</string>
     <string name="icon">نماد</string>
@@ -207,4 +205,5 @@
         <item quantity="one">%1$d کار</item>
         <item quantity="other">%1$d کارها</item>
     </plurals>
+    <string name="edit">ویرایش</string>
 </resources>

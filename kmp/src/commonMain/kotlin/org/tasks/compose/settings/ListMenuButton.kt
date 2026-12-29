@@ -14,9 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.stringResource
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.list_settings
+import tasks.kmp.generated.resources.edit
 import tasks.kmp.generated.resources.more_options
-import tasks.kmp.generated.resources.tag_settings
 
 @Composable
 fun ListMenuButton(
@@ -40,7 +39,7 @@ fun ListMenuButton(
         ) {
             if (showListSettings) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.list_settings)) },
+                    text = { Text(stringResource(Res.string.edit)) },
                     onClick = {
                         expanded = false
                         onListSettingsClick()
@@ -49,7 +48,7 @@ fun ListMenuButton(
             }
             if (showTagSettings) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.tag_settings)) },
+                    text = { Text(stringResource(Res.string.edit)) },
                     onClick = {
                         expanded = false
                         onTagSettingsClick()

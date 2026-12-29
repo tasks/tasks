@@ -222,7 +222,6 @@
     <string name="color">色彩</string>
     <string name="icon">圖示</string>
     <string name="share">分享</string>
-    <string name="list_settings">清單設定</string>
     <string name="reinitialize_account">重新初始化</string>
     <string name="gtasks_GLA_errorIOAuth">對不起，我們在與Google 服務器通訊時遇到了問題。請稍後再嘗試。</string>
     <string name="local_list_title">這是本地清單</string>
@@ -233,7 +232,6 @@
     <string name="new_tag">新增標籤</string>
     <string name="enter_tag_name">輸入標籤名稱</string>
     <string name="tag_already_exists">標籤已經存在</string>
-    <string name="tag_settings">標籤設定</string>
     <string name="priority_high">高</string>
     <string name="priority_medium">中</string>
     <string name="priority_low">低</string>
@@ -490,4 +488,5 @@
     <string name="collapse_subtasks">收起次工作</string>
     <string name="lists">清單</string>
     <string name="guest_create_list_message">您目前擁有共享清單的訪客存取權限。若要建立並同步自己的私人清單至雲端，您需要 Tasks.org 訂閱。或者，您可以建立免費的本地清單，留在此裝置上。</string>
+    <string name="edit">編輯</string>
 </resources>

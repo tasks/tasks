@@ -16,7 +16,6 @@
     <string name="WID_dateButtonUnset">Klikk for å sette</string>
     <string name="TLA_menu_sort">Sorter</string>
     <string name="TLA_menu_settings">Innstillinger</string>
-    <string name="TAd_actionEditTask">Rediger</string>
     <string name="SSD_sort_auto">Smart sortering</string>
     <string name="SSD_sort_alpha">Etter tittel</string>
     <string name="SSD_sort_due">Etter tidsfristsdato</string>
@@ -68,7 +67,6 @@
     <string name="notifications"> Varsler</string>
     <string name="row_spacing">Radmellomrom</string>
     <string name="tags">Etiketter</string>
-    <string name="filter_settings">Filterinnstillinger</string>
     <string name="opacity">Ugjennomsiktighet</string>
     <string name="restart_required">Start Tasks om igjen for å ta i bruk endringene</string>
     <string name="restart_now">Restart nå</string>
@@ -163,8 +161,6 @@
     <string name="date_shortcut_must_come_before">%1$s må komme før %2$s</string>
     <string name="date_shortcut_must_come_after">%1$s må komme etter %2$s</string>
     <string name="discard_changes">Forkast endringer\?</string>
-    <string name="tag_settings">Etikettinnstillinger</string>
-    <string name="list_settings">Listeinnstillinger</string>
     <string name="delete">Slett</string>
     <string name="copy">Kopier</string>
     <string name="move">Flytt</string>

@@ -50,7 +50,6 @@
     <string name="TEA_importance_label">முன்னுரிமை</string>
     <string name="TEA_title_hint">வேலை பெயர்</string>
     <string name="action_call">அழைப்பு</string>
-    <string name="TAd_actionEditTask">தொகு</string>
     <string name="TLA_menu_settings">அமைப்புகள்</string>
     <string name="TLA_menu_search">தேடு</string>
     <string name="TLA_menu_sort">வரிசைப்படுத்து</string>
@@ -201,12 +200,9 @@
     <string name="pick_from_gallery">கேலரியில் இருந்து எடுக்கவும்</string>
     <string name="take_a_picture">படம் எடுக்கவும்</string>
     <string name="add_attachment">இணைப்பை சேர்க்கவும்</string>
-    <string name="filter_settings">அமைப்புகளை வடிகட்டவும்</string>
     <string name="move">நகர்வு</string>
     <string name="copy">நகலெடுக்கவும்</string>
     <string name="delete">அழி</string>
-    <string name="list_settings">பட்டியல் அமைப்புகள்</string>
-    <string name="tag_settings">குறிச்சொல் அமைப்புகள்</string>
     <string name="discard_changes">மாற்றங்களை கைவிடலாமா\?</string>
     <string name="date_shortcut_must_come_after">%1$s %2$s க்குப் பிறகு வர வேண்டும்</string>
     <string name="date_shortcut_night">இரவு</string>

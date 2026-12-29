@@ -13,7 +13,6 @@
     <string name="TLA_menu_sort">Ordena</string>
     <string name="TLA_menu_search">Cerca</string>
     <string name="TLA_menu_settings">Configuració</string>
-    <string name="TAd_actionEditTask">Edita</string>
     <string name="SSD_sort_auto">Ordenació intel·ligent</string>
     <string name="SSD_sort_alpha">Per títol</string>
     <string name="SSD_sort_due">Per data de venciment</string>
@@ -68,7 +67,6 @@
     </plurals>
     <string name="today">Avui</string>
     <string name="tomorrow">Demà</string>
-    <string name="filter_settings">Configuració dels filtres</string>
     <string name="export_toast">Recolzades %1$s de %2$s.</string>
     <string name="import_summary_message">El fitxer %1$s contenia %2$s. \n \n %3$s importades \n %4$s ja existien \n %5$s tenien errors</string>
     <string name="TLA_no_items">No hi ha cap tasca aquí.</string>
@@ -203,7 +201,6 @@
     <string name="date_shortcut_evening">Vespre</string>
     <string name="list_separator_with_space">", "</string>
     <string name="google_drive_backup">Còpia de seguretat a Google Drive</string>
-    <string name="tag_settings">Preferències de les etiquetes</string>
     <string name="font_size">Tamany de la font</string>
     <string name="row_spacing">Espaiat de les files</string>
     <string name="customize_edit_screen">Personalitza la pantalla d\'edició</string>
@@ -228,7 +225,6 @@
     <string name="name_cannot_be_empty">El nom no pot ser buit</string>
     <string name="back_button_saves_task">El botó enrere guarda la tasca</string>
     <string name="add_location">Afegeix un lloc</string>
-    <string name="list_settings">Preferències de les llistes</string>
     <string name="delete">Esborra</string>
     <string name="no_app_found">No hi ha cap aplicació que pugui gestionar aquesta sol·licitud</string>
     <string name="date_shortcut_must_come_after">%1$s ha d\'anar després de %2$s</string>

@@ -35,7 +35,6 @@
     <string name="TEA_title_hint">Tasknomo</string>
     <string name="SSD_sort_my_order">Propra ordo</string>
     <string name="action_call">Telefoni</string>
-    <string name="TAd_actionEditTask">Redakti</string>
     <string name="TLA_menu_settings">Agordoj</string>
     <string name="TLA_menu_search">Serĉi</string>
     <string name="TLA_no_items">Neniuj taskoj</string>
@@ -132,8 +131,6 @@
     <string name="move">Movi</string>
     <string name="copy">Kopii</string>
     <string name="delete">Forigi</string>
-    <string name="list_settings">Agordoj de listo</string>
-    <string name="tag_settings">Agordoj de etikedo</string>
     <string name="discard_changes">Ĉu forĵeti ŝanĝojn\?</string>
     <string name="date_shortcut_night">Nokto</string>
     <string name="date_shortcut_evening">Vespero</string>
@@ -252,7 +249,6 @@
     <string name="sort_list">Laŭ listo</string>
     <string name="customize_edit_screen">Adapti redaktan ekranon</string>
     <string name="change_priority">Ŝanĝi prioritaton</string>
-    <string name="filter_settings">Agordoj de filtrilo</string>
     <string name="filter_any_start_date">Ajna komencodato</string>
     <string name="attachment_directory">Dosierujo de Aldonaĵoj</string>
     <string name="list_separator_with_space">", "</string>

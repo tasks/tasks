@@ -241,7 +241,6 @@
     <string name="SSD_sort_alpha">මාතෘකාව අනුව</string>
     <string name="SSD_sort_auto">ස්මාර්ට් වර්ග කිරීම</string>
     <string name="SSD_sort_my_order">මාගේ පිලිවෙල</string>
-    <string name="TAd_actionEditTask">සංස්කරණය කරන්න</string>
     <string name="TLA_menu_settings">සැකසුම්</string>
     <string name="TLA_menu_search">සොයන්න</string>
     <string name="TLA_menu_sort">වර්ග කරන්න</string>
@@ -299,12 +298,9 @@
     <string name="add_attachment">ඇමුණුම එක් කරන්න</string>
     <string name="no_app_found">කිසිදු යෙදුමකට මෙම ඉල්ලීම හැසිරවිය නොහැක</string>
     <string name="filter_criteria_unstarted">ආරම්භවී නැති</string>
-    <string name="filter_settings">පෙරහන් සැකසුම්</string>
     <string name="move">ගෙනයන්න</string>
     <string name="copy">පිටපත් කරන්න</string>
     <string name="delete">මකන්න</string>
-    <string name="list_settings">ලැයිස්තු සැකසුම්</string>
-    <string name="tag_settings">ටැග් සැකසුම්</string>
     <string name="discard_changes">වෙනස්කම් අහෝසිකරනවාද\?</string>
     <string name="date_shortcut_night">රාත්‍රී</string>
     <string name="date_shortcut_evening">සවස</string>

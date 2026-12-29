@@ -16,7 +16,6 @@
     <string name="TLA_menu_sort">Rendezés</string>
     <string name="TLA_menu_search">Keresés</string>
     <string name="TLA_menu_settings">Beállítások</string>
-    <string name="TAd_actionEditTask">Szerkesztés</string>
     <string name="action_call">Hívás</string>
     <string name="SSD_sort_auto">Intelligens rendezés</string>
     <string name="SSD_sort_alpha">Név alapján</string>
@@ -151,12 +150,9 @@
     <string name="date_shortcut_must_come_before">%1$s-nek %2$s előtt kell jönnie</string>
     <string name="date_shortcut_must_come_after">	%1$s-nek %2$s után kell jönnie</string>
     <string name="discard_changes">Változások elvetése?</string>
-    <string name="tag_settings">Címkék beállításai</string>
-    <string name="list_settings">Lista beállításai</string>
     <string name="delete">Törlés</string>
     <string name="copy">Másolás</string>
     <string name="move">Mozgatás</string>
-    <string name="filter_settings">Szűrő beállítások</string>
     <string name="add_attachment">Csatolmány hozzáadása</string>
     <string name="take_a_picture">Kép készítése</string>
     <string name="pick_from_gallery">Kiválasztás a galériából</string>

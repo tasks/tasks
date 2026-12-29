@@ -274,7 +274,6 @@
     <string name="color">Färg</string>
     <string name="icon">Ikon</string>
     <string name="share">Dela</string>
-    <string name="list_settings">Listinställningar</string>
     <string name="reinitialize_account">Initiera om kontot</string>
     <string name="gtasks_GLA_errorIOAuth">Det gick inte att kommunicera med Googles servrar. Försök igen senare.</string>
     <string name="local_list_title">Det här är en lokal lista</string>
@@ -294,7 +293,6 @@
     <string name="new_tag">Skapa en ny etikett</string>
     <string name="enter_tag_name">Ange etikettnamn</string>
     <string name="tag_already_exists">Etiketten finns redan</string>
-    <string name="tag_settings">Etikettinställningar</string>
     <string name="priority_high">Hög</string>
     <string name="priority_medium">Medel</string>
     <string name="priority_low">Låg</string>
@@ -790,4 +788,5 @@
     <string name="sort_best_match">Bästa matchning</string>
     <string name="create_list_in_app">För att skapa nya listor, öppna %1$s och lägg till dem där.</string>
     <string name="open_app">Öppna %1$s</string>
+    <string name="edit">Redigera</string>
 </resources>

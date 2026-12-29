@@ -11,7 +11,6 @@
     <string name="TLA_menu_sort">رتب</string>
     <string name="TLA_menu_search">ابحث</string>
     <string name="TLA_menu_settings">إعدادات</string>
-    <string name="TAd_actionEditTask">تعديل</string>
     <string name="SSD_sort_auto">ترتيب ذكي</string>
     <string name="SSD_sort_alpha">بالعنوان</string>
     <string name="SSD_sort_due">بتاريخ الإستحقاق</string>
@@ -75,7 +74,6 @@
     <string name="enabled">مفعّل</string>
     <string name="font_size">حجم الخط</string>
     <string name="customize_edit_screen">تعديل الشاشة</string>
-    <string name="filter_settings">إعدادات التصفية</string>
     <string name="opacity">التعتيم</string>
     <string name="backup_BAc_export">نسخ احتياطي الآن</string>
     <string name="theme_system_default">افتراضيات النظام</string>
@@ -157,8 +155,6 @@
     <string name="widget_due_date_below_title">تحت العنوان</string>
     <string name="widget_due_date_after_title">بعد العنوان</string>
     <string name="pick_from_storage">انتقِ من التخزين</string>
-    <string name="list_settings">إعدادات القوائم</string>
-    <string name="tag_settings">إعدادات العلامات</string>
     <string name="tags">علامات</string>
     <string name="add_location">أضف موقعًا</string>
     <string name="attachment_directory">مجلّد المرفقات</string>

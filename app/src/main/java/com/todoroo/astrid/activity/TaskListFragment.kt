@@ -172,6 +172,7 @@ import org.tasks.ui.TaskListEventBus
 import org.tasks.ui.TaskListViewModel
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.board
+import tasks.kmp.generated.resources.edit
 import tasks.kmp.generated.resources.collapse_subtasks
 import tasks.kmp.generated.resources.expand_subtasks
 import tasks.kmp.generated.resources.action_open
@@ -706,16 +707,12 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         toolbar.setOnMenuItemClickListener(this)
         val menu = toolbar.menu
         menu.clear()
-        toolbar.inflateMenu(R.menu.menu_task_list_fragment_top)
-        when (filter) {
-            is CaldavFilter -> R.menu.menu_caldav_list_fragment
-            is CustomFilter -> R.menu.menu_custom_filter
-            is TagFilter -> R.menu.menu_tag_view_fragment
-            is PlaceFilter -> R.menu.menu_location_list_fragment
-            else -> null
-        }?.let {
-            toolbar.inflateMenu(it)
+        if (filter is CaldavFilter || filter is CustomFilter || filter is TagFilter || filter is PlaceFilter) {
+            toolbar.inflateMenu(R.menu.menu_edit_filter)
+            val edit = menu.findItem(R.id.menu_edit_filter)
+            lifecycleScope.launch { edit.title = getString(Res.string.edit) }
         }
+        toolbar.inflateMenu(R.menu.menu_task_list_fragment_top)
         if (isBoardSupported(requireContext())) {
             val board = menu.findItem(R.id.menu_board).setVisible(true)
             lifecycleScope.launch { board.title = getString(Res.string.board) }
@@ -876,36 +873,28 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 }
                 true
             }
-            R.id.menu_filter_settings -> {
-                listSettingsRequest.launch(
-                    Intent(activity, FilterSettingsActivity::class.java)
-                        .putExtra(FilterSettingsActivity.TOKEN_FILTER, filter)
-                )
-                true
-            }
-            R.id.menu_caldav_list_fragment -> {
-                val filter = filter as? CaldavFilter ?: return false
-                if (filter.account.isOpenTasks) {
-                    listSettingsRequest.launch(
-                        Intent(activity, OpenTasksListSettingsActivity::class.java)
-                            .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, filter.account)
-                            .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_CALENDAR, filter.calendar)
+            R.id.menu_edit_filter -> {
+                when (val filter = filter) {
+                    is CustomFilter -> listSettingsRequest.launch(
+                        Intent(activity, FilterSettingsActivity::class.java)
+                            .putExtra(FilterSettingsActivity.TOKEN_FILTER, filter)
                     )
-                } else {
-                    listSettingsRequests.open(ListSettingsRequest.EditList(filter.calendar.id))
+                    is CaldavFilter -> if (filter.account.isOpenTasks) {
+                        listSettingsRequest.launch(
+                            Intent(activity, OpenTasksListSettingsActivity::class.java)
+                                .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, filter.account)
+                                .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_CALENDAR, filter.calendar)
+                        )
+                    } else {
+                        listSettingsRequests.open(ListSettingsRequest.EditList(filter.calendar.id))
+                    }
+                    is PlaceFilter -> listSettingsRequest.launch(
+                        Intent(activity, PlaceSettingsActivity::class.java)
+                            .putExtra(PlaceSettingsActivity.EXTRA_PLACE, filter.place as Parcelable)
+                    )
+                    is TagFilter -> listSettingsRequests.open(ListSettingsRequest.EditTag(filter.uuid))
+                    else -> return false
                 }
-                true
-            }
-            R.id.menu_location_settings -> {
-                val place = (filter as PlaceFilter).place
-                listSettingsRequest.launch(
-                    Intent(activity, PlaceSettingsActivity::class.java)
-                            .putExtra(PlaceSettingsActivity.EXTRA_PLACE, place as Parcelable)
-                )
-                true
-            }
-            R.id.menu_tag_settings -> {
-                listSettingsRequests.open(ListSettingsRequest.EditTag((filter as TagFilter).uuid))
                 true
             }
             R.id.menu_expand_subtasks -> {
