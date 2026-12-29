@@ -136,6 +136,7 @@ fun TaskListDrawer(
     onMenuClick: () -> Unit = {},
     closeButton: Boolean = false,
     headerColor: Color = MaterialTheme.colorScheme.surface,
+    endInset: Dp = DrawerItemInset,
 ) {
     // The query lives in the view model, not here. Where the sidebar is pinned to a rail the modal
     // sheet's copy of this drawer is composed alongside the sidebar's, and a local copy let the two
@@ -209,7 +210,7 @@ fun TaskListDrawer(
                     modifier = Modifier
                         .padding(
                             start = DrawerItemInset,
-                            end = DrawerItemInset,
+                            end = endInset,
                             top = if (isFirst && index > 0) 8.dp else 0.dp,
                         ),
                     shape = shape,
@@ -253,7 +254,7 @@ fun TaskListDrawer(
                         top = 8.dp,
                         bottom = 8.dp,
                         start = DrawerItemInset,
-                        end = DrawerItemInset,
+                        end = endInset,
                     ),
             )
         }

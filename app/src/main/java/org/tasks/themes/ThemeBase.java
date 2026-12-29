@@ -55,10 +55,15 @@ public class ThemeBase implements Parcelable {
 
   public static ThemeBase getThemeBase(
       Preferences preferences, Inventory inventory, @Nullable Intent intent) {
+    return getThemeBase(preferences.getThemeBase(), inventory, intent);
+  }
+
+  public static ThemeBase getThemeBase(
+      int index, Inventory inventory, @Nullable Intent intent) {
     if (intent != null && intent.hasExtra(EXTRA_THEME_OVERRIDE)) {
       return new ThemeBase(intent.getIntExtra(EXTRA_THEME_OVERRIDE, ThemeBase.DEFAULT_BASE_THEME));
     }
-    ThemeBase themeBase = new ThemeBase(preferences.getThemeBase());
+    ThemeBase themeBase = new ThemeBase(index);
     return themeBase.isFree() || inventory.purchasedThemes()
         ? themeBase
         : new ThemeBase(ThemeBase.DEFAULT_BASE_THEME);

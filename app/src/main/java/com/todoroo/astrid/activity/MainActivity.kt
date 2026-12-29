@@ -182,11 +182,22 @@ class MainActivity : AppCompatActivity() {
     private var navController: NavController? = null
     private var isReady = false
     private var upgrading = false
+    private val newFilter =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                result.data
+                    ?.let { getParcelableExtra(it, OPEN_FILTER, Filter::class.java) }
+                    ?.let { viewModel.setFilter(it) }
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         intent?.removeUntrustedExtras(this)
         upgrading = applicationContext.upgradeState.isUpgrading
         super.onCreate(if (upgrading) null else savedInstanceState)
+        supportFragmentManager.setFragmentResultListener(NewFilterDialog.REQUEST_KEY, this) { _, result ->
+            NewFilterDialog.filterSettingsIntent(result)?.let(newFilter::launch)
+        }
         theme.themeBase.set(this)
         val splashScreen = installSplashScreen()
         if (upgrading) {

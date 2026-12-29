@@ -16,6 +16,8 @@ interface AppPlatform {
 
     fun openSystemNotificationSettings()
 
+    fun openApp(packageName: String) {}
+
     fun restartApplication()
 
     val isXrSupported: Boolean get() = false

@@ -93,6 +93,8 @@
     <string name="tasks_org_description">Includes Friends &amp; Family Sharing and Email-to-Task</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
+    <string name="create_list_in_app">To create new lists, open %1$s and add them there.</string>
+    <string name="open_app">Open %1$s</string>
     <string name="dialog_pane_title">Dialog</string>
     <string name="accept">Accept</string>
     <string name="back">Back</string>

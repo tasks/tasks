@@ -1,7 +1,6 @@
 package org.tasks.injection
 
 import android.app.Activity
-import android.util.TypedValue
 import com.google.android.material.color.DynamicColors
 import dagger.Module
 import dagger.Provides
@@ -13,6 +12,7 @@ import org.tasks.preferences.Preferences
 import org.tasks.themes.ColorProvider
 import org.tasks.themes.ThemeBase
 import org.tasks.themes.ThemeColor
+import org.tasks.themes.dynamicPrimaryColor
 
 @Module
 @InstallIn(ActivityComponent::class)
@@ -31,11 +31,7 @@ class ActivityModule {
         activity: Activity
     ): ThemeColor {
         return if (preferences.dynamicColor && DynamicColors.isDynamicColorAvailable()) {
-            val context = DynamicColors.wrapContextIfAvailable(activity)
-            val typedValue = TypedValue()
-            context.theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, typedValue, true)
-            val dynamicColor = typedValue.data
-            ThemeColor(context, dynamicColor)
+            ThemeColor(DynamicColors.wrapContextIfAvailable(activity), activity.dynamicPrimaryColor())
         } else {
             colorProvider.getThemeColor(preferences.defaultThemeColor, true)
         }
