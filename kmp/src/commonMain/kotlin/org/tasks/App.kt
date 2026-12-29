@@ -281,7 +281,6 @@ import org.tasks.filters.MyTasksFilter
 import org.tasks.filters.SearchFilter
 import org.tasks.preferences.TasksPreferences
 import org.tasks.filters.TagFilter
-import org.tasks.kmp.org.tasks.themes.ColorProvider
 import org.tasks.service.UpgradeState
 import org.tasks.tasklist.TasksResults
 import org.tasks.themes.BaseTheme
@@ -340,6 +339,9 @@ fun App(
     searchShortcuts: Flow<Unit>? = null,
     onLaunchedTaskClosed: () -> Unit = {},
     onLaunchedTaskReplaced: () -> Unit = {},
+    onReady: () -> Unit = {},
+    initialLookAndFeel: LookAndFeelSettings = LookAndFeelSettings(),
+    resolveTheme: @Composable (LookAndFeelSettings) -> AppTheme = { it.appTheme() },
 ) {
     val uriHandler = remember(openUrl) {
         object : androidx.compose.ui.platform.UriHandler {
@@ -355,10 +357,9 @@ fun App(
     val tasksPreferences = koinInject<TasksPreferences>()
     val appPreferences = koinInject<AppPreferences>()
     val lookAndFeel by remember(appPreferences) { appPreferences.lookAndFeelChanges() }
-        .collectAsState(initial = LookAndFeelSettings())
-    val baseTheme = lookAndFeel.theme
-    val themeColor = ColorProvider.getColor(lookAndFeel.themeColor, isDarkTheme(baseTheme), adjust = true)
-    TasksTheme(theme = baseTheme, primary = themeColor) {
+        .collectAsState(initial = initialLookAndFeel)
+    val appTheme = resolveTheme(lookAndFeel)
+    TasksTheme(theme = appTheme.theme, primary = appTheme.primary) {
         val upgradeState = koinInject<UpgradeState>()
         val upgraded by produceState(upgradeState.isReady) {
             upgradeState.awaitReady("App")
@@ -904,6 +905,12 @@ fun App(
             // captured keeps whatever these were at the last navigation - and window geometry, the
             // selected filter and "is there a writable list" all change without one.
             val currentTaskListState by rememberUpdatedState(taskListState)
+            val startDestinationReady = topDestination !is TaskListDestination ||
+                taskListState?.filter?.let { it !is EmptyFilter } == true
+            val currentOnReady by rememberUpdatedState(onReady)
+            LaunchedEffect(startDestinationReady) {
+                if (startDestinationReady) currentOnReady()
+            }
             val currentHasWritableList by rememberUpdatedState(hasWritableList)
             val currentCanExpandSidebar by rememberUpdatedState(canExpandSidebar)
             val currentShowSidebar by rememberUpdatedState(showSidebar)
