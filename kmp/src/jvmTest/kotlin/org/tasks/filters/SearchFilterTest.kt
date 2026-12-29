@@ -15,6 +15,11 @@ import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
 import org.tasks.data.entity.TaskAttachment
 import org.tasks.data.entity.UserActivity
+import org.tasks.InMemoryDataStore
+import org.tasks.preferences.DefaultQueryPreferences
+import org.tasks.preferences.QueryPreferences
+import org.tasks.preferences.SearchPreferences
+import org.tasks.preferences.TasksPreferences
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 
 class SearchFilterTest : TaskListTest() {
@@ -40,11 +45,30 @@ class SearchFilterTest : TaskListTest() {
 
     private val TaskMatch.row get() = text to task.title
 
-    private suspend fun comments(query: String, scope: Filter? = null) =
-        db.searchDao().taskMatches(SearchFilter(query, query, scope).commentsSql).map { it.row }
+    private fun everything() = preferences().apply { showHidden = true }
 
-    private suspend fun attachments(query: String, scope: Filter? = null) =
-        db.searchDao().taskMatches(SearchFilter(query, query, scope).attachmentsSql).map { it.row }
+    private suspend fun comments(query: String, scope: Filter? = null, preferences: QueryPreferences = everything()) =
+        db.searchDao().taskMatches(SearchFilter(query, query, scope).commentsSql(preferences)).map { it.row }
+
+    private suspend fun attachments(query: String, scope: Filter? = null, preferences: QueryPreferences = everything()) =
+        db.searchDao().taskMatches(SearchFilter(query, query, scope).attachmentsSql(preferences)).map { it.row }
+
+    @Test
+    fun commentsAndAttachmentsFollowTheUnstartedAndCompletedSwitches() = runBlocking {
+        val unstarted = newTask("unstarted", hideUntil = currentTimeMillis() + ONE_DAY)
+        val completed = newTask("completed", completed = true)
+        val active = task("active")
+        listOf(unstarted, completed, active).forEach {
+            comment(it, "passport")
+            attach(it, "passport.pdf")
+        }
+        val activeOnly = preferences(showCompleted = false)
+
+        assertEquals(3, comments("passport").size)
+        assertEquals(3, attachments("passport").size)
+        assertEquals(listOf("active"), comments("passport", preferences = activeOnly).map { it.second })
+        assertEquals(listOf("active"), attachments("passport", preferences = activeOnly).map { it.second })
+    }
 
     @Test
     fun commentsAndAttachmentsDoNotMatchTheirTask() = runBlocking {
@@ -212,7 +236,7 @@ class SearchFilterTest : TaskListTest() {
         val task = task("Call the bank", notes = "before noon")
         comment(task, "passport")
 
-        val match = db.searchDao().taskMatches(SearchFilter("passport", "passport").commentsSql).single()
+        val match = db.searchDao().taskMatches(SearchFilter("passport", "passport").commentsSql(everything())).single()
 
         assertEquals(taskDao.fetch(task.id), match.task)
     }
@@ -414,8 +438,12 @@ class SearchFilterTest : TaskListTest() {
         }
     }
 
+    private fun bestMatch(): QueryPreferences =
+        SearchPreferences(DefaultQueryPreferences(), TasksPreferences(InMemoryDataStore()))
+
     private suspend fun ranked(query: String): List<String?> =
-        titles(filter = SearchFilter(title = query, query = query))
+        taskDao.fetchTasks(TaskListQuery.getQuery(bestMatch(), SearchFilter(title = query, query = query)))
+            .map { it.title }
 
     @Test
     fun titleMatchesRankAboveNotes() = runBlocking {
@@ -434,6 +462,62 @@ class SearchFilterTest : TaskListTest() {
             listOf("milk", "a very long title that happens to mention milk somewhere"),
             ranked("milk"),
         )
+    }
+
+    @Test
+    fun bestMatchIgnoresTheSortDirection() = runBlocking {
+        newTask("urgent errand, also pick up milk", dueDate = 1_000, priority = Task.Priority.HIGH)
+        task("milk")
+        val filter = SearchFilter(title = "milk", query = "milk")
+
+        listOf(true, false).forEach { ascending ->
+            val preferences = bestMatch().apply { sortAscending = ascending }
+            assertEquals(
+                listOf("milk", "urgent errand, also pick up milk"),
+                taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter)).map { it.title },
+            )
+        }
+    }
+
+    @Test
+    fun otherSortModesIgnoreTheMatch() = runBlocking {
+        task("milk")
+        task("almond milk")
+        task("buy milk", notes = "and bread")
+        val filter = SearchFilter(title = "milk", query = "milk")
+        val preferences = preferences().apply {
+            groupMode = SortHelper.GROUP_NONE
+            sortMode = SortHelper.SORT_ALPHA
+        }
+
+        assertEquals(
+            listOf("almond milk", "buy milk", "milk"),
+            taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter)).map { it.title },
+        )
+    }
+
+    @Test
+    fun otherSortModesKeepTheirDirection() = runBlocking {
+        task("milk")
+        task("almond milk")
+        val filter = SearchFilter(title = "milk", query = "milk")
+        val preferences = preferences().apply {
+            groupMode = SortHelper.GROUP_NONE
+            sortMode = SortHelper.SORT_ALPHA
+            sortAscending = false
+        }
+
+        assertEquals(
+            listOf("milk", "almond milk"),
+            taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter)).map { it.title },
+        )
+    }
+
+    @Test
+    fun equalMatchesAreAlphabetical() = runBlocking {
+        listOf("z ok", "a ok", "m ok").forEach { task(it) }
+
+        assertEquals(listOf("a ok", "m ok", "z ok"), ranked("ok"))
     }
 
     @Test
@@ -521,55 +605,15 @@ class SearchFilterTest : TaskListTest() {
     }
 
     @Test
-    fun rankingIgnoresTheSortPreference() = runBlocking {
-        newTask("urgent errand, also pick up milk", dueDate = 1_000, priority = Task.Priority.HIGH)
-        task("milk")
-        val filter = SearchFilter(title = "milk", query = "milk")
-
-        listOf(true, false).forEach { ascending ->
-            val preferences = preferences().apply {
-                groupMode = SortHelper.GROUP_NONE
-                sortMode = SortHelper.SORT_IMPORTANCE
-                sortAscending = ascending
-            }
-            assertEquals(
-                listOf("milk", "urgent errand, also pick up milk"),
-                taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter)).map { it.title },
-            )
-        }
-    }
-
-    @Test
-    fun equalMatchesAreAlphabeticalWhateverTheSortPreference() = runBlocking {
-        listOf("z ok", "a ok", "m ok").forEach { task(it) }
-        val filter = SearchFilter(title = "ok", query = "ok")
-
-        listOf(SortHelper.SORT_ALPHA, SortHelper.SORT_AUTO).forEach { sort ->
-            val preferences = preferences().apply {
-                groupMode = SortHelper.GROUP_NONE
-                sortMode = sort
-            }
-            assertEquals(
-                listOf("a ok", "m ok", "z ok"),
-                taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter)).map { it.title },
-            )
-        }
-    }
-
-    @Test
-    fun completedSubtasksKeepTheirOwnOrder() = runBlocking {
+    fun completedSubtasksKeepMyOrderByBestMatch() = runBlocking {
         val parent = task("milk")
         listOf("first" to 1_000L, "third" to 3_000L, "second" to 2_000L).forEach { (title, completed) ->
             taskDao.update(newTask(title, parent = parent.id).copy(completionDate = completed))
         }
-        val preferences = preferences().apply {
-            groupMode = SortHelper.GROUP_NONE
-            completedMode = SortHelper.SORT_COMPLETED
-            completedAscending = false
-        }
+        val preferences = bestMatch()
 
         assertEquals(
-            listOf("milk", "third", "second", "first"),
+            listOf("milk", "first", "third", "second"),
             taskDao.fetchTasks(TaskListQuery.getQuery(preferences, SearchFilter(title = "milk", query = "milk")))
                 .map { it.title },
         )
@@ -619,15 +663,84 @@ class SearchFilterTest : TaskListTest() {
     }
 
     @Test
-    fun completedMatchesStayAtTheBottomInMatchOrder() = runBlocking {
-        newTask("finished a long time ago: the milk run", completed = true)
+    fun completedMatchesRankWithTheRest() = runBlocking {
         newTask("milk", completed = true)
         task("remember to buy some milk")
 
+        assertEquals(listOf("milk", "remember to buy some milk"), ranked("milk"))
+    }
+
+    @Test
+    fun bestMatchCanMoveCompletedMatchesToTheBottomInMatchOrder() = runBlocking {
+        taskDao.update(task("milk").copy(completionDate = 1_000))
+        taskDao.update(task("milk run").copy(completionDate = 2_000))
+        task("remember to buy some milk")
+        val preferences = bestMatch().apply { completedTasksAtBottom = true }
+
         assertEquals(
-            listOf("remember to buy some milk", "milk", "finished a long time ago: the milk run"),
-            ranked("milk"),
+            listOf("remember to buy some milk", "milk", "milk run"),
+            taskDao.fetchTasks(TaskListQuery.getQuery(preferences, SearchFilter(title = "milk", query = "milk")))
+                .map { it.title },
         )
+    }
+
+    @Test
+    fun openMatchesComeFirstWhenTheyMatchEquallyWell() = runBlocking {
+        newTask("a milk", completed = true)
+        task("b milk")
+
+        assertEquals(listOf("b milk", "a milk"), ranked("milk"))
+    }
+
+    @Test
+    fun otherSortsMoveCompletedMatchesToTheBottomNewestFirst() = runBlocking {
+        taskDao.update(task("a milk").copy(completionDate = 1_000))
+        taskDao.update(task("b milk").copy(completionDate = 2_000))
+        task("c milk")
+        val preferences = bestMatch().apply { sortMode = SortHelper.SORT_ALPHA }
+
+        assertEquals(
+            listOf("c milk", "b milk", "a milk"),
+            taskDao.fetchTasks(TaskListQuery.getQuery(preferences, SearchFilter(title = "milk", query = "milk")))
+                .map { it.title },
+        )
+    }
+
+    @Test
+    fun otherSortsCanKeepCompletedMatchesInPlace() = runBlocking {
+        newTask("b milk", completed = true)
+        task("c milk")
+        task("a milk")
+        val preferences = bestMatch().apply {
+            sortMode = SortHelper.SORT_ALPHA
+            completedTasksAtBottom = false
+        }
+
+        assertEquals(
+            listOf("a milk", "b milk", "c milk"),
+            taskDao.fetchTasks(TaskListQuery.getQuery(preferences, SearchFilter(title = "milk", query = "milk")))
+                .map { it.title },
+        )
+    }
+
+    @Test
+    fun unstartedAndCompletedMatchesCanBeHidden() = runBlocking {
+        newTask("unstarted milk", hideUntil = currentTimeMillis() + ONE_DAY)
+        newTask("completed milk", completed = true)
+        task("milk")
+        val filter = SearchFilter(title = "milk", query = "milk")
+        fun titles(showHidden: Boolean, showCompleted: Boolean) = runBlocking {
+            val preferences = bestMatch().apply {
+                this.showHidden = showHidden
+                this.showCompleted = showCompleted
+            }
+            taskDao.fetchTasks(TaskListQuery.getQuery(preferences, filter)).map { it.title }.toSet()
+        }
+
+        assertEquals(setOf("milk", "unstarted milk", "completed milk"), titles(showHidden = true, showCompleted = true))
+        assertEquals(setOf("milk", "completed milk"), titles(showHidden = false, showCompleted = true))
+        assertEquals(setOf("milk", "unstarted milk"), titles(showHidden = true, showCompleted = false))
+        assertEquals(setOf("milk"), titles(showHidden = false, showCompleted = false))
     }
 
     @Test
@@ -787,3 +900,4 @@ class SearchFilterTest : TaskListTest() {
         private const val ONE_DAY = 86_400_000L
     }
 }
+

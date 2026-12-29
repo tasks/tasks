@@ -34,6 +34,7 @@ import org.tasks.filters.SearchFilter
 import org.tasks.filters.canScopeSearch
 import org.tasks.preferences.DefaultQueryPreferences
 import org.tasks.preferences.QueryPreferences
+import org.tasks.preferences.SearchPreferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.service.TaskCompleter
 import org.tasks.service.TaskDeleter
@@ -64,7 +65,7 @@ open class SearchViewModel(
     taskCompleter: TaskCompleter,
     tasksPreferences: TasksPreferences,
     headerFormatter: HeaderFormatter,
-    private val queryPreferences: QueryPreferences = DefaultQueryPreferences(),
+    queryPreferences: QueryPreferences = DefaultQueryPreferences(),
     refreshFlow: Flow<Unit> = emptyFlow(),
     private val searchDao: SearchDao,
     private val searchFilters: suspend (String) -> List<DrawerItem.Filter> = { emptyList() },
@@ -76,7 +77,7 @@ open class SearchViewModel(
     taskCompleter = taskCompleter,
     tasksPreferences = tasksPreferences,
     headerFormatter = headerFormatter,
-    queryPreferences = queryPreferences,
+    queryPreferences = SearchPreferences(queryPreferences, tasksPreferences),
     refreshFlow = refreshFlow,
 ) {
     private val _query = MutableStateFlow("")
@@ -137,8 +138,8 @@ open class SearchViewModel(
             Matches(
                 filter = filter,
                 filters = matchingFilters(filter),
-                comments = searchDao.taskMatches(filter.commentsSql),
-                attachments = searchDao.taskMatches(filter.attachmentsSql),
+                comments = searchDao.taskMatches(filter.commentsSql(queryPreferences)),
+                attachments = searchDao.taskMatches(filter.attachmentsSql(queryPreferences)),
             )
         } else {
             Matches(filter)
@@ -158,8 +159,7 @@ open class SearchViewModel(
             }
         }
 
-    override fun queryPreferences(filter: Filter): QueryPreferences =
-        queryPreferences.withoutGroups()
+    override fun queryPreferences(filter: Filter): QueryPreferences = queryPreferences
 
     fun setQuery(query: String) {
         _query.value = query

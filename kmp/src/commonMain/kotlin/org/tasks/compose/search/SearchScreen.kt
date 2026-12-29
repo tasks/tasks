@@ -16,7 +16,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.FloatingToolbarExitDirection
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -53,12 +55,14 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.CollapsingHeader
+import org.tasks.compose.FloatingToolbar
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.components.SearchBar
 import org.tasks.compose.components.SymbolIcon
 import org.tasks.compose.highlighted
 import org.tasks.compose.drawer.FilterItem
 import org.tasks.compose.drawer.MenuRow
+import org.tasks.compose.platformNavigationBarsPadding
 import org.tasks.compose.tasklist.TaskList
 import org.tasks.data.TaskContainer
 import org.tasks.data.TaskMatch
@@ -69,9 +73,9 @@ import org.tasks.filters.SearchSection
 import org.tasks.filters.searchSection
 import org.tasks.tasklist.TasksResults
 import org.tasks.themes.TasksIcons
+import org.tasks.themes.rememberThemeColor
 import org.tasks.viewmodel.SearchResults
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.action_create_new_task
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.drawer_filters
 import tasks.kmp.generated.resources.drawer_places
@@ -93,11 +97,12 @@ import tasks.kmp.generated.resources.show_more
 const val SEARCH_FIELD_TAG = "search-field"
 const val SEARCH_HEADER_TAG = "search-header"
 const val SEARCH_SCOPE_TAG = "search-scope"
+const val SEARCH_TOOLBAR_TAG = "search-toolbar"
 const val SEARCH_SECTION_LIMIT = 3
 
 fun searchShowMoreTag(kind: SearchSection) = "search-show-more-$kind"
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SearchScreen(
     query: String,
@@ -120,6 +125,7 @@ fun SearchScreen(
     is24Hour: Boolean = false,
     focusRequested: Boolean = false,
     onFocusHandled: () -> Unit = {},
+    onSortClick: () -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -133,14 +139,21 @@ fun SearchScreen(
     val hasResults = query.isNotBlank() && tasks != null && (tasks.size > 0 || hasSections)
     val searched = (filter as? SearchFilter)?.scope
     val highlight = remember(filter) { (filter as? SearchFilter)?.terms }
-    val canCreateTask = searched?.isReadOnly != true
     val createTask = {
         keyboard?.hide()
-        onCreateTask(searched, SearchTerms.withoutQuotes(query))
+        onCreateTask(
+            scope?.takeUnless { searchEverything || it.isReadOnly },
+            SearchTerms.withoutQuotes(query),
+        )
     }
     val header = remember { CollapsingHeader() }
+    val toolbarScrollBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(
+        exitDirection = FloatingToolbarExitDirection.Bottom,
+    )
     LaunchedEffect(query, filter, hasResults, focusRequested) {
         header.expand()
+        toolbarScrollBehavior.state.offset = 0f
+        toolbarScrollBehavior.state.contentOffset = 0f
     }
     LaunchedEffect(listState.canScrollBackward) {
         if (!listState.canScrollBackward) {
@@ -151,7 +164,8 @@ fun SearchScreen(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
-            .nestedScroll(header),
+            .nestedScroll(header)
+            .nestedScroll(toolbarScrollBehavior),
         color = containerColor,
     ) {
         Box(modifier = Modifier.fillMaxSize().imePadding()) {
@@ -172,9 +186,6 @@ fun SearchScreen(
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (canCreateTask) {
-                        CreateTaskButton(onClick = createTask)
-                    }
                 }
                 else -> Box(
                     modifier = Modifier.drawWithContent {
@@ -251,19 +262,33 @@ fun SearchScreen(
                             }
                         },
                         footer = {
-                            if (canCreateTask) {
-                                item(key = "create-task") {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        CreateTaskButton(onClick = createTask)
-                                    }
-                                }
+                            item(key = "navigation-bar") {
+                                Spacer(Modifier.platformNavigationBarsPadding())
                             }
                         },
                     )
                 }
+            }
+            if (query.isNotBlank()) {
+                val themeColor = rememberThemeColor(scope?.tint ?: 0)
+                FloatingToolbar(
+                    showMenuButton = false,
+                    onMenuClick = {},
+                    onSortClick = {
+                        keyboard?.hide()
+                        onSortClick()
+                    },
+                    onAddClick = createTask,
+                    scrollBehavior = toolbarScrollBehavior,
+                    fabContainerColor = Color(themeColor.primaryColor),
+                    fabContentColor = Color(themeColor.onPrimaryColor),
+                    filterTint = scope?.tint ?: 0,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .platformNavigationBarsPadding()
+                        .padding(16.dp)
+                        .testTag(SEARCH_TOOLBAR_TAG),
+                )
             }
             Surface(
                 color = Color.Transparent,
@@ -333,16 +358,6 @@ private val FILTER_SECTIONS = listOf(
     SearchSection.PLACE,
     SearchSection.LIST,
 )
-
-@Composable
-private fun CreateTaskButton(onClick: () -> Unit) {
-    FilledTonalButton(
-        onClick = onClick,
-        modifier = Modifier.padding(top = 16.dp),
-    ) {
-        Text(stringResource(Res.string.action_create_new_task))
-    }
-}
 
 @Composable
 private fun SectionTitle(text: String) {

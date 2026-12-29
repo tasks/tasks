@@ -173,6 +173,7 @@ import org.tasks.billing.StoreBillingProvider
 import org.tasks.billing.StripePurchases
 import org.tasks.billing.SubscriptionProvider
 import org.tasks.billing.SubscriptionSkus
+import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.compose.components.AnimatedBanner
 import org.tasks.compose.APP_STORE_SIGN_IN_PROVIDERS
@@ -2199,6 +2200,17 @@ private fun SearchEntry(
     }
     val chipDataProvider = koinInject<ChipDataProvider>()
     val reporting = koinInject<Reporting>()
+    val refreshBroadcaster = koinInject<RefreshBroadcaster>()
+    val sortViewModel = viewModel(key = "search-sort") {
+        SortSettingsViewModel(
+            preferences = viewModel.queryPreferences,
+            reporting = reporting,
+            refreshBroadcaster = refreshBroadcaster,
+            source = AnalyticsEvents.SOURCE_SEARCH,
+        )
+    }
+    val sortState by sortViewModel.state.collectAsState()
+    var showSortSheet by remember { mutableStateOf(false) }
     val subtaskTrees = koinInject<SubtaskTreeRegistry>()
     val deletions by remember(subtaskTrees) { subtaskTrees.deletions }
         .collectAsState(initial = emptyMap())
@@ -2211,7 +2223,8 @@ private fun SearchEntry(
                 .align(Alignment.BottomCenter)
                 .zIndex(1f)
                 .navigationBarsPadding()
-                .imePadding(),
+                .imePadding()
+                .padding(bottom = 88.dp),
         )
         SearchScreen(
             query = query,
@@ -2237,12 +2250,21 @@ private fun SearchEntry(
             is24Hour = org.tasks.time.is24HourFormat(),
             focusRequested = focusRequested,
             onFocusHandled = onFocusHandled,
+            onSortClick = { showSortSheet = true },
         )
         StatusBarScrim(
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
             modifier = Modifier.align(Alignment.TopCenter),
         )
     }
+    SortSheetHost(
+        showSortSheet = showSortSheet,
+        onDismiss = { showSortSheet = false },
+        sortState = sortState,
+        sortViewModel = sortViewModel,
+        completedAndHiddenEnabled = true,
+        searching = true,
+    )
 }
 
 @Composable

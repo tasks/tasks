@@ -42,6 +42,7 @@ import tasks.kmp.generated.resources.completed
 import tasks.kmp.generated.resources.completed_tasks_at_bottom
 import tasks.kmp.generated.resources.none
 import tasks.kmp.generated.resources.sort_ascending
+import tasks.kmp.generated.resources.sort_best_match
 import tasks.kmp.generated.resources.sort_completed
 import tasks.kmp.generated.resources.sort_created
 import tasks.kmp.generated.resources.sort_descending
@@ -107,6 +108,7 @@ val Int.modeString: StringResource
         SortHelper.SORT_LIST -> Res.string.sort_list
         SortHelper.SORT_COMPLETED -> Res.string.sort_completed
         SortHelper.SORT_MANUAL -> Res.string.SSD_sort_my_order
+        SortHelper.SORT_BEST_MATCH -> Res.string.sort_best_match
         else -> Res.string.SSD_sort_auto
     }
 
@@ -119,12 +121,21 @@ fun SortSheetContent(
     setManualSort: (Boolean) -> Unit,
     setAstridSort: (Boolean) -> Unit,
     onSelected: (Int) -> Unit,
+    searching: Boolean = false,
 ) {
+    if (searching) {
+        SortOption(
+            label = Res.string.sort_best_match,
+            selected = !manualSortSelected && selected == SortHelper.SORT_BEST_MATCH,
+            onClick = { onSelected(SortHelper.SORT_BEST_MATCH) },
+        )
+    }
     SortPicker(
         selected = if (manualSortSelected) -1 else selected,
         options = sortOptions,
         onClick = { onSelected(it) },
     )
+    if (searching) return
     if (astridSortEnabled) {
         SortOption(
             label = Res.string.astrid_sort_order,
@@ -229,16 +240,19 @@ fun BottomSheetContent(
     clickSortMode: () -> Unit,
     clickCompletedMode: () -> Unit,
     clickSubtaskMode: () -> Unit,
+    searching: Boolean = false,
 ) {
-    SortRow(
-        title = Res.string.sort_grouping,
-        icon = TasksIcons.EXPAND_CIRCLE_DOWN,
-        ascending = groupAscending,
-        sortMode = groupMode,
-        showAscending = groupMode != SortHelper.GROUP_NONE,
-        onClick = clickGroupMode,
-        setAscending = setGroupAscending
-    )
+    if (!searching) {
+        SortRow(
+            title = Res.string.sort_grouping,
+            icon = TasksIcons.EXPAND_CIRCLE_DOWN,
+            ascending = groupAscending,
+            sortMode = groupMode,
+            showAscending = groupMode != SortHelper.GROUP_NONE,
+            onClick = clickGroupMode,
+            setAscending = setGroupAscending
+        )
+    }
     SortRow(
         title = Res.string.sort_sorting,
         body = remember(manualSort, astridSort, sortMode) {
@@ -250,10 +264,31 @@ fun BottomSheetContent(
         },
         ascending = sortAscending,
         sortMode = sortMode,
-        showAscending = !(manualSort || astridSort),
+        showAscending = !(manualSort || astridSort || sortMode == SortHelper.SORT_BEST_MATCH),
         onClick = clickSortMode,
         setAscending = setSortAscending,
     )
+    if (searching) {
+        HorizontalDivider()
+        SwitchRow(
+            title = Res.string.show_unstarted,
+            checked = showHidden,
+            onCheckedChange = setShowHidden,
+        )
+        SwitchRow(
+            title = Res.string.show_completed,
+            checked = showCompleted,
+            onCheckedChange = setShowCompleted,
+        )
+        if (showCompleted) {
+            SwitchRow(
+                title = Res.string.completed_tasks_at_bottom,
+                checked = completedAtBottom,
+                onCheckedChange = setCompletedAtBottom,
+            )
+        }
+        return
+    }
     if (!astridSort) {
         if (!manualSort) {
             SortRow(

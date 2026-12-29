@@ -43,6 +43,7 @@ fun SortSheetHost(
     sortViewModel: SortSettingsViewModel,
     completedAndHiddenEnabled: Boolean,
     manualSortEnabled: Boolean = false,
+    searching: Boolean = false,
 ) {
     if (!showSortSheet) return
 
@@ -54,6 +55,7 @@ fun SortSheetHost(
             sortState = sortState,
             sortViewModel = sortViewModel,
             manualSortEnabled = manualSortEnabled,
+            searching = searching,
             onPicked = { picker = null },
         )
     }
@@ -121,6 +123,7 @@ fun SortSheetHost(
                     clickSortMode = { picker = SortPickerKind.SORT },
                     clickCompletedMode = { picker = SortPickerKind.COMPLETED },
                     clickSubtaskMode = { picker = SortPickerKind.SUBTASK },
+                    searching = searching,
                 )
             }
         }
@@ -146,6 +149,7 @@ private fun SortPickerOptions(
     sortState: SortSettingsViewModel.ViewState,
     sortViewModel: SortSettingsViewModel,
     manualSortEnabled: Boolean,
+    searching: Boolean,
     onPicked: () -> Unit,
 ) {
     when (kind) {
@@ -171,6 +175,7 @@ private fun SortPickerOptions(
                 sortViewModel.setSortMode(it)
                 onPicked()
             },
+            searching = searching,
         )
         SortPickerKind.COMPLETED -> SortPicker(
             selected = sortState.completedMode,

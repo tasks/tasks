@@ -3,7 +3,6 @@ package org.tasks.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import com.todoroo.astrid.core.SortHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -58,13 +57,6 @@ internal fun QueryPreferences.showingEveryCompletedTask(): QueryPreferences =
             set(_) {}
     }
 
-internal fun QueryPreferences.withoutGroups(): QueryPreferences =
-    object : QueryPreferences by this {
-        override var groupMode: Int
-            get() = SortHelper.GROUP_NONE
-            set(_) {}
-    }
-
 internal suspend fun TaskDao.completedTasksToClear(
     preferences: QueryPreferences,
     filter: Filter,
@@ -88,7 +80,7 @@ open class TaskListViewModel(
     private val taskCompleter: TaskCompleter,
     private val tasksPreferences: TasksPreferences,
     private val headerFormatter: HeaderFormatter,
-    private val queryPreferences: QueryPreferences = DefaultQueryPreferences(),
+    val queryPreferences: QueryPreferences = DefaultQueryPreferences(),
     refreshFlow: Flow<Unit> = emptyFlow(),
 ) : ViewModel() {
 

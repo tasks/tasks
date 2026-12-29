@@ -26,6 +26,7 @@ object SortHelper {
     const val SORT_LIST: Int = 9
     const val SORT_COMPLETED: Int = 10
     const val SORT_MANUAL: Int = 11
+    const val SORT_BEST_MATCH: Int = 12
 
     private const val ADJUSTED_DUE_DATE =
         "(CASE WHEN (dueDate / 1000) % 60 > 0 THEN dueDate ELSE (dueDate + 43140000) END)"

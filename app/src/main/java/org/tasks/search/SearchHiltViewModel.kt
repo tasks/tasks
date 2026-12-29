@@ -2,7 +2,9 @@ package org.tasks.search
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 import org.tasks.LocalBroadcastManager
+import org.tasks.analytics.Firebase
 import org.tasks.broadcast.ComposeRefreshBroadcaster
+import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.data.TaskSaver
 import org.tasks.data.dao.DeletionDao
 import org.tasks.data.dao.SearchDao
@@ -32,6 +34,7 @@ class SearchHiltViewModel @Inject constructor(
     val completionMessages: CompletionMessages,
     searchDao: SearchDao,
     filterSearch: FilterSearch,
+    val reporting: Firebase,
 ) : SearchViewModel(
     taskDao = taskDao,
     taskDeleter = taskDeleter,
@@ -46,4 +49,5 @@ class SearchHiltViewModel @Inject constructor(
     searchFilters = filterSearch::search,
 ) {
     val taskCompletions = localBroadcastManager.taskCompletions
+    val refreshBroadcaster: RefreshBroadcaster = localBroadcastManager
 }

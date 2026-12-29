@@ -42,7 +42,7 @@ internal object TaskListQueryRecursive {
             else -> subtaskPreference
         }
         val bestMatch = filter.scores
-            .takeIf { it.isNotEmpty() }
+            .takeIf { it.isNotEmpty() && sortMode == SortHelper.SORT_BEST_MATCH }
             ?.let { scores ->
                 """
                     match_scores AS MATERIALIZED (${scores.joinToString(" UNION ALL ")}),
@@ -55,13 +55,13 @@ internal object TaskListQueryRecursive {
         val groupAscending =
             preferences.groupAscending && groupMode != SortHelper.GROUP_NONE
         val sortAscending =
-            bestMatch != null ||
+            sortMode == SortHelper.SORT_BEST_MATCH ||
                 (preferences.sortAscending && sortMode != SortHelper.SORT_GTASKS && sortMode != SortHelper.SORT_CALDAV)
-        val tieBreakMode = if (bestMatch != null) SortHelper.SORT_AUTO else sortMode
+        val tieBreakMode = if (sortMode == SortHelper.SORT_BEST_MATCH) SortHelper.SORT_AUTO else sortMode
         val primarySort = if (bestMatch != null) {
             "IFNULL(best_match.score, 0)"
         } else {
-            SortHelper.orderSelectForSortTypeRecursive(sortMode, false)
+            SortHelper.orderSelectForSortTypeRecursive(tieBreakMode, false)
         }
         val subtaskAscending =
             preferences.subtaskAscending && subtaskMode != SortHelper.SORT_GTASKS && subtaskMode != SortHelper.SORT_CALDAV
@@ -98,7 +98,7 @@ internal object TaskListQueryRecursive {
                     UPPER(tasks.title) AS sort_title,
                     ${SortHelper.orderSelectForSortTypeRecursive(groupMode, true)} AS primary_group,
                     $primarySort AS primary_sort,
-                    NULL as secondary_sort,
+                    ${if (bestMatch != null) "tasks.completed > 0" else "NULL"} AS secondary_sort,
                     ${SortHelper.getSortGroup(groupMode)} AS sort_group,
                     '/' || tasks._id || '/' as recursive_path
                 FROM tasks

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
@@ -26,31 +27,39 @@ import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tasks.R
+import org.tasks.analytics.AnalyticsEvents
 import org.tasks.compose.home.SystemBarScrim
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.compose.home.TaskDetailPane
 import org.tasks.compose.home.rememberTaskPaneNavigator
 import org.tasks.compose.search.SearchScreen
+import org.tasks.compose.sort.SortSheetHost
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.entity.Task
 import org.tasks.filters.Filter
 import org.tasks.themes.FilterTheme
+import org.tasks.viewmodel.SortSettingsViewModel
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -71,6 +80,16 @@ fun SearchRoute(
     val results by viewModel.results.collectAsStateWithLifecycle()
     val searchScope by viewModel.scope.collectAsStateWithLifecycle()
     val searchEverything by viewModel.searchEverything.collectAsStateWithLifecycle()
+    val sortViewModel = viewModel(key = "search-sort") {
+        SortSettingsViewModel(
+            preferences = viewModel.queryPreferences,
+            reporting = viewModel.reporting,
+            refreshBroadcaster = viewModel.refreshBroadcaster,
+            source = AnalyticsEvents.SOURCE_SEARCH,
+        )
+    }
+    val sortState by sortViewModel.state.collectAsStateWithLifecycle()
+    var showSortSheet by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(viewModel, scope) {
         viewModel.setScope(scope)
     }
@@ -140,6 +159,7 @@ fun SearchRoute(
                             onCreateTask = onCreateTask,
                             is24Hour = DateFormat.is24HourFormat(context),
                             containerColor = MaterialTheme.colorScheme.background,
+                            onSortClick = { showSortSheet = true },
                             modifier = Modifier
                                 .background(MaterialTheme.colorScheme.background)
                                 .windowInsetsPadding(
@@ -153,7 +173,16 @@ fun SearchRoute(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .navigationBarsPadding()
-                                .imePadding(),
+                                .imePadding()
+                                .padding(bottom = 88.dp),
+                        )
+                        SortSheetHost(
+                            showSortSheet = showSortSheet,
+                            onDismiss = { showSortSheet = false },
+                            sortState = sortState,
+                            sortViewModel = sortViewModel,
+                            completedAndHiddenEnabled = true,
+                            searching = true,
                         )
                     }
                 }
