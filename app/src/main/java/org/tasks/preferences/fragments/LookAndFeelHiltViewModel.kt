@@ -2,7 +2,6 @@ package org.tasks.preferences.fragments
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -15,7 +14,6 @@ import org.tasks.PlatformConfiguration
 import org.tasks.R
 import org.tasks.billing.Inventory
 import org.tasks.broadcast.RefreshBroadcaster
-import org.tasks.dialogs.ThemePickerDialog
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.injection.ApplicationScope
 import org.tasks.preferences.Preferences
@@ -81,11 +79,13 @@ class LookAndFeelHiltViewModel @Inject constructor(
         refreshState()
     }
 
-    fun updateDynamicColor(enabled: Boolean) {
-        if (!inventory.hasPro) {
-            return
+    fun updateDynamicColor(enabled: Boolean): Boolean {
+        if (!inventory.hasPro || preferences.dynamicColor == enabled) {
+            return false
         }
-        setDynamicColor(enabled)
+        preferences.setBoolean(R.string.p_dynamic_color, enabled)
+        refreshState()
+        return true
     }
 
     fun setBaseTheme(index: Int): Boolean {
@@ -98,14 +98,6 @@ class LookAndFeelHiltViewModel @Inject constructor(
             ThemePickerResult.ApplyTheme(selectedIndex)
         } else {
             ThemePickerResult.PurchaseRequired
-        }
-
-    fun handlePurchaseResult(data: Intent?): Int =
-        if (inventory.hasPro) {
-            data?.getIntExtra(ThemePickerDialog.EXTRA_SELECTED, BaseTheme.DEFAULT)
-                ?: currentThemeBaseIndex
-        } else {
-            preferences.themeBase
         }
 
     fun handleColorPickerResult(selectedColor: Int): Boolean {

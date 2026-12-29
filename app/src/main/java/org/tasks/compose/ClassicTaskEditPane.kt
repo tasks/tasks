@@ -1,6 +1,9 @@
 package org.tasks.compose
 
 import android.os.Bundle
+import android.view.Choreographer
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.core.view.doOnAttach
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -41,6 +44,7 @@ class ClassicTaskEditPane(
         filter: Filter?,
         onClose: () -> Unit,
         onOpenTask: (TaskEditDestination) -> Unit,
+        onReady: () -> Unit,
         modifier: Modifier,
         backHandlerEnabled: Boolean,
     ) {
@@ -50,6 +54,7 @@ class ClassicTaskEditPane(
         val currentFilter by rememberUpdatedState(filter)
         val currentOnClose by rememberUpdatedState(onClose)
         val currentOnOpenTask by rememberUpdatedState(onOpenTask)
+        val currentOnReady by rememberUpdatedState(onReady)
         var task by rememberSaveable { mutableStateOf<Task?>(null) }
         LaunchedEffect(Unit) {
             if (task == null) {
@@ -85,6 +90,7 @@ class ClassicTaskEditPane(
                 }
             }
         }
+        val revealing = remember(loaded.uuid) { mutableSetOf<View>() }
         AndroidFragment(
             clazz = TaskEditFragment::class.java,
             fragmentState = rememberFragmentState(),
@@ -93,7 +99,18 @@ class ClassicTaskEditPane(
             },
             modifier = modifier,
             onUpdate = { fragment ->
-                fragment.view?.doOnAttach { attached = true }
+                fragment.viewLifecycleOwnerLiveData.observe(fragment) { owner ->
+                    val view = fragment.view
+                    if (owner == null || view == null) return@observe
+                    view.doOnAttach { attached = true }
+                    if (revealing.add(view)) {
+                        view.alpha = 0f
+                        view.revealAfterFirstDraw {
+                            view.alpha = 1f
+                            currentOnReady()
+                        }
+                    }
+                }
             },
         )
     }
@@ -105,4 +122,25 @@ class ClassicTaskEditPane(
                 remoteId = destination.remoteId
             }
     }
+}
+
+private fun View.revealAfterFirstDraw(onRevealed: () -> Unit) {
+    val listener = object : ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
+        override fun onPreDraw(): Boolean {
+            viewTreeObserver.removeOnPreDrawListener(this)
+            removeOnAttachStateChangeListener(this)
+            Choreographer.getInstance().postFrameCallback { onRevealed() }
+            return true
+        }
+
+        override fun onViewAttachedToWindow(v: View) {
+            viewTreeObserver.addOnPreDrawListener(this)
+        }
+
+        override fun onViewDetachedFromWindow(v: View) {
+            viewTreeObserver.removeOnPreDrawListener(this)
+        }
+    }
+    addOnAttachStateChangeListener(listener)
+    if (isAttachedToWindow) viewTreeObserver.addOnPreDrawListener(listener)
 }

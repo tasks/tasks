@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.Dp
 import org.tasks.filters.CaldavFilter
 import org.tasks.viewmodel.FilterPickerViewModel
 import org.tasks.viewmodel.TaskEditViewModel
@@ -22,6 +23,7 @@ fun TaskEditPane(
     backHandlerEnabled: Boolean = true,
     filterTint: Int = 0,
     celebrations: Int = 0,
+    startInset: Dp = TaskEditIslandInset,
 ) {
     var newListAccountId by rememberSaveable { mutableStateOf<Long?>(null) }
     var newListOpenedAt by rememberSaveable { mutableIntStateOf(celebrations) }
@@ -37,6 +39,7 @@ fun TaskEditPane(
         backHandlerEnabled = backHandlerEnabled,
         filterTint = filterTint,
         onOpenSubtask = onOpenSubtask,
+        startInset = startInset,
         onClose = onClose,
     )
 

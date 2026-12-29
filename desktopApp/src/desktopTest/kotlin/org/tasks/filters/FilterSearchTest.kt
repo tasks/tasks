@@ -61,6 +61,35 @@ class FilterSearchTest : TaskListTest() {
     }
 
     @Test
+    fun namesStartingAWordComeFirst() = runBlocking {
+        db.tagDataDao().insert(TagData(name = "Thousand Oaks"))
+        db.tagDataDao().insert(TagData(name = "Tiny-house"))
+        db.locationDao().insert(Place(name = "Cabin", address = "2 Houston St"))
+        caldavDao.update(caldavDao.getCalendar(CALENDAR)!!.copy(name = "Lighthouse"))
+
+        assertEquals(
+            listOf("Tiny-house", "Cabin", "Thousand Oaks", "Lighthouse"),
+            search("hou").map { it.title },
+        )
+    }
+
+    @Test
+    fun wordStartsIgnoreAccentsAndCase() = runBlocking {
+        db.tagDataDao().insert(TagData(name = "Décor"))
+        db.tagDataDao().insert(TagData(name = "Mon ÉCOLE"))
+
+        assertEquals(listOf("Mon ÉCOLE", "Décor"), search("eco").map { it.title })
+    }
+
+    @Test
+    fun moreMatchedWordsStillComeBeforeWordStarts() = runBlocking {
+        db.tagDataDao().insert(TagData(name = "House"))
+        db.tagDataDao().insert(TagData(name = "Thousand chairs"))
+
+        assertEquals(listOf("Thousand chairs", "House"), search("hou chair").map { it.title })
+    }
+
+    @Test
     fun findsBuiltInFilters() = runBlocking {
         assertEquals(listOf(MyTasksFilter::class), search("my tasks").map { it::class })
     }

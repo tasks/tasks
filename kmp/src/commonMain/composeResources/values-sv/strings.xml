@@ -785,4 +785,6 @@
     <string name="search_this_place">Denna plats</string>
     <string name="search_this_filter">Detta filter</string>
     <string name="search_attachments">Bilagor</string>
+    <string name="sidebar_expand">Expandera meny</string>
+    <string name="sidebar_collapse">Fäll ihop meny</string>
 </resources>

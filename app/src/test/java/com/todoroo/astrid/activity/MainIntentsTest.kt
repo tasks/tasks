@@ -29,8 +29,8 @@ class MainIntentsTest {
         val task = Task(id = 42L)
         val intent = Intent().putExtra(MainActivity.OPEN_TASK, task)
 
-        assertEquals(42L, intents.task(intent, null)?.id)
-        assertNull(intents.task(intent, null))
+        assertEquals(42L, intents.request(intent)?.task?.id)
+        assertNull(intents.request(intent))
     }
 
     @Test
@@ -39,15 +39,15 @@ class MainIntentsTest {
             .putExtra(MainActivity.OPEN_TASK, Task(id = 42L))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
 
-        assertNull(intents.task(intent, null))
+        assertNull(intents.request(intent))
     }
 
     @Test
     fun addAccountIsConsumed() {
         val intent = Intent().putExtra(MainActivity.OPEN_ADD_ACCOUNT, true)
 
-        assertTrue(intents.addAccount(intent))
-        assertFalse(intents.addAccount(intent))
+        assertEquals(true, intents.request(intent)?.addAccount)
+        assertNull(intents.request(intent))
     }
 
     @Test
@@ -60,9 +60,11 @@ class MainIntentsTest {
         val intent = Intent().putExtra(MainActivity.LOAD_FILTER, "deleted")
         var notFound = 0
 
-        assertNull(intents.filter(intent) { notFound++ })
-        assertNull(intents.filter(intent) { notFound++ })
+        val request = intents.request(intent)!!
+
+        assertNull(intents.filter(request) { notFound++ })
         assertEquals(1, notFound)
+        assertNull(intents.request(intent))
     }
 
     @Test
@@ -81,10 +83,9 @@ class MainIntentsTest {
     @Test
     fun markedTaskAndFilterAreKept() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val intent = Intent()
+        val intent = MainActivity.intent(context)
             .putExtra(MainActivity.OPEN_TASK, Task(id = 42L))
             .putExtra(MainActivity.OPEN_FILTER, FilterImpl(sql = "SELECT 1"))
-            .markInternal(context)
 
         intent.removeUntrustedExtras(context)
 
@@ -164,5 +165,31 @@ class MainIntentsTest {
         intent.removeUntrustedExtras(context)
 
         assertFalse(intent.hasExtra(MainActivity.LOAD_FILTER))
+    }
+
+    @Test
+    fun openSettingsIsConsumed() {
+        val intent = Intent().putExtra(MainActivity.OPEN_SETTINGS, true)
+
+        assertEquals(true, intents.request(intent)?.openSettings)
+        assertNull(intents.request(intent))
+    }
+
+    @Test
+    fun creatingATaskLeavesAnOpenTaskForLater() {
+        val intent = Intent()
+            .putExtra(MainActivity.CREATE_TASK, 0L)
+            .putExtra(MainActivity.OPEN_TASK, Task(id = 42L))
+
+        val request = intents.request(intent)!!
+
+        assertTrue(request.createTask)
+        assertNull(request.task)
+        assertTrue(intent.hasExtra(MainActivity.OPEN_TASK))
+    }
+
+    @Test
+    fun anIntentWithNothingToLaunchMakesNoRequest() {
+        assertNull(intents.request(Intent().putExtra("unrelated", true)))
     }
 }

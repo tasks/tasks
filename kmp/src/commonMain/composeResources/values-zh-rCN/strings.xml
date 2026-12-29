@@ -779,4 +779,6 @@
     <string name="search_attachments">附件</string>
     <string name="sidebar_expand">展开菜单</string>
     <string name="sidebar_collapse">收起菜单</string>
+    <string name="create_list_in_app">要创建新清单，打开 %1$s 并在那里添加它们。</string>
+    <string name="open_app">打开 %1$s</string>
 </resources>

@@ -27,7 +27,6 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.Task
 import org.tasks.data.getOrCreateAccountForNewList
 import org.tasks.filters.Filter
-import org.tasks.filters.SearchFilter
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.TasksPreferences
 import org.tasks.viewmodel.OnboardingRouting
@@ -57,13 +56,19 @@ class MainActivityViewModel @Inject constructor(
         State(
             filter = savedStateHandle.get<Filter>(OPEN_FILTER)
                 ?: savedStateHandle.get<String>(LOAD_FILTER)?.let {
-                    runBlocking { defaultFilterProvider.getFilterOrNull(it) }
+                    runBlocking { defaultFilterProvider.getFilterFromPreference(it) }
                 }
                 ?: runBlocking { defaultFilterProvider.getStartupFilter() },
             task = savedStateHandle.get<Task>(EXTRA_TASK),
         )
     )
     val state = _state.asStateFlow()
+
+    val taskListViewModels = TaskListViewModelStore()
+
+    override fun onCleared() {
+        taskListViewModels.clear()
+    }
 
     private val _editorBackEnabled = MutableStateFlow(true)
     val editorBackEnabled = _editorBackEnabled.asStateFlow()
@@ -154,9 +159,6 @@ class MainActivityViewModel @Inject constructor(
             )
         }
         drawerViewModel.setSelectedFilter(filter)
-        if (filter !is SearchFilter) {
-            defaultFilterProvider.setLastViewedFilter(filter)
-        }
     }
 
     fun setTask(task: Task?) {

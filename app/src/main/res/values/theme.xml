@@ -33,6 +33,11 @@
     <item name="android:statusBarColor">@color/content_background</item>
   </style>
 
+  <style name="AppSurface">
+    <item name="android:colorBackground">@color/app_surface</item>
+    <item name="background">@color/app_surface</item>
+  </style>
+
   <style name="TasksDialogAlert" parent="DayNightAlert">
     <item name="android:background">@color/dialog_background</item>
     <item name="buttonBarPositiveButtonStyle">@style/AlertButtonStyle</item>

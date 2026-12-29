@@ -21,7 +21,6 @@ import org.tasks.filters.NavigationDrawerSubheader.SubheaderType.CALDAV
 import org.tasks.filters.NavigationDrawerSubheader.SubheaderType.PREFERENCE
 import org.tasks.filters.NavigationDrawerSubheader.SubheaderType.TASKS
 import org.tasks.location.LocationPickerActivity
-import org.tasks.preferences.MainPreferences
 import org.tasks.preferences.TasksPreferences
 import timber.log.Timber
 import javax.inject.Inject
@@ -81,9 +80,6 @@ class SubheaderClickHandler @Inject constructor(
         }
 
     }
-
-    override fun showError() =
-        activity.startActivity(Intent(activity, MainPreferences::class.java))
 
     companion object {
         const val FRAG_TAG_NEW_FILTER = "frag_tag_new_filter"

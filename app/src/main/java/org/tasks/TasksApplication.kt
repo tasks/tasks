@@ -97,7 +97,7 @@ class TasksApplication : Application(), Configuration.Provider {
         }
         upgrade()
         createMiscellaneousNotificationChannel()
-        ThemeBase.getThemeBase(preferences, inventory, null).setDefaultNightMode()
+        ThemeBase.getThemeBase(preferences, inventory).setDefaultNightMode()
         localBroadcastManager.registerRefreshReceiver(RefreshBroadcastReceiver())
         scope.launch { inventory.subscription.collect { firebase.setSku(it?.sku) } }
         backgroundWork()

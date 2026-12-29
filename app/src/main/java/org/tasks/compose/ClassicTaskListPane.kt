@@ -20,9 +20,13 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.compose.AndroidFragment
 import androidx.fragment.compose.rememberFragmentState
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.todoroo.astrid.activity.MainActivity
 import com.todoroo.astrid.activity.MainActivityViewModel
 import com.todoroo.astrid.activity.TaskListFragment
+import com.todoroo.astrid.activity.TaskListViewModelStore
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
@@ -42,6 +46,10 @@ class ClassicTaskListPane : TaskListPane {
         val taskRequests = koinInject<TaskRequests>()
         val currentFilter by rememberUpdatedState(filter)
         val currentActions by rememberUpdatedState(actions)
+        viewModel(
+            modelClass = TaskListViewModelRelease::class.java,
+            factory = TaskListViewModelRelease.Factory(mainViewModel.taskListViewModels),
+        )
 
         LaunchedEffect(filter) {
             mainViewModel.setFilter(filter, mainViewModel.state.value.task)
@@ -60,7 +68,10 @@ class ClassicTaskListPane : TaskListPane {
                     .distinctUntilChangedBy { it?.uuid }
                     .drop(1)
                     .filterNotNull()
-                    .collect { currentActions.onOpenTask(taskRequests.destination(it)) }
+                    .collect {
+                        (activity as? MainActivity)?.finishActionMode()
+                        currentActions.onOpenTask(taskRequests.destination(it))
+                    }
             }
             launch { mainViewModel.openBoard.collect { currentActions.onBoardClick() } }
             launch {
@@ -100,5 +111,21 @@ class ClassicTaskListPane : TaskListPane {
                 fragment.value?.setMenuButtonVisible(showMenuButton)
             }
         }
+    }
+}
+
+private class TaskListViewModelRelease(private val store: TaskListViewModelStore) : ViewModel() {
+    init {
+        store.attach(this)
+    }
+
+    override fun onCleared() {
+        store.release(this)
+    }
+
+    class Factory(private val store: TaskListViewModelStore) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            TaskListViewModelRelease(store) as T
     }
 }

@@ -81,7 +81,6 @@ class TaskListViewModel @Inject constructor(
     tasksPreferences = tasksPreferences,
     headerFormatter = headerFormatter,
     queryPreferences = preferences,
-    isPerListSortEnabled = preferences.isPerListSortEnabled,
     refreshFlow = composeRefreshBroadcaster.refreshes,
 ) {
     private val _banner = MutableStateFlow<Banner?>(null)

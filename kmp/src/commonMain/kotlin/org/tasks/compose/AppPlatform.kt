@@ -16,6 +16,8 @@ interface AppPlatform {
 
     fun openSystemNotificationSettings()
 
+    fun openApp(packageName: String) {}
+
     fun restartApplication()
 
     val isXrSupported: Boolean get() = false
@@ -77,6 +79,7 @@ interface TaskEditPane {
         filter: Filter?,
         onClose: () -> Unit,
         onOpenTask: (TaskEditDestination) -> Unit,
+        onReady: () -> Unit,
         modifier: Modifier,
         backHandlerEnabled: Boolean,
     )

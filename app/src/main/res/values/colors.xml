@@ -29,6 +29,7 @@
 
   <color name="window_background">@color/md_background_light</color>
   <color name="content_background">@color/md_background_light</color>
+  <color name="app_surface">#FFF0F0F0</color>
   <color name="dialog_background">#FFEAEFF1</color>
   <color name="widget_background_follow_system">@color/md_background_light</color>
   <color name="drawer_color_selected">@color/drawer_background_light_selected</color>

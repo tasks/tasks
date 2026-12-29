@@ -9,7 +9,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -38,13 +37,6 @@ class FilesControlSet : TaskEditControlFragment() {
     @Composable
     override fun Content() {
         val viewState = viewModel.viewState.collectAsStateWithLifecycle().value
-        LaunchedEffect(Unit) {
-            if (viewState.task.hasTransitory(TaskAttachment.KEY)) {
-                for (uri in (viewState.task.getTransitory<ArrayList<Uri>>(TaskAttachment.KEY))!!) {
-                    newAttachment(uri)
-                }
-            }
-        }
         val context = LocalContext.current
         AttachmentRow(
             attachments = viewState.attachments,

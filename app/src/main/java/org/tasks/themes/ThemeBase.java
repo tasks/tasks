@@ -3,14 +3,12 @@ package org.tasks.themes;
 import static org.tasks.extensions.Context.INSTANCE;
 
 import android.app.Activity;
-import android.content.Intent;
 import static org.tasks.themes.TasksThemeKt.SETTINGS_SURFACE_DARK;
 import static org.tasks.themes.TasksThemeKt.SETTINGS_SURFACE_LIGHT;
 
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import org.tasks.R;
@@ -19,7 +17,6 @@ import org.tasks.preferences.Preferences;
 
 public class ThemeBase implements Parcelable {
 
-  public static final String EXTRA_THEME_OVERRIDE = "extra_theme_override";
   public static final int DEFAULT_BASE_THEME = 5;
   public static final Parcelable.Creator<ThemeBase> CREATOR =
       new Parcelable.Creator<>() {
@@ -53,12 +50,12 @@ public class ThemeBase implements Parcelable {
       };
   private final int index;
 
-  public static ThemeBase getThemeBase(
-      Preferences preferences, Inventory inventory, @Nullable Intent intent) {
-    if (intent != null && intent.hasExtra(EXTRA_THEME_OVERRIDE)) {
-      return new ThemeBase(intent.getIntExtra(EXTRA_THEME_OVERRIDE, ThemeBase.DEFAULT_BASE_THEME));
-    }
-    ThemeBase themeBase = new ThemeBase(preferences.getThemeBase());
+  public static ThemeBase getThemeBase(Preferences preferences, Inventory inventory) {
+    return getThemeBase(preferences.getThemeBase(), inventory);
+  }
+
+  public static ThemeBase getThemeBase(int index, Inventory inventory) {
+    ThemeBase themeBase = new ThemeBase(index);
     return themeBase.isFree() || inventory.purchasedThemes()
         ? themeBase
         : new ThemeBase(ThemeBase.DEFAULT_BASE_THEME);

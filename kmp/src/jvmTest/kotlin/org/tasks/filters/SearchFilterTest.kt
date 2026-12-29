@@ -92,6 +92,22 @@ class SearchFilterTest : TaskListTest() {
     }
 
     @Test
+    fun commentsStartingAWordComeBeforeNewerMatchesInsideAWord() = runBlocking {
+        val task = task("Move")
+        listOf("the house is sold", "though", "a tiny-house").forEach { comment(task, it) }
+
+        assertEquals(listOf("a tiny-house", "the house is sold", "though"), comments("hou").map { it.first })
+    }
+
+    @Test
+    fun commentsWithMoreOfTheWordsStillComeBeforeWordStarts() = runBlocking {
+        val task = task("Move")
+        listOf("thousand chairs", "house").forEach { comment(task, it) }
+
+        assertEquals(listOf("thousand chairs", "house"), comments("hou chair").map { it.first })
+    }
+
+    @Test
     fun followsEditsToComments() = runBlocking {
         comment(task("Call the bank"), "bring a passport")
         val comment = db.userActivityDao().getComments().single()
@@ -110,6 +126,33 @@ class SearchFilterTest : TaskListTest() {
         listOf("statem", "w2").forEach {
             assertEquals(it, listOf("W2 statément.pdf" to "File taxes"), attachments(it))
         }
+    }
+
+    @Test
+    fun attachmentsStartingAWordComeBeforeNewerMatchesInsideAWord() = runBlocking {
+        val task = task("File taxes")
+        attach(task, "tax_statement.pdf")
+        attach(task, "restatement.pdf")
+
+        assertEquals(listOf("tax_statement.pdf", "restatement.pdf"), attachments("statem").map { it.first })
+    }
+
+    @Test
+    fun attachmentWordStartsFollowTheFileNotTheAttachment() = runBlocking {
+        db.taskAttachmentDao().insert(TaskAttachment(name = "unattached.pdf", uri = "file:///unattached.pdf"))
+        val task = task("File taxes")
+        attach(task, "tax_statement.pdf")
+        attach(task, "restatement.pdf")
+
+        assertEquals(listOf("tax_statement.pdf", "restatement.pdf"), attachments("statem").map { it.first })
+    }
+
+    @Test
+    fun matchingMoreOfManyWordsStillComesFirst() = runBlocking {
+        task("buy milk eggs bread cheese")
+        task("everything", notes = "xbuy xmilk xeggs xbread xcheese xapples")
+
+        assertEquals(listOf("everything", "buy milk eggs bread cheese"), ranked("buy milk eggs bread cheese apples"))
     }
 
     @Test
@@ -391,6 +434,90 @@ class SearchFilterTest : TaskListTest() {
             listOf("milk", "a very long title that happens to mention milk somewhere"),
             ranked("milk"),
         )
+    }
+
+    @Test
+    fun titlesStartingAWordRankAboveMatchesInsideAWord() = runBlocking {
+        task("though")
+        task("the house")
+        task("thousand")
+
+        assertEquals(listOf("the house", "though", "thousand"), ranked("hou"))
+    }
+
+    @Test
+    fun titlesStartingWithTheTextRankFirst() = runBlocking {
+        task("shout")
+        task("house")
+
+        assertEquals(listOf("house", "shout"), ranked("hou"))
+    }
+
+    @Test
+    fun shortQueriesRankWordStartsFirst() = runBlocking {
+        task("show")
+        task("a hose")
+
+        assertEquals(listOf("a hose", "show"), ranked("ho"))
+    }
+
+    @Test
+    fun wordsStartAfterPunctuation() = runBlocking {
+        task("thousand")
+        task("(house)")
+        task("tiny-house")
+
+        assertEquals(listOf("(house)", "tiny-house", "thousand"), ranked("hou"))
+    }
+
+    @Test
+    fun wordStartsIgnoreAccentsAndCase() = runBlocking {
+        task("dorée")
+        task("pick up Éclairs")
+
+        assertEquals(listOf("pick up Éclairs", "dorée"), ranked("e"))
+    }
+
+    @Test
+    fun wordStartsIgnoreCombiningAccents() = runBlocking {
+        task("decline")
+        task("pick up e\u0301clairs")
+
+        assertEquals(listOf("pick up e\u0301clairs", "decline"), ranked("ecl"))
+    }
+
+    @Test
+    fun wordStartsFollowEditsToTheTitle() = runBlocking {
+        val thousand = task("thousand")
+        task("though")
+        taskDao.update(thousand.copy(title = "a house"))
+
+        assertEquals(listOf("a house", "though"), ranked("hou"))
+    }
+
+    @Test
+    fun wordsWithoutLettersStillMatch() = runBlocking {
+        task("100% sure")
+        task("50% off milk")
+
+        assertEquals(listOf("100% sure", "50% off milk"), ranked("%"))
+        assertEquals(listOf("50% off milk", "100% sure"), ranked("% milk"))
+    }
+
+    @Test
+    fun notesStartingAWordRankAboveMatchesInsideAWord() = runBlocking {
+        task("a", notes = "though")
+        task("b", notes = "the house")
+
+        assertEquals(listOf("b", "a"), ranked("hou"))
+    }
+
+    @Test
+    fun titlesInsideAWordStillRankAboveNotesStartingAWord() = runBlocking {
+        task("a", notes = "house")
+        task("though")
+
+        assertEquals(listOf("though", "a"), ranked("hou"))
     }
 
     @Test
