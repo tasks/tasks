@@ -37,28 +37,9 @@
         android:padding="@dimen/half_keyline_first"
         android:layout_alignParentEnd="true"
         app:tint="?attr/colorOnSurfaceVariant"
-        android:layout_toStartOf="@id/icon_error"
-        android:layout_alignWithParentIfMissing="true"
         android:layout_alignBottom="@id/text"
         android:layout_below="@id/divider"
         android:src="@drawable/ic_outline_add_24px" />
-
-    <ImageView
-        android:id="@+id/icon_error"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentEnd="true"
-        android:layout_alignBottom="@id/text"
-        android:layout_below="@id/divider"
-        android:padding="@dimen/half_keyline_first"
-        android:background="@null"
-        android:alpha="@dimen/alpha_secondary"
-        android:clickable="true"
-        android:focusable="true"
-        android:scaleType="center"
-        android:src="@drawable/ic_outline_sync_problem_24px"
-        app:tint="@color/overdue"
-        android:visibility="gone" />
 
     <TextView
         android:id="@+id/text"
