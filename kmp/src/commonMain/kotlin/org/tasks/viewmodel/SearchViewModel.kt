@@ -64,7 +64,7 @@ open class SearchViewModel(
     taskCompleter: TaskCompleter,
     tasksPreferences: TasksPreferences,
     headerFormatter: HeaderFormatter,
-    queryPreferences: QueryPreferences = DefaultQueryPreferences(),
+    private val queryPreferences: QueryPreferences = DefaultQueryPreferences(),
     refreshFlow: Flow<Unit> = emptyFlow(),
     private val searchDao: SearchDao,
     private val searchFilters: suspend (String) -> List<DrawerItem.Filter> = { emptyList() },
@@ -159,7 +159,7 @@ open class SearchViewModel(
         }
 
     override fun queryPreferences(filter: Filter): QueryPreferences =
-        super.queryPreferences(filter).withoutGroups()
+        queryPreferences.withoutGroups()
 
     fun setQuery(query: String) {
         _query.value = query
