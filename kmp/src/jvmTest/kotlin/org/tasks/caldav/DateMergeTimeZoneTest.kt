@@ -1,12 +1,17 @@
 package org.tasks.caldav
 
+import co.touchlab.kermit.Logger
+import co.touchlab.kermit.Severity
 import org.junit.Test
 import java.util.TimeZone
 
 class DateMergeTimeZoneTest {
     private fun inEachTimeZone(block: () -> Unit) {
         val default = TimeZone.getDefault()
+        val severity = Logger.config.minSeverity
         try {
+            // Verbose mode makes ical4j log every character written across the date matrix.
+            Logger.setMinSeverity(maxOf(severity, Severity.Debug))
             for (id in ZONES) {
                 TimeZone.setDefault(TimeZone.getTimeZone(id))
                 try {
@@ -16,6 +21,7 @@ class DateMergeTimeZoneTest {
                 }
             }
         } finally {
+            Logger.setMinSeverity(severity)
             TimeZone.setDefault(default)
         }
     }
