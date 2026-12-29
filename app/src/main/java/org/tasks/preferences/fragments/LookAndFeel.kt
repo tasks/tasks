@@ -7,7 +7,6 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.Fragment
@@ -35,7 +34,6 @@ import org.tasks.themes.Theme
 import org.tasks.themes.ThemeBase
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.url_translations
-import org.tasks.themes.ThemeBase.EXTRA_THEME_OVERRIDE
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -47,11 +45,6 @@ class LookAndFeel : Fragment() {
 
     private val listPickerLauncher = registerForFilterPickerResult {
         viewModel.setDefaultOpenFilter(it)
-    }
-
-    private val purchaseLauncher = registerForActivityResult(StartActivityForResult()) { result ->
-        val index = viewModel.handlePurchaseResult(result.data)
-        applyBaseTheme(index)
     }
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
@@ -69,7 +62,7 @@ class LookAndFeel : Fragment() {
                     applyBaseTheme(result.index)
                 }
                 is LookAndFeelHiltViewModel.ThemePickerResult.PurchaseRequired -> {
-                    purchaseLauncher.launch(
+                    startActivity(
                         Intent(context, PurchaseActivity::class.java)
                             .putExtra(PurchaseActivity.EXTRA_SOURCE, "themes"),
                     )
@@ -204,7 +197,6 @@ class LookAndFeel : Fragment() {
     }
 
     private fun applyBaseTheme(index: Int) {
-        activity?.intent?.removeExtra(EXTRA_THEME_OVERRIDE)
         val needsRecreate = viewModel.setBaseTheme(index)
         if (needsRecreate) {
             Handler().post {

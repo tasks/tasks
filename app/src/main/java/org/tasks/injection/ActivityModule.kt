@@ -21,7 +21,7 @@ class ActivityModule {
     @Provides
     @ActivityScoped
     fun getThemeBase(activity: Activity, preferences: Preferences, inventory: Inventory): ThemeBase
-            = ThemeBase.getThemeBase(preferences, inventory, activity.intent)
+            = ThemeBase.getThemeBase(preferences, inventory)
 
     @Provides
     @ActivityScoped
