@@ -787,4 +787,6 @@
     <string name="change_plan_message">Alates tänasest on sinu tellimuse puhul kasutusel „%1$s“ teenusepakett. Sinu senisest tellimusest järelejäänud summa kantakse sinu kontole või arvestatakse maha käesolevast arvest.</string>
     <string name="sidebar_expand">Kuva menüü laiemalt</string>
     <string name="sidebar_collapse">Kuva menüü kitsamalt</string>
+    <string name="create_list_in_app">Uute loendite koostamiseks ava %1$s ja lisa need sealt.</string>
+    <string name="open_app">Ava %1$s</string>
 </resources>
