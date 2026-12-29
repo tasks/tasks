@@ -248,6 +248,35 @@ class CommonMigrationsTest {
     }
 
     @Test
+    fun indexesTheWordsOfExistingTasks() {
+        upgrade(100) {
+            insertTask(1)
+            execSQL("UPDATE `tasks` SET `title` = 'the house' WHERE `_id` = 1")
+            insertTask(2)
+            execSQL("UPDATE `tasks` SET `title` = 'though', `notes` = 'tiny-house' WHERE `_id` = 2")
+        }.use { db ->
+            assertEquals(listOf(1L), db.wordStartIds("title : \"hou\"*"))
+            assertEquals(listOf(2L), db.wordStartIds("notes : \"hou\"*"))
+            db.execSQL("UPDATE `tasks` SET `title` = 'house keys' WHERE `_id` = 2")
+            assertEquals(listOf(1L, 2L), db.wordStartIds("title : \"hou\"*"))
+            db.execSQL("INSERT INTO `task_word_fts` (`task_word_fts`) VALUES ('integrity-check')")
+        }
+    }
+
+    @Test
+    fun indexesTheWordsOfExistingCommentsAndAttachments() {
+        upgrade(100) {
+            execSQL("INSERT INTO `userActivity` (`_id`, `message`) VALUES (1, 'the house')")
+            execSQL("INSERT INTO `userActivity` (`_id`, `message`) VALUES (2, 'though')")
+            execSQL("INSERT INTO `attachment_file` (`file_id`, `file_uuid`, `filename`, `uri`) VALUES (3, 'f', 'tax_statement.pdf', 'file:///a')")
+            execSQL("INSERT INTO `attachment_file` (`file_id`, `file_uuid`, `filename`, `uri`) VALUES (4, 'g', 'restatement.pdf', 'file:///b')")
+        }.use { db ->
+            assertEquals(listOf(1L), db.wordStartIds("\"hou\"*", "comment_word_fts"))
+            assertEquals(listOf(3L), db.wordStartIds("\"statem\"*", "attachment_word_fts"))
+        }
+    }
+
+    @Test
     fun indexesExistingListsTagsPlacesAndFilters() {
         upgrade(99) {
             execSQL("INSERT INTO `tagdata` (`_id`, `name`, `td_order`) VALUES (1, 'Groceries', 0)")
@@ -276,6 +305,12 @@ class CommonMigrationsTest {
     private fun SQLiteConnection.searchIds(query: String, table: String = "task_fts"): List<Long> =
         prepare("SELECT rowid FROM `$table` WHERE `$table` MATCH ? ORDER BY rowid").use {
             it.bindText(1, "\"$query\"")
+            buildList { while (it.step()) add(it.getLong(0)) }
+        }
+
+    private fun SQLiteConnection.wordStartIds(query: String, table: String = "task_word_fts"): List<Long> =
+        prepare("SELECT rowid FROM `$table` WHERE `$table` MATCH ? ORDER BY rowid").use {
+            it.bindText(1, query)
             buildList { while (it.step()) add(it.getLong(0)) }
         }
 
