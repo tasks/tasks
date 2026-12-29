@@ -15,7 +15,10 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import org.mockito.kotlin.mock
+import org.tasks.InMemoryDataStore
 import org.tasks.preferences.DefaultQueryPreferences
+import org.tasks.preferences.SearchPreferences
+import org.tasks.preferences.TasksPreferences
 import org.tasks.viewmodel.SortSettingsViewModel
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -27,6 +30,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -177,6 +181,82 @@ class SortSheetComponentsTest {
         waitForIdle()
 
         onAllNodes(radios).assertCountEquals(groupOptions.size)
+    }
+
+    @Test
+    fun searchOnlyOffersTheSortAndWhichCompletedAndUnstartedTasksToShow() = runDesktopComposeUiTest(width = 600, height = 1200) {
+        val preferences = SearchPreferences(DefaultQueryPreferences(), TasksPreferences(InMemoryDataStore()))
+        val viewModel = SortSettingsViewModel(
+            preferences = preferences,
+            reporting = mock(),
+            refreshBroadcaster = mock(),
+        )
+        setContent {
+            MaterialTheme {
+                SortSheetHost(
+                    showSortSheet = true,
+                    onDismiss = {},
+                    sortState = viewModel.state.collectAsState().value,
+                    sortViewModel = viewModel,
+                    completedAndHiddenEnabled = true,
+                    searching = true,
+                )
+            }
+        }
+
+        listOf(
+            "Grouping",
+            "Subtasks",
+            "Completed",
+            "Show completed subtasks",
+            "Ascending",
+            "Descending",
+        ).forEach { onAllNodes(hasText(it)).assertCountEquals(0) }
+        onNodeWithText("Best match").assertIsDisplayed()
+
+        onNodeWithText("Move completed tasks to bottom").performClick()
+        assertEquals(true, preferences.completedTasksAtBottom)
+        onNodeWithText("Show unstarted").performClick()
+        onNodeWithText("Show completed").performClick()
+        assertEquals(false, preferences.showHidden)
+        assertEquals(false, preferences.showCompleted)
+        onAllNodes(hasText("Move completed tasks to bottom")).assertCountEquals(0)
+    }
+
+    @Test
+    fun searchCanSortByBestMatchOrAnythingButMyOrder() = runDesktopComposeUiTest(width = 600, height = 1200) {
+        val preferences = SearchPreferences(DefaultQueryPreferences(), TasksPreferences(InMemoryDataStore()))
+        val viewModel = SortSettingsViewModel(
+            preferences = preferences,
+            reporting = mock(),
+            refreshBroadcaster = mock(),
+        )
+        setContent {
+            MaterialTheme {
+                SortSheetHost(
+                    showSortSheet = true,
+                    onDismiss = {},
+                    sortState = viewModel.state.collectAsState().value,
+                    sortViewModel = viewModel,
+                    completedAndHiddenEnabled = true,
+                    searching = true,
+                )
+            }
+        }
+        val bestMatch = hasText("Best match") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+
+        onNodeWithText("Sorting").performClick()
+        onNode(bestMatch).assertIsSelected()
+        onAllNodes(hasText("My order")).assertCountEquals(0)
+        onNodeWithText("By start date").performClick()
+        assertEquals(SortHelper.SORT_START, preferences.sortMode)
+        onAllNodes(hasText("Ascending")).assertCountEquals(1)
+        onNodeWithText("Move completed tasks to bottom").assertIsDisplayed()
+
+        onNodeWithText("Sorting").performClick()
+        onNode(bestMatch).performClick()
+        assertEquals(SortHelper.SORT_BEST_MATCH, preferences.sortMode)
+        onAllNodes(hasText("Ascending")).assertCountEquals(0)
     }
 
     @Test

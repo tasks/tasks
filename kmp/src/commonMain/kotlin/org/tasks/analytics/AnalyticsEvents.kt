@@ -87,6 +87,7 @@ object AnalyticsEvents {
     const val SOURCE_MENU = "menu"
     const val SOURCE_ONBOARDING = "onboarding"
     const val SOURCE_PAYWALL = "paywall"
+    const val SOURCE_SEARCH = "search"
     const val SOURCE_SETTINGS = "settings"
     const val SOURCE_SIGN_IN_AGAIN = "sign_in_again"
     const val SOURCE_THEMES = "themes"

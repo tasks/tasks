@@ -159,6 +159,7 @@ open class SortSettingsViewModel(
                 astridSort = false,
                 sortMode = sortMode,
                 sortAscending = ascending,
+                completedAtBottom = preferences.completedTasksAtBottom,
             )
         }
     }
@@ -237,6 +238,7 @@ open class SortSettingsViewModel(
             SortHelper.SORT_COMPLETED -> "completed"
             SortHelper.SORT_MANUAL -> "manual"
             SortHelper.SORT_AUTO -> "auto"
+            SortHelper.SORT_BEST_MATCH -> "best_match"
             else -> "unknown"
         }
     }
