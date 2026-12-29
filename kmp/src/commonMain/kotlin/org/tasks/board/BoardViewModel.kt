@@ -194,7 +194,7 @@ class BoardViewModel(
     private val _state = MutableStateFlow(
         State(
             title = filter.title,
-            tint = filter.tint.takeIf { ColorProvider.isFreeColor(it) || purchaseState.purchasedThemes() } ?: 0,
+            tint = tint(purchaseState.purchasedThemes()),
             key = filter.key(),
         )
     )
@@ -209,6 +209,9 @@ class BoardViewModel(
             .launchIn(viewModelScope)
         viewModelScope.launch { load() }
     }
+
+    private fun tint(hasPro: Boolean) =
+        filter.tint.takeIf { ColorProvider.isFreeColor(it) || hasPro } ?: 0
 
     private suspend fun load() {
         try {
@@ -297,6 +300,7 @@ class BoardViewModel(
                 it
             } else {
                 it.copy(
+                    tint = tint(hasPro),
                     columns = columns,
                     canReorder = filter.supportsManualSort() && preferences.isManualSort,
                     canReorderSubtasks = filter.supportsManualSort() &&

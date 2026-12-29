@@ -208,8 +208,10 @@ class MainActivity : AppCompatActivity() {
         if (upgrading) {
             return
         }
-        if (currentNightMode != nightMode || currentPro != inventory.hasPro) {
+        if (currentNightMode != nightMode) {
             restartActivity()
+        } else if (currentPro != inventory.hasPro) {
+            recreate()
         }
     }
 
