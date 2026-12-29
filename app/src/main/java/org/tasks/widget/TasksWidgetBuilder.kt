@@ -298,6 +298,7 @@ internal class TasksWidgetBuilder(
             widgetPreferences.subtaskMode,
             collapsed,
             widgetPreferences.completedTasksAtBottom,
+            widgetPreferences.groupOverdue,
         )
         if (filter.supportsSorting()) {
             tasks.formatHeaders {

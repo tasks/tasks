@@ -279,6 +279,12 @@ class WidgetPreferences(
         set(value) {
             preferences.setBoolean(R.string.p_completed_tasks_at_bottom, value)
         }
+    override var groupOverdue: Boolean
+        get() = preferences.groupOverdue
+        set(value) { 
+            preferences.groupOverdue = value 
+        }
+    
     override var completedMode: Int
         get() = preferences.completedMode
         set(mode) {

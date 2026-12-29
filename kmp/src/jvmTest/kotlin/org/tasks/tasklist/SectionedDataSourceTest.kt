@@ -41,6 +41,20 @@ class SectionedDataSourceTest {
     }
 
     @Test
+    fun overdueDaysGetTheirOwnGroupsWhenNotGrouped() {
+        val source = SectionedDataSource(
+            tasks = listOf(
+                task(ACTIVE, group = today - 2 * 86_400_000L),
+                task(DONE, group = today - 86_400_000L),
+            ),
+            groupMode = SortHelper.SORT_DUE,
+            groupOverdue = false,
+        )
+
+        assertEquals(listOf("group", ACTIVE, "group", DONE), source.render())
+    }
+
+    @Test
     fun collapsingCompletedTakesAwayTheWholeBlock() {
         val source = dataSource(
             task(ACTIVE),

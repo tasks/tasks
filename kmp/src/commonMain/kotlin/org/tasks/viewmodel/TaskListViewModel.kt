@@ -197,6 +197,7 @@ open class TaskListViewModel(
                     subtaskMode = prefs.subtaskMode,
                     collapsed = queriedState.collapsed,
                     completedAtBottom = prefs.completedTasksAtBottom,
+                    groupOverdue = prefs.groupOverdue,
                 )
                 if (queriedState.filter.supportsSorting()) {
                     val dateFormatter = DateFormatter.create(is24HourFormat = false)

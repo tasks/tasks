@@ -40,6 +40,7 @@ import tasks.kmp.generated.resources.SSD_sort_start
 import tasks.kmp.generated.resources.astrid_sort_order
 import tasks.kmp.generated.resources.completed
 import tasks.kmp.generated.resources.completed_tasks_at_bottom
+import tasks.kmp.generated.resources.group_overdue_tasks
 import tasks.kmp.generated.resources.none
 import tasks.kmp.generated.resources.sort_ascending
 import tasks.kmp.generated.resources.sort_completed
@@ -212,6 +213,7 @@ fun BottomSheetContent(
     manualSort: Boolean,
     astridSort: Boolean,
     completedAtBottom: Boolean,
+    groupOverdue: Boolean,
     showCompleted: Boolean,
     showCompletedSubtasks: Boolean,
     showHidden: Boolean,
@@ -222,6 +224,7 @@ fun BottomSheetContent(
     setCompletedAscending: (Boolean) -> Unit,
     setSubtaskAscending: (Boolean) -> Unit,
     setCompletedAtBottom: (Boolean) -> Unit,
+    setGroupOverdue: (Boolean) -> Unit,
     setShowCompleted: (Boolean) -> Unit,
     setShowCompletedSubtasks: (Boolean) -> Unit,
     setShowHidden: (Boolean) -> Unit,
@@ -239,6 +242,13 @@ fun BottomSheetContent(
         onClick = clickGroupMode,
         setAscending = setGroupAscending
     )
+    if (groupMode == SortHelper.SORT_DUE) {
+        SwitchRow(
+            title = Res.string.group_overdue_tasks,
+            checked = groupOverdue,
+            onCheckedChange = setGroupOverdue,
+        )
+    }
     SortRow(
         title = Res.string.sort_sorting,
         body = remember(manualSort, astridSort, sortMode) {
