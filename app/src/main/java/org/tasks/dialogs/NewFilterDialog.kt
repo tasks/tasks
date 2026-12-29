@@ -3,7 +3,10 @@ package org.tasks.dialogs
 import android.app.Dialog
 import android.content.Intent
 import android.os.Bundle
+import androidx.core.os.BundleCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.setFragmentResult
 import com.todoroo.astrid.api.CustomFilterCriterion
 import com.todoroo.astrid.core.CriterionInstance
 import com.todoroo.astrid.core.CriterionInstance.Companion.TYPE_INTERSECT
@@ -15,7 +18,6 @@ import org.tasks.R
 import org.tasks.activities.FilterSettingsActivity
 import org.tasks.analytics.Firebase
 import org.tasks.filters.FilterCriteriaProvider
-import org.tasks.filters.FilterProvider.Companion.REQUEST_NEW_LIST
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -26,7 +28,13 @@ class NewFilterDialog : DialogFragment() {
     @Inject lateinit var firebase: Firebase
 
     companion object {
+        const val REQUEST_KEY = "new_filter"
+        const val EXTRA_INTENT = "intent"
+
         fun newFilterDialog(): NewFilterDialog = NewFilterDialog()
+
+        fun filterSettingsIntent(result: Bundle): Intent? =
+            BundleCompat.getParcelable(result, EXTRA_INTENT, Intent::class.java)
 
         private val options = arrayOf(
                 R.string.repeat_option_custom,
@@ -130,7 +138,7 @@ class NewFilterDialog : DialogFragment() {
             intent.putExtra(FilterSettingsActivity.EXTRA_TITLE, title)
             intent.putExtra(FilterSettingsActivity.EXTRA_CRITERIA, serialize(list))
         }
-        activity?.startActivityForResult(intent, REQUEST_NEW_LIST)
+        setFragmentResult(REQUEST_KEY, bundleOf(EXTRA_INTENT to intent))
         dismiss()
     }
 

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import org.tasks.LocalBroadcastManager
 import org.tasks.tasklist.CompletionMessages
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.core.content.IntentCompat
 import androidx.fragment.app.FragmentActivity
@@ -28,6 +29,7 @@ import android.app.Activity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -214,14 +216,21 @@ class AndroidAppPlatform @Inject constructor(
     override fun drawerAddHandler(onFilterCreated: (Filter) -> Unit): (Int) -> Boolean {
         val activity = LocalActivity.current as FragmentActivity
         val currentOnFilterCreated by rememberUpdatedState(onFilterCreated)
-        val newPlace = rememberLauncherForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) { result ->
+        val onResult: (ActivityResult) -> Unit = { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 result.data
                     ?.let { IntentCompat.getParcelableExtra(it, MainActivity.OPEN_FILTER, Filter::class.java) }
                     ?.let(currentOnFilterCreated)
             }
+        }
+        val newPlace = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult(), onResult)
+        val newFilter = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult(), onResult)
+        DisposableEffect(activity) {
+            val fragments = activity.supportFragmentManager
+            fragments.setFragmentResultListener(NewFilterDialog.REQUEST_KEY, activity) { _, result ->
+                NewFilterDialog.filterSettingsIntent(result)?.let(newFilter::launch)
+            }
+            onDispose { fragments.clearFragmentResultListener(NewFilterDialog.REQUEST_KEY) }
         }
         return { requestCode ->
             when (requestCode) {
