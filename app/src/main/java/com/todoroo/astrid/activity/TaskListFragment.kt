@@ -217,8 +217,12 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     @Inject lateinit var theme: Theme
     @Inject lateinit var tasksAccountDataRepository: TasksAccountDataRepository
 
-    private val listViewModel: TaskListViewModel by viewModels()
     private val mainViewModel: MainActivityViewModel by activityViewModels()
+    private val listViewModel: TaskListViewModel by viewModels(
+        ownerProducer = { mainViewModel.taskListViewModels.ownerFor(getFilter()) },
+        extrasProducer = { requireActivity().defaultViewModelCreationExtras },
+        factoryProducer = { requireActivity().defaultViewModelProviderFactory },
+    )
     private lateinit var taskAdapter: TaskAdapter
     private var recyclerAdapter: DragAndDropRecyclerAdapter? = null
     private var dirtyTaskIds: Set<Long> = emptySet()

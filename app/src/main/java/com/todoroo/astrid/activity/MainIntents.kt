@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Parcelable
 import androidx.core.content.IntentCompat.getParcelableExtra
 import com.todoroo.astrid.activity.MainActivity.Companion.CREATE_SOURCE
 import com.todoroo.astrid.activity.MainActivity.Companion.CREATE_TASK
@@ -12,9 +13,11 @@ import com.todoroo.astrid.activity.MainActivity.Companion.FINISH_AFFINITY
 import com.todoroo.astrid.activity.MainActivity.Companion.LOAD_FILTER
 import com.todoroo.astrid.activity.MainActivity.Companion.OPEN_ADD_ACCOUNT
 import com.todoroo.astrid.activity.MainActivity.Companion.OPEN_FILTER
+import com.todoroo.astrid.activity.MainActivity.Companion.OPEN_SETTINGS
 import com.todoroo.astrid.activity.MainActivity.Companion.OPEN_TASK
 import com.todoroo.astrid.activity.MainActivity.Companion.REMOVE_TASK
 import com.todoroo.astrid.service.TaskCreator
+import kotlinx.parcelize.Parcelize
 import org.tasks.analytics.Firebase
 import org.tasks.data.entity.Task
 import org.tasks.extensions.broughtToFront
@@ -29,30 +32,52 @@ class MainIntents @Inject constructor(
     private val taskCreator: TaskCreator,
     private val firebase: Firebase,
 ) {
-    suspend fun filter(intent: Intent): Filter? =
-        intent.getFilter
-            ?: intent.getFilterString?.let { defaultFilterProvider.getFilterFromPreference(it) }
-
-    suspend fun task(intent: Intent, filter: Filter?): Task? = when {
-        intent.isFromHistory -> null
-        intent.hasExtra(CREATE_TASK) -> {
-            val source = intent.getStringExtra(CREATE_SOURCE)
-            firebase.addTask(source ?: "unknown")
-            intent.removeExtra(CREATE_TASK)
-            intent.removeExtra(CREATE_SOURCE)
-            taskCreator.createWithValues(filter ?: defaultFilterProvider.getDefaultList(), "")
+    fun request(intent: Intent): LaunchRequest? {
+        if (intent.isFromHistory) {
+            return null
         }
-
-        intent.hasExtra(OPEN_TASK) -> {
-            val task = getParcelableExtra(intent, OPEN_TASK, Task::class.java)
+        val createTask = intent.hasExtra(CREATE_TASK)
+        val request = LaunchRequest(
+            filter = getParcelableExtra(intent, OPEN_FILTER, Filter::class.java),
+            filterPreference = intent.getStringExtra(LOAD_FILTER),
+            task = if (createTask) null else getParcelableExtra(intent, OPEN_TASK, Task::class.java),
+            createTask = createTask,
+            createSource = intent.getStringExtra(CREATE_SOURCE),
+            addAccount = intent.getBooleanExtra(OPEN_ADD_ACCOUNT, false),
+            openSettings = intent.getBooleanExtra(OPEN_SETTINGS, false),
+        )
+        listOf(OPEN_FILTER, LOAD_FILTER, CREATE_TASK, CREATE_SOURCE, OPEN_ADD_ACCOUNT, OPEN_SETTINGS)
+            .forEach(intent::removeExtra)
+        if (!createTask) {
             intent.removeExtra(OPEN_TASK)
-            task
         }
-
-        else -> null
+        return request.takeIf { it != LaunchRequest() }
     }
 
-    fun addAccount(intent: Intent): Boolean = intent.consume(OPEN_ADD_ACCOUNT)
+    suspend fun filter(request: LaunchRequest): Filter? =
+        request.filter
+            ?: request.filterPreference?.let { defaultFilterProvider.getFilterFromPreference(it) }
+
+    suspend fun task(request: LaunchRequest, filter: Filter?): Task? =
+        if (request.createTask) {
+            firebase.addTask(request.createSource ?: "unknown")
+            taskCreator.createWithValues(filter ?: defaultFilterProvider.getDefaultList(), "")
+        } else {
+            request.task
+        }
+}
+
+@Parcelize
+data class LaunchRequest(
+    val filter: Filter? = null,
+    val filterPreference: String? = null,
+    val task: Task? = null,
+    val createTask: Boolean = false,
+    val createSource: String? = null,
+    val addAccount: Boolean = false,
+    val openSettings: Boolean = false,
+) : Parcelable {
+    val opensTask: Boolean get() = createTask || task != null
 }
 
 fun Activity.finishIfOpenedForTask() {
@@ -103,31 +128,6 @@ private fun callerToken(context: Context): PendingIntent =
         Intent(ACTION_CALLER_TOKEN).setPackage(context.packageName),
         PendingIntent.FLAG_IMMUTABLE,
     )
-
-internal fun Intent.consume(extra: String): Boolean =
-    (!isFromHistory && getBooleanExtra(extra, false)).also {
-        if (it) {
-            removeExtra(extra)
-        }
-    }
-
-private val Intent.getFilter: Filter?
-    get() = if (isFromHistory) {
-        null
-    } else {
-        getParcelableExtra(this, OPEN_FILTER, Filter::class.java)?.also {
-            removeExtra(OPEN_FILTER)
-        }
-    }
-
-private val Intent.getFilterString: String?
-    get() = if (isFromHistory) {
-        null
-    } else {
-        getStringExtra(LOAD_FILTER)?.also {
-            removeExtra(LOAD_FILTER)
-        }
-    }
 
 private val Intent.removeTask: Boolean
     get() = try {

@@ -136,7 +136,6 @@ class TaskEditFragment : Fragment() {
         val activity = activity ?: return
         mainViewModel.setTask(null)
         activity.hideKeyboard()
-        activity.finishIfOpenedForTask()
     }
 
     suspend fun save(remove: Boolean = true) {
