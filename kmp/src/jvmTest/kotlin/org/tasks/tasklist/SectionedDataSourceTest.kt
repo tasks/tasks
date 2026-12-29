@@ -104,6 +104,34 @@ class SectionedDataSourceTest {
         )
     }
 
+    @Test
+    fun sectionTaskIdsStopAtTheNextHeader() {
+        val source = dataSource(
+            task(ACTIVE, group = today),
+            task(DONE, group = today),
+            task(DONE_SUB, group = tomorrow),
+        )
+
+        assertEquals(ids(ACTIVE, DONE), source.getSectionTaskIds(0))
+        assertEquals(ids(DONE_SUB), source.getSectionTaskIds(3))
+    }
+
+    @Test
+    fun collapsedSectionsKeepTheirTaskIds() {
+        val source = dataSource(
+            task(ACTIVE, group = today),
+            task(DONE, group = tomorrow),
+            task(DONE_SUB, group = dayAfter),
+            collapsed = setOf(today, tomorrow),
+        )
+
+        assertEquals(ids(ACTIVE), source.getSectionTaskIds(0))
+        assertEquals(ids(DONE), source.getSectionTaskIds(1))
+        assertEquals(ids(DONE_SUB), source.getSectionTaskIds(2))
+    }
+
+    private fun ids(vararg titles: String) = titles.map { it.hashCode().toLong() }
+
     companion object {
         private const val ACTIVE = "active"
         private const val DONE = "done"

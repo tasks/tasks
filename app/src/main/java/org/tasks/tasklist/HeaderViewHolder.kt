@@ -46,6 +46,7 @@ class HeaderViewHolder(
             callback(sortGroup)
         }
         row.setOnLongClickListener {
+            if (rotation != 0f) rotate()
             longClickCallback(sortGroup)
             true
         }

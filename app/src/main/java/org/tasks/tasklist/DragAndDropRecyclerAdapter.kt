@@ -85,17 +85,19 @@ class DragAndDropRecyclerAdapter(
     }
 
     private fun selectGroup(group: Long) {
-        val position = (0 until items.size).firstOrNull {
+        val position = items.indices.firstOrNull {
             items.isHeader(it) && items.getHeaderValue(it) == group
         } ?: return
-        val start = position + 1
-        val end = (start until items.size).firstOrNull { items.isHeader(it) } ?: items.size
-        if (start >= end) return
-        val ids = (start until end).map { items.getItem(it).id }
+        val ids = items.getSectionTaskIds(position)
+        if (ids.isEmpty()) return
         taskList.startActionMode()
         adapter.setSelected(adapter.getSelected() + ids)
         taskList.updateModeTitle()
-        notifyItemRangeChanged(start, end - start)
+        if (items.getSection(position).collapsed) {
+            toggleCollapsed(group)
+        } else {
+            notifyItemRangeChanged(position + 1, ids.size)
+        }
     }
 
     override fun dragAndDropEnabled() = taskList.getFilter().supportsSubtasks()
