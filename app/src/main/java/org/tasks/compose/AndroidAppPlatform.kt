@@ -257,6 +257,13 @@ class AndroidAppPlatform @Inject constructor(
         )
     }
 
+    override fun openApp(packageName: String) {
+        context.packageManager
+            .getLaunchIntentForPackage(packageName)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ?.let(context::startActivity)
+    }
+
     override fun restartApplication() {
         exitProcess(0)
     }

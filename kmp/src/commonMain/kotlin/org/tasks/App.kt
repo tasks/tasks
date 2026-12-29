@@ -58,6 +58,7 @@ import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDragHandle
@@ -204,6 +205,7 @@ import org.tasks.compose.platformSidebarInsets
 import org.tasks.compose.platformStatusBarInsets
 import org.tasks.compose.pricing.PricingMode
 import org.tasks.compose.SubscriptionOnboardingScreen
+import org.tasks.compose.TasksAlertDialog
 import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.compose.TasksModalBottomSheet
 import org.tasks.compose.pricing.PricingScreen
@@ -313,6 +315,9 @@ import org.tasks.viewmodel.SortSettingsViewModel
 import org.tasks.viewmodel.TaskEditViewModel
 import org.tasks.viewmodel.TaskListViewModel
 import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.cancel
+import tasks.kmp.generated.resources.create_list_in_app
+import tasks.kmp.generated.resources.open_app
 import tasks.kmp.generated.resources.board
 import tasks.kmp.generated.resources.add_account
 import tasks.kmp.generated.resources.back
@@ -2368,7 +2373,31 @@ internal fun NewListDialogHost(
     val newCalendar = remember(newCalendarUuid) { CaldavCalendar(uuid = newCalendarUuid) }
     when (val current = action) {
         null -> Unit
-        is NewListAction.OpenInTaskApp -> LaunchedEffect(current) { currentOnDismiss(null) }
+        is NewListAction.OpenInTaskApp -> if (visible) {
+            val appPlatform = koinInject<AppPlatform>()
+            TasksAlertDialog(
+                onDismissRequest = { currentOnDismiss(null) },
+                text = {
+                    Text(
+                        text = stringResource(Res.string.create_list_in_app, current.app.name),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                },
+                dismissButton = {
+                    TextButton(onClick = { currentOnDismiss(null) }) {
+                        Text(stringResource(Res.string.cancel))
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        appPlatform.openApp(current.app.packageName)
+                        currentOnDismiss(null)
+                    }) {
+                        Text(stringResource(Res.string.open_app, current.app.name))
+                    }
+                },
+            )
+        }
         is NewListAction.GuestUpgrade -> if (visible) {
             GuestCreateListDialog(
                 onUpgrade = {
