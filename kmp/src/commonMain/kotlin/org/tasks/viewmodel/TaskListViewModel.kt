@@ -89,7 +89,6 @@ open class TaskListViewModel(
     private val tasksPreferences: TasksPreferences,
     private val headerFormatter: HeaderFormatter,
     private val queryPreferences: QueryPreferences = DefaultQueryPreferences(),
-    private val isPerListSortEnabled: Boolean = false,
     refreshFlow: Flow<Unit> = emptyFlow(),
 ) : ViewModel() {
 
@@ -124,7 +123,7 @@ open class TaskListViewModel(
     }
 
     open fun queryPreferences(filter: Filter): QueryPreferences =
-        if (isPerListSortEnabled) {
+        if (queryPreferences.isPerListSortEnabled) {
             FilterPreferences(queryPreferences, tasksPreferences, filter.key())
         } else {
             queryPreferences
