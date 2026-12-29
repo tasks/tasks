@@ -55,7 +55,7 @@
     <string name="decsync_selection_description">파일 기반 동기화</string>
     <string name="sign_in_to_tasks">Tasks.org에 로그인</string>
     <string name="sign_in_with_google">Google로 로그인</string>
-    <string name="sign_in_with_github">깃허브를 이용해서 로그인</string>
+    <string name="sign_in_with_github">GitHub로 로그인</string>
     <string name="completed">완료</string>
     <string name="filter_overdue">마감일 지남</string>
     <string name="no_due_date">마감일 없음</string>
@@ -108,7 +108,7 @@
     <string name="delete_tag_confirmation">%1$s 삭제할까요?</string>
     <string name="app_password_delete_confirmation">이 비밀번호를 사용하는 모든 앱에서 로그아웃 됩니다</string>
     <string name="app_password_enter_description">비밀번호에 이름 짓기 (선택사항)</string>
-    <string name="insufficient_sponsorship">적합한 깃허브 후원 자격을 찾을 수 없습니다</string>
+    <string name="insufficient_sponsorship">적합한 GitHub 후원 자격을 찾을 수 없습니다</string>
     <string name="your_subscription_expired">구독이 만료되었습니다. 서비스를 재개하려면 지금 구독하세요.</string>
     <string name="insufficient_subscription">구독 수준이 적합하지 않습니다. 서비스를 재개하려면 구독을 업그레이드하세요.</string>
     <string name="authentication_required">인증 필요</string>
@@ -782,4 +782,6 @@
     <string name="search_attachments">첨부</string>
     <string name="sidebar_expand">메뉴 펼치기</string>
     <string name="sidebar_collapse">메뉴 접기</string>
+    <string name="create_list_in_app">새 목록을 만들려면, %1$s 실행 후 그곳에서 추가하세요.</string>
+    <string name="open_app">%1$s 열기</string>
 </resources>
