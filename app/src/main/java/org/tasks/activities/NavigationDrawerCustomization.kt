@@ -35,6 +35,7 @@ import org.tasks.data.dao.LocationDao
 import org.tasks.data.dao.TagDataDao
 import org.tasks.data.listSettingsClass
 import org.tasks.databinding.ActivityTagOrganizerBinding
+import org.tasks.dialogs.NewFilterDialog
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.CustomFilter
 import org.tasks.filters.Filter
@@ -71,6 +72,9 @@ class NavigationDrawerCustomization : ThemedInjectingAppCompatActivity(), Toolba
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        supportFragmentManager.setFragmentResultListener(NewFilterDialog.REQUEST_KEY, this) { _, result ->
+            NewFilterDialog.filterSettingsIntent(result)?.let(::startActivity)
+        }
 
         binding = ActivityTagOrganizerBinding.inflate(layoutInflater)
 

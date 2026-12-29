@@ -269,7 +269,6 @@ val appModule: Module = module {
             tasksPreferences = get(),
             headerFormatter = get(),
             queryPreferences = get(),
-            isPerListSortEnabled = get<QueryPreferences>().isPerListSortEnabled,
             refreshFlow = get<RefreshEvents>().refreshes,
         )
     }

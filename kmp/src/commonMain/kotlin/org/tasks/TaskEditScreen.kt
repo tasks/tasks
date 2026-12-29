@@ -39,6 +39,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.collect
@@ -107,6 +108,7 @@ fun TaskEditScreen(
     backHandlerEnabled: Boolean = true,
     filterTint: Int = 0,
     onOpenSubtask: (taskId: Long, remoteId: String, isDraft: Boolean) -> Unit = { _, _, _ -> },
+    startInset: Dp = TaskEditIslandInset,
     onClose: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
@@ -208,7 +210,12 @@ fun TaskEditScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(TaskEditIslandInset),
+                            .padding(
+                                start = startInset,
+                                top = TaskEditIslandInset,
+                                end = TaskEditIslandInset,
+                                bottom = TaskEditIslandInset,
+                            ),
                     ) {
                         TitleField(
                             title = state.task.title.orEmpty(),
@@ -378,8 +385,10 @@ fun TaskEditScreen(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(
-                                horizontal = TaskEditIslandInset,
-                                vertical = FloatingToolbarBottomMargin,
+                                start = startInset,
+                                top = FloatingToolbarBottomMargin,
+                                end = TaskEditIslandInset,
+                                bottom = FloatingToolbarBottomMargin,
                             ),
                     )
                     if (showDiscardConfirmation) {
