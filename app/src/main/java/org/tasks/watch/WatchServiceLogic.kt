@@ -85,6 +85,7 @@ class WatchServiceLogic(
             groupMode = preferences.groupMode,
             subtaskMode = preferences.subtaskMode,
             completedAtBottom = preferences.completedTasksAtBottom,
+            groupOverdue = preferences.groupOverdue,
             collapsed = collapsed,
         )
         return WatchTaskList(

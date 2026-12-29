@@ -623,6 +623,10 @@ class Preferences @JvmOverloads constructor(
         get() = getBoolean(R.string.p_completed_tasks_at_bottom, true)
         set(value) { setBoolean(R.string.p_completed_tasks_at_bottom, value) }
 
+    override var groupOverdue: Boolean
+        get() = getBoolean(R.string.p_group_overdue, true)
+        set(value) { setBoolean(R.string.p_group_overdue, value) }
+
     val backupDirectory: Uri?
         get() = getDirectory(R.string.p_backup_dir, "backups")
 

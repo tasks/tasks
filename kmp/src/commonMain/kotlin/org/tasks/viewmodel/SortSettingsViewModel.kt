@@ -22,6 +22,7 @@ open class SortSettingsViewModel(
         val groupMode: Int,
         val groupAscending: Boolean,
         val completedAtBottom: Boolean,
+        val groupOverdue: Boolean,
         val sortMode: Int,
         val sortAscending: Boolean,
         val completedMode: Int,
@@ -41,6 +42,7 @@ open class SortSettingsViewModel(
         completedMode = preferences.completedMode,
         completedAscending = preferences.completedAscending,
         completedAtBottom = preferences.completedTasksAtBottom,
+        groupOverdue = preferences.groupOverdue,
         sortMode = preferences.sortMode,
         sortAscending = preferences.sortAscending,
         subtaskMode = preferences.subtaskMode,
@@ -82,6 +84,11 @@ open class SortSettingsViewModel(
     fun setCompletedAtBottom(completedAtBottom: Boolean) {
         preferences.completedTasksAtBottom = completedAtBottom
         updateAndRefresh { it.copy(completedAtBottom = completedAtBottom) }
+    }
+
+    fun setGroupOverdue(groupOverdue: Boolean) {
+        preferences.groupOverdue = groupOverdue
+        updateAndRefresh { it.copy(groupOverdue = groupOverdue) }
     }
 
     fun setShowCompleted(showCompleted: Boolean) {

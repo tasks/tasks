@@ -146,6 +146,7 @@ class BoardViewModel(
         val loading: Boolean = true,
         val groupMode: Int? = null,
         val groupAscending: Boolean = true,
+        val groupOverdue: Boolean = true,
         val startOfToday: Long = 0L,
         val headers: Map<Long, String> = emptyMap(),
         val headerColors: Map<Long, Int> = emptyMap(),
@@ -158,7 +159,7 @@ class BoardViewModel(
             val sortGroup = card.task.task.takeIf { card.isSubtask }?.sortGroup(mode)
                 ?: card.task.sortGroup
                 ?: return null
-            return SectionedDataSource.sectionHeader(sortGroup, mode, startOfToday)
+            return SectionedDataSource.sectionHeader(sortGroup, mode, startOfToday, groupOverdue)
         }
 
         fun groups(column: BoardColumn, cards: List<BoardCard> = cards(column)): List<Pair<Long?, List<BoardCard>>> {
@@ -287,7 +288,7 @@ class BoardViewModel(
                 formatHeaders(
                     tasks
                         .flatMap { listOfNotNull(it.sortGroup, it.task.sortGroup(mode)) }
-                        .mapTo(LinkedHashSet()) { SectionedDataSource.sectionHeader(it, mode, startOfToday) },
+                        .mapTo(LinkedHashSet()) { SectionedDataSource.sectionHeader(it, mode, startOfToday, preferences.groupOverdue) },
                     mode,
                 )
             }
@@ -305,6 +306,7 @@ class BoardViewModel(
                     loading = false,
                     groupMode = groupMode,
                     groupAscending = preferences.groupAscending,
+                    groupOverdue = preferences.groupOverdue,
                     startOfToday = startOfToday,
                     headers = headers,
                     headerColors = if (groupMode == SortHelper.SORT_LIST) {

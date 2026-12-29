@@ -188,6 +188,7 @@ class Firebase @Inject constructor(
         R.string.p_show_hidden_tasks,
         R.string.p_show_completed_tasks,
         R.string.p_completed_tasks_at_bottom,
+        R.string.p_group_overdue,
         // Analytics opt-in
         R.string.p_collect_statistics,
         // Advanced

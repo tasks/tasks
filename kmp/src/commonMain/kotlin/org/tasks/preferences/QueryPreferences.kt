@@ -31,6 +31,8 @@ interface QueryPreferences {
 
     var completedTasksAtBottom: Boolean
 
+    var groupOverdue: Boolean
+
     val isPerListSortEnabled: Boolean
         get() = false
 }

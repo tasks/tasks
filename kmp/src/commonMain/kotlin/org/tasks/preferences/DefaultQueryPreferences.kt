@@ -18,4 +18,5 @@ class DefaultQueryPreferences : QueryPreferences {
     override var showCompletedSubtasks = true
     override val alwaysDisplayFullDate = false
     override var completedTasksAtBottom = true
+    override var groupOverdue = true
 }

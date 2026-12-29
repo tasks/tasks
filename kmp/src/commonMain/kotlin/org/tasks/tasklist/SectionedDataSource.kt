@@ -12,6 +12,7 @@ class SectionedDataSource(
     val subtaskMode: Int = SortHelper.SORT_MANUAL,
     private val collapsed: Set<Long> = emptySet(),
     private val completedAtBottom: Boolean = true,
+    private val groupOverdue: Boolean = true,
 ): List<UiItem> {
     private val tasks = tasks.toMutableList()
 
@@ -106,7 +107,7 @@ class SectionedDataSource(
             } else if (sortGroup == null) {
                 continue
             } else {
-                sectionHeader(sortGroup, groupMode, startOfToday)
+                sectionHeader(sortGroup, groupMode, startOfToday, groupOverdue)
             }
             val isCollapsed = collapsed.contains(header)
             if (i == 0) {
@@ -126,7 +127,7 @@ class SectionedDataSource(
                             sections.add(AdapterSection(i, header, 0, isCollapsed))
                         }
                     groupMode == SortHelper.SORT_DUE -> {
-                        val previousOverdue = previous in 1..<startOfToday
+                        val previousOverdue = groupOverdue && previous in 1..<startOfToday
                         val currentOverdue = header == HEADER_OVERDUE
                         if (
                             ((currentOverdue != previousOverdue) ||
@@ -201,10 +202,10 @@ class SectionedDataSource(
         const val HEADER_OVERDUE = -1L
         const val HEADER_COMPLETED = -2L
 
-        fun sectionHeader(sortGroup: Long, groupMode: Int, startOfToday: Long): Long = when {
+        fun sectionHeader(sortGroup: Long, groupMode: Int, startOfToday: Long, groupOverdue: Boolean = true): Long = when {
             groupMode == SortHelper.SORT_LIST || groupMode == SortHelper.SORT_IMPORTANCE || sortGroup == 0L ->
                 sortGroup
-            groupMode == SortHelper.SORT_DUE && sortGroup < startOfToday -> HEADER_OVERDUE
+            groupMode == SortHelper.SORT_DUE && groupOverdue && sortGroup < startOfToday -> HEADER_OVERDUE
             else -> sortGroup.startOfDay()
         }
     }
