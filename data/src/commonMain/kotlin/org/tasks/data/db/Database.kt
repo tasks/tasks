@@ -48,8 +48,11 @@ import org.tasks.data.entity.Task
 import org.tasks.data.entity.TaskAttachment
 import org.tasks.data.entity.TaskDirtyVersion
 import org.tasks.data.entity.TaskFts
+import org.tasks.data.entity.TaskWordFts
 import org.tasks.data.entity.CommentFts
+import org.tasks.data.entity.CommentWordFts
 import org.tasks.data.entity.AttachmentFts
+import org.tasks.data.entity.AttachmentWordFts
 import org.tasks.data.entity.TagFts
 import org.tasks.data.entity.PlaceFts
 import org.tasks.data.entity.ListFts
@@ -80,6 +83,9 @@ import org.tasks.data.entity.UserActivity
         Attachment::class,
         TaskDirtyVersion::class,
         TaskFts::class,
+        TaskWordFts::class,
+        CommentWordFts::class,
+        AttachmentWordFts::class,
         CommentFts::class,
         AttachmentFts::class,
         TagFts::class,
@@ -93,8 +99,9 @@ import org.tasks.data.entity.UserActivity
         AutoMigration(from = 91, to = 92),
         AutoMigration(from = 93, to = 94, spec = AutoMigrate93to94::class),
         AutoMigration(from = 99, to = 100, spec = AutoMigrate99to100::class),
+        AutoMigration(from = 100, to = 101, spec = AutoMigrate100to101::class),
     ],
-    version = 100
+    version = 101
 )
 @ConstructedBy(DatabaseConstructor::class)
 abstract class Database : RoomDatabase() {

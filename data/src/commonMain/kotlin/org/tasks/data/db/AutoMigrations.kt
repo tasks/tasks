@@ -26,3 +26,11 @@ class AutoMigrate99to100 : AutoMigrationSpec {
         }
     }
 }
+
+class AutoMigrate100to101 : AutoMigrationSpec {
+    override suspend fun onPostMigrate(connection: SQLiteConnection) {
+        listOf("task_word_fts", "comment_word_fts", "attachment_word_fts").forEach {
+            connection.execSQL("INSERT INTO `$it` (`$it`) VALUES ('rebuild')")
+        }
+    }
+}

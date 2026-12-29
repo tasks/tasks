@@ -25,7 +25,10 @@ class FilterSearch @Inject constructor(
             .searchableFilters()
             .map { filter -> filter to matches.count { (term, ids) -> filter.matches(term, ids) } }
             .filter { (_, count) -> count > 0 }
-            .sortedByDescending { (_, count) -> count }
+            .sortedWith(
+                compareByDescending<Pair<Filter, Int>> { (_, count) -> count }
+                    .thenByDescending { (filter, _) -> terms.count { filter.startsWord(it) } }
+            )
             .map { (filter, _) -> filter.toDrawerItem(purchaseState, taskDao) }
     }
 
@@ -35,5 +38,17 @@ class FilterSearch @Inject constructor(
         is PlaceFilter -> place.id in matches.places
         is CustomFilter -> filter.id in matches.filters
         else -> Accents.fold(title).contains(Accents.fold(query))
+    }
+
+    private fun Filter.startsWord(term: String): Boolean {
+        val folded = Accents.fold(term)
+        if (folded.isEmpty()) return false
+        val texts = when (this) {
+            is PlaceFilter -> listOfNotNull(title, place.address)
+            else -> listOf(title)
+        }
+        return texts.map(Accents::fold).any { text ->
+            text.indices.any { i -> text.startsWith(folded, i) && (i == 0 || !text[i - 1].isLetterOrDigit()) }
+        }
     }
 }
