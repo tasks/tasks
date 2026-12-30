@@ -106,7 +106,8 @@ class TasksWidget : AppWidgetProvider() {
         val filter = defaultFilterProvider.getFilterFromPreference(filterId)
         Timber.d("createWidget id=$id filter=$filter")
 
-        val remoteViews = RemoteViews(context.packageName, R.layout.scrollable_widget).apply {
+        // A new layout ID prevents widget hosts from reapplying the old, clipped hierarchy.
+        val remoteViews = RemoteViews(context.packageName, R.layout.scrollable_widget_v2).apply {
             if (settings.showHeader) {
                 setViewVisibility(R.id.widget_header, View.VISIBLE)
                 setupHeader(settings, filter, id)
