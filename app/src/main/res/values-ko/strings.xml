@@ -385,4 +385,6 @@
     <string name="p_per_list_sort">per_list_sort</string>
     <string name="shortcut_creation_failed">바로가기 추가 실패</string>
     <string name="syncing_tasks">할일 동기화 중</string>
+    <string name="new_task_screens">새 할일 목록과 편집기</string>
+    <string name="new_task_screens_summary">새 할일 목록과 할일 편집기 미리보기</string>
 </resources>
