@@ -6,9 +6,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.tasks.R
 import org.tasks.broadcast.ComposeRefreshBroadcaster
@@ -85,63 +92,74 @@ class TaskListViewModel @Inject constructor(
 ) {
     private val _banner = MutableStateFlow<Banner?>(null)
     val banner = _banner.asStateFlow()
+    private val bannerUpdates = Mutex()
+
+    init {
+        viewModelScope.launch {
+            composeRefreshBroadcaster.refreshes
+                .changesOf { inventory.hasPro to inventory.begForMoney }
+                .collect { updateBannerState() }
+        }
+    }
 
     fun updateBannerState() {
         viewModelScope.launch(Dispatchers.IO) {
-            val accounts = caldavDao.getAccounts()
-            val dismissedSubscriptionAccounts = tasksPreferences.get(
-                TasksPreferences.subscriptionDismissedAccounts, emptySet()
-            )
-            val resolvedAccounts = accounts
-                .filter { it.uuid in dismissedSubscriptionAccounts && !it.isSubscriptionRequired() }
-                .mapNotNull { it.uuid }
-                .toSet()
-            if (resolvedAccounts.isNotEmpty()) {
-                tasksPreferences.set(
-                    TasksPreferences.subscriptionDismissedAccounts,
-                    dismissedSubscriptionAccounts - resolvedAccounts
+            bannerUpdates.withLock {
+                val accounts = caldavDao.getAccounts()
+                val dismissedSubscriptionAccounts = tasksPreferences.get(
+                    TasksPreferences.subscriptionDismissedAccounts, emptySet()
                 )
-            }
-            val subscriptionAccounts = if (IS_GOOGLE_PLAY) {
-                accounts.filter {
-                    it.isSubscriptionRequired() && it.uuid !in dismissedSubscriptionAccounts
-                }
-            } else {
-                emptyList()
-            }
-            val blogPost = pendingBlogPost()
-            val banner = when {
-                subscriptionAccounts.isNotEmpty() -> {
-                    val account = subscriptionAccounts.find { it.isTasksOrg }
-                        ?: subscriptionAccounts.first()
-                    Banner.SubscriptionRequired(
-                        nameRes = account.composeTitle!!,
-                        isTasksOrg = account.isTasksOrg,
+                val resolvedAccounts = accounts
+                    .filter { it.uuid in dismissedSubscriptionAccounts && !it.isSubscriptionRequired() }
+                    .mapNotNull { it.uuid }
+                    .toSet()
+                if (resolvedAccounts.isNotEmpty()) {
+                    tasksPreferences.set(
+                        TasksPreferences.subscriptionDismissedAccounts,
+                        dismissedSubscriptionAccounts - resolvedAccounts
                     )
                 }
-                blogPost != null -> blogPost
-                preferences.getBoolean(R.string.p_just_updated, false) ->
-                    Banner.AppUpdated
-                preferences.warnNotificationsDisabled && !permissionChecker.hasNotificationPermission() ->
-                    Banner.NotificationsDisabled
-                preferences.warnAlarmsDisabled && !applicationContext.canScheduleExactAlarms() ->
-                    Banner.AlarmsDisabled
-                inventory.begForMoney && !firebase.subscribeCooldown ->
-                    Banner.BegForMoney
-                accounts.any { it.isMicrosoft } && preferences.warnMicrosoft ->
-                    Banner.WarnMicrosoft
-                accounts.any { it.isGoogleTasks } && preferences.warnGoogleTasks ->
-                    Banner.WarnGoogleTasks
-                else -> null
+                val subscriptionAccounts = if (IS_GOOGLE_PLAY) {
+                    accounts.filter {
+                        it.isSubscriptionRequired() && it.uuid !in dismissedSubscriptionAccounts
+                    }
+                } else {
+                    emptyList()
+                }
+                val blogPost = pendingBlogPost()
+                val banner = when {
+                    subscriptionAccounts.isNotEmpty() -> {
+                        val account = subscriptionAccounts.find { it.isTasksOrg }
+                            ?: subscriptionAccounts.first()
+                        Banner.SubscriptionRequired(
+                            nameRes = account.composeTitle!!,
+                            isTasksOrg = account.isTasksOrg,
+                        )
+                    }
+                    blogPost != null -> blogPost
+                    preferences.getBoolean(R.string.p_just_updated, false) ->
+                        Banner.AppUpdated
+                    preferences.warnNotificationsDisabled && !permissionChecker.hasNotificationPermission() ->
+                        Banner.NotificationsDisabled
+                    preferences.warnAlarmsDisabled && !applicationContext.canScheduleExactAlarms() ->
+                        Banner.AlarmsDisabled
+                    inventory.begForMoney && !firebase.subscribeCooldown ->
+                        Banner.BegForMoney
+                    accounts.any { it.isMicrosoft } && preferences.warnMicrosoft ->
+                        Banner.WarnMicrosoft
+                    accounts.any { it.isGoogleTasks } && preferences.warnGoogleTasks ->
+                        Banner.WarnGoogleTasks
+                    else -> null
+                }
+                if (banner != null && banner != _banner.value) {
+                    firebase.logEvent(
+                        R.string.event_banner,
+                        R.string.param_type to banner.eventType,
+                        R.string.param_action to "shown",
+                    )
+                }
+                _banner.value = banner
             }
-            if (banner != null && banner != _banner.value) {
-                firebase.logEvent(
-                    R.string.event_banner,
-                    R.string.param_type to banner.eventType,
-                    R.string.param_action to "shown",
-                )
-            }
-            _banner.value = banner
         }
     }
 
@@ -203,3 +221,6 @@ class TaskListViewModel @Inject constructor(
     private fun CaldavAccount.isSubscriptionRequired() =
         (!inventory.hasPro && needsPro) || (isTasksOrg && isPaymentRequired())
 }
+
+internal fun <T> Flow<Unit>.changesOf(read: () -> T): Flow<T> =
+    onStart { emit(Unit) }.map { read() }.distinctUntilChanged().drop(1)
