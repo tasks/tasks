@@ -397,4 +397,6 @@
     <string name="permission_write_tasks">Adaugă modifică și șterge sarcinile, listele, etichetele și locurile</string>
     <string name="shortcut_creation_failed">Nu s-a putut adăuga comanda rapidă</string>
     <string name="syncing_tasks">Sincronizarea sarcinilor</string>
+    <string name="new_task_screens">Noua listă de sarcini și noul editor</string>
+    <string name="new_task_screens_summary">Previzualizează noua listă de sarcini și editorul de sarcini</string>
 </resources>
