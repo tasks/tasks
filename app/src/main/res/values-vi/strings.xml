@@ -199,7 +199,7 @@
     <string name="pick_from_storage">Chọn từ bộ nhớ</string>
     <string name="pick_from_gallery">Chọn từ thư viện</string>
     <string name="take_a_picture">Chụp ảnh</string>
-    <string name="add_attachment">Thêm tệp đính kèm</string>
+    <string name="add_attachment">Add attachment</string>
     <string name="no_app_found">Không có ứng dụng nào có thể xử lý yêu cầu này</string>
     <string name="filter_criteria_unstarted">Chưa bắt đầu</string>
     <string name="filter_settings">Cài đặt bộ lọc</string>
@@ -326,7 +326,7 @@
     <string name="TEA_control_timer">Điều khiển hẹn giờ</string>
     <string name="TEA_timer_est">Ước tính %s</string>
     <string name="astrid_sort_order">Sắp xếp thủ công của Astrid</string>
-    <string name="SSD_sort_my_order">Thứ tự của tôi</string>
+    <string name="SSD_sort_my_order">Đơn hàng của tôi</string>
     <string name="import_summary_title">Tóm tắt khôi phục</string>
     <string name="now">Bây giờ</string>
     <string name="completed">Hoàn tất</string>
