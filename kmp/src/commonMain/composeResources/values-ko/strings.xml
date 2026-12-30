@@ -784,4 +784,5 @@
     <string name="sidebar_collapse">메뉴 접기</string>
     <string name="create_list_in_app">새 목록을 만들려면, %1$s 실행 후 그곳에서 추가하세요.</string>
     <string name="open_app">%1$s 열기</string>
+    <string name="sort_best_match">최적 일치</string>
 </resources>
