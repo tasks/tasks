@@ -787,4 +787,7 @@
     <string name="search_attachments">Bilagor</string>
     <string name="sidebar_expand">Expandera meny</string>
     <string name="sidebar_collapse">Fäll ihop meny</string>
+    <string name="sort_best_match">Bästa matchning</string>
+    <string name="create_list_in_app">För att skapa nya listor, öppna %1$s och lägg till dem där.</string>
+    <string name="open_app">Öppna %1$s</string>
 </resources>
