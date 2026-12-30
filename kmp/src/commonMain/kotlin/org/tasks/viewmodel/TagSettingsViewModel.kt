@@ -1,5 +1,6 @@
 package org.tasks.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -37,6 +38,7 @@ open class TagSettingsViewModel(
     isDark: Boolean,
     hasColorWheel: Boolean = false,
     tagData: TagData,
+    savedStateHandle: SavedStateHandle? = null,
 ) : ViewModel() {
 
     data class ViewState(
@@ -66,12 +68,19 @@ open class TagSettingsViewModel(
             }
     }
 
+    private val unsaved = UnsavedAppearance(
+        handle = savedStateHandle,
+        originalName = tagData.name ?: "",
+        originalColor = tagData.color ?: 0,
+        originalIcon = tagData.icon ?: TasksIcons.LABEL,
+    )
+
     private val _viewState = MutableStateFlow(
         ViewState(
             tag = tagData,
-            name = tagData.name ?: "",
-            color = tagData.color ?: 0,
-            icon = tagData.icon ?: TasksIcons.LABEL,
+            name = unsaved.name,
+            color = unsaved.color,
+            icon = unsaved.icon,
             pickerColors = buildPickerColors(isDark),
             hasPro = purchaseState.purchasedThemes(),
             hasColorWheel = hasColorWheel,
@@ -79,31 +88,37 @@ open class TagSettingsViewModel(
     )
     val viewState: StateFlow<ViewState> = _viewState.asStateFlow()
 
-    fun setName(value: String) = _viewState.update { it.copy(name = value, nameError = null) }
+    private inline fun updateState(transform: (ViewState) -> ViewState) {
+        _viewState.update(transform)
+        val current = _viewState.value
+        unsaved.save(current.name, current.color, current.icon)
+    }
 
-    fun refreshPro() = _viewState.update { it.copy(hasPro = purchaseState.purchasedThemes()) }
+    fun setName(value: String) = updateState { it.copy(name = value, nameError = null) }
 
-    fun openColorPicker() = _viewState.update {
+    fun refreshPro() = updateState { it.copy(hasPro = purchaseState.purchasedThemes()) }
+
+    fun openColorPicker() = updateState {
         it.copy(showColorPicker = true, hasPro = purchaseState.purchasedThemes())
     }
 
-    fun closeColorPicker() = _viewState.update { it.copy(showColorPicker = false) }
+    fun closeColorPicker() = updateState { it.copy(showColorPicker = false) }
 
-    fun selectColor(color: Int) = _viewState.update { it.copy(color = color, showColorPicker = false) }
+    fun selectColor(color: Int) = updateState { it.copy(color = color, showColorPicker = false) }
 
-    fun setColor(color: Int) = _viewState.update { it.copy(color = color) }
+    fun setColor(color: Int) = updateState { it.copy(color = color) }
 
-    fun openIconPicker() = _viewState.update {
+    fun openIconPicker() = updateState {
         it.copy(showIconPicker = true, hasPro = purchaseState.purchasedThemes())
     }
 
-    fun closeIconPicker() = _viewState.update { it.copy(showIconPicker = false) }
+    fun closeIconPicker() = updateState { it.copy(showIconPicker = false) }
 
-    fun selectIcon(name: String) = _viewState.update { it.copy(icon = name, showIconPicker = false) }
+    fun selectIcon(name: String) = updateState { it.copy(icon = name, showIconPicker = false) }
 
-    fun showDiscardDialog() = _viewState.update { it.copy(showDiscardDialog = true) }
+    fun showDiscardDialog() = updateState { it.copy(showDiscardDialog = true) }
 
-    fun dismissDiscardDialog() = _viewState.update { it.copy(showDiscardDialog = false) }
+    fun dismissDiscardDialog() = updateState { it.copy(showDiscardDialog = false) }
 
 
     fun save(onDismiss: () -> Unit = {}, onComplete: (TagData) -> Unit) = withLoading {
@@ -122,25 +137,25 @@ open class TagSettingsViewModel(
 
     private fun withLoading(block: suspend () -> Unit) {
         if (_viewState.value.isLoading) return
-        _viewState.update { it.copy(isLoading = true) }
+        updateState { it.copy(isLoading = true) }
         viewModelScope.launch {
             try {
                 block()
             } catch (e: Exception) {
                 Logger.e(e) { "tag settings save failed" }
             } finally {
-                _viewState.update { it.copy(isLoading = false) }
+                updateState { it.copy(isLoading = false) }
             }
         }
     }
 
     private suspend fun validate(name: String): Boolean {
         if (name.isEmpty()) {
-            _viewState.update { it.copy(nameError = getString(Res.string.name_cannot_be_empty)) }
+            updateState { it.copy(nameError = getString(Res.string.name_cannot_be_empty)) }
             return false
         }
         if (clashes(name)) {
-            _viewState.update { it.copy(nameError = getString(Res.string.tag_already_exists)) }
+            updateState { it.copy(nameError = getString(Res.string.tag_already_exists)) }
             return false
         }
         return true
@@ -157,10 +172,10 @@ open class TagSettingsViewModel(
         val created = tagDataDao.createDirty(
             TagData(name = name, color = s.color, icon = s.icon)
         ) ?: run {
-            _viewState.update { it.copy(nameError = getString(Res.string.tag_already_exists)) }
+            updateState { it.copy(nameError = getString(Res.string.tag_already_exists)) }
             return@withContext null
         }
-        _viewState.update { it.copy(tag = created) }
+        updateState { it.copy(tag = created) }
         reporting.logEvent(AnalyticsEvents.CREATE_TAG)
         refreshBroadcaster.broadcastRefresh()
         syncAdapters.sync(SyncSource.METADATA_CHANGE)
@@ -178,22 +193,22 @@ open class TagSettingsViewModel(
         if (isRename) {
             val row = tagMetadataSync.renameTag(remoteId, name, s.color, s.icon, colorChanged, iconChanged, tag.order)
             if (row == null) {
-                _viewState.update { it.copy(nameError = getString(Res.string.tag_already_exists)) }
+                updateState { it.copy(nameError = getString(Res.string.tag_already_exists)) }
                 null
             } else {
-                _viewState.update { it.copy(tag = row) }
+                updateState { it.copy(tag = row) }
                 refreshBroadcaster.broadcastRefresh()
                 syncAdapters.sync(SyncSource.METADATA_CHANGE)
                 row
             }
         } else {
             if (!tagDataDao.editTag(remoteId, name, s.color, s.icon, nameChanged, colorChanged, iconChanged, tag.order)) {
-                _viewState.update { it.copy(nameError = getString(Res.string.tag_already_exists)) }
+                updateState { it.copy(nameError = getString(Res.string.tag_already_exists)) }
                 return@withContext null
             }
             refreshBroadcaster.broadcastRefresh()
             syncAdapters.sync(SyncSource.METADATA_CHANGE)
-            tagDataDao.getByUuid(remoteId)?.also { updated -> _viewState.update { it.copy(tag = updated) } }
+            tagDataDao.getByUuid(remoteId)?.also { updated -> updateState { it.copy(tag = updated) } }
         }
     }
 

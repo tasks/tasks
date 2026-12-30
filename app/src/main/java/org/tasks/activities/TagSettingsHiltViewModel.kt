@@ -36,4 +36,5 @@ class TagSettingsHiltViewModel @Inject constructor(
     isDark = context.resources.getBoolean(R.bool.is_dark),
     hasColorWheel = true,
     tagData = savedStateHandle.get<TagData>(EXTRA_TAG_DATA) ?: TagData(),
+    savedStateHandle = savedStateHandle,
 )

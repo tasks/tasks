@@ -91,6 +91,7 @@ import org.tasks.sync.microsoft.MicrosoftClientProvider
 import org.tasks.tasklist.HeaderFormatter
 import org.tasks.googleapis.InvokerFactory
 import org.tasks.viewmodel.GoogleTaskListSettingsViewModel
+import org.tasks.di.savedStateHandleOrNull
 import org.tasks.viewmodel.PendingTaskSaves
 
 @EntryPoint
@@ -284,6 +285,7 @@ val androidAppModule: Module = module {
             isDark = params.get(),
             account = params.get(),
             calendar = params.get(),
+            savedStateHandle = params.savedStateHandleOrNull(),
         )
     }
 }

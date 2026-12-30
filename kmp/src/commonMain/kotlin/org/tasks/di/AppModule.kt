@@ -1,6 +1,8 @@
 package org.tasks.di
 
+import androidx.lifecycle.SavedStateHandle
 import org.koin.core.module.Module
+import org.koin.core.parameter.ParametersHolder
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -55,6 +57,9 @@ import org.tasks.viewmodel.TaskDefaultsViewModel
 import org.tasks.viewmodel.TaskEditViewModel
 import org.tasks.viewmodel.TaskListViewModel
 import org.tasks.viewmodel.TasksAccountViewModel
+
+fun ParametersHolder.savedStateHandleOrNull(): SavedStateHandle? =
+    runCatching { getOrNull<SavedStateHandle>() }.getOrNull()
 
 val appModule: Module = module {
     single { TaskRequests() }
@@ -113,6 +118,7 @@ val appModule: Module = module {
             hasColorWheel = get<PlatformConfiguration>().supportsColorWheel,
             isDark = params.get(),
             tagData = params.get(),
+            savedStateHandle = params.savedStateHandleOrNull(),
         )
     }
     viewModel { params ->
@@ -126,6 +132,7 @@ val appModule: Module = module {
             isDark = params.get(),
             account = params.get(),
             calendar = params.get(),
+            savedStateHandle = params.savedStateHandleOrNull(),
         )
     }
     viewModel { params ->
@@ -141,6 +148,7 @@ val appModule: Module = module {
             isDark = params.get(),
             account = params.get(),
             calendar = params.get(),
+            savedStateHandle = params.savedStateHandleOrNull(),
         )
     }
     viewModel { params ->
@@ -154,6 +162,7 @@ val appModule: Module = module {
             isDark = params.get(),
             account = params.get(),
             calendar = params.get(),
+            savedStateHandle = params.savedStateHandleOrNull(),
         )
     }
     viewModel { StripeCheckoutViewModel(purchases = get(), reporting = get(), background = get()) }
@@ -373,6 +382,7 @@ val appModule: Module = module {
             isDark = params.get(),
             account = params.get(),
             calendar = params.get(),
+            savedStateHandle = params.savedStateHandleOrNull(),
         )
     }
 }

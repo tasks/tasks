@@ -1,5 +1,6 @@
 package org.tasks.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,15 +21,22 @@ class ListSettingsStateManager(
     account: CaldavAccount,
     calendar: CaldavCalendar,
     hasColorWheel: Boolean = false,
+    savedState: SavedStateHandle? = null,
 ) : ListSettingsCallbacks {
 
     private val pickerColors = buildPickerColors(isDark)
+    private val unsaved = UnsavedAppearance(
+        handle = savedState,
+        originalName = calendar.name ?: "",
+        originalColor = calendar.color,
+        originalIcon = calendar.icon ?: TasksIcons.LIST,
+    )
 
     private val _state = MutableStateFlow(
         ListSettingsState(
-            name = calendar.name ?: "",
-            color = calendar.color,
-            icon = calendar.icon ?: TasksIcons.LIST,
+            name = unsaved.name,
+            color = unsaved.color,
+            icon = unsaved.icon,
             calendar = calendar,
             account = account,
             pickerColors = pickerColors,
@@ -40,58 +48,60 @@ class ListSettingsStateManager(
 
     fun update(transform: (ListSettingsState) -> ListSettingsState) {
         _state.update(transform)
+        val current = _state.value
+        unsaved.save(current.name, current.color, current.icon)
     }
 
     override fun setName(value: String) {
-        _state.update { it.copy(name = value, nameError = null) }
+        update { it.copy(name = value, nameError = null) }
     }
 
     override fun setColor(value: Int) {
-        _state.update { it.copy(color = value) }
+        update { it.copy(color = value) }
     }
 
     override fun setIcon(value: String) {
-        _state.update { it.copy(icon = value) }
+        update { it.copy(icon = value) }
     }
 
     override fun refreshPro() {
-        _state.update { it.copy(hasPro = purchaseState.purchasedThemes()) }
+        update { it.copy(hasPro = purchaseState.purchasedThemes()) }
     }
 
     override fun openColorPicker() {
-        _state.update { it.copy(showColorPicker = true, hasPro = purchaseState.purchasedThemes()) }
+        update { it.copy(showColorPicker = true, hasPro = purchaseState.purchasedThemes()) }
     }
 
     override fun closeColorPicker() {
-        _state.update { it.copy(showColorPicker = false) }
+        update { it.copy(showColorPicker = false) }
     }
 
     override fun selectColor(color: Int) {
-        _state.update { it.copy(color = color, showColorPicker = false) }
+        update { it.copy(color = color, showColorPicker = false) }
     }
 
     override fun openIconPicker() {
-        _state.update { it.copy(showIconPicker = true, hasPro = purchaseState.purchasedThemes()) }
+        update { it.copy(showIconPicker = true, hasPro = purchaseState.purchasedThemes()) }
     }
 
     override fun closeIconPicker() {
-        _state.update { it.copy(showIconPicker = false) }
+        update { it.copy(showIconPicker = false) }
     }
 
     override fun selectIcon(name: String) {
-        _state.update { it.copy(icon = name, showIconPicker = false) }
+        update { it.copy(icon = name, showIconPicker = false) }
     }
 
     override fun dismissSnackbar() {
-        _state.update { it.copy(snackbar = null) }
+        update { it.copy(snackbar = null) }
     }
 
     override fun showDiscardDialog() {
-        _state.update { it.copy(showDiscardDialog = true) }
+        update { it.copy(showDiscardDialog = true) }
     }
 
     override fun dismissDiscardDialog() {
-        _state.update { it.copy(showDiscardDialog = false) }
+        update { it.copy(showDiscardDialog = false) }
     }
 }
 

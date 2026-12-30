@@ -18,7 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class EtebaseCalendarSettingsHiltViewModel @Inject constructor(
-    private val savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle,
     caldavDao: CaldavDao,
     clientProvider: EtebaseClientProvider,
     taskDeleter: TaskDeleter,
@@ -36,31 +36,5 @@ class EtebaseCalendarSettingsHiltViewModel @Inject constructor(
     calendar = savedStateHandle[EXTRA_CALDAV_CALENDAR]
         ?: CaldavCalendar(uuid = org.tasks.data.UUIDHelper.newUUID()),
     hasColorWheel = true,
-) {
-    init {
-        savedStateHandle.get<String>(KEY_NAME)?.let { setName(it) }
-        savedStateHandle.get<Int>(KEY_COLOR)?.let { setColor(it) }
-        savedStateHandle.get<String>(KEY_ICON)?.let { setIcon(it) }
-    }
-
-    override fun setName(value: String) {
-        super.setName(value)
-        savedStateHandle[KEY_NAME] = value
-    }
-
-    override fun setColor(value: Int) {
-        super.setColor(value)
-        savedStateHandle[KEY_COLOR] = value
-    }
-
-    override fun setIcon(value: String) {
-        super.setIcon(value)
-        savedStateHandle[KEY_ICON] = value
-    }
-
-    companion object {
-        private const val KEY_NAME = "name"
-        private const val KEY_COLOR = "color"
-        private const val KEY_ICON = "icon"
-    }
-}
+    savedStateHandle = savedStateHandle,
+)

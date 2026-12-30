@@ -1,5 +1,6 @@
 package org.tasks.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -55,7 +56,8 @@ open class CaldavCalendarSettingsViewModel(
     account: CaldavAccount,
     calendar: CaldavCalendar,
     hasColorWheel: Boolean = false,
-    internal val stateManager: ListSettingsStateManager = ListSettingsStateManager(isDark, purchaseState, account, calendar, hasColorWheel),
+    savedStateHandle: SavedStateHandle? = null,
+    internal val stateManager: ListSettingsStateManager = ListSettingsStateManager(isDark, purchaseState, account, calendar, hasColorWheel, savedStateHandle),
 ) : ViewModel(), ListSettingsCallbacks by stateManager {
 
     private val calendarId = MutableStateFlow(calendar.id.takeIf { it != 0L })

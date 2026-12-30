@@ -1,5 +1,6 @@
 package org.tasks.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -34,7 +35,8 @@ open class EtebaseCalendarSettingsViewModel(
     account: CaldavAccount,
     calendar: CaldavCalendar,
     hasColorWheel: Boolean = false,
-    internal val stateManager: ListSettingsStateManager = ListSettingsStateManager(isDark, purchaseState, account, calendar, hasColorWheel),
+    savedStateHandle: SavedStateHandle? = null,
+    internal val stateManager: ListSettingsStateManager = ListSettingsStateManager(isDark, purchaseState, account, calendar, hasColorWheel, savedStateHandle),
 ) : ViewModel(), ListSettingsCallbacks by stateManager {
 
     init {

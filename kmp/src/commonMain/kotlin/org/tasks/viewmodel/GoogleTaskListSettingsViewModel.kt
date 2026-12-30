@@ -1,5 +1,6 @@
 package org.tasks.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import co.touchlab.kermit.Logger
 import org.tasks.analytics.Reporting
 import org.tasks.billing.PurchaseState
@@ -22,8 +23,9 @@ open class GoogleTaskListSettingsViewModel(
     account: CaldavAccount,
     calendar: CaldavCalendar,
     hasColorWheel: Boolean = false,
+    savedStateHandle: SavedStateHandle? = null,
     stateManager: ListSettingsStateManager =
-        ListSettingsStateManager(isDark, purchaseState, account, calendar, hasColorWheel),
+        ListSettingsStateManager(isDark, purchaseState, account, calendar, hasColorWheel, savedStateHandle),
 ) : ListSettingsViewModel(
     caldavDao = caldavDao,
     taskDeleter = taskDeleter,

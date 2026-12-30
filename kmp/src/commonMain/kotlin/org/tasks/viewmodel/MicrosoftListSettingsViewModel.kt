@@ -1,5 +1,6 @@
 package org.tasks.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import co.touchlab.kermit.Logger
 import kotlinx.io.IOException
 import org.tasks.analytics.Reporting
@@ -26,8 +27,9 @@ open class MicrosoftListSettingsViewModel(
     account: CaldavAccount,
     calendar: CaldavCalendar,
     hasColorWheel: Boolean = false,
+    savedStateHandle: SavedStateHandle? = null,
     stateManager: ListSettingsStateManager =
-        ListSettingsStateManager(isDark, purchaseState, account, calendar, hasColorWheel),
+        ListSettingsStateManager(isDark, purchaseState, account, calendar, hasColorWheel, savedStateHandle),
 ) : ListSettingsViewModel(
     caldavDao = caldavDao,
     taskDeleter = taskDeleter,

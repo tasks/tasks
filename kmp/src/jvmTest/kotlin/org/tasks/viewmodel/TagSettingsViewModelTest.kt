@@ -1,5 +1,6 @@
 package org.tasks.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -37,6 +38,7 @@ class TagSettingsViewModelTest : DatabaseTest() {
     private fun viewModel(
         tagData: TagData,
         purchaseState: PurchaseState = mock<PurchaseState>(),
+        savedStateHandle: SavedStateHandle? = null,
     ) = TagSettingsViewModel(
         tagDataDao = tagDataDao,
         refreshBroadcaster = mock<RefreshBroadcaster>(),
@@ -46,6 +48,7 @@ class TagSettingsViewModelTest : DatabaseTest() {
         syncAdapters = mock<SyncAdapters>(),
         isDark = false,
         tagData = tagData,
+        savedStateHandle = savedStateHandle,
     )
 
     private suspend fun TagSettingsViewModel.saveAndAwait(onComplete: (TagData) -> Unit = {}) {
@@ -57,6 +60,36 @@ class TagSettingsViewModelTest : DatabaseTest() {
         val account = caldavDao.getAccount(caldavDao.insert(CaldavAccount()))!!
         preferences.set(TasksPreferences.metadataPrimaryAccount, account.id!!)
         preferences.set(TasksPreferences.metadataStoreAccount, account.id!!)
+    }
+
+    @Test
+    fun `unsaved edits come back after the process is recreated`() {
+        val saved = SavedStateHandle()
+        val tag = TagData(name = "Work", color = 1, icon = "label")
+        viewModel(tag, savedStateHandle = saved).apply {
+            setName("Home")
+            selectColor(2)
+            selectIcon("home")
+        }
+
+        val restored = viewModel(tag, savedStateHandle = saved).viewState.value
+
+        assertEquals("Home", restored.name)
+        assertEquals(2, restored.color)
+        assertEquals("home", restored.icon)
+        assertTrue(restored.hasChanges)
+    }
+
+    @Test
+    fun `nothing saved starts from the tag`() {
+        val state = viewModel(
+            TagData(name = "Work", color = 1, icon = "label"),
+            savedStateHandle = SavedStateHandle(),
+        ).viewState.value
+
+        assertEquals("Work", state.name)
+        assertEquals(1, state.color)
+        assertEquals("label", state.icon)
     }
 
     @Test
@@ -103,5 +136,16 @@ class TagSettingsViewModelTest : DatabaseTest() {
         assertEquals(listOf("Job"), all.map { it.name })
         assertEquals(createdUuid, all.single().remoteId)
         assertEquals(listOf("work"), tagDataDao.getTombstoneKeys())
+    }
+
+    @Test
+    fun `a tag that was not edited saves nothing`() {
+        val saved = SavedStateHandle()
+        viewModel(TagData(name = "Work", color = 1, icon = "label"), savedStateHandle = saved).apply {
+            openColorPicker()
+            closeColorPicker()
+        }
+
+        assertTrue(saved.keys().isEmpty())
     }
 }
