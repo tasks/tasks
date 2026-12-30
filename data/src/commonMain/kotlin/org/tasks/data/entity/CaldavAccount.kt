@@ -96,6 +96,9 @@ data class CaldavAccount(
 
     fun isTosRequired() = error.isTosRequired()
 
+    val isTasksSubscription: Boolean
+        get() = isTasksOrg && !isPaymentRequired() && !isLoggedOut()
+
     val hasError: Boolean
         get() = !error.isNullOrBlank()
 

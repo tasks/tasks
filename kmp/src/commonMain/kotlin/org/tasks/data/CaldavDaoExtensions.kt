@@ -1,5 +1,8 @@
 package org.tasks.data
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.tasks.caldav.TasksAccountDataRepository
@@ -77,3 +80,11 @@ suspend fun CaldavDao.getAccountForNewList(
 suspend fun CaldavDao.getOrCreateAccountForNewList(
     tasksAccountDataRepository: TasksAccountDataRepository,
 ): CaldavAccount = getAccountForNewList(tasksAccountDataRepository) ?: getOrCreateLocalAccount()
+
+fun CaldavDao.watchTasksSubscription(): Flow<Boolean> =
+    watchAccounts()
+        .map { accounts -> accounts.any { it.isTasksSubscription } }
+        .distinctUntilChanged()
+
+suspend fun CaldavDao.hasTasksSubscription(): Boolean =
+    getAccounts(CaldavAccount.TYPE_TASKS, CaldavAccount.TYPE_CALDAV).any { it.isTasksSubscription }

@@ -1,5 +1,6 @@
 package org.tasks.di
 
+import org.tasks.data.watchTasksSubscription
 import org.tasks.broadcast.RefreshEvents
 import org.tasks.auth.NativeAuthorizer
 import org.tasks.auth.OAuthProvider
@@ -358,10 +359,7 @@ val coreModule: Module = module {
         val _hasSubscription = MutableStateFlow(false)
         val _hasTasksSubscription = MutableStateFlow(false)
         get<CoroutineScope>().launch {
-            caldavDao.watchAccounts()
-                .collect { accounts ->
-                    _hasTasksAccount.value = accounts.any { it.isTasksOrg }
-                }
+            caldavDao.watchTasksSubscription().collect { _hasTasksAccount.value = it }
         }
         get<CoroutineScope>().launch {
             subscriptionProvider.subscription.collect { sub ->

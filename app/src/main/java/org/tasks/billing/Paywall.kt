@@ -45,7 +45,6 @@ fun Paywall(
     storeBillingProvider: StoreBillingProvider?,
     gitHubSponsorClient: GitHubSponsorClient?,
     firebase: Firebase,
-    completion: PaywallCompletion,
     tasksPreferences: TasksPreferences,
     onBack: () -> Unit,
     onPurchased: () -> Unit,
@@ -73,7 +72,6 @@ fun Paywall(
         if (!finished) {
             finished = true
             paywallAnalytics.completed()
-            completion.updateTasksAccount()
             purchaseFinished()
         }
     }
@@ -84,7 +82,6 @@ fun Paywall(
         if (result.resultCode == RESULT_OK) {
             finish()
         } else {
-            completion.updateTasksAccount()
             result.data
                 ?.getStringExtra(SignInActivity.EXTRA_ERROR)
                 ?.let { context.toast(it) }

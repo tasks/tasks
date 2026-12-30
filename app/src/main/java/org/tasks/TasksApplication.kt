@@ -191,7 +191,6 @@ class TasksApplication : Application(), Configuration.Provider {
         withContext(Dispatchers.Main) {
             firebase.registerPrefChangeListener()
         }
-        inventory.updateTasksAccount()
         NotificationSchedulerWork.enqueueWork(context)
         workManager.get().apply {
             scheduleBackup()

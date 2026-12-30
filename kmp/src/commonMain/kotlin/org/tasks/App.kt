@@ -1668,7 +1668,7 @@ fun App(
                         val addAccountViewModel = koinViewModel<AddAccountViewModel>()
                         val hasTasksAccount by remember(chromeCaldavDao) {
                             chromeCaldavDao.watchAccounts().map { accounts -> accounts.any { it.isTasksOrg } }
-                        }.collectAsState(initial = addAccountViewModel.hasTasksAccount)
+                        }.collectAsState(initial = null)
                         // Signing in and the account landing are published by two independent
                         // queries on the same invalidation, so the onboarding redirect above can
                         // replace the whole stack before these collectors run. This entry is still
@@ -1677,8 +1677,11 @@ fun App(
                         val supporterFeatures = configuration.supporterFeatures
                         val mode = destination.mode
                             ?: PricingMode.forSource(destination.source, supporterFeatures)
-                        val openedWithTasksAccount = rememberSaveable { addAccountViewModel.hasTasksAccount }
-                        val next = afterPaywall(destination, mode, openedWithTasksAccount)
+                        var openedWithTasksAccount by rememberSaveable { mutableStateOf<Boolean?>(null) }
+                        LaunchedEffect(hasTasksAccount) {
+                            if (openedWithTasksAccount == null) openedWithTasksAccount = hasTasksAccount
+                        }
+                        val next = openedWithTasksAccount?.let { afterPaywall(destination, mode, it) }
                         LaunchedEffect(Unit) { tasksPreferences.paywallOpened(destination.source) }
                         val paywallAnalytics = rememberPaywallAnalytics(
                             analytics = reporting,
@@ -1715,7 +1718,7 @@ fun App(
                             )
                         }
                         fun finishPaywall() {
-                            if (!popPricing()) {
+                            if (next == null || !popPricing()) {
                                 return
                             }
                             when (next) {
@@ -1729,13 +1732,13 @@ fun App(
                                 AfterPaywall.None -> {}
                             }
                         }
-                        LaunchedEffect(satisfied, backStack.lastOrNull()) {
+                        LaunchedEffect(satisfied, backStack.lastOrNull(), next) {
                             if (satisfied) {
                                 finishPaywall()
                             }
                         }
                         fun onStorePurchase() {
-                            if (!next.waitsForEntitlement) {
+                            if (next?.waitsForEntitlement == false) {
                                 finishPaywall()
                             }
                         }
@@ -1762,7 +1765,7 @@ fun App(
                             onRestorePurchases = openRestore,
                             supporterFeatures = supporterFeatures,
                             subscribedSku = ownSubscription?.sku,
-                            showSignIn = !hasTasksAccount,
+                            showSignIn = hasTasksAccount == false,
                             store = store,
                             analytics = paywallAnalytics,
                         )

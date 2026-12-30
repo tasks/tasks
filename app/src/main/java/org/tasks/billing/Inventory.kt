@@ -15,13 +15,13 @@ import org.tasks.R
 import org.tasks.TasksApplication.Companion.IS_GENERIC
 import org.tasks.TasksUrls
 import org.tasks.data.dao.CaldavDao
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
-import org.tasks.data.isTasksSubscription
+import org.tasks.data.hasTasksSubscription
+import org.tasks.data.watchTasksSubscription
 import org.tasks.extensions.Context.openUri
 import org.tasks.injection.ApplicationScope
 import org.tasks.preferences.Preferences
 import org.tasks.resources.getString
+import org.tasks.service.UpgradeState
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.url_sponsor
 import javax.inject.Inject
@@ -36,6 +36,7 @@ class Inventory @Inject constructor(
     private val stripePurchases: Lazy<StripePurchases>,
     private val localBroadcastManager: LocalBroadcastManager,
     private val caldavDao: CaldavDao,
+    private val upgradeState: UpgradeState,
 ) : PurchaseState {
     private val _subscription = MutableStateFlow<SubscriptionProvider.SubscriptionInfo?>(null)
     val subscription: StateFlow<SubscriptionProvider.SubscriptionInfo?> =
@@ -54,27 +55,32 @@ class Inventory @Inject constructor(
         get() = subscriptionProvider.current?.isTasksSubscription == true || hasTasksAccount
 
     override val hasSubscription: Boolean
-        get() = playPurchases.hasPro ||
+        get() = hasSubscription(hasTasksAccount)
+
+    private fun hasSubscription(tasksAccount: Boolean) =
+        playPurchases.hasPro ||
                 _subscription.value != null ||
                 subscriptionProvider.current != null ||
-                hasTasksAccount
+                tasksAccount
 
     val begForMoney: Boolean
         get() = if (IS_GENERIC) !hasSubscription else !hasPro
 
     override fun purchasedThemes() = hasPro || playPurchases.purchasedThemes
 
-    @Suppress("KotlinConstantConditions")
     override val hasPro: Boolean
-        get() = IS_GENERIC ||
-                (BuildConfig.DEBUG && preferences.getBoolean(R.string.p_debug_pro, false)) ||
-                hasSubscription
+        get() = hasPro(hasTasksAccount)
 
-    suspend fun updateTasksAccount() {
-        _tasksAccount.value = caldavDao.getAccounts(TYPE_TASKS, TYPE_CALDAV).any {
-            it.isTasksSubscription()
-        }
-    }
+    @Suppress("KotlinConstantConditions")
+    private fun hasPro(tasksAccount: Boolean) =
+        IS_GENERIC ||
+                (BuildConfig.DEBUG && preferences.getBoolean(R.string.p_debug_pro, false)) ||
+                hasSubscription(tasksAccount)
+
+    suspend fun queryTasksAccount(): Boolean =
+        caldavDao.hasTasksSubscription()
+
+    suspend fun queryHasPro(): Boolean = hasPro(queryTasksAccount())
 
     suspend fun awaitVerification(): Boolean = subscriptionProvider.awaitVerification()
 
@@ -99,6 +105,13 @@ class Inventory @Inject constructor(
             playPurchases.updates
                 .drop(1)
                 .collect { localBroadcastManager.broadcastPurchasesUpdated() }
+        }
+        scope.launch(Dispatchers.Main.immediate) {
+            _tasksAccount.drop(1).collect { localBroadcastManager.broadcastPurchasesUpdated() }
+        }
+        scope.launch {
+            upgradeState.awaitReady("Inventory")
+            caldavDao.watchTasksSubscription().collect { _tasksAccount.value = it }
         }
         scope.launch(Dispatchers.Main.immediate) {
             subscriptionProvider.subscription.collect {

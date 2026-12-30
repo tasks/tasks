@@ -56,11 +56,11 @@ class SyncRunner(
         upgradeState.awaitReady("SyncRunner($source)")
         val subscriptionProvider = subscriptionProvider()
         val accounts = caldavDao.getAccounts()
-        val hasTasksOrg = accounts.any { it.isTasksOrg }
-        if (!hasTasksOrg && !subscriptionProvider.awaitVerification()) {
+        val hasTasksSubscription = accounts.any { it.isTasksSubscription }
+        if (!hasTasksSubscription && !subscriptionProvider.awaitVerification()) {
             Logger.e(TAG) { "Could not confirm subscription, syncing without pro" }
         }
-        val hasPro = hasTasksOrg || subscriptionProvider.subscription.first() != null
+        val hasPro = hasTasksSubscription || subscriptionProvider.subscription.first() != null
         Logger.d(TAG) { "sync source=$source accounts=${accounts.size} pro=$hasPro" }
         pass(
             SyncPass(

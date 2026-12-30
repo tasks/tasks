@@ -119,7 +119,7 @@ class SyncWork @AssistedInject constructor(
         tasksPreferences.set(TasksPreferences.syncSource, source.name)
 
     private suspend fun hasTosAcceptance(): Boolean {
-        if (!TasksApplication.IS_GOOGLE_PLAY && !inventory.hasTasksAccount) {
+        if (!TasksApplication.IS_GOOGLE_PLAY && !inventory.queryTasksAccount()) {
             return true
         }
         val currentTosVersion = firebase.getTosVersion()
@@ -128,17 +128,16 @@ class SyncWork @AssistedInject constructor(
     }
 
     private suspend fun doSync() {
-        inventory.updateTasksAccount()
-        if (!inventory.hasTasksAccount && !inventory.awaitVerification()) {
+        if (!inventory.queryTasksAccount() && !inventory.awaitVerification()) {
             Timber.e("Could not confirm subscription, syncing without pro")
         }
         val hasNetworkConnectivity = context.hasNetworkConnectivity()
         if (hasNetworkConnectivity && hasTosAcceptance()) {
-            googleTaskJobs().plus(caldavJobs()).awaitAll()
+            val hasPro = inventory.queryHasPro()
+            googleTaskJobs().plus(caldavJobs(hasPro)).awaitAll()
         }
-        inventory.updateTasksAccount()
         if (openTaskDao.shouldSync()) {
-            openTasksSynchronizer.get().sync(hasPro = inventory.hasPro)
+            openTasksSynchronizer.get().sync(hasPro = inventory.queryHasPro())
 
             if (source == SyncSource.USER_INITIATED) {
                 AccountManager
@@ -169,14 +168,14 @@ class SyncWork @AssistedInject constructor(
             }
     }
 
-    private suspend fun caldavJobs(): List<Deferred<Unit>> = coroutineScope {
+    private suspend fun caldavJobs(hasPro: Boolean): List<Deferred<Unit>> = coroutineScope {
         getCaldavAccounts().map {
             async(Dispatchers.IO) {
                 Thread.currentThread().contextClassLoader = context.classLoader
                 when (it.accountType) {
-                    TYPE_ETEBASE -> etebaseSynchronizer.get().sync(it, inventory.hasPro)
+                    TYPE_ETEBASE -> etebaseSynchronizer.get().sync(it, hasPro)
                     TYPE_TASKS,
-                    TYPE_CALDAV -> caldavSynchronizer.get().sync(it, inventory.hasPro)
+                    TYPE_CALDAV -> caldavSynchronizer.get().sync(it, hasPro)
                     TYPE_MICROSOFT -> microsoftSynchronizer.get().sync(it)
                 }
             }

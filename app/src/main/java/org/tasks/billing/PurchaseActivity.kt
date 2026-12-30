@@ -22,7 +22,6 @@ class PurchaseActivity : AppCompatActivity() {
     @Inject lateinit var configuration: PlatformConfiguration
     @Inject lateinit var stripePurchases: StripePurchases
     @Inject lateinit var subscriptionProvider: SubscriptionProvider
-    @Inject lateinit var completion: PaywallCompletion
     @Inject lateinit var tasksPreferences: TasksPreferences
     @JvmField @Inject var storeBillingProvider: StoreBillingProvider? = null
     @JvmField @Inject var gitHubSponsorClient: GitHubSponsorClient? = null
@@ -59,7 +58,6 @@ class PurchaseActivity : AppCompatActivity() {
                     storeBillingProvider = storeBillingProvider,
                     gitHubSponsorClient = gitHubSponsorClient,
                     firebase = firebase,
-                    completion = completion,
                     tasksPreferences = tasksPreferences,
                     onBack = { finish() },
                     onPurchased = {
