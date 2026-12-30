@@ -384,4 +384,6 @@
     <string name="permission_write_tasks">添加、更改和删除任务、清单、标签和地点</string>
     <string name="shortcut_creation_failed">无法添加快捷方式</string>
     <string name="syncing_tasks">同步任务</string>
+    <string name="new_task_screens">新任务清单和编辑器</string>
+    <string name="new_task_screens_summary">预览新的任务清单和任务编辑器</string>
 </resources>
