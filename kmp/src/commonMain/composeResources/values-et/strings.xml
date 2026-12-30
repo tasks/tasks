@@ -789,4 +789,5 @@
     <string name="sidebar_collapse">Kuva menüü kitsamalt</string>
     <string name="create_list_in_app">Uute loendite koostamiseks ava %1$s ja lisa need sealt.</string>
     <string name="open_app">Ava %1$s</string>
+    <string name="sort_best_match">Parim sobivus</string>
 </resources>
