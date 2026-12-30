@@ -40,6 +40,7 @@ class CommonMigrationsTest {
         val database = databaseBuilder(path)
             .setDriver(BundledSQLiteDriver())
             .addMigrations(*CommonMigrations.all)
+            .addCallback(Database.CALLBACK)
             .build()
         database.taskDao().fetch(0)
         database.close()
@@ -244,6 +245,25 @@ class CommonMigrationsTest {
             db.execSQL("DELETE FROM `tasks` WHERE `_id` = 2")
             assertEquals(emptyList(), db.searchIds("milk"))
             db.execSQL("INSERT INTO `task_fts` (`task_fts`) VALUES ('integrity-check')")
+        }
+    }
+
+    @Test
+    fun replacesRoomFtsUpdateTriggersAfterMigrating() {
+        upgrade(100) {
+            insertTask(1)
+            execSQL("UPDATE `tasks` SET `title` = 'Buy milk' WHERE `_id` = 1")
+        }.use { db ->
+            val triggers = db.prepare("SELECT name FROM sqlite_master WHERE type = 'trigger'").use {
+                buildList { while (it.step()) add(it.getText(0)) }
+            }
+            assertTrue(triggers.none { it.startsWith("room_fts_content_sync_") && it.endsWith("_UPDATE") })
+            assertTrue("task_fts_after_change" in triggers)
+            assertTrue("task_word_fts_after_change" in triggers)
+
+            db.execSQL("UPDATE `tasks` SET `title` = 'Buy bread' WHERE `_id` = 1")
+            assertEquals(emptyList(), db.searchIds("milk"))
+            assertEquals(listOf(1L), db.searchIds("bread"))
         }
     }
 

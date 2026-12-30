@@ -162,10 +162,50 @@ abstract class Database : RoomDatabase() {
             END
         """.trimIndent()
 
+        private class FtsIndex(
+            val table: String,
+            val content: String,
+            val rowId: String,
+            val columns: List<String>,
+        )
+
+        private val FTS_INDEXES = listOf(
+            FtsIndex("task_fts", "tasks", "_id", listOf("title", "notes")),
+            FtsIndex("task_word_fts", "tasks", "_id", listOf("title", "notes")),
+            FtsIndex("comment_fts", "userActivity", "_id", listOf("message")),
+            FtsIndex("comment_word_fts", "userActivity", "_id", listOf("message")),
+            FtsIndex("attachment_fts", "attachment_file", "file_id", listOf("filename")),
+            FtsIndex("attachment_word_fts", "attachment_file", "file_id", listOf("filename")),
+            FtsIndex("tag_fts", "tagdata", "_id", listOf("name")),
+            FtsIndex("place_fts", "places", "place_id", listOf("name", "address")),
+            FtsIndex("list_fts", "caldav_lists", "cdl_id", listOf("cdl_name")),
+            FtsIndex("filter_fts", "filters", "_id", listOf("title")),
+        )
+
+        val FTS_UPDATE_TRIGGERS: List<String> = FTS_INDEXES.flatMap { fts ->
+            val columns = fts.columns.joinToString(", ") { "`$it`" }
+            val values = fts.columns.joinToString(", ") { "NEW.`$it`" }
+            val changed = fts.columns.joinToString(" OR ") { "OLD.`$it` IS NOT NEW.`$it`" }
+            listOf(
+                "DROP TRIGGER IF EXISTS room_fts_content_sync_${fts.table}_BEFORE_UPDATE",
+                "DROP TRIGGER IF EXISTS room_fts_content_sync_${fts.table}_AFTER_UPDATE",
+                "DROP TRIGGER IF EXISTS ${fts.table}_before_update",
+                "DROP TRIGGER IF EXISTS ${fts.table}_after_update",
+                "CREATE TRIGGER IF NOT EXISTS ${fts.table}_before_change " +
+                        "BEFORE UPDATE OF $columns ON `${fts.content}` WHEN $changed " +
+                        "BEGIN DELETE FROM `${fts.table}` WHERE `rowid`=OLD.`${fts.rowId}`; END",
+                "CREATE TRIGGER IF NOT EXISTS ${fts.table}_after_change " +
+                        "AFTER UPDATE OF $columns ON `${fts.content}` WHEN $changed " +
+                        "BEGIN INSERT INTO `${fts.table}`(`rowid`, $columns) " +
+                        "VALUES (NEW.`${fts.rowId}`, $values); END",
+            )
+        }
+
         val CALLBACK = object : RoomDatabase.Callback() {
             override suspend fun onOpen(connection: SQLiteConnection) {
                 connection.execSQL(TASK_DIRTY_TRIGGER)
                 connection.execSQL(TAG_METADATA_STATE_CLEANUP_TRIGGER)
+                FTS_UPDATE_TRIGGERS.forEach { connection.execSQL(it) }
             }
         }
     }
