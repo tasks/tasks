@@ -808,4 +808,5 @@
     <string name="sidebar_collapse">Réduire le menu</string>
     <string name="create_list_in_app">Pour créer de nouvelles listes, ouvrez %1$s et ajoutez-les à cet endroit.</string>
     <string name="open_app">Ouvrir %1$s</string>
+    <string name="sort_best_match">Meilleur résultat</string>
 </resources>
