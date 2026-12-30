@@ -781,4 +781,5 @@
     <string name="sidebar_collapse">收起菜单</string>
     <string name="create_list_in_app">要创建新清单，打开 %1$s 并在那里添加它们。</string>
     <string name="open_app">打开 %1$s</string>
+    <string name="sort_best_match">最佳匹配</string>
 </resources>
