@@ -45,13 +45,13 @@ private const val UPDATE_PARENTS_HEAD = """
                 AND c.cd_remote_parent != ''
                 AND c.cd_deleted = 0"""
 
+private const val NEW_PARENT =
+    "IFNULL((SELECT parent_id FROM parent_map WHERE task_id = tasks._id AND tasks._id != parent_id), 0)"
+
 private const val UPDATE_PARENTS_MID = """
         )
         UPDATE tasks
-        SET parent = IFNULL(
-            (SELECT parent_id FROM parent_map WHERE task_id = tasks._id AND tasks._id != parent_id),
-            0
-        )
+        SET parent = $NEW_PARENT
         WHERE _id IN (
             SELECT cd_task
             FROM caldav_tasks
@@ -62,6 +62,7 @@ private const val UPDATE_PARENTS_MID = """
 
 private const val UPDATE_PARENTS_TAIL = """
         )
+        AND parent != $NEW_PARENT
     """
 
 @Dao

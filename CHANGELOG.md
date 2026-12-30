@@ -1,3 +1,14 @@
+### 15.16.1-beta01 (2026-12-30)
+
+* Search improvements
+  * Rank start of word matches higher
+  * Add option to sort search results
+  * Fix slow saves caused by search indexing
+  * Search performance improvement - @repparw [#5046](https://github.com/tasks/tasks/pull/5046)
+
+Desktop:
+  * Fix blank task list after returning from search or settings
+
 ### 15.16 (2026-12-27)
 
 * New search experience on Android and desktop
