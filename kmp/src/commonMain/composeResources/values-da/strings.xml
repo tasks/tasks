@@ -141,7 +141,7 @@
     <string name="notifications">Meddelelser</string>
     <string name="task_defaults">Standardindstillinger for opgaver</string>
     <string name="task_list_options">Indstillinger for opgavelister</string>
-    <string name="EPr_edit_screen_options">Rediger skærmindstillinger</string>
+    <string name="EPr_edit_screen_options">Indstillinger for redigeringsskærm</string>
     <string name="date_and_time">Dato og tidspunkt</string>
     <string name="navigation_drawer">Navigationsmenu</string>
     <string name="backup_BPr_header">Sikkerhedskopier</string>
@@ -785,4 +785,9 @@
     <string name="search_this_place">Dette sted</string>
     <string name="search_this_filter">Dette filter</string>
     <string name="search_attachments">Vedhæftede filer</string>
+    <string name="sidebar_expand">Udvid menu</string>
+    <string name="sidebar_collapse">Skjul menu</string>
+    <string name="create_list_in_app">Hvis du vil oprette nye lister, så åbn %1$s, og tilføj dem der.</string>
+    <string name="open_app">Åbn %1$s</string>
+    <string name="sort_best_match">Bedste match</string>
 </resources>
