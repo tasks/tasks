@@ -70,7 +70,7 @@
     <string name="SSD_sort_alpha">Theo tiêu đề</string>
     <string name="SSD_sort_modified">Theo lần sửa đổi cuối</string>
     <string name="SSD_sort_auto">Sắp xếp thông minh</string>
-    <string name="SSD_sort_my_order">Thứ tự của tôi</string>
+    <string name="SSD_sort_my_order">Đơn hàng của tôi</string>
     <string name="astrid_sort_order">Sắp xếp thủ công của Astrid</string>
     <string name="sort_completed">Theo thời gian hoàn thành</string>
     <string name="sort_grouping">Gộp nhóm</string>
