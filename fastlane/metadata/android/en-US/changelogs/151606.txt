@@ -1,0 +1,5 @@
+* Search improvements
+  * Rank start of word matches higher
+  * Add option to sort search results
+  * Fix slow saves caused by search indexing
+  * Search performance improvement - @repparw
