@@ -97,7 +97,10 @@ open class CustomRecurrenceViewModel(
                     recur.count != null -> 2
                     else -> 0
                 },
-                endDate = DateTime(resolvedDueDate).plusMonths(1).startOfDay().millis,
+                endDate = (recur?.until?.toDateTime()?.let { DateTime(it.millis) }
+                    ?: DateTime(resolvedDueDate).plusMonths(1))
+                    .startOfDay()
+                    .millis,
                 endCount = recur?.count ?: 1,
                 daysOfWeek = daysOfWeek,
                 selectedDays = recur
