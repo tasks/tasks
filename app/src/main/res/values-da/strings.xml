@@ -386,4 +386,6 @@
     <string name="permission_write_tasks">Tilføj, ændr og slet dine opgaver, lister, tags og steder</string>
     <string name="shortcut_creation_failed">Genvejen kunne ikke tilføjes</string>
     <string name="syncing_tasks">Synkroniserer opgaver</string>
+    <string name="new_task_screens">Ny opgaveliste og redigeringsskærm</string>
+    <string name="new_task_screens_summary">Prøv den nye opgaveliste og redigeringsskærm</string>
 </resources>
