@@ -386,4 +386,6 @@
     <string name="permission_write_tasks">Lisa, muuda ja kustuta oma ülesandeid, loendeid, silte ja kohti</string>
     <string name="shortcut_creation_failed">Viite lisamine ei õnnestunud</string>
     <string name="syncing_tasks">Sünkroonin ülesandeid</string>
+    <string name="new_task_screens">Uus ülesannete loend ja muutmisvaade</string>
+    <string name="new_task_screens_summary">Vaata uue ülesannete loendi ja muutmisvaate eelvaadet</string>
 </resources>
