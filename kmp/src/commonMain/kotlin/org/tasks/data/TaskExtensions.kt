@@ -9,6 +9,7 @@ import org.tasks.time.daysUntil
 import org.tasks.time.dueDateOverdue
 import org.tasks.time.endOfDay
 import org.tasks.time.minusDays
+import org.tasks.time.noon
 import org.tasks.time.plusDays
 import org.tasks.time.shiftFollowingDueDate
 import org.tasks.time.startOfDay
@@ -20,13 +21,16 @@ val Task.isHidden
 /**
  * Create hide until for this task.
  *
+ * HIDE_UNTIL_DUE_TIME returns the due date verbatim (no flooring or shifting).
+ *
  * @param setting one of the HIDE_UNTIL_* constants
  * @param customDate if specific day is set, this value
  */
 fun Task.createHideUntil(setting: Int, customDate: Long): Long {
     val date: Long = when (setting) {
         Task.HIDE_UNTIL_NONE -> return 0
-        Task.HIDE_UNTIL_DUE, Task.HIDE_UNTIL_DUE_TIME -> dueDate
+        Task.HIDE_UNTIL_DUE_TIME -> return dueDate
+        Task.HIDE_UNTIL_DUE -> dueDate
         Task.HIDE_UNTIL_DAY_BEFORE -> dueDate.minusDays(1)
         Task.HIDE_UNTIL_WEEK_BEFORE -> dueDate.minusDays(7)
         Task.HIDE_UNTIL_SPECIFIC_DAY, Task.HIDE_UNTIL_SPECIFIC_DAY_TIME -> customDate
@@ -35,14 +39,23 @@ fun Task.createHideUntil(setting: Int, customDate: Long): Long {
     if (date <= 0) {
         return date
     }
-    return if (setting == Task.HIDE_UNTIL_SPECIFIC_DAY_TIME ||
-        setting == Task.HIDE_UNTIL_DUE_TIME && Task.hasDueTime(dueDate)
-    ) {
+    return if (setting == Task.HIDE_UNTIL_SPECIFIC_DAY_TIME) {
         date.toDateTime().withSecondOfMinute(1).withMillisOfSecond(0).millis
     } else {
         date.startOfDay()
     }
 }
+
+/**
+ * Checks whether a start is a "Due time" start equal to its all-day due date at local noon.
+ *
+ * Returns false when `due` is 0 or negative.
+ *
+ * @param start the task's `hideUntil`, in epoch millis
+ * @param due the task's `dueDate`, in epoch millis
+ */
+internal fun isStartPinnedToDueAtNoon(start: Long, due: Long): Boolean =
+    due > 0 && start == due && due == due.noon()
 
 fun Task.setDueDateAdjustingHideUntil(newDueDate: Long, shiftWithinDay: Boolean = false) {
     if (dueDate > 0 && hideUntil > 0) {

@@ -102,6 +102,28 @@ class iCalendarMergeTimeZoneTest {
         }
     }
 
+    @Test
+    fun noonPinnedStartStaysAtNoonOnDstTransitionDay() {
+        withTZ(CHICAGO) {
+            val nov1 = DateTime(2026, 11, 1, 0, 0) // clocks fall back at 2am
+            val noon = DateTime(2026, 11, 1, 12, 0).millis
+            val echo = newIcal(with(DUE_DATE, nov1), with(START_DATE, nov1))
+            val task = newTask(with(TaskMaker.DUE_DATE, nov1)).apply { hideUntil = dueDate }
+
+            // cached VTODO (CalDAV)
+            task.applyRemote(remote = echo, local = echo)
+
+            assertEquals(noon, task.dueDate)
+            assertEquals(task.dueDate, task.hideUntil)
+
+            // no cached VTODO (OpenTasks)
+            task.applyRemote(remote = echo, local = null)
+
+            assertEquals(noon, task.dueDate)
+            assertEquals(task.dueDate, task.hideUntil)
+        }
+    }
+
     companion object {
         private val NEW_YORK: TimeZone = TimeZone.getTimeZone("America/New_York")
         private val CHICAGO: TimeZone = TimeZone.getTimeZone("America/Chicago")

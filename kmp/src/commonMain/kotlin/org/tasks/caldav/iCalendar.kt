@@ -357,10 +357,15 @@ class iCalendar @Inject constructor(
             is ICalDate.Date -> task.createHideUntil(HIDE_UNTIL_SPECIFIC_DAY, localMillis())
         }
 
-        fun ICalDate?.matchesStart(task: org.tasks.data.entity.Task): Boolean = when (this) {
+        /**
+         * @param wasPinnedAtNoon pre-merge: whether the local start equaled an unmarked local-noon due
+         */
+        fun ICalDate?.matchesStart(task: org.tasks.data.entity.Task, wasPinnedAtNoon: Boolean): Boolean = when (this) {
             null -> task.hideUntil == 0L
             is ICalDate.DateTime -> toStartMillis(task) == task.hideUntil
-            is ICalDate.Date -> !task.hasStartTime() && task.hideUntil > 0 && this == (task.hideUntil + ONE_DAY / 2).toICalDate()
+            // the bias is for a start shifted by a timezone change; a start pinned to a noon due date is on its own day
+            is ICalDate.Date -> !task.hasStartTime() && task.hideUntil > 0 &&
+                this == (if (wasPinnedAtNoon) task.hideUntil else task.hideUntil + ONE_DAY / 2).toICalDate()
         }
 
         fun String.supportsReminders(): Boolean {

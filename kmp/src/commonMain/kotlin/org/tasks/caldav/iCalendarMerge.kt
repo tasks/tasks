@@ -13,10 +13,14 @@ import org.tasks.data.entity.Task.Priority.Companion.LOW
 import org.tasks.data.entity.Task.Priority.Companion.MEDIUM
 import org.tasks.data.entity.Task.Priority.Companion.NONE
 import org.tasks.data.entity.Task.Status
+import org.tasks.data.isStartPinnedToDueAtNoon
 import org.tasks.data.setRecurrence
 import org.tasks.date.DateTimeUtils.newDateTime
+import org.tasks.icalendar.ICalDate
 import org.tasks.icalendar.TodoStatus
 import org.tasks.icalendar.VTodo
+import org.tasks.icalendar.localMillis
+import org.tasks.icalendar.toICalDate
 import org.tasks.repeats.Recur
 import org.tasks.time.DateTime.Companion.UTC
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
@@ -34,8 +38,7 @@ fun org.tasks.data.entity.Task.applyRemote(
     applyDescription(remote, local)
     applyPriority(remote, local)
     applyRecurrence(remote, local)
-    applyDue(remote, local)
-    applyStart(remote, local)
+    applyDates(remote, local)
     applyCollapsed(remote, local)
     applyOrder(remote, local)
     applyStatus(remote, local, wasCompleted)
@@ -123,17 +126,61 @@ private fun Recur?.matchesStored(recurrence: String?): Boolean {
     return copy(unknownParts = emptyList()).toString() == recurrence
 }
 
-private fun org.tasks.data.entity.Task.applyDue(remote: VTodo, local: VTodo?) {
-    if (local == null || local.due.matchesDue(this)) {
+private fun org.tasks.data.entity.Task.applyDates(remote: VTodo, local: VTodo?) {
+    val oldDue = dueDate
+    val oldStart = hideUntil
+    // A "Due time" start on an all-day due date is stored as an unmarked local-noon
+    // dueDate with hideUntil == dueDate; the DATE wire format carries neither the noon
+    // nor the intent, so snapshot the pair before either field is merged
+    val wasPinnedAtNoon = isStartPinnedToDueAtNoon(oldStart, oldDue)
+    val dueApplied = local == null || local.due.matchesDue(this)
+    if (dueApplied) {
         dueDate = remote.due.toDueMillis()
+    }
+    val startApplied = local == null || local.dtStart.matchesStart(this, wasPinnedAtNoon)
+    if (startApplied) {
+        hideUntil = remote.dtStart.toStartMillis(this)
+    }
+    val bothApplied = dueApplied && startApplied
+    if (wasPinnedAtNoon && bothApplied && remote.hasMatchingDatePair) {
+        // echo or paired move: keep the start equal to the due, at the resulting local noon
+        hideUntil = dueDate
+    }
+    val startStayedOnPinnedDay = wasPinnedAtNoon &&
+        startApplied &&
+        remote.dtStart == oldStart.toICalDate()
+    if (startStayedOnPinnedDay) {
+        hideUntil = pinnedStartAfterMerge(remote, local, dueApplied, oldStart)
     }
 }
 
-private fun org.tasks.data.entity.Task.applyStart(remote: VTodo, local: VTodo?) {
-    if (local == null || local.dtStart.matchesStart(this)) {
-        hideUntil = remote.dtStart.toStartMillis(this)
+private fun org.tasks.data.entity.Task.pinnedStartAfterMerge(
+    remote: VTodo,
+    local: VTodo?,
+    dueApplied: Boolean,
+    oldStart: Long,
+): Long {
+    val remoteDue = remote.due
+    // The remote start stayed on the pinned day, so it carries no new start intent.
+    // - rejected remote due: the local edit wins, keep the noon start pinned to it
+    // - all-day due on the start's day: that is a matching DATE pair, already handled
+    //   by applyDates; a timed due on that day keeps "Due time" by following it (cached
+    //   merges only: a stateless merge has no cached copy to confirm the pin, so it
+    //   takes the literal import and stays the same on every pull)
+    // - applied due moved to another day or removed: keep the already-applied all-day
+    //   start. An unmarked noon that equals no due is a state the app never produces
+    //   on purpose: the picker would lose "Due time" and the cached-DATE matcher
+    //   would normally never match the noon again, ignoring later remote start edits
+    return when {
+        !dueApplied -> oldStart
+        local != null && remoteDue is ICalDate.DateTime &&
+            remoteDue.localMillis().toICalDate() == oldStart.toICalDate() -> dueDate
+        else -> hideUntil
     }
 }
+
+private val VTodo.hasMatchingDatePair: Boolean
+    get() = due is ICalDate.Date && dtStart == due
 
 private fun org.tasks.data.entity.Task.applyStatus(remote: VTodo, local: VTodo?, wasCompleted: Boolean) {
     val remoteStatus = remote.taskStatus ?: return
