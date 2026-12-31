@@ -382,4 +382,6 @@
     <string name="permission_write_tasks">Lägg till, ändra och ta bort dina uppgifter, listor, taggar och platser</string>
     <string name="shortcut_creation_failed">Det gick inte att lägga till genvägen</string>
     <string name="syncing_tasks">Synkroniserar uppgifter</string>
+    <string name="new_task_screens">Ny uppgiftslista och redigerare</string>
+    <string name="new_task_screens_summary">Förhandsgranska den nya uppgiftslistan och uppgiftsredigeraren</string>
 </resources>
