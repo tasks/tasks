@@ -22,7 +22,7 @@ class DataStoreQueryPreferences @Inject constructor(
     override var groupAscending: Boolean by pref(Keys.groupAscending, true)
     override var completedAscending: Boolean by pref(Keys.completedAscending, false)
     override var subtaskAscending: Boolean by pref(Keys.subtaskAscending, false)
-    override var showHidden: Boolean by pref(Keys.showHidden, false)
+    override var showHidden: Boolean by pref(Keys.showHidden, true)
     override var showCompleted: Boolean by pref(Keys.showCompleted, true)
     override var showCompletedSubtasks: Boolean by pref(Keys.showCompletedSubtasks, true)
     override val alwaysDisplayFullDate: Boolean = false
