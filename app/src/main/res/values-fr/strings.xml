@@ -388,4 +388,6 @@
     <string name="write_permission_label">Modifier les tâches</string>
     <string name="shortcut_creation_failed">Impossible d\'ajouter un raccourci</string>
     <string name="syncing_tasks">Synchronisation des tâches</string>
+    <string name="new_task_screens">Nouvelle liste de tâches et nouvel éditeur</string>
+    <string name="new_task_screens_summary">Découvrez en avance la nouvelle liste de tâches et l\'éditeur de tâches</string>
 </resources>
