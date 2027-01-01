@@ -577,7 +577,12 @@ fun App(
             val sidebarCutout = platformSidebarInsets().calculateStartPadding(layoutDirection)
 
             val mediumLayout = wideLayout && windowWidth < TwoPaneWindowMinWidth
-            val sidebarNeeds = if (hasDetailOpen && !(mediumLayout && sheetExpected)) TwoPaneMinWidth else TaskListPaneMinWidth
+            val storedSidebarFitsBesideTwoPanes = isTwoPaneLayout(
+                windowWidth,
+                windowWidth - sidebarCutout - storedSidebarWidth.coerceAtLeast(SidebarMinWidth) - PanelGutterWidth,
+            )
+            val sidebarNeeds =
+                if (hasDetailOpen && storedSidebarFitsBesideTwoPanes) TwoPaneMinWidth else TaskListPaneMinWidth
             // Widths are clamped for display only. The stored preference is never overwritten by a
             // window too narrow to honour it, so it comes back when there's room again.
             val maxSidebarWidth =
@@ -588,24 +593,12 @@ fun App(
             val sidebarWidth = (draggedSidebarWidth ?: storedSidebarWidth)
                 .coerceIn(SidebarMinWidth, maxSidebarWidth)
 
-            val expandedSidebarSpace = sidebarCutout + sidebarWidth + PanelGutterWidth
-            val railSidebarSpace = sidebarCutout + SidebarRailWidth
-            // The rail is the cheapest footprint there is, so if the panes don't fit beside it they
-            // don't fit beside any sidebar. Both rungs have to be monotonic in the sidebar's own
-            // state, or the menu button inverts: testing "does the *current* footprint fit" made
-            // expanding hide the sidebar wherever the drawer didn't fit but the rail did. Which
-            // rung applies never depends on sidebarExpanded, and - because maxSidebarWidth is
-            // clamped against the same sidebarNeeds - never on the live drag width either.
             val showSidebar = wideLayout &&
                 (!hasDetailOpen || !mediumLayout || sheetExpected) &&
-                windowWidth - railSidebarSpace >= sidebarNeeds
-            // maxSidebarWidth is clamped up to SidebarMinWidth, so there is a band of widths - with
-            // a task open, roughly 840dp to 888dp - where the rail fits beside the panes but no
-            // sidebar can ever expand beside them. Everything that offers to expand has to know,
-            // or it offers something that cannot happen.
-            val canExpandSidebar = showSidebar &&
-                windowWidth - expandedSidebarSpace >= sidebarNeeds
-            val sidebarShownExpanded = canExpandSidebar && sidebarExpanded
+                windowWidth - sidebarCutout - SidebarRailWidth >= TaskListPaneMinWidth
+            val sidebarFitsExpanded =
+                windowWidth - sidebarCutout - SidebarMinWidth - PanelGutterWidth >= TaskListPaneMinWidth
+            val sidebarShownExpanded = showSidebar && sidebarFitsExpanded && sidebarExpanded
             // Stepping down to the rail is animated, but only the sidebar itself animates.
             val sidebarExpandProgress by key(showSidebar) {
                 animateFloatAsState(
@@ -614,24 +607,20 @@ fun App(
                 )
             }
             val currentSidebarWidth = lerp(SidebarRailWidth, sidebarWidth, sidebarExpandProgress)
-            // Where the sidebar is going, never where it currently is. Everything below decides how
-            // many panes there are, and the scene strategy tears the editor pane down and rebuilds
-            // it whenever that answer changes - so an answer derived from a value that is mid-flight
-            // flips twice per animation. Opening a task at ~850dp collapses the sidebar to a rail,
-            // and reading the in-flight width there said "one pane" for the first half of the
-            // collapse and "two panes" for the rest. The panes are laid out inside whatever the
-            // animating sidebar leaves them either way; it is only the count that has to hold still.
-            val sidebarSpace = if (showSidebar) {
+            fun sidebarSpace(expandedWidth: Dp) = if (showSidebar) {
                 sidebarCutout +
-                    if (sidebarShownExpanded) sidebarWidth + PanelGutterWidth else SidebarRailWidth
+                    if (sidebarShownExpanded) expandedWidth + PanelGutterWidth else SidebarRailWidth
             } else {
                 0.dp
             }
-            val paneAreaWidth = windowWidth - sidebarSpace
-            // The window size class decides whether two panes are wanted; the space actually left
-            // over beside the sidebar decides whether they fit.
-            val twoPaneLayout = isTwoPaneLayout(windowWidth, paneAreaWidth)
+            val paneAreaWidth = windowWidth - sidebarSpace(sidebarWidth)
+            val twoPaneLayout = isTwoPaneLayout(
+                windowWidth,
+                windowWidth - sidebarSpace(storedSidebarWidth.coerceIn(SidebarMinWidth, maxSidebarWidth)),
+            )
             val sideSheetDetail = wideLayout && !twoPaneLayout
+            val canExpandSidebar = showSidebar && sidebarFitsExpanded &&
+                (sidebarShownExpanded || !(hasDetailOpen && twoPaneLayout) || storedSidebarFitsBesideTwoPanes)
             val maxListPaneWidth = (paneAreaWidth - PanelGutterWidth - TaskEditPaneMinWidth)
                 .coerceAtLeast(TaskListPaneMinWidth)
             val listPaneWidth = storedPaneWidth.coerceIn(TaskListPaneMinWidth, maxListPaneWidth)
@@ -1014,9 +1003,6 @@ fun App(
 
             val onMenuClick: () -> Unit = {
                 if (currentCanExpandSidebar) {
-                    // Toggles what is actually on screen, not the stored preference. Where the two
-                    // disagree the preference is one this window can't honour, and writing the
-                    // flipped value back inverts the button the next time it can.
                     appViewModel.setSidebarExpanded(!currentSidebarShownExpanded)
                 } else {
                     // Either narrow, or wide with the sidebar pinned to the rail. A rail has
@@ -1092,9 +1078,6 @@ fun App(
                 },
                 drawerViewModel = drawerViewModel,
                 drawerState = drawerState,
-                // The effective state, not the stored preference: when the window can't hold an
-                // expanded sidebar alongside the panes it is rendered as a rail, and the drawer,
-                // its resize handle and the collapse-on-back handler all have to agree with that.
                 sidebarExpanded = sidebarShownExpanded,
                 onSetSidebarExpanded = { appViewModel.setSidebarExpanded(it) },
                 sidebarWidth = currentSidebarWidth,
@@ -2126,13 +2109,6 @@ private fun TaskListChrome(
             Box(modifier = Modifier.weight(1f)) { movableContent() }
         }
     }
-    // Movable for the same reason as content(): the branches below call this from two places - bare,
-    // and inside the modal drawer - and a plain lambda invoked from two call sites is two separate
-    // groups, so every flip would forget everything the sidebar remembers. That includes
-    // TaskListDrawer's own search field, and the flip is not only a window resize: canExpandSidebar
-    // turns over when a task opens, because the panes then ask for more room. In the band where that
-    // happens - roughly 840dp to 888dp, which includes the default desktop window - typing a search
-    // in the sidebar and then tapping a task silently discarded it.
     val currentPanes by rememberUpdatedState(panes)
     val movablePanes = remember { movableContentOf { currentPanes() } }
 
