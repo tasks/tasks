@@ -1,3 +1,7 @@
+### 15.16.2 (2027-01-01)
+
+* Fix crash on search screen
+
 ### 15.16.1 (2026-12-31)
 
 * Search improvements
