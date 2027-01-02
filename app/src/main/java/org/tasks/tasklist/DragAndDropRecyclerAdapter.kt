@@ -129,6 +129,8 @@ class DragAndDropRecyclerAdapter(
                 viewHolder !is TaskViewHolder -> NO_MOVEMENT
                 !dragAndDropEnabled() -> NO_MOVEMENT
                 adapter.numSelected > 0 -> NO_MOVEMENT
+                // manual order: rows under the "Completed" header are sorted by completion
+                items.isInCompletedSection(viewHolder.bindingAdapterPosition) -> NO_MOVEMENT
                 else -> ALLOW_DRAGGING
             }
         }  
@@ -143,6 +145,12 @@ class DragAndDropRecyclerAdapter(
             val toPosition = target.bindingAdapterPosition
             val source = src as TaskViewHolder
             val isHeader = isHeader(toPosition)
+            if (items.completedSectionOnly &&
+                (isHeader || items.isInCompletedSection(toPosition))
+            ) {
+                // manual order: open tasks stay above the "Completed" header
+                return false
+            }
             if (!isHeader && !adapter.canMove(source.task, fromPosition, (target as TaskViewHolder).task, toPosition)) {
                 return false
             }
