@@ -273,7 +273,7 @@ class AndroidAppPlatform @Inject constructor(
     override fun TaskCompletionUndo(hostState: SnackbarHostState) {
         val context = LocalContext.current
         val lifecycle = LocalLifecycleOwner.current.lifecycle
-        val undoLabel = stringResource(R.string.DLG_undo)
+        val undoLabel by rememberUpdatedState(stringResource(R.string.DLG_undo))
         LaunchedEffect(hostState, lifecycle) {
             localBroadcastManager.taskCompletions
                 .flowWithLifecycle(lifecycle, Lifecycle.State.RESUMED)
