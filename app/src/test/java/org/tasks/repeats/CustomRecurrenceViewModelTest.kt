@@ -56,6 +56,34 @@ class CustomRecurrenceViewModelTest {
     }
 
     @Test
+    fun keepExistingEndDate() {
+        val rrule = "FREQ=WEEKLY;UNTIL=20271231"
+        val viewModel = newVM(rrule, dueDate = DateTime(2026, 6, 5))
+
+        assertEquals(DateTime(2027, 12, 31).millis, viewModel.state.value.endDate)
+        assertEquals(rrule, viewModel.getRecur())
+    }
+
+    @Test
+    fun keepExistingEndDateWithTime() {
+        val until = DateTime(2027, 12, 31, 23, 59)
+        val rrule = Recur(frequency = DAILY, until = Until.DateTime(until.millis, utc = true)).toString()
+
+        assertEquals(
+            "FREQ=DAILY;UNTIL=20271231;INTERVAL=2",
+            newVM(rrule, dueDate = DateTime(2026, 6, 5)) { setInterval(2) }.getRecur()
+        )
+    }
+
+    @Test
+    fun endDateDefaultsToOneMonthAfterDueDate() {
+        assertEquals(
+            DateTime(2026, 7, 5).millis,
+            newVM("FREQ=WEEKLY", dueDate = DateTime(2026, 6, 5)).state.value.endDate
+        )
+    }
+
+    @Test
     fun ignoreEndDateWhenChangingToNever() {
         assertEquals(
             "FREQ=WEEKLY",
