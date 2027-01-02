@@ -9,6 +9,8 @@ import org.tasks.icalendar.serialize
 import org.tasks.time.DateTimeUtils2.setCurrentMillisFixed
 import org.tasks.time.DateTimeUtils2.setCurrentMillisSystem
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
@@ -190,8 +192,9 @@ object DateMergeMatrix {
         val failures = mutableListOf<String>()
         var cases = 0
         for (combination in combinations) {
+            if (combination.lastModified == null) continue
             val remote = combination.parse() ?: continue
-            if (remote.lastModified == null) continue
+            assertNotNull(remote.lastModified, combination.toString())
             cases++
             val task = firstDownload(remote)
             task.modificationDate = EDITED
@@ -209,8 +212,9 @@ object DateMergeMatrix {
         val failures = mutableListOf<String>()
         var cases = 0
         for (combination in combinations) {
+            if (combination.lastModified != null) continue
             val remote = combination.parse() ?: continue
-            if (remote.lastModified != null) continue
+            assertNull(remote.lastModified, combination.toString())
             cases++
             val task = firstDownload(remote)
             val downloaded = task.dates()
