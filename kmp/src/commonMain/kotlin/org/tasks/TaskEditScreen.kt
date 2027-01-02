@@ -19,6 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
@@ -39,6 +40,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,6 +50,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.tasks.compose.edit.LocalTaskEditDependencies
 import org.tasks.themes.isDarkTheme
 import org.tasks.compose.PlatformBackHandler
+import org.tasks.compose.rememberRelativeDateTime
 import org.tasks.compose.edit.AlarmsSection
 import org.tasks.compose.edit.DeleteTaskDialog
 import org.tasks.compose.edit.DescriptionRow
@@ -86,6 +89,8 @@ import org.tasks.viewmodel.FilterPickerViewModel
 import org.tasks.viewmodel.TaskEditViewModel
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.back
+import tasks.kmp.generated.resources.dismiss
+import tasks.kmp.generated.resources.due_date
 import tasks.kmp.generated.resources.failed_to_load_task
 import tasks.kmp.generated.resources.no_list_available
 import tasks.kmp.generated.resources.sort_list
@@ -217,11 +222,26 @@ fun TaskEditScreen(
                                 bottom = TaskEditIslandInset,
                             ),
                     ) {
+                        val language = Locale.current.language
+                        val preview = state.titleDate
                         TitleField(
                             title = state.task.title.orEmpty(),
-                            onTitleChange = viewModel::setTitle,
+                            onTitleChange = { viewModel.setTitle(it, language) },
+                            highlight = preview?.range,
+                            onSubmit = if (state.isNewTopLevelTask) saveAndClose else null,
                             focusRequester = titleFocusRequester,
                         )
+                        if (preview != null) {
+                            val date = rememberRelativeDateTime(preview.dueDate, is24Hour)
+                            InputChip(
+                                selected = false,
+                                onClick = viewModel::dismissTitleDate,
+                                label = { Text("${stringResource(Res.string.due_date)} · $date") },
+                                trailingIcon = {
+                                    SymbolIcon(TasksIcons.CLEAR, contentDescription = stringResource(Res.string.dismiss))
+                                },
+                            )
+                        }
                         Spacer(modifier = Modifier.height(16.dp))
                         if (state.isDraft) {
                             TaskEditCard {
@@ -270,7 +290,7 @@ fun TaskEditScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         DueDateRow(
-                            dueDate = state.task.dueDate,
+                            dueDate = preview?.dueDate ?: state.task.dueDate,
                             hasDueDateAlarm = remember(state.alarms) {
                                 state.alarms.any { it.type == Alarm.TYPE_REL_END }
                             },
@@ -410,7 +430,7 @@ fun TaskEditScreen(
                         )
                     }
                     if (showDueDatePicker) {
-                        val (initialDay, initialTime) = dueDateToSelection(state.task.dueDate)
+                        val (initialDay, initialTime) = dueDateToSelection(state.titleDate?.dueDate ?: state.task.dueDate)
                         // TODO: both date pickers hard-code autoClose
                         DueDatePickerSheet(
                             initialDay = initialDay,
@@ -631,6 +651,8 @@ private fun multilevelSubtaskMessage(state: TaskEditViewModel.State): String? =
 private fun TitleField(
     title: String,
     onTitleChange: (String) -> Unit,
+    highlight: IntRange?,
+    onSubmit: (() -> Unit)?,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester = remember { FocusRequester() },
 ) {
@@ -642,6 +664,8 @@ private fun TitleField(
     MarkdownEditField(
         value = title,
         onValueChange = onTitleChange,
+        highlight = highlight,
+        onSubmit = onSubmit,
         textStyle = titleStyle,
         placeholder = stringResource(Res.string.task_title),
         focusRequester = focusRequester,
