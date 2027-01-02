@@ -784,4 +784,9 @@
     <string name="persistent_notifications_setup_summary">Android 14 ve sonrasında anımsatıcıların kaydırılamaması için Tasks\'a ayrıcalık gerekmektedir</string>
     <string name="hidden_task_count">%1$s+</string>
     <string name="edit">Düzenle</string>
+    <string name="sort_best_match">En iyi eşleşim</string>
+    <string name="sidebar_expand">Menüyü genişlet</string>
+    <string name="sidebar_collapse">Menüyü daralt</string>
+    <string name="create_list_in_app">Yeni liste oluşturmak için %1$s açın ve oraya ekleyin.</string>
+    <string name="open_app">%1$s aç</string>
 </resources>
