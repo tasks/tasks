@@ -40,11 +40,16 @@ class ViewHolderFactory @Inject constructor(
 
     lateinit var dateFormatter: DateFormatter
 
-    fun newHeaderViewHolder(parent: ViewGroup?, callback: (Long) -> Unit) =
+    fun newHeaderViewHolder(
+        parent: ViewGroup?,
+        callback: (Long) -> Unit,
+        longClickCallback: (Long) -> Unit,
+    ) =
             HeaderViewHolder(
                     context,
                     LayoutInflater.from(context).inflate(R.layout.task_adapter_header, parent, false),
                     callback,
+                    longClickCallback,
             )
 
     fun newViewHolder(parent: ViewGroup?, callbacks: ViewHolderCallbacks) =

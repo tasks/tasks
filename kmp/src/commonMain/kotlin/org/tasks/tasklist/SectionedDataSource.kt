@@ -14,6 +14,7 @@ class SectionedDataSource(
     private val completedAtBottom: Boolean = true,
 ): List<UiItem> {
     private val tasks = tasks.toMutableList()
+    private val collapsedTaskIds = mutableMapOf<Long, List<Long>>()
 
     private val sections = if (disableHeaders || groupMode == SortHelper.GROUP_NONE) {
         mutableMapOf<Int, AdapterSection>()
@@ -156,7 +157,9 @@ class SectionedDataSource(
             section.firstPosition -= adjustment
             if (section.collapsed) {
                 val next = sections.getOrNull(i + 1)?.firstPosition?.minus(adjustment) ?: tasks.size
-                tasks.subList(section.firstPosition, next).clear()
+                val rows = tasks.subList(section.firstPosition, next)
+                collapsedTaskIds[section.value] = rows.map { it.id }
+                rows.clear()
                 adjustment += next - section.firstPosition
             }
         }
@@ -192,6 +195,14 @@ class SectionedDataSource(
         }
 
     fun getSectionValues(): List<Long> = sections.entries.sortedBy { it.key }.map { it.value.value }
+
+    fun getSectionTaskIds(position: Int): List<Long> =
+        collapsedTaskIds[getHeaderValue(position)]
+            ?: (position + 1 until size)
+                .asSequence()
+                .takeWhile { !isHeader(it) }
+                .map { getItem(it).id }
+                .toList()
 
     suspend fun formatHeaders(format: suspend (Long) -> String?) {
         sections.values.forEach { it.header = format(it.value) }
