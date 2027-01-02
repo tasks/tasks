@@ -20,7 +20,28 @@ on:
   workflow_dispatch:
 
 jobs:
+  validate-deps:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-gradle
+
+      - name: Validate dependencies and show changes
+        run: |
+          bash -eo pipefail ./update_dependency_diff
+          git diff --stat -- 'deps_*.txt'
+
   update-deps:
+    if: >-
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: write
