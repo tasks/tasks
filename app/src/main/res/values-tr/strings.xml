@@ -382,4 +382,6 @@
     <string name="permission_write_tasks">Görevlerinizi, listelerinizi, etiketlerinizi ve konumlarınızı ekleyin, değiştirin ve silin</string>
     <string name="shortcut_creation_failed">Kısayol eklenemedi</string>
     <string name="syncing_tasks">Görevler eşzamanlanıyor</string>
+    <string name="new_task_screens">Yeni görev listesi ve düzenleyici</string>
+    <string name="new_task_screens_summary">Yeni görev listesi ve görev düzenleyiciyi ön izle</string>
 </resources>
