@@ -80,7 +80,7 @@ fun DatePickerBottomSheet(
             ) {
                 DatePicker(
                     state = state,
-                    showModeToggle = false,
+                    showModeToggle = !showButtons,
                     title = {},
                     colors = DatePickerDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.surface,
