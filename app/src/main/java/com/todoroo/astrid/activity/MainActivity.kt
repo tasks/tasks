@@ -45,6 +45,7 @@ import org.tasks.compose.UPGRADING_SCREEN_DELAY_MS
 import org.tasks.compose.UpgradingScreen
 import org.tasks.extensions.Context.nightMode
 import org.tasks.extensions.Context.openUri
+import org.tasks.extensions.Context.toast
 import org.tasks.extensions.broughtToFront
 import org.tasks.extensions.flagsToString
 import org.tasks.extensions.isFromHistory
@@ -132,6 +133,9 @@ class MainActivity : AppCompatActivity() {
                     resolveTheme = { settings -> resolveTheme(settings) },
                 )
             }
+        }
+        lifecycleScope.launch {
+            launchViewModel.filterNotFound.collect { toast(R.string.shortcut_target_not_found) }
         }
         launchViewModel.start()
         lifecycleScope.launch {

@@ -54,9 +54,15 @@ class MainIntents @Inject constructor(
         return request.takeIf { it != LaunchRequest() }
     }
 
-    suspend fun filter(request: LaunchRequest): Filter? =
+    suspend fun filter(request: LaunchRequest, onFilterNotFound: () -> Unit = {}): Filter? =
         request.filter
-            ?: request.filterPreference?.let { defaultFilterProvider.getFilterFromPreference(it) }
+            ?: request.filterPreference?.let {
+                defaultFilterProvider.getFilterOrNull(it)
+                    ?: run {
+                        onFilterNotFound()
+                        null
+                    }
+            }
 
     suspend fun task(request: LaunchRequest, filter: Filter?): Task? =
         if (request.createTask) {

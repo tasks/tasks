@@ -10,11 +10,14 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.tasks.data.entity.Task
 import org.tasks.filters.FilterImpl
+import org.tasks.filters.MyTasksFilter
+import org.tasks.preferences.DefaultFilterProvider
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -44,6 +47,23 @@ class MainIntentsTest {
         val intent = Intent().putExtra(MainActivity.OPEN_ADD_ACCOUNT, true)
 
         assertEquals(true, intents.request(intent)?.addAccount)
+        assertNull(intents.request(intent))
+    }
+
+    @Test
+    fun aShortcutToADeletedListIsReportedOnce() = runTest {
+        val provider = mock<DefaultFilterProvider> {
+            onBlocking { getFilterOrNull("deleted") } doReturn null
+            onBlocking { getFilterFromPreference("deleted") } doReturn MyTasksFilter.create()
+        }
+        val intents = MainIntents(provider, mock(), mock())
+        val intent = Intent().putExtra(MainActivity.LOAD_FILTER, "deleted")
+        var notFound = 0
+
+        val request = intents.request(intent)!!
+
+        assertNull(intents.filter(request) { notFound++ })
+        assertEquals(1, notFound)
         assertNull(intents.request(intent))
     }
 

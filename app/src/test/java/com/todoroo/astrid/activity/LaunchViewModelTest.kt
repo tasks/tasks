@@ -39,6 +39,18 @@ class LaunchViewModelTest {
     }
 
     @Test
+    fun aShortcutToADeletedListIsReportedAndLaunchesNothing() = runBlocking {
+        val requests = TaskRequests()
+        val viewModel = LaunchViewModel(savedState, intents, requests)
+        viewModel.start()
+
+        viewModel.request(LaunchRequest(filterPreference = "deleted"))
+
+        assertEquals(Unit, withTimeoutOrNull(100) { viewModel.filterNotFound.first() })
+        assertNull(withTimeoutOrNull(100) { requests.launchRequests.first() })
+    }
+
+    @Test
     fun aNewerRequestReplacesAnOlderOne() = runBlocking {
         val requests = TaskRequests()
         val viewModel = LaunchViewModel(savedState, intents, requests)
