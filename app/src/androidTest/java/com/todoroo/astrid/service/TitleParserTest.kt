@@ -86,6 +86,31 @@ class TitleParserTest : InjectingTestCase() {
     }
 
     @Test
+    fun testMonthDateIsWithinAYear() {
+        val months = arrayOf(
+                "Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.",
+                "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."
+        )
+        val monthAgo = Calendar.getInstance().apply { add(Calendar.MONTH, -1) }.timeInMillis
+        val yearAhead = Calendar.getInstance().apply { add(Calendar.YEAR, 1) }.timeInMillis
+        for (month in months) {
+            val task = insertTitleAddTask("Jog on $month 12")
+            assertTrue(month, task.dueDate > monthAgo)
+            assertTrue(month, task.dueDate < yearAhead)
+        }
+    }
+
+    @Test
+    fun testMonthDateWithTwoDigitYear() {
+        var date = DateTimeUtils.newDateTime(insertTitleAddTask("Jog on January 5, 27").dueDate)
+        assertEquals(2027, date.year)
+        assertEquals(1, date.monthOfYear)
+        assertEquals(5, date.dayOfMonth)
+        date = DateTimeUtils.newDateTime(insertTitleAddTask("Jog on Mar. 3 30").dueDate)
+        assertEquals(2030, date.year)
+    }
+
+    @Test
     fun testMonthSlashDay() {
         for (i in 1..12) {
             val testTitle = "Jog on $i/12/13"
@@ -328,6 +353,14 @@ class TitleParserTest : InjectingTestCase() {
             assertEquals(task.recurrence, recur.toString())
             assertFalse(task.hasDueTime())
             assertFalse(task.hasDueDate())
+        }
+    }
+
+    @Test
+    fun testIntervalWordIgnoresCase() = runBlocking {
+        val recur = Recur(frequency = WEEKLY, interval = 2)
+        for (title in arrayOf("Jog Every Other week", "Jog every Two weeks", "Jog EVERY OTHER WEEK")) {
+            assertEquals(title, recur.toString(), taskCreator.createWithValues(title).recurrence)
         }
     }
 
