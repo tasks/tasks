@@ -2,6 +2,7 @@ package org.tasks.compose.search
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -168,7 +169,7 @@ fun SearchScreen(
             .nestedScroll(toolbarScrollBehavior),
         color = containerColor,
     ) {
-        Box(modifier = Modifier.fillMaxSize().imePadding()) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().imePadding()) {
             val headerHeight = with(LocalDensity.current) { header.height.toDp() }
             when {
                 query.isBlank() || tasks == null -> Unit
@@ -269,7 +270,8 @@ fun SearchScreen(
                     )
                 }
             }
-            if (query.isNotBlank()) {
+            val toolbarRoom = headerHeight + 80.dp + 32.dp
+            if (query.isNotBlank() && maxHeight >= toolbarRoom) {
                 val themeColor = rememberThemeColor(scope?.tint ?: 0)
                 FloatingToolbar(
                     showMenuButton = false,
