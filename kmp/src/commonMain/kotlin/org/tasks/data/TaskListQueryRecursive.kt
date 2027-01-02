@@ -130,7 +130,8 @@ internal object TaskListQueryRecursive {
                     recursive_tasks.sort_group AS sort_group,
                     recursive_tasks.recursive_path || tasks._id || '/' AS recursive_path
                 FROM tasks
-                INNER JOIN recursive_tasks ON tasks.parent = recursive_tasks.task
+                /* Flat lists skew parent statistics toward 0, but child lookups use individual task IDs. */
+                INNER JOIN recursive_tasks ON unlikely(tasks.parent = recursive_tasks.task)
                 WHERE
                     ${activeAndVisible()}
                     AND recursive_tasks.recursive_path NOT LIKE '%/' || tasks._id || '/%'
