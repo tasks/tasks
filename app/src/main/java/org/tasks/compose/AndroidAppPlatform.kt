@@ -42,6 +42,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.tasks.R
+import org.tasks.caldav.push.DavPushManager
+import org.tasks.caldav.push.PushPreference
+import org.tasks.data.entity.CaldavAccount
 import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
 import org.tasks.analytics.Firebase
 import org.tasks.billing.Inventory
@@ -99,6 +102,7 @@ import org.tasks.xr.isXrSupported as deviceSupportsXr
 
 @Singleton
 class AndroidAppPlatform @Inject constructor(
+    private val davPush: dagger.Lazy<DavPushManager>,
     @ApplicationContext private val context: Context,
     private val taskDao: TaskDao,
     private val taskCreator: TaskCreator,
@@ -113,6 +117,9 @@ class AndroidAppPlatform @Inject constructor(
     defaultFilterProvider: DefaultFilterProvider,
     shortcutManager: ShortcutManager,
 ) : AppPlatform {
+    @Composable
+    override fun DavPushPreference(account: CaldavAccount) = PushPreference(account, davPush.get())
+
     private val importingState = MutableStateFlow(false)
 
     private val homeScreenPins = AndroidHomeScreenPins(context, defaultFilterProvider, firebase, shortcutManager)

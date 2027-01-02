@@ -433,6 +433,9 @@ open class CaldavAccountSettingsViewModel(
         newPassword: String?,
         serverType: Int,
     ) {
+        if (current.url != url || current.username != username) {
+            taskDeleter.disconnect(current)
+        }
         caldavDao.update(
             current.copy(
                 name = name,

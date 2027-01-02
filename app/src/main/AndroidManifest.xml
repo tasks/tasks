@@ -366,6 +366,13 @@
     <!-- ======================================================== Services = -->
 
     <service
+        android:name="org.tasks.caldav.push.DavPushService"
+        android:exported="false">
+      <intent-filter>
+        <action android:name="org.unifiedpush.android.connector.PUSH_EVENT"/>
+      </intent-filter>
+    </service>
+    <service
       android:name="androidx.core.widget.RemoteViewsCompatService"
       android:permission="android.permission.BIND_REMOTEVIEWS"
       android:exported="false"/>

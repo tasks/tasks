@@ -109,10 +109,15 @@ class CaldavSynchronizer @Inject constructor(
     private val paymentRequiredClaim: PaymentRequiredClaim,
 ) {
     suspend fun sync(account: CaldavAccount, hasPro: Boolean) {
+        sync(account, hasPro, discoverPush = false)
+    }
+
+    /** Return discovery results only after a successful pass. */
+    suspend fun sync(account: CaldavAccount, hasPro: Boolean, discoverPush: Boolean): List<Response>? {
         Logger.d(TAG) { "Synchronizing $account" }
         if (!hasPro && !account.isTasksOrg) {
             setError(account, getString(Res.string.subscription_required))
-            return
+            return null
         }
         if (account.password.isNullOrBlank()) {
             setError(account, if (account.isTasksOrg) {
@@ -120,22 +125,14 @@ class CaldavSynchronizer @Inject constructor(
             } else {
                 getString(Res.string.password_required)
             })
-            return
+            return null
         }
         try {
-            synchronizeOrClaim(account)
-            if (account.lastSync == 0L) {
-                val taskCount = caldavDao.getTaskCountForAccount(account.uuid!!)
-                val syncType = if (account.isTasksOrg) Constants.SYNC_TYPE_TASKS_ORG else Constants.SYNC_TYPE_CALDAV
-                reporting.logEvent(
-                    INITIAL_SYNC_COMPLETE,
-                    PARAM_TYPE to syncType,
-                    PARAM_SERVER_TYPE to account.serverTypeName,
-                    PARAM_TASK_COUNT to taskCount
-                )
-            }
+            val resources = synchronizeOrClaim(account, discoverPush)
+            if (account.lastSync == 0L) logInitialSync(account)
             account.lastSync = currentTimeMillis()
             setError(account, "")
+            return resources
         } catch (e: PurchaseTokenInUseException) {
             setError(account, "${ERROR_PURCHASE_TOKEN_IN_USE}${e.existingAccount}")
         } catch (e: IOException) {
@@ -167,11 +164,23 @@ class CaldavSynchronizer @Inject constructor(
                 reporting.reportException(e)
             }
         }
+        return null
     }
 
-    private suspend fun synchronizeOrClaim(account: CaldavAccount) {
-        try {
-            synchronize(account)
+    private suspend fun logInitialSync(account: CaldavAccount) {
+        val taskCount = caldavDao.getTaskCountForAccount(account.uuid!!)
+        val syncType = if (account.isTasksOrg) Constants.SYNC_TYPE_TASKS_ORG else Constants.SYNC_TYPE_CALDAV
+        reporting.logEvent(
+            INITIAL_SYNC_COMPLETE,
+            PARAM_TYPE to syncType,
+            PARAM_SERVER_TYPE to account.serverTypeName,
+            PARAM_TASK_COUNT to taskCount
+        )
+    }
+
+    private suspend fun synchronizeOrClaim(account: CaldavAccount, discoverPush: Boolean): List<Response> {
+        return try {
+            synchronize(account, discoverPush)
         } catch (e: HttpException) {
             if (e.statusCode != 402 || !account.isTasksOrg) {
                 throw e
@@ -179,7 +188,7 @@ class CaldavSynchronizer @Inject constructor(
             when (val claim = claim()) {
                 PaymentRequiredOutcome.Claimed -> {
                     Logger.i(TAG) { "Claimed the held subscription after a 402, syncing again" }
-                    synchronize(account)
+                    synchronize(account, discoverPush)
                 }
                 is PaymentRequiredOutcome.InUse -> throw PurchaseTokenInUseException(claim.existingAccount)
                 PaymentRequiredOutcome.NotClaimed -> throw e
@@ -187,9 +196,7 @@ class CaldavSynchronizer @Inject constructor(
         }
     }
 
-    private suspend fun synchronize(account: CaldavAccount) = provider.forAccount(account).use { caldavClient ->
-        var serverType = account.serverType
-
+    private suspend fun synchronize(account: CaldavAccount, discoverPush: Boolean) = provider.forAccount(account).use { caldavClient ->
         // Check guest status for Tasks.org accounts
         val isGuest = if (caldavClient is TasksClient) {
             isGuest(caldavClient) && when (val claim = claim()) {
@@ -205,19 +212,7 @@ class CaldavSynchronizer @Inject constructor(
             }
         } else false
 
-        val resources = try {
-            caldavClient.calendars { headers ->
-                if (serverType == SERVER_UNKNOWN) {
-                    serverType = getServerType(account, headers)
-                }
-            }
-        } catch (e: HttpException) {
-            throw if (e.statusCode == 404) HomeSetNotFound(e) else e
-        }
-        if (serverType != account.serverType) {
-            account.serverType = serverType
-            caldavDao.update(account)
-        }
+        val resources = listCalendars(account, caldavClient, discoverPush)
         val urls = resources.map { it.href.canonical().toString() }.toHashSet()
         for (calendar in caldavDao.findDeletedCalendars(account.uuid!!, ArrayList(urls))) {
             if (isDeletedRemotely(caldavClient, calendar)) {
@@ -229,6 +224,48 @@ class CaldavSynchronizer @Inject constructor(
         } else {
             null
         }
+        syncCalendars(account, resources, caldavClient, isGuest)
+        if (metadataPulled != null &&
+            tagMetadataSync.pushAndReap(account, caldavClient, metadataPulled)
+        ) {
+            refreshBroadcaster.broadcastRefresh()
+        }
+        resources
+    }
+
+    private suspend fun listCalendars(
+        account: CaldavAccount,
+        caldavClient: CaldavClient,
+        discoverPush: Boolean,
+    ): List<Response> {
+        var serverType = account.serverType
+        val resources = try {
+            caldavClient.calendars(discoverPush) { headers ->
+                if (serverType == SERVER_UNKNOWN) {
+                    serverType = getServerType(account, headers)
+                }
+            }
+        } catch (e: HttpException) {
+            // Some servers reject unknown properties. Preserve the normal sync path.
+            if (discoverPush && e.statusCode in listOf(400, 403, 422, 501)) {
+                caldavClient.calendars()
+            } else {
+                throw if (e.statusCode == 404) HomeSetNotFound(e) else e
+            }
+        }
+        if (serverType != account.serverType) {
+            account.serverType = serverType
+            caldavDao.update(account)
+        }
+        return resources
+    }
+
+    private suspend fun syncCalendars(
+        account: CaldavAccount,
+        resources: List<Response>,
+        caldavClient: CaldavClient,
+        isGuest: Boolean,
+    ) {
         for (resource in resources) {
             val url = resource.href.canonical().toString()
             var calendar = caldavDao.getCalendarByUrl(account.uuid!!, url)
@@ -284,11 +321,6 @@ class CaldavSynchronizer @Inject constructor(
                     account, calendar, caldavClient.httpClient, resource.href
                 )
             }
-        }
-        if (metadataPulled != null &&
-            tagMetadataSync.pushAndReap(account, caldavClient, metadataPulled)
-        ) {
-            refreshBroadcaster.broadcastRefresh()
         }
     }
 

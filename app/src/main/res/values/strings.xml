@@ -389,4 +389,9 @@ File %1$s contained %2$s.\n\n
   <string name="widget_view_more_tasks">View more tasks</string>
   <string name="read_more">Read more</string>
   <string name="shortcut_creation_failed">Could not add shortcut</string>
+  <string name="dav_push_title">WebDAV Push</string>
+  <string name="dav_push_opt_in">Sync when a list changes. Your calendar server receives a push endpoint and your UnifiedPush provider can see when updates arrive. Hourly sync stays on.</string>
+  <string name="dav_push_waiting">No active subscription. Hourly sync continues. Requires a server with WebDAV Push support.</string>
+  <string name="dav_push_active">Sync on changes and hourly</string>
+  <string name="dav_push_missing">Set up a UnifiedPush distributor first</string>
 </resources>
