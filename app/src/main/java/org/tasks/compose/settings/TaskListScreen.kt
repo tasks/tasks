@@ -38,6 +38,7 @@ fun TaskListScreen(
     showFullDescription: Boolean,
     showLinks: Boolean,
     perListSort: Boolean,
+    keepSelection: Boolean,
     chipAppearanceSummary: String,
     subtaskChips: Boolean,
     startDateChips: Boolean,
@@ -51,6 +52,7 @@ fun TaskListScreen(
     onShowFullDescription: (Boolean) -> Unit,
     onShowLinks: (Boolean) -> Unit,
     onPerListSort: (Boolean) -> Unit,
+    onKeepSelection: (Boolean) -> Unit,
     onChipAppearance: () -> Unit,
     onSubtaskChips: (Boolean) -> Unit,
     onStartDateChips: (Boolean) -> Unit,
@@ -143,6 +145,23 @@ fun TaskListScreen(
                     summary = stringResource(R.string.per_list_sort_summary),
                     checked = perListSort,
                     onCheckedChange = onPerListSort,
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
+
+        // Selection options island
+        Column(
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
+        ) {
+            SettingsItemCard(position = CardPosition.Only) {
+                SwitchPreferenceRow(
+                    title = stringResource(R.string.keep_selection),
+                    summary = stringResource(R.string.keep_selection_summary),
+                    checked = keepSelection,
+                    onCheckedChange = onKeepSelection,
                 )
             }
         }

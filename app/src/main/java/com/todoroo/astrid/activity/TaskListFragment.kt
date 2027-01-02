@@ -1044,7 +1044,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                     )
                     localBroadcastManager.broadcastRefresh()
                 }
-                finishActionMode()
+                finishActionModeUnlessKept()
             }
             else -> super.onActivityResult(requestCode, resultCode, data)
         }
@@ -1098,6 +1098,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                                 .show(parentFragmentManager, FRAG_TAG_PRIORITY_PICKER)
                         }
                 }
+                finishActionModeUnlessKept()
                 true
             }
             R.id.move_tasks -> {
@@ -1126,7 +1127,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                                         .show(parentFragmentManager, FRAG_TAG_DATE_TIME_PICKER)
                             }
                 }
-                finishActionMode()
+                finishActionModeUnlessKept()
                 true
             }
             R.id.menu_select_all -> {
@@ -1204,7 +1205,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             .setText(output)
             .createChooserIntent()
         startActivity(intent)
-        finishActionMode()
+        finishActionModeUnlessKept()
     }
 
     override fun onDestroyView() {
@@ -1243,6 +1244,12 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
 
     fun finishActionMode() {
         mode?.finish()
+    }
+
+    private fun finishActionModeUnlessKept() {
+        if (!preferences.getBoolean(R.string.p_keep_selection, false)) {
+            finishActionMode()
+        }
     }
 
     fun updateModeTitle() {

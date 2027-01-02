@@ -294,6 +294,8 @@ File %1$s contained %2$s.\n\n
   <string name="auto_dismiss_datetime">Autoclose date time picker</string>
   <string name="auto_dismiss_datetime_list">Task list</string>
   <string name="auto_dismiss_datetime_list_summary">Autoclose when picking from task list</string>
+  <string name="keep_selection">Keep tasks selected</string>
+  <string name="keep_selection_summary">After tagging, rescheduling, priority or sharing</string>
   <string name="auto_dismiss_datetime_edit">Task edit</string>
   <string name="auto_dismiss_datetime_edit_summary">Autoclose when picking from task edit</string>
   <string name="auto_dismiss_datetime_widget">Widget</string>

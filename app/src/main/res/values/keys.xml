@@ -279,6 +279,7 @@
   <string name="p_show_full_description">show_full_description</string>
   <string name="p_always_display_full_date">always_display_full_date</string>
   <string name="p_linkify_task_list">linkify_task_list</string>
+  <string name="p_keep_selection">keep_selection</string>
   <string name="p_linkify_task_edit">linkify_task_edit</string>
   <string name="preference_screen">preference_screen</string>
   <string name="p_add_to_top">google_tasks_add_to_top</string>
