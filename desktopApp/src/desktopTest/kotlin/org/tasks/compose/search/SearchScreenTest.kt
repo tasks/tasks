@@ -1,11 +1,13 @@
 package org.tasks.compose.search
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalFocusManager
@@ -30,6 +32,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import kotlinx.coroutines.flow.flowOf
@@ -120,6 +124,7 @@ class SearchScreenTest {
         attachments: List<TaskMatch> = emptyList(),
         chips: ChipDataProvider = chips(),
         currentTasks: () -> TasksResults = { tasks },
+        height: () -> Dp? = { null },
     ) = setContent {
         focusManager = LocalFocusManager.current
         MaterialTheme {
@@ -143,6 +148,7 @@ class SearchScreenTest {
                 focusRequested = focusRequested(),
                 onFocusHandled = onFocusHandled,
                 onSortClick = { calls.sorts++ },
+                modifier = height()?.let { Modifier.height(it) } ?: Modifier,
             )
         }
     }
@@ -156,6 +162,30 @@ class SearchScreenTest {
         onNodeWithContentDescription("Sort").performClick()
 
         assertEquals(1, calls.sorts)
+    }
+
+    @Test
+    fun aCollapsedScreenDoesNotBreakTheToolbar() = runComposeUiTest {
+        var query by mutableStateOf("milk")
+        var height by mutableStateOf<Dp>(600.dp)
+        show(query = { query }, tasks = results(milk), height = { height })
+        onNodeWithTag(SEARCH_TOOLBAR_TAG).assertIsDisplayed()
+
+        height = 0.dp
+        waitForIdle()
+        query = "milk2"
+        waitForIdle()
+
+        height = 600.dp
+        waitForIdle()
+        onNodeWithTag(SEARCH_TOOLBAR_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun aToolbarThatWontFitBelowTheHeaderIsLeftOut() = runComposeUiTest {
+        show(query = { "milk" }, tasks = results(milk), height = { 160.dp })
+
+        assertEquals(0, onAllNodes(hasTestTag(SEARCH_TOOLBAR_TAG)).fetchSemanticsNodes().size)
     }
 
     @Test
